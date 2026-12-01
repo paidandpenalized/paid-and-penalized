@@ -13,12 +13,12 @@
     "og": "node tools/og/render.js"
   },
   "devDependencies": {
-    "axe-core": "4.14.0",
+    "axe-core": "4.14.1",
     "d3-array": "3.2.5",
     "d3-format": "3.1.3",
     "d3-scale": "4.0.3",
     "esbuild": "0.28.2",
-    "playwright": "1.65.0"
+    "playwright": "1.65.1"
   },
   "dependencies": {
     "d3-geo": "3.1.2",
