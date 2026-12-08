@@ -37,7 +37,7 @@ export const asofBar = lastCall(({ fy, periods, source, typeFy = null, geocoded 
       { label: t('asofFyLabel'), value: fill('asofFy', { fy: String(fy) }) },
       { label: fillKeep('asofPsiLabel', { short: SHORT_NAMES.PSI90 }, ['short']), value: period('asofPsi', periods.psi90) },
       { label: t('asofHaiLabel'), value: period('asofHai', periods.hai) },
-      { label: t('asofLatestLabel'), value: fill('asofLatest', { fy: String(fy), next: String(fy + 1) }) },
+      { label: t('asofLatestLabel'), value: fill('asofLatest', { fy: String(fy) }) },
       { label: t('asofReleasedLabel'), value: fillKeep('asofReleased', { date: isoDate(source.pdcReleased) }, ['date']) },
       ...(typeFy ? [{ label: t('asofTypeLabel'), value: fill('asofType', { fy: String(typeFy) }) }, { label: t('asofBedsLabel'), value: t('asofBeds') }] : []),
       ...(geocoded ? [{ label: t('asofMapLabel'), value: t('asofMap') }] : []),
