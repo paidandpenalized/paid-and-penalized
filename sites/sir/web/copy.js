@@ -47,7 +47,7 @@ export const COPY = {
   // The deck's gap between the infections predicted and reported, by its sign.
   deckFewer: { text: '{n} fewer', claim: null },
   deckMore: { text: '{n} more', claim: null },
-  deckRest: { text: ' reported {obs} infections where {pred} were predicted: {gap}, on a yardstick fitted to {baseline} national data. A hospital over its prediction is usually one or two infections over.', claim: null },
+  deckRest: { text: ' reported {obs} infections where {pred} were predicted, {gap}. The predictions come from {baseline} national data. Among hospitals above their prediction, the typical one had between {lo} and {hi} extra infections.', claim: null },
   heroTry: { text: 'Try {example}, or {every}. New to this? Start with {how}.', claim: null },
   heroEvery: { text: 'browse every hospital', claim: null },
   heroHow: { text: 'what an SIR is', claim: null },
@@ -87,34 +87,34 @@ export const COPY = {
   heroHigh: { text: 'Furthest over: {v}', claim: null },
   heroMark: { text: 'The example, {v}', claim: null },
   heroNote: {
-    text: 'One hairline per hospital with a C. diff result ({n}), from the most infections under its prediction to the most over; its height is reported minus predicted. Red: over. Drawn to {clip} either way: a hairline that runs further ends in a torn edge, and the ends name the extremes.',
+    text: 'Each hairline is one of the {n} hospitals with a C. diff result, from furthest under its prediction to furthest over. Its height is reported minus predicted; red means over. Hairlines stop at {clip} infections either way: a longer one ends in a torn edge, and the labels at the two ends give the extremes.',
     claim: null,
   },
 
   // ---------- Part 1: over prediction ----------
-  countsIntro: { text: 'What CMS publishes for each hospital, in counts as well as ratios, on the CY{cy} numbers.', claim: null },
+  countsIntro: { text: 'For CY{cy}, CMS publishes each hospital’s infection counts, not just its ratios. This part starts from the counts.', claim: null },
   allSix: { text: 'all', claim: null },
   newTitle: { text: 'New for CY{cy}', claim: null },
   newYardstick: { text: 'A new yardstick.', claim: null },
   newYardstickText: {
-    text: ' CDC refit every prediction model on {baseline} national data. Infections are counted the same way; only the predicted number moved.',
+    text: ' CDC rebuilt every prediction model on {baseline} national data. Infections are counted the same way as before; only the predicted number changed.',
     claim: ['SIR-05', 'SIR-31'],
   },
   newRose: { text: 'Ratios rose, infections fell.', claim: null },
-  newRoseText: { text: ' From CY{prior} to CY{cy}, infections reported per unit of exposure fell on {fell} of the six measures, and predicted infections fell further on {further}.', claim: null },
+  newRoseText: { text: ' From CY{prior} to CY{cy}, the reported infection rate (per line day, catheter day, procedure or patient day) fell on {fell} of the six measures, and the predicted rate fell even more on {further} of them.', claim: null },
   whoTitle: { text: 'Who reports', claim: null },
   whoText: {
-    text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. {out} are outside both payment programs; this page tags them \"No payment effect\". The rest had fewer than one infection predicted, or no result, on every measure.",
+    text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. The rest had fewer than one infection predicted, or no result, on every measure. {out} hospitals with a ratio are in neither Medicare's hospital-acquired conditions penalty nor value-based purchasing (critical access, VA, military and territory hospitals), so their results move no Medicare payment. This page tags them \"No payment effect\".",
     claim: ['SIR-06', 'SIR-14', 'SIR-36', 'SIR-49'],
   },
 
   step1Title: { text: 'An SIR is reported over predicted', claim: null },
   step1Text: {
-    text: "Each hospital counts its infections and reports them to the CDC's National Healthcare Safety Network. CDC's model predicts how many a hospital like it would have had, from its patients, units and procedures. The standardized infection ratio divides one by the other.",
+    text: "Each hospital counts its infections and reports them to the CDC's National Healthcare Safety Network. CDC's model predicts how many a hospital like it would have had, from its patients, units and procedures. The standardized infection ratio (SIR) is the reported number divided by the predicted number.",
     claim: ['SIR-01', 'SIR-02'],
   },
   step1Line: {
-    text: 'A dot above the dashed line reported more than predicted. Whether CMS calls it worse depends on how sure the count is: a hospital predicted to have {a} infections that reports {b} has an SIR of {ratio}, and is usually still "no different".',
+    text: 'A dot above the dashed line reported more than predicted. Whether CMS calls it worse depends on how certain the difference is: a hospital predicted to have {a} infections that reports {b} has an SIR of {ratio}, and is usually still "no different".',
     claim: ['SIR-08', 'SIR-43'],
   },
   fig1Takeaway: { text: 'Of {n} hospitals with a C. diff result, {over} reported more than predicted; CMS called {worse} of them worse than national.', claim: null },
@@ -127,11 +127,11 @@ export const COPY = {
   fig1Note: { text: 'Each dot is nudged by up to half an infection up or down so equal counts don’t stack into one dot. Faint dots: no different; red: worse than national; rings: better.', claim: null },
 
   step1Aside: { text: '{k} hospitals reported more than twice the C. diff infections predicted for them; CMS called {w} of them worse than national. The rest had too few infections for CMS to be sure.', claim: null },
-  step2Title: { text: 'Most hospitals over the line are one or two infections over', claim: null },
-  step2Text: { text: 'Subtract predicted from reported and the ratio becomes a count anyone can picture. On every measure, a hospital over its prediction is typically one or two infections over.', claim: null },
-  step2Band: { text: 'The gray band is within one infection either way, where {lo} ({loM}) to {hi} ({hiM}) of hospitals sit.', claim: null },
-  step2Own: { text: '"Over prediction" is reported minus predicted. CMS doesn’t publish it; it uses only CMS’s two counts.', claim: null },
-  fig2Takeaway: { text: 'Among hospitals over their prediction, the median one is {lo} ({loM}) to {hi} ({hiM}) infections over.', claim: null },
+  step2Title: { text: 'Counting the extra infections', claim: null },
+  step2Text: { text: 'Reported minus predicted is the number of extra infections. On every measure, the median hospital above its prediction (the middle one) had between {lo} and {hi} extra.', claim: null },
+  step2Band: { text: 'The gray band marks hospitals within one infection of their prediction, either way: from {lo} of hospitals ({loM}) to {hi} ({hiM}), depending on the measure.', claim: null },
+  step2Own: { text: '"Over prediction" is this site’s name for these extra infections, and its own arithmetic: CMS doesn’t publish it, and it uses only CMS’s two counts.', claim: null },
+  fig2Takeaway: { text: 'Among hospitals above their prediction, the median one had {lo} ({loM}) to {hi} ({hiM}) extra infections.', claim: null },
   fig2Alt: { text: 'For each of the six measures, a row of columns counting hospitals by how many infections over or under their prediction they are, one infection to a column.', claim: null },
   fig2Band: { text: 'Within one infection', claim: null },
   fig2Over: { text: '{n} over', claim: null },
@@ -151,7 +151,7 @@ export const COPY = {
     text: "CMS calls a hospital better or worse than national only when the {ci} interval around its SIR sits wholly under or over {one}. With a handful of infections predicted, the interval is wide.",
     claim: 'SIR-08',
   },
-  step3Most: { text: 'On {k} of the six measures, more than four in five hospitals are "no different". C. diff, with the most infections per hospital, has the most firm calls either way.', claim: null },
+  step3Most: { text: 'On {k} of the six measures, more than four in five hospitals are "no different". C. diff, with the most infections per hospital, has the most "better" and "worse" calls.', claim: null },
   fig3Takeaway: { text: 'CMS called {worse} of hospital results worse than national and {better} better; the rest are no different.', claim: null },
   fig3Alt: { text: "One bar per measure split by CMS's three calls: better than national, no different, and worse than national.", claim: null },
   ...CALL_COPY,
@@ -173,7 +173,7 @@ export const COPY = {
   step4WorseMany: { text: 'Its "worse" calls: {list}.', claim: null },
   step4Pick: { text: 'Try another hospital', claim: null },
   step4PickPlaceholder: { text: 'Try another hospital: name, city or CCN', claim: null },
-  fig4Takeaway: { text: "{name}: {over} of its six measures sit over prediction; CMS called {worse} worse than national.", claim: null },
+  fig4Takeaway: { text: "{name} reported more than predicted on {over} of its six measures; CMS called {worse} worse than national.", claim: null },
   fig4Alt: { text: "One hospital's six SIRs, each with CMS's interval, against the line at {one}.", claim: null },
   fig4Key: { text: 'Dot: the SIR; line: CMS’s {ci} interval. Red: worse than national; ring: better; gray: no different.', claim: null },
   fig9Key: { text: 'Dot: the state’s SIR; line: CMS’s interval. Red: the interval sits over {one}; ring: under it; gray: it includes {one}.', claim: null },
@@ -254,7 +254,7 @@ export const COPY = {
   fig6Tip: { text: '{measure}: same rating for {now} across the change, {then} the year before', claim: null },
   linesTitle: { text: 'Fewer infections, not more', claim: null },
   linesText: {
-    text: 'The new baseline didn’t change how infections are counted, so reported infections are the one number that runs unbroken across the change. Per unit of exposure, reported {measure} infections went from {a} in CY{first} to {b} in CY{cy}.',
+    text: 'The new baseline didn’t change how infections are counted, so reported infections are the one number that runs unbroken across the change. Reported {measure} infections per {per} {unit} went from {a} in CY{first} to {b} in CY{cy}.',
     claim: 'SIR-05',
   },
   linesSir: {
@@ -273,7 +273,7 @@ export const COPY = {
 
   // ---------- Part 3: states ----------
   statesIntro: {
-    text: "Each state is shaded by its SIR on the picked measure, from CMS's state file. {one} is the {baseline} national level, so a state under {one} had fewer infections than {baseline}'s nation would predict. Switch measures, or show only the states CMS's interval separates from {one}.",
+    text: "Each state is shaded by its SIR on the chosen measure, from CMS's state file. An SIR of {one} is the {baseline} national level, so a state under {one} reported fewer infections than {baseline} national data predicted for it. Switch measures, or show only the states whose interval doesn't include {one}.",
     claim: ['SIR-03', 'SIR-13'],
   },
   fig8Takeaway: { text: '{measure} SIRs run from {lo} in {loState} to {hi} in {hiState}; {under} of {n} states sit clearly under the {baseline} national level, and {over} clearly over it.', claim: null },
@@ -287,22 +287,22 @@ export const COPY = {
   mapLegendTitle: { text: '{measure} SIR', claim: null },
   mapTip: { text: 'SIR {v}, interval {lo} to {hi}', claim: null },
   mapTipNone: { text: 'no state SIR', claim: null },
-  mapNote: { text: 'Under {one}, the lowest ratios are lightest; {one} or over, red. With the box ticked, a heavy outline marks each state whose interval clears {one}.', claim: null },
+  mapNote: { text: 'Under {one}, the lowest ratios are lightest; {one} or over, red. With the box ticked, a heavy outline marks each state whose interval doesn’t include {one}.', claim: null },
   forestTitle: { text: 'Which states differ from {one}', claim: null },
   forestText: {
-    text: "A state's SIR pools every reporting hospital in it, so its interval is narrow and CMS's state file can separate it from {one} where a single hospital can't.",
+    text: "A state's SIR combines every reporting hospital in it, so its interval is narrow enough to rule out {one} where a single hospital's can't.",
     claim: null,
   },
   forestRest: { text: 'The chart shows the highest and lowest; the full list, with every interval, is in the figure’s table.', claim: null },
-  forestAside: { text: 'Over {one} on {measure}: {list}. None of their intervals clears {one}.', claim: null },
-  forestAsideFirm: { text: 'Over {one} on {measure}: {list}; {firm} clear it.', claim: null },
+  forestAside: { text: 'Over {one} on {measure}: {list}. None of their intervals sits wholly above {one}.', claim: null },
+  forestAsideFirm: { text: 'Over {one} on {measure}: {list}. For {firm} of them, the interval sits wholly above {one}.', claim: null },
   forestAsideNone: { text: 'No state is over {one} on {measure}.', claim: null },
   fig9Takeaway: { text: 'The highest and lowest {measure} SIRs, with {state}, the example hospital’s state.', claim: null },
   fig9Alt: { text: 'The states with the highest and lowest {measure} SIRs, each with its interval, against {one}.', claim: null },
   fig9One: { text: '{one} = {baseline} national level', claim: null },
 
   // ---------- Part 4: peers ----------
-  peersIntro: { text: 'Where one hospital sits among hospitals like it, in the groups the hospital pages use. The page opens on its example hospital; find any other in the box at the top or in the worksheet.', claim: null },
+  peersIntro: { text: 'How one hospital compares with hospitals like it, in the groups the hospital pages use. The page starts on its example hospital; pick any other in the search box at the top or in the worksheet.', claim: null },
   peersGroup: { text: 'Compare with', claim: null },
   groupState: { text: 'Same state', claim: null },
   groupSize: { text: 'Same size', claim: null },
@@ -313,7 +313,7 @@ export const COPY = {
   peers1Above: { text: 'It sits above the median in {k}.', claim: null },
   groupsAll: { text: 'every one of them', claim: null },
   groupsSome: { text: '{k} of the {n}', claim: null },
-  peersAside: { text: 'Groups: {list}. A small group spreads widely by chance; compare with care.', claim: null },
+  peersAside: { text: 'Groups: {list}. A small group varies widely by chance, so compare with care.', claim: null },
   peers2Title: { text: 'Six measures, one group', claim: null },
   peers2Text: { text: 'Among {group}, the example is under the median on {under} and over it on {over}.', claim: null },
   // For a hospital the worksheet's box swaps in: its name in place of "the example".
@@ -344,7 +344,7 @@ export const COPY = {
 
   // ---------- Part 5: money ----------
   moneyIntro: {
-    text: "Infection ratios reach Medicare payments through the hospital-acquired conditions penalty (HACRP) and value-based purchasing (HVBP). The new baseline reaches them a year or two after Care Compare. The {hacrp} page has the full arithmetic; here, only the infection part.",
+    text: "Infection ratios reach Medicare payments through the hospital-acquired conditions penalty (HACRP) and value-based purchasing (HVBP). The new baseline reaches them a year or two after Care Compare. The {hacrp} page has the full arithmetic; this part covers only the infection measures.",
     claim: ['SIR-23'],
   },
   calTitle: { text: 'Which year, which baseline', claim: null },
@@ -373,20 +373,22 @@ export const COPY = {
   calTipPay: { text: '{row}: payments from {a} to {b}', claim: null },
   driversTitle: { text: 'Five of HACRP’s six measures are infections', claim: null },
   driversText: {
-    text: "HACRP cuts {pct} of payments from the quarter of hospitals with the highest Total HAC Scores. The score averages six measures' z-scores with equal weight: PSI {psi} and five infection SIRs, with the two surgical-site measures scored as one.",
+    text: "HACRP cuts {pct} of Medicare payments to the quarter of hospitals with the highest Total HAC Scores. The score is an equal-weight average of six measure scores (z-scores): PSI {psi} and five infection measures, with the two surgical-site infections counted as one.",
     claim: ['SIR-15', 'SIR-16', 'SIR-38'],
   },
-  driversMost: { text: 'So an infection measure is usually what pushes a hospital over the line: in FY{fy}, it added most to the score for {inf} of the {cut} hospitals cut.', claim: null },
-  fig13Takeaway: { text: '{top} was the largest part of the score for {topN} cut hospitals; an infection measure was for {inf} of {cut}.', claim: null },
-  fig13Alt: { text: 'For the hospitals HACRP cut in FY{fy}, how many had each measure as the one that added most to their score.', claim: null },
-  fig13Tip: { text: '{measure}: added most for {n} cut hospitals', claim: null },
-  fig13Note: { text: 'FY{fy} scores use CY{a} to CY{b} infections on the {old} baseline, before this page’s data year. The {baseline} baseline first scores HACRP in FY{hacrpNew}.', claim: ['SIR-22', 'SIR-24'] },
+  driversMost: { text: 'HACRP cut {cut} hospitals in FY{fy}. For {inf} of them, the measure that added most to the score was an infection measure; for the other {psiN}, it was {psi}.', claim: null },
+  fig13Takeaway: { text: 'Of the {cut} hospitals HACRP cut in FY{fy}, {inf} had an infection measure as the one that added most to their score, and {psiN} had {psi}.', claim: null },
+  fig13Alt: { text: 'Bars for the {cut} hospitals HACRP cut in FY{fy}: how many had each measure as the one that added most to their score.', claim: null },
+  fig13Tip: { text: '{measure} added most to the score for {n} cut hospitals', claim: null },
+  fig13ColMeasure: { text: 'Measure that added most to the score', claim: null },
+  fig13ColN: { text: 'Cut hospitals', claim: null },
+  fig13Note: { text: 'FY{fy}’s scores use CY{a} to CY{b} infections on the {old} baseline, from before the year this page shows. The {baseline} baseline first scores HACRP in FY{hacrpNew}.', claim: ['SIR-22', 'SIR-24'] },
   hvbpTitle: { text: 'Infections in value-based purchasing’s score', claim: null },
   hvbpText: {
     text: "Value-based purchasing's Safety domain is a quarter of the total performance score. Each infection measure earns up to {max} points, against thresholds set in a baseline period.",
     claim: ['SIR-17', 'SIR-18', 'SIR-39'],
   },
-  hvbpSum: { text: "Add a hospital's infection points and scale them by the domain's weight: at most {most} of {tps} score points ride on infections when all {k} Safety measures are scored, and up to {alone} for a hospital scored on its infection measures alone. The median hospital earned {median} in FY{fy}.", claim: null },
+  hvbpSum: { text: "Scaled by the domain's weight, a hospital's infection points are worth at most {most} of the {tps} total performance score points when all {k} Safety measures are scored, and up to {alone} for a hospital scored on its infection measures alone. The median hospital earned {median} in FY{fy}.", claim: null },
   fig14Takeaway: { text: 'The median value-based purchasing hospital earned {median} score points from infection measures in FY{fy}, of a possible {most} when all {k} Safety measures are scored ({alone} for a hospital scored on infections alone).', claim: null },
   fig14Alt: { text: 'A histogram of FY{fy} value-based purchasing hospitals by the total performance score points their infection measures earned.', claim: null },
   fig14Tip: { text: '{n} hospitals earned {a} to {b} points', claim: null },
@@ -394,7 +396,7 @@ export const COPY = {
   fig14MedianNote: { text: 'The dark column holds the median, {v}.', claim: null },
 
   // ---------- Part 6: every hospital ----------
-  everyIntro: { text: "Search every hospital with a result and filter by state. Each opens its page, where its infections sit beside its other programs.", claim: null },
+  everyIntro: { text: "Search every hospital with a result, or filter by state. Each name links to the hospital’s page, which shows its infections beside its results in the other programs.", claim: null },
   everyFilter: { text: 'Filter', claim: null },
   everyFilterRest: { text: 'hospitals by name, city, state or CCN', claim: null },
   everyFilterPlaceholder: { text: 'Name, city, state or CCN', claim: null },

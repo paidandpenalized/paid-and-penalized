@@ -136,7 +136,7 @@ ${sub({
   })}
 ${sub({
     id: 'change-lines', heading: t('linesTitle'),
-    text: html`<p>${fill('linesText', { measure: measureName(LEAD), a: decimal(leadLines.first.rate, 1), first: String(leadLines.first.year), b: decimal(leadLines.last.rate, 1), cy: String(meta.cy) })}</p>
+    text: html`<p>${fill('linesText', { measure: measureName(LEAD), per: leadLines.per, unit: leadLines.unit, a: decimal(leadLines.first.rate, 1), first: String(leadLines.first.year), b: decimal(leadLines.last.rate, 1), cy: String(meta.cy) })}</p>
 <p>${t('linesSir')}</p>`,
     fig: lines.fig,
   })}`;

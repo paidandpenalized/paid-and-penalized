@@ -1,6 +1,7 @@
 // Part 5, "Where infections cost money": where each infection measure reaches Medicare payments. Three subsections, each
 // its words beside its figure: which year, which baseline (the calendar of Care Compare releases and HACRP and HVBP program
-// years), five of HACRP's six measures are infections (the cut hospitals by the measure that added most to their score),
+// years), five of HACRP's six measures are infections (of the hospitals HACRP cut, how many had each measure as the one
+// that added most to their score, under a head naming what the bars and their numbers count),
 // and up to a fifth of value-based purchasing's score (hospitals by the score points their infection measures earned).
 // The HACRP and HVBP numbers are FY2026's, on the old baseline; each figure says so.
 import { barRows } from '../../../../web/charts/barRows.js';
@@ -51,23 +52,29 @@ function calendarFigure(view, n) {
   });
 }
 
+// The cut hospitals' split: an infection measure added most to the score (inf), or PSI 90 did (psiN), as the words fill it.
+const driverWords = (hacrp) => ({
+  fy: String(hacrp.fy), cut: count(hacrp.cut), inf: count(hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION]),
+  psiN: count(hacrp.drivers[HACRP_NOT_INFECTION]), psi: HACRP_NAMES[HACRP_NOT_INFECTION],
+});
+
 function driversFigure(view, n) {
   const { hacrp } = view;
   const ids = [...HACRP_IDS].sort((a, b) => hacrp.drivers[b] - hacrp.drivers[a]);
   const rows = ids.map((id) => ({ label: HACRP_NAMES[id], value: hacrp.drivers[id], valueText: count(hacrp.drivers[id]), tip: fill('fig13Tip', { measure: HACRP_NAMES[id], n: count(hacrp.drivers[id]) }), pen: false }));
   const max = Math.max(...rows.map((r) => r.value));
-  const inf = hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION];
-  const top = ids[0];
   const draw = (width) => barRows({ rows, max, width });
+  const alt = fill('fig13Alt', { fy: String(hacrp.fy), cut: count(hacrp.cut) });
   return figure({
     n,
-    takeaway: fill('fig13Takeaway', { top: HACRP_NAMES[top], topN: count(hacrp.drivers[top]), inf: count(inf), cut: count(hacrp.cut) }),
-    svg: draw(WIDTH), svgWide: draw(SIDE),
-    alt: fill('fig13Alt', { fy: String(hacrp.fy) }),
+    takeaway: fill('fig13Takeaway', driverWords(hacrp)),
+    chart: html`<p class="cap sir-bars__head" aria-hidden="true"><span>${t('fig13ColMeasure')}</span><span>${t('fig13ColN')}</span></p>
+${imagePair({ svg: draw(WIDTH), svgWide: draw(SIDE) }, alt)}`,
+    alt,
     note: fill('fig13Note', { fy: String(hacrp.fy), a: String(hacrp.dataYears[0]), b: String(hacrp.dataYears[1]), old: String(OLD_BASELINE), baseline: String(NEW_BASELINE), hacrpNew: String(HACRP_FIRST_NEW) }),
     claimLevel: 'recomputed',
     source: fill('srcHacrp', { fy: String(hacrp.fy) }),
-    table: { columns: [{ name: t('wsMeasure'), numeric: false }, { name: t('everyHospital'), numeric: true }], rows: rows.map((r) => [r.label, num(r.valueText, r.value)]) },
+    table: { columns: [{ name: t('fig13ColMeasure'), numeric: false }, { name: t('fig13ColN'), numeric: true }], rows: rows.map((r) => [r.label, num(r.valueText, r.value)]) },
     csvName: 'hacrp-added-most',
   });
 }
@@ -118,7 +125,7 @@ ${sub({
 ${sub({
     id: 'money-hacrp', heading: t('driversTitle'),
     text: html`<p>${fill('driversText', { pct: pct(HACRP_CUT, 0), psi: HACRP_PSI })}</p>
-<p>${fill('driversMost', { fy: String(hacrp.fy), inf: count(hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION]), cut: count(hacrp.cut) })}</p>
+<p>${fill('driversMost', driverWords(hacrp))}</p>
 <p><a href="${HACRP_PATH}">${t('hacrpName')}</a></p>`,
     fig: f13,
   })}

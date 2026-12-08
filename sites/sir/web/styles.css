@@ -132,13 +132,24 @@
 .sir-map__firm { stroke: var(--ink-3); stroke-width: 0.75px; }
 .usmap[data-firm="on"] .sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
 .usmap[data-firm="on"] .chart-mark:not([data-firm="yes"]) path { fill-opacity: 0.25; stroke-opacity: 0.4; }
+.sir-wide { container-type: inline-size; }
 .usmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.usmap .chart { max-width: none; }
+.usmap .chart[data-fit="wide"] { max-width: calc(var(--vb) * 1px); }
+/* Wide enough for the map at its drawn width and a legend column: the buttons and the box on one row, the legend a list
+   beside the map's lower right. */
+@container (min-width: 1060px) {
+  .usmap { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px; }
+  .usmap .sir-v { grid-column: 1 / -1; }
+  .usmap .sir-v:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 24px; }
+  .usmap .sir-v .chart[data-fit="wide"] { width: calc(var(--vb) * 1px); }
+  .usmap .usmap__lg { flex-direction: column; align-items: start; gap: 8px; }
+}
 .usmap__controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
 .usmap__controls[hidden] { display: none; }
 .usmap__lg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font: 400 var(--fs-sm)/1.2 var(--font-type); color: var(--ink-2); }
 .usmap__lg li { display: inline-flex; align-items: center; gap: 5px; }
 .usmap__lgt { font-weight: 600; color: var(--ink); }
+.usmap__lg .usmap__lgt { gap: 0; }
 .usmap__lgt::after { content: ':'; }
 .usmap__chip { display: inline-block; flex: none; width: 14px; height: 14px; }
 
@@ -221,6 +232,11 @@
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target-min); cursor: pointer; font-size: var(--fs-sm); }
 .ws__foot, .ws__sum, .ws__sum li { max-width: none; }
 .usmap > .sir-sw { display: contents; } .usmap > .sir-sw > .sir-switch { order: -2; } .usmap > .usmap__controls { order: -1; }
+/* Figure 13's head: what the bars name and what their numbers count, over the drawing's two ends (charts-map.css .chart's
+   cap: about 1.12x the viewBox, 300 on a phone, 600 wider). */
+.sir-bars__head { display: flex; justify-content: space-between; gap: 4px 16px; max-width: calc(300 * 1.12px + 0.8rem); margin: 0; color: var(--ink-2); font-size: var(--fs-xs); }
+.sir-bars__head > :last-child { text-align: end; }
+@media (min-width: 560px) { .sir-bars__head { max-width: calc(600 * 1.12px + 0.8rem); } }
 
 /* ---------- the Methods page ---------- */
 /* The family's contents-and-sections layout (pages.css .doc), its paragraphs and lists at the reading measure; each

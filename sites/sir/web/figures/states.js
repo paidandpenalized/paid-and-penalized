@@ -15,7 +15,9 @@ import { sub } from '../pages/parts.js';
 import { ONE, measureName, measureShort, sirText } from '../words.js';
 import { switchChart, switchText } from './switch.js';
 
-const MAP_WIDE = 1180;
+// The wide map's drawn width: shown at it, not stretched across the page, so the map stays about a quarter shorter than
+// the page is wide and leaves room for its legend beside it (styles.css).
+const MAP_WIDE = 860;
 const SIDE = 600;
 // The forest's rows: this many highest and lowest states (the example's state is added when it is not among them).
 const ENDS = 6;

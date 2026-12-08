@@ -1,9 +1,9 @@
 // Part 1, "Over prediction": the two callouts (new for the year; who reports), then four steps, each its words beside its
-// figure: an SIR is reported over predicted (the scatter), most hospitals over are one or two infections over (the
-// over-prediction rows), "no different" is the usual call (the call bars), and the worksheet (the example's six intervals,
+// figure: an SIR is reported over predicted (the scatter), counting the extra infections (the over-prediction
+// rows), "no different" is the usual call (the call bars), and the worksheet (the example's six intervals,
 // with Worksheet I under both and a box that swaps in another hospital).
 import { drawn, figure, num } from '../../../../web/charts/figure.js';
-import { count } from '../../../../web/render/format.js';
+import { count, spelled } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { searchForm } from '../../../../web/render/shell.js';
 import { callBars, excessRows, forest } from '../charts/rows.js';
@@ -188,7 +188,7 @@ ${step({
   })}
 ${step({
     n: 2, id: 'step-2', heading: t('step2Title'),
-    text: html`<p>${t('step2Text')}</p>
+    text: html`<p>${fill('step2Text', { lo: spelled(view.excessSpan[0]), hi: spelled(view.excessSpan[1]) })}</p>
 <p>${fill('step2Band', { lo: shareText(loW.within1), loM: measureName(loW.id), hi: shareText(hiW.within1), hiM: measureName(hiW.id) })}</p>
 <p class="small muted">${t('step2Own')}</p>`,
     fig: f2,

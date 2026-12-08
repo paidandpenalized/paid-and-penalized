@@ -1,6 +1,7 @@
 // The infections program page's view: everything the page draws, derived from the emitted SIR file (schemas/sir.schema.json)
 // in one place, so the figures stay drawing code. Pure: the file and the atlas in, the view out.
 import { median } from '../../../engine/js/stats.js';
+import { US_STATES } from '../../../engine/js/states.js';
 import { stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
 import { hacrpYear, hvbpData, programsOf } from '../../../web/sir/rules.js';
@@ -9,6 +10,7 @@ import { CALLS, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASU
 import { fill } from './copy.js';
 import { countText } from './words.js';
 
+const STATE_CODES = new Set(US_STATES.map(([code]) => code));
 const KINDS = { acute: 'acute', critical_access: 'cah', va: 'va', dod: 'dod' };
 const gridOf = (rows) => Object.fromEntries(CALLS.map((a, i) => [a, Object.fromEntries(CALLS.map((b, j) => [b, rows[i][j]]))]));
 
@@ -63,6 +65,8 @@ export function programView(file, { atlas }) {
     };
   });
   const byId = Object.fromEntries(measures.map((m) => [m.id, m]));
+  // The whole numbers of infections that bracket every measure's median over prediction (the deck's and Step 2's words).
+  const excessSpan = [Math.floor(Math.min(...measures.map((m) => m.medianExcess))), Math.ceil(Math.max(...measures.map((m) => m.medianExcess)))];
   // The scatter's table: hospitals by reported count, in bands, by CMS's call.
   const lead = byId[LEAD];
   const bands = [[0, 0], [1, 4], [5, 9], [10, 24], [25, 49], [50, 99], [100, Infinity]];
@@ -77,9 +81,14 @@ export function programView(file, { atlas }) {
     if (!Object.hasOwn(byKind, h.kind)) throw new RangeError(`sir view: a hospital of a kind the page has no words for: ${JSON.stringify(h.kind)}`);
     byKind[h.kind] += 1;
   }
+  // The hospitals tagged "No payment effect" (every.js programsTag's rule). Part 1 names who they are: critical access, VA,
+  // military and territory hospitals. An acute hospital in a state or DC among them would make those words wrong.
+  const noEffect = hospitals.filter((h) => !h.maryland && !h.inHacrp && !h.inHvbp);
+  const stray = noEffect.find((h) => h.kind === 'acute' && STATE_CODES.has(h.state));
+  if (stray) throw new RangeError(`sir view: an acute hospital in a state with no payment effect, which Part 1's words don't cover: ${stray.ccn}`);
   const totals = {
     hospitals: file.national.hospitals, obs: file.national.obs, pred: file.national.pred, worseCalls: file.national.worse, worseHospitals: file.national.worseHospitals,
-    noEffect: hospitals.filter((h) => !h.maryland && !h.inHacrp && !h.inHvbp).length, betterCalls: file.national.better, betterHospitals: hospitals.filter((h) => MEASURE_IDS.some((id) => h.m[id]?.call === 'better')).length, byKind, outside,
+    noEffect: noEffect.length, betterCalls: file.national.better, betterHospitals: hospitals.filter((h) => MEASURE_IDS.some((id) => h.m[id]?.call === 'better')).length, byKind, outside,
   };
 
   // The years: one row per calendar year from the first to this one, a year with no file kept as a gap (no rate, no SIR).
@@ -113,7 +122,7 @@ export function programView(file, { atlas }) {
   };
 
   return {
-    meta, hospitals, byCcn, measures, byId, totals, fell, further, medianRose, trend, gapYear, break: brk, states, hacrp, hvbp, binRange,
+    meta, hospitals, byCcn, measures, byId, excessSpan, totals, fell, further, medianRose, trend, gapYear, break: brk, states, hacrp, hvbp, binRange,
     example: byCcn.get(file.example.ccn), exampleSteps: file.example.steps, shapes: stateShapes(atlas), ruleYears: RULE_YEARS,
   };
 }
