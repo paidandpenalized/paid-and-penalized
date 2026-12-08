@@ -27,7 +27,7 @@ function callouts(view) {
 <p class="cap callout__title" id="callout-new-h">${fill('newTitle', { cy: String(meta.cy) })}</p>
 <ul>
 <li><strong>${t('newYardstick')}</strong>${fill('newYardstickText', { baseline: String(meta.baseline) })}</li>
-<li><strong>${t('newRose')}</strong>${fill('newRoseText', { prior: String(meta.prior), cy: String(meta.cy), fell: count(view.fell), further: count(view.further) })}</li>
+<li><strong>${t('newRose')}</strong>${fill('newRoseText', { prior: String(meta.prior), cy: String(meta.cy), fell: view.fell === MEASURE_IDS.length ? t('allSix') : count(view.fell), further: view.further === MEASURE_IDS.length ? t('allSix') : count(view.further) })}</li>
 </ul>
 </aside>
 <aside class="callout callout--ink" aria-labelledby="callout-who-h">
@@ -65,7 +65,7 @@ function excessFigure(view, n) {
   const edges = Array.from({ length: 2 * EXCESS_REACH + 1 }, (_, i) => i - EXCESS_REACH - 0.5);
   const rows = view.measures.map((m) => ({
     label: measureShort(m.id), sub: count(m.n), bins: m.excessBins,
-    right: fill('fig2Over', { n: count(m.over) }), right2: fill('fig2Median', { v: predText(m.medianExcess) }),
+    right: fill('fig2Over', { n: count(m.over) }), right2: fill('fig2Median', { v: predText(m.medianExcess) }), right2Short: fill('fig2MedianShort', { v: predText(m.medianExcess) }),
     tips: m.excessBins.map((c, j) => fill('fig2Tip', { measure: measureName(m.id), n: count(c), range: view.binRange(j) })),
   }));
   const ext = (k) => view.measures.reduce((a, b) => (k(b) > k(a) ? b : a));
@@ -95,7 +95,7 @@ function callsFigure(view, n) {
     tips: Object.fromEntries(['better', 'same', 'worse'].map((k) => [k, fill('fig3Tip', { measure: measureName(m.id), n: count(m[k]), call: callLong(k).toLowerCase(), pct: shareText(m[k] / m.n) })])),
   }));
   const all = view.measures.reduce((s, m) => ({ n: s.n + m.n, better: s.better + m.better, worse: s.worse + m.worse }), { n: 0, better: 0, worse: 0 });
-  const draw = (width) => callBars({ rows, labels: { better: callShort('better'), same: callShort('same'), worse: callShort('worse'), pct: shareText }, width });
+  const draw = (width) => callBars({ rows, labels: { better: callShort('better'), same: callShort('same'), worse: callShort('worse'), pct: shareText, betterSmall: (v) => fill('fig3BetterSmall', { v }) }, width });
   return figure({
     n,
     takeaway: fill('fig3Takeaway', { worse: shareText(all.worse / all.n), better: shareText(all.better / all.n) }),
@@ -135,6 +135,7 @@ export function forestFigure(h, { n, meta }) {
     takeaway: fill('fig4Takeaway', { name: h.name, over: count(over), worse: count(worse) }),
     ...drawn(draw, 600),
     alt: fill('fig4Alt', { one: ONE }),
+    note: fill('fig4Key', { ci: CI }),
     source: sourceHospital(meta),
     table: {
       columns: [{ name: t('wsMeasure'), numeric: false }, { name: t('colSir'), numeric: true }, { name: t('colLower'), numeric: true }, { name: t('colUpper'), numeric: true }, { name: t('wsCall'), numeric: false }],

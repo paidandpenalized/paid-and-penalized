@@ -18,7 +18,7 @@ import { columnPath, frame, mark, r2, text } from '../../../../web/charts/svg.js
 export function excessRows({ rows, edges, step, band, labels, width }) {
   const narrow = width < 400;
   const left = narrow ? 74 : 104;
-  const right = narrow ? 62 : 96;
+  const right = narrow ? 70 : 96;
   const rowH = narrow ? 44 : 52;
   const top = 18;
   const n = edges.length;
@@ -43,7 +43,7 @@ ${text({ x: 0, y: base - 4, anchor: 'start', cls: 'chart-note', body: row.sub })
 <line class="chart-baseline" x1="${left}" x2="${width - right}" y1="${r2(base)}" y2="${r2(base)}"/>
 ${cols}
 ${text({ x: width, y: base - 18, anchor: 'end', cls: 'chart-label chart-label--pen', body: row.right })}
-${text({ x: width, y: base - 4, anchor: 'end', cls: 'chart-note', body: row.right2 })}</g>`;
+${text({ x: width, y: base - 4, anchor: 'end', cls: 'chart-note', body: narrow ? row.right2Short : row.right2 })}</g>`;
   });
   const axisY = top + rows.length * rowH;
   return frame({
@@ -80,7 +80,7 @@ export function callBars({ rows, labels, width }) {
     return html`<g>${text({ x: 0, y: y + 9, anchor: 'start', cls: 'chart-label', body: row.label })}
 ${text({ x: 0, y: y + 23, anchor: 'start', cls: 'chart-note', body: row.sub })}
 ${seg('sir-better', xb, xs, 'better')}${seg('sir-same', xs, xw, 'same')}${seg('chart-col--pen', xw, left + w, 'worse')}
-${inside(xb, xs, labels.pct(share('better')), 'chart-value')}${inside(xs, xw, labels.pct(share('same')), 'chart-value sir-on-same')}
+${xs - xb > 46 ? inside(xb, xs, labels.pct(share('better')), 'chart-value') : text({ x: xb, y: y + barH + 10, anchor: 'start', cls: 'chart-note', body: labels.betterSmall(labels.pct(share('better'))) })}${inside(xs, xw, labels.pct(share('same')), 'chart-value sir-on-same')}
 ${text({ x: width, y: y + barH - 6, anchor: 'end', cls: 'chart-label chart-label--pen', body: labels.pct(share('worse')) })}</g>`;
   });
   return frame({
@@ -114,7 +114,7 @@ export function forest({ rows, max, labels, width }) {
       body: html`${row.hi === null ? '' : html`<line class="${pen ? 'sir-ci sir-ci--pen' : 'sir-ci'}" x1="${r2(x(row.lo ?? 0))}" x2="${r2(x(row.hi))}" y1="${y}" y2="${y}"/>${row.lo === null || x(row.hi) - x(row.lo) < 16 ? '' : html`<line class="${pen ? 'sir-ci sir-ci--pen' : 'sir-ci'}" x1="${r2(x(row.lo))}" x2="${r2(x(row.lo))}" y1="${y - 5}" y2="${y + 5}"/>`}${row.lo !== null && x(row.hi) - x(row.lo) < 16 ? '' : html`${row.lo !== null && x(row.hi) - x(row.lo) < 16 ? '' : html`<line class="${pen ? 'sir-ci sir-ci--pen' : 'sir-ci'}" x1="${r2(x(row.hi))}" x2="${r2(x(row.hi))}" y1="${y - 5}" y2="${y + 5}"/>`}`}`}<circle class="${pen ? 'sir-pt sir-pt--pen' : row.call === 'better' ? 'sir-pt sir-pt--ring' : 'sir-pt'}" cx="${r2(x(row.sir))}" cy="${y}" r="5"/>`,
     });
     return html`<g>${text({ x: 0, y: y + 4, anchor: 'start', cls, body: row.label })}${plot}
-${text({ x: width, y: y + 4, anchor: 'end', cls: row.sir === null ? 'chart-note' : cls, body: row.value })}</g>`;
+${text({ x: width, y: y + 4, anchor: 'end', cls: row.sir === null ? 'chart-note' : pen ? 'chart-value chart-label--pen' : 'chart-value', body: row.value })}</g>`;
   });
   return frame({
     kind: 'sir-forest', width, height, body: html`<line class="chart-ref" x1="${one}" x2="${one}" y1="${top - 6}" y2="${top + rows.length * rowH}"/>

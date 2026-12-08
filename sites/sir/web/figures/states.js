@@ -37,7 +37,7 @@ const legend = (id) => {
   const e = (v) => sirText(v, 2);
   const under = [[`sir-map__under sir-map__under-0`, fill('mapLegendUnder', { v: e(MAP_UNDER[0]) })], ...MAP_UNDER.map((lo, i) => [`sir-map__under sir-map__under-${i + 1}`, fill('mapLegendRange', { a: e(lo), b: e((MAP_UNDER[i + 1] ?? 1) - 0.01) })])];
   const over = MAP_OVER.map((lo, i) => [`sir-map__over sir-map__over-${i + 1}`, i === MAP_OVER.length - 1 ? fill('mapLegendOver', { v: e(lo) }) : fill('mapLegendRange', { a: e(lo), b: e(MAP_OVER[i + 1] - 0.01) })]);
-  return html`<ul class="usmap__lg" role="list"><li class="usmap__lgt">${fill('mapLegendTitle', { measure: measureName(id) })}</li>${[...under, ...over, ['sir-map__none', t('mapLegendNone')]].map(([cls, words]) => html`<li>${swatch(cls)}${words}</li>`)}</ul>`;
+  return html`<ul class="usmap__lg" role="list"><li class="usmap__lgt">${fill('mapLegendTitle', { measure: measureName(id) })}</li>${[...under, ...over, ['sir-map__none usmap__chip--hatch', t('mapLegendNone')]].map(([cls, words]) => html`<li>${swatch(cls)}${words}</li>`)}</ul>`;
 };
 
 function summary(rows) {
@@ -51,7 +51,7 @@ function mapFigure(view, n) {
   const { meta } = view;
   const variants = order.map((id) => {
     const states = statesOf(view.states[id]);
-    const draw = (width) => sirMap({ shapes: view.shapes, states, under: MAP_UNDER, over: MAP_OVER, width });
+    const draw = (width) => sirMap({ id: `map-${id}-${width < 400 ? 'n' : 'w'}`, shapes: view.shapes, states, under: MAP_UNDER, over: MAP_OVER, width });
     return { key: id, label: measureShort(id), image: html`${imagePair({ svg: draw(WIDTH), svgWide: draw(MAP_WIDE) }, fill('fig8Alt', { measure: measureName(id), one: ONE }))}${legend(id)}`, sum: summary(view.states[id]) };
   });
   const chart = html`<div class="usmap" data-firm="off">
@@ -96,6 +96,7 @@ function forestFigure(view, n) {
     n,
     takeaway: switchText('forest', variants.map((v) => ({ key: v.key, text: fill('fig9Takeaway', { measure: measureName(v.key), state: STATE_NAMES[exState] }) }))),
     chart: switchChart({ name: 'forest', label: t('mapMeasures'), variants }),
+    note: fill('fig9Key', { one: ONE }),
     source: fill('srcState', { cy: String(meta.cy) }),
     table: {
       columns: [{ name: t('colState'), numeric: false }, { name: t('wsMeasure'), numeric: false }, { name: t('colSir'), numeric: true }, { name: t('colLower'), numeric: true }, { name: t('colUpper'), numeric: true }],

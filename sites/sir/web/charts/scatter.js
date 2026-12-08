@@ -41,7 +41,7 @@ export function scatter({ points, max, ticks, at = null, labels, width }) {
     // The label sits out at the right, clear of the crowd, with a hairline back to the mark.
     const lx = M.left + side;
     return html`<line class="chart-connector" x1="${r2(mx + 7)}" y1="${r2(my)}" x2="${r2(lx - (width < 400 ? 70 : 120))}" y2="${r2(my)}"/>
-${triangle(mx, my - 6, 'chart-this chart-this--pen')}
+${triangle(mx, my - 6, 'chart-this')}
 ${text({ x: lx, y: my - 4, anchor: 'end', cls: 'chart-label chart-label--halo', body: labels.mark })}
 ${labels.mark2 ? text({ x: lx, y: my + 10, anchor: 'end', cls: 'chart-note chart-label--halo', body: labels.mark2 }) : ''}`;
   })() : '';

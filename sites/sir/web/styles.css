@@ -127,7 +127,7 @@
 .sir-map__over { stroke: var(--paper); stroke-width: 0.75px; vector-effect: non-scaling-stroke; }
 .sir-map__over-1 { fill: var(--pen-seq-1); }
 .sir-map__over-2 { fill: var(--pen-seq-3); }
-.sir-map__none { fill: var(--hatch); }
+.sir-map__none { color: var(--ink-3); fill: var(--paper); }
 .sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
 .usmap[data-firm="on"] .chart-mark:not([data-firm="yes"]) path { fill-opacity: 0.25; stroke-opacity: 0.4; }
 .usmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -360,4 +360,15 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
   .ws tbody td.ws__why { grid-column: 1 / -1; }
   .every th:nth-child(4), .every td:nth-child(4) { display: none; }
   .every__place { white-space: normal; display: block; }
+}
+
+rect.usmap__chip--hatch { fill: var(--paper); stroke: var(--ink-3); } .usmap__chip:has(rect.usmap__chip--hatch) { background: var(--hatch-fill); }
+/* Phones: each hospital in the every-hospital table as a card: its name and place, then its boxes, its count and its tag. */
+@media (max-width: 559px) {
+  .every table, .every thead, .every tbody, .every tr, .every th, .every td { display: block; }
+  .every thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .every tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .every tbody th { flex-basis: 100%; padding: 0; border: 0; }
+  .every tbody td { padding: 0; border: 0; }
+  .every th:nth-child(4), .every td:nth-child(4) { display: block; }
 }

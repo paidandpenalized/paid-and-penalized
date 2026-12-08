@@ -5,7 +5,7 @@
 import { counter, imagePair } from '../../../../web/charts/figure.js';
 import { WIDTH } from '../../../../web/charts/svg.js';
 import { fillAround, stamp } from '../../../../web/render/components.js';
-import { count, shortIsoDate } from '../../../../web/render/format.js';
+import { count, shortIsoDate, signed } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { page } from '../../../../web/render/layout.js';
 import { searchForm } from '../../../../web/render/shell.js';
@@ -80,7 +80,7 @@ function hero(view) {
   const over = values.filter((v) => v > 0).length;
   const labels = {
     under: fill('heroUnder', { n: count(values.length - over) }), over: fill('heroOver', { n: count(over) }),
-    low: fill('heroLow', { v: overText(values[0]) }), high: fill('heroHigh', { v: overText(values[values.length - 1]) }),
+    low: fill('heroLow', { v: signed(values[0], 0) }), high: fill('heroHigh', { v: signed(values[values.length - 1], 0) }),
     mark: fill('heroMark', { v: overText(exOver) }),
   };
   const draw = (width) => heroRule({ values, clip: HERO_CLIP, labels: width < 400 ? { ...labels, mark: overText(exOver) } : labels, at: at < 0 ? null : at, width, up: width < 400 ? 60 : 84, down: width < 400 ? 60 : 84 });

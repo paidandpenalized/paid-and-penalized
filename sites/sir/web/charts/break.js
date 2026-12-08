@@ -27,7 +27,7 @@ export function callGrid({ grid, labels, pen, width }) {
   const cell = Math.min((width - left - right) / 3, 108);
   const height = top + cell * 3 + 34;
   const max = Math.max(...CALLS.flatMap((a) => CALLS.map((b) => grid[a][b])), 1);
-  const side = (n) => (n ? Math.max(Math.sqrt(n / max) * (cell - 12), 3) : 0);
+  const side = (n) => (n ? Math.max(Math.sqrt(n / max) * (cell - (narrow ? 30 : 12)), 3) : 0);
   const rowsTotal = (a) => CALLS.reduce((s, b) => s + grid[a][b], 0);
   const colsTotal = (b) => CALLS.reduce((s, a) => s + grid[a][b], 0);
   const cells = CALLS.flatMap((a, i) => CALLS.map((b, j) => {
@@ -71,7 +71,7 @@ export function sameShare({ rows, labels, width, domain = [0.4, 1] }) {
     const y = r2(top + i * rowH + rowH / 2);
     return mark({
       tip: row.tip, value: [row.now, row.then], hit: { x: left, y: y - rowH / 2, width: width - left - right, height: rowH },
-      body: html`${text({ x: 0, y: y + 4, anchor: 'start', cls: 'chart-label', body: row.label })}<line class="sir-stem${row.now < row.then - 0.1 ? ' sir-stem--pen' : ''}" x1="${r2(x(row.then))}" x2="${r2(x(row.now))}" y1="${y}" y2="${y}"/><circle class="sir-pt sir-pt--ring" cx="${r2(x(row.then))}" cy="${y}" r="5"/><circle class="sir-pt sir-pt--pen" cx="${r2(x(row.now))}" cy="${y}" r="5"/>${text({ x: width, y: y + 4, anchor: 'end', cls: 'chart-value', body: labels.format(row.now) })}`,
+      body: html`${text({ x: 0, y: y + 4, anchor: 'start', cls: 'chart-label', body: row.label })}<line class="sir-stem${row.now < row.then - 0.1 ? ' sir-stem--pen' : ''}" x1="${r2(x(row.then))}" x2="${r2(x(row.now))}" y1="${y}" y2="${y}"/><circle class="sir-pt sir-pt--ring" cx="${r2(x(row.then))}" cy="${y}" r="5"/><circle class="sir-pt sir-pt--sm" cx="${r2(x(row.now))}" cy="${y}" r="5"/>${text({ x: width, y: y + 4, anchor: 'end', cls: 'chart-value', body: labels.format(row.now) })}`,
     });
   });
   const ticks = labels.ticks.map((t) => html`<line class="chart-grid" x1="${r2(x(t))}" x2="${r2(x(t))}" y1="${top}" y2="${top + rows.length * rowH}"/>`);
@@ -120,10 +120,10 @@ ${gapAt < 0 ? '' : text({ x: xr(gapAt), y: top + panelH - 10, cls: 'chart-note',
 ${text({ x: left, y: mid - 14, anchor: 'start', cls: 'chart-cap', body: labels.sir(old) })}
 ${text({ x: width - right, y: mid - 14, anchor: 'end', cls: 'chart-cap', body: labels.sir(nu) })}
 <g transform="translate(${left} 0)">${axis({ scale: ySir, orient: 'left', ticks: 4, grid: breakX - left - gapW / 2, format: labels.sirFmt })}</g>
-${ySir.ticks(4).map((v) => html`<line class="chart-grid" x1="${r2(breakX + 14)}" x2="${width - right}" y1="${r2(ySir(v))}" y2="${r2(ySir(v))}"/>${text({ x: breakX + 12, y: ySir(v) + 3, anchor: 'end', cls: 'chart-axis__label', body: labels.sirFmt(v) })}`)}
+${ySir.ticks(4).map((v) => html`<line class="chart-grid" x1="${r2(breakX + 14)}" x2="${width - right}" y1="${r2(ySir(v))}" y2="${r2(ySir(v))}"/>${text({ x: width - 2, y: ySir(v) - 3, anchor: 'end', cls: 'chart-axis__label', body: labels.sirFmt(v) })}`)}
 <line class="sir-break__wall" x1="${breakX}" x2="${breakX}" y1="${mid - 4}" y2="${mid + panelH}"/>
 <path class="sir-line" d="${oldLine}"/>
-${years.map((r, i) => (r.sir === null ? '' : dot(xOf(i), ySir(r.sir), r, 'sir', r.baseline === nu ? 'sir-pt sir-pt--pen' : 'sir-pt sir-pt--sm')))}
+${years.map((r, i) => (r.sir === null ? '' : dot(xOf(i), ySir(r.sir), r, 'sir', 'sir-pt sir-pt--sm')))}
 ${[years.findIndex((r) => r.sir !== null), lastIndex(years, (r) => r.sir !== null && r.baseline === old), lastIndex(years, (r) => r.sir !== null)].filter((i, k, all) => i >= 0 && all.indexOf(i) === k).map((i) => text({ x: xOf(i), y: ySir(years[i].sir) - 9, cls: 'chart-value', body: labels.sirFmt2(years[i].sir) }))}
 ${[years.findIndex((r) => r.rate !== null), lastIndex(years, (r) => r.rate !== null)].map((i) => text({ x: xr(i), y: yRate(years[i].rate) - 9, cls: 'chart-value', body: labels.rateFmt(years[i].rate) }))}
 ${years.map((r, i) => text({ x: xOf(i), y: height - 8, cls: 'chart-axis__label', body: labels.year(r.year) }))}`,

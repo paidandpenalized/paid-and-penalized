@@ -12,7 +12,7 @@ import { STATE_NAMES } from '../../../../engine/js/states.js';
 import { axis } from '../../../../web/charts/axis.js';
 import { dotsPath } from '../../../../web/charts/dots.js';
 import { US_MAP_CODES, usPaths } from '../../../../web/charts/geo.js';
-import { frame, mark, r2, text, triangle } from '../../../../web/charts/svg.js';
+import { frame, hatchDefs, hatchFill, mark, r2, text, triangle } from '../../../../web/charts/svg.js';
 
 // ---------- the map ----------
 //   states   { [code]: { value (SIR) | null, label (tooltip words), firm (interval clears 1.0) } } for every code in US_MAP_CODES
@@ -22,17 +22,17 @@ import { frame, mark, r2, text, triangle } from '../../../../web/charts/svg.js';
 export const underStep = (v, under) => under.filter((e) => v >= e).length;
 export const overStep = (v, over) => Math.max(1, over.filter((e) => v >= e).length);
 
-export function sirMap({ shapes, states, under, over, width }) {
+export function sirMap({ id, shapes, states, under, over, width }) {
   const { height, paths } = usPaths(shapes, width);
   const marks = US_MAP_CODES.filter((code) => paths.get(code)).map((code) => {
     const s = states[code];
     const d = paths.get(code);
     const v = s.value;
     const cls = v === null ? 'sir-map__none' : v >= 1 ? `sir-map__over sir-map__over-${overStep(v, over)}` : `sir-map__under sir-map__under-${underStep(v, under)}`;
-    return html`${mark({ tip: `${STATE_NAMES[code]}: ${s.label}`, value: v, data: { state: code, firm: s.firm ? 'yes' : 'no' }, hit: null, body: html`<path class="chart-geo-state ${cls}${s.firm ? ' sir-map__firm' : ''}" d="${d}"/>` })}
+    return html`${mark({ tip: `${STATE_NAMES[code]}: ${s.label}`, value: v, data: { state: code, firm: s.firm ? 'yes' : 'no' }, hit: null, body: html`<path class="chart-geo-state ${cls}${s.firm ? ' sir-map__firm' : ''}"${v === null ? html` fill="${hatchFill(id)}"` : ''} d="${d}"/>` })}
 `;
   });
-  return frame({ kind: 'sir-map', width, height, body: html`${marks}` });
+  return frame({ kind: 'sir-map', width, height, body: html`${hatchDefs(id)}${marks}` });
 }
 
 // ---------- peer strips ----------
@@ -46,7 +46,7 @@ export function peerStrips({ rows, max, step, labels, width }) {
   const right = 10;
   const pitch = narrow ? 3.2 : 4;
   const stripH = narrow ? 40 : 44;
-  const rowH = stripH + 34;
+  const rowH = stripH + (narrow ? 46 : 34);
   const top = 18;
   const x = scaleLinear().domain([0, max]).range([left, width - right]);
   const bins = Math.round(max / step);
@@ -54,7 +54,7 @@ export function peerStrips({ rows, max, step, labels, width }) {
   const cols = Math.max(1, Math.floor(binW / pitch));
   const height = top + rows.length * rowH + 22;
   const body = rows.map((row, i) => {
-    const y0 = top + i * rowH + 18;
+    const y0 = top + i * rowH + (narrow ? 30 : 18);
     const base = y0 + stripH;
     const counts = new Array(bins).fill(0);
     for (const v of row.values) counts[Math.min(bins - 1, Math.floor(Math.min(v, max) / step))] += 1;
@@ -69,7 +69,7 @@ export function peerStrips({ rows, max, step, labels, width }) {
     const ax = x(Math.min(row.at ?? 0, max));
     const right = ax > width - 60;
     const at = row.at === null ? '' : html`${triangle(ax, base + 4, 'chart-this')}${text({ x: right ? ax - 9 : ax + 9, y: base + 14, anchor: right ? 'end' : 'start', cls: 'chart-label', body: labels.mark(row) })}`;
-    return html`<g>${text({ x: left, y: y0 - 4, anchor: 'start', cls: 'chart-label', body: row.label })}${text({ x: width - right, y: y0 - 4, anchor: 'end', cls: 'chart-note', body: per > 1 ? `${row.sub} · ${labels.per(per)}` : row.sub })}
+    return html`<g>${text({ x: left, y: narrow ? y0 - 16 : y0 - 4, anchor: 'start', cls: 'chart-label', body: row.label })}${text({ x: narrow ? left : width - right, y: narrow ? y0 - 3 : y0 - 4, anchor: narrow ? 'start' : 'end', cls: 'chart-note', body: per > 1 ? `${row.sub} · ${labels.per(per)}` : row.sub })}
 <rect class="sir-strip" x="${left}" y="${r2(y0)}" width="${width - left - right}" height="${stripH}"/>
 ${dotsPath(pts, 'sir-strip-dot', pitch - 0.6)}
 ${mark({ tip: row.medianTip, value: row.median, hit: { x: med - 4, y: y0, width: 8, height: stripH }, body: html`<line class="chart-median" x1="${med}" x2="${med}" y1="${r2(y0 - 2)}" y2="${r2(base + 2)}"/>` })}
