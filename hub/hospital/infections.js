@@ -19,16 +19,15 @@ import { count, decimal, numberWord, pct, signed } from '../../web/render/format
 import { html } from '../../web/render/html.js';
 import { programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
-import { HACRP_CUT, HVBP_DATA, HVBP_MAX_POINTS, MEASURES, TPS_MAX, hacrpDataYears, tpsPoints } from '../../web/sir/rules.js';
+import { HACRP_CUT, HVBP_DATA, HVBP_MAX_POINTS, MARYLAND, MEASURES, TPS_MAX, hacrpDataYears, tpsPoints } from '../../web/sir/rules.js';
 import { callShort, measureName, reasonText } from '../../web/sir/words.js';
 import { arrow } from '../parts.js';
 import { COPY } from './infections-copy.js';
 import { pageOf } from './record.js';
 
 const { fill, t } = copyOf(COPY, SIR_COPY);
-// Maryland's hospitals are scored in HACRP but paid under the state's own system. SIR-35.
-const MARYLAND = 'MD';
 const DASH = '—';
+const SIX = numberWord(MEASURES.length);
 
 // The stamp: CMS's worse calls among the measures it rated (a measure with no call doesn't count), in the penalty's ink when
 // there is one.
@@ -42,12 +41,11 @@ function stampOf(cells) {
 // "{n} of its six measures have a ratio; it reported {obs} where {pred} were predicted on them": sums over the measures
 // with a ratio (this site's arithmetic).
 function sumLine(cells) {
-  const six = numberWord(MEASURES.length);
   const rated = cells.filter((e) => e.sir !== null);
-  if (!rated.length) return fill('sumNone', { six });
+  if (!rated.length) return fill('sumNone', { six: SIX });
   const obs = rated.reduce((s, e) => s + e.o, 0);
   const pred = rated.reduce((s, e) => s + e.p, 0);
-  const values = { six, obs: fill(obs === 1 ? 'obsOne' : 'obs', { n: count(obs) }), pred: decimal(pred, 1) };
+  const values = { six: SIX, obs: fill(obs === 1 ? 'obsOne' : 'obs', { n: count(obs) }), pred: decimal(pred, 1) };
   if (rated.length === cells.length) return fill('sumAll', values);
   return fill(rated.length === 1 ? 'sumOne' : 'sum', { ...values, n: count(rated.length) });
 }
@@ -78,11 +76,13 @@ export function infectionsBand(h, sir) {
   const hacrp = pageOf(h, 'hacrp');
 
   // The table. The HACRP column: the measure's part of the Total HAC Score, in HACRP's order; the two SSI measures share
-  // one, shown once on a cell spanning both rows.
-  const hacFy = String(meta.hacrpFy);
+  // one, shown once on a cell spanning both rows. The year before's and HACRP's years, as their heads and lines name them.
+  const priorYear = { cy: String(meta.prior.cy), old };
   const [a, b] = hacrpDataYears(meta.hacrpFy);
-  const L = [t('colObs'), t('colPred'), `${t('colOver')}*`, t('colSir'), t('colCall'), fill('cardPrior', { cy: String(meta.prior.cy), old }), fill('cardHac', { fy: hacFy })];
-  const td = (i, body, cls = '') => html`<td data-l="${L[i]}"${cls ? html` class="${cls}"` : ''}>${body}</td>`;
+  const hacYears = { fy: String(meta.hacrpFy), a: String(a), b: String(b).slice(-2), old };
+  // Each column's label: the file's year's five (their heads too), then the phone's labels for the other years'.
+  const L = [t('colObs'), t('colPred'), `${t('colOver')}*`, t('colSir'), t('colCall'), fill('cardPrior', priorYear), fill('cardHac', { fy: hacYears.fy })];
+  const td = (i, body) => html`<td data-l="${L[i]}">${body}</td>`;
   const hacCell = (m) => {
     if (m.id === 'ssiHyst') return '';
     const c = hac.c[sir.hacrpMeasures.indexOf(m.hacrp)];
@@ -100,9 +100,9 @@ export function infectionsBand(h, sir) {
     return html`<tr${e.call === 'worse' ? html` class="hi-w"` : ''}><th scope="row">${measureName(m.id)}</th>${counts}${now}${td(5, prior)}${hac ? hacCell(m) : ''}</tr>`;
   });
   const table = html`<div class="hi-t" role="region" aria-labelledby="hi-cap" tabindex="0"><table class="hi">
-<caption id="hi-cap">${fill('caption', { six: numberWord(MEASURES.length), cy, baseline })}</caption>
-<thead><tr><td></td><th scope="colgroup" colspan="5">${fill('yearNow', { cy, baseline })}</th><th scope="col">${fill('yearPrior', { cy: String(meta.prior.cy), old })}</th>${hac ? html`<th scope="col">${fill('yearHac', { fy: hacFy, a: String(a), b: String(b).slice(-2), old })}</th>` : ''}</tr>
-<tr><th scope="col">${t('colMeasure')}</th><th scope="col">${t('colObs')}</th><th scope="col">${t('colPred')}</th><th scope="col">${t('colOver')}*</th><th scope="col">${t('colSir')}</th><th scope="col">${t('colCall')}</th><th scope="col">${t('colCall')}</th>${hac ? html`<th scope="col">${t('colHac')}</th>` : ''}</tr></thead>
+<caption id="hi-cap">${fill('caption', { six: SIX, cy, baseline })}</caption>
+<thead><tr><td></td><th scope="colgroup" colspan="5">${fill('yearNow', { cy, baseline })}</th><th scope="col">${fill('yearPrior', priorYear)}</th>${hac ? html`<th scope="col">${fill('yearHac', hacYears)}</th>` : ''}</tr>
+<tr><th scope="col">${t('colMeasure')}</th>${L.slice(0, 5).map((l) => html`<th scope="col">${l}</th>`)}<th scope="col">${t('colCall')}</th>${hac ? html`<th scope="col">${t('colHac')}</th>` : ''}</tr></thead>
 <tbody>${body}</tbody>
 </table></div>`;
 
@@ -114,7 +114,7 @@ export function infectionsBand(h, sir) {
     : '';
   const hacLine = hac
     ? html`<p class="hh__why">${fill('hac', {
-      fy: hacFy, a: String(a), b: String(b).slice(-2), old,
+      ...hacYears,
       score: hac.total === null ? t('hacNoScore') : fill('hacScore', { total: decimal(hac.total, 4) }),
       cut: hac.cut === 'na' || maryland ? t('hacMaryland') : hac.cut === 'yes' ? fill('hacCut', { pct: pct(HACRP_CUT, 0) }) : t('hacNoCut'),
     })}</p>`

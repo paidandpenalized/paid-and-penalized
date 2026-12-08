@@ -31,6 +31,9 @@ export const MIN_PREDICTED = 1;
 // CMS's footnote numbers the pages explain in words (pdc-footnotes). SIR-07.
 export const FOOTNOTES = Object.freeze({ shortPeriod: 3, notAvailable: 5, noLower: 8, notApplicable: 12, fewPredicted: 13, notInReporting: 19, exception: 28, partialException: 29 });
 
+// Maryland's hospitals: scored by HACRP but paid under the state's own system, so its cut doesn't apply. SIR-35.
+export const MARYLAND = 'MD';
+
 // HACRP: the cut (a share of a hospital's IPPS payments) for the quarter with the highest Total HAC Scores. SIR-15.
 export const HACRP_CUT = 0.01;
 // HVBP: the total performance score's scale, and the Safety domain's weight in it. SIR-17.

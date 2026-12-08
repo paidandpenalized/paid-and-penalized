@@ -2,7 +2,8 @@
 
 Every sentence on the hospital infections site that states a fact about CMS's or CDC's rules or files carries a claim id
 (`SIR-NN`), or a list of them when it states more than one, in the site's copy files (`sites/sir/web/copy.js` and the
-`copy.js` beside each page's code). Each id is a row here: the claim in this site's own words, the primary source that
+`copy.js` beside each page's code), in the words it shares with the hub (`web/sir/copy.js`) and in the infections section on
+a hospital's page across the programs (`hub/hospital/infections-copy.js`). Each id is a row here: the claim in this site's own words, the primary source that
 supports it, a short quotation from that source, and the date it was last checked. Sentences that describe only this
 site's own arithmetic or framing carry no id.
 A claim marked `unverified` may not be used in copy.

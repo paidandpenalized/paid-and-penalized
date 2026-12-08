@@ -3,15 +3,13 @@
 import { median } from '../../../engine/js/stats.js';
 import { stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
+import { MARYLAND, tpsPoints as tps } from '../../../web/sir/rules.js';
 import { withReason } from './asset.js';
-import { tpsPoints as tps } from '../../../web/sir/rules.js';
 import { CALENDAR, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS } from './constants.js';
 import { fill } from './copy.js';
 import { countText } from './words.js';
 
 const CALLS = ['better', 'same', 'worse'];
-// Maryland's hospitals are scored in HACRP but not cut (the state's own payment system). SIR-35.
-const MARYLAND = 'MD';
 const KINDS = { acute: 'acute', critical_access: 'cah', va: 'va', dod: 'dod' };
 const gridOf = (rows) => Object.fromEntries(CALLS.map((a, i) => [a, Object.fromEntries(CALLS.map((b, j) => [b, rows[i][j]]))]));
 

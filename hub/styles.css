@@ -777,12 +777,11 @@ svg.st { display: block; width: 100%; height: auto; overflow: visible; }
    phone's drawing under 560px and the wide one from there (.chart[data-fit]). */
 .hh__tmr { max-width: 40rem; margin-top: 12px; }
 
-/* The infections section (hub/hospital/infections.js), in the same classes: the stamp with its "No payment effect" tag,
-   and the measures' table (a row CMS called worse in the penalty tint, as Worksheet I's; its caption hidden where the
-   years head its columns); on a phone, one card per measure, each value under its column's label (which names its year
-   where it isn't the caption's), as many to a line as fit at the reader's text size, the caption over them. */
-/* The section stacks at every width: its words over the table, which takes the page's width so its year heads and
-   CMS's words sit on one line. */
+/* The infections section (hub/hospital/infections.js), in the same classes, stacked at every width: its words over the
+   table, which takes the page's width so its year heads and CMS's words sit on one line. The stamp with its "No payment
+   effect" tag, and the measures' table (a row CMS called worse in the penalty tint, as Worksheet I's; its caption hidden
+   where the years head its columns); on a phone, one card per measure, each value under its column's label (which names
+   its year where it isn't the caption's), as many to a line as fit at the reader's text size, the caption over them. */
 .hh__wbi.hi-stack { grid-template-columns: minmax(0, 1fr); }
 .hi-stack .hh__wbh { max-width: 56rem; }
 .hi-st { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
