@@ -47,6 +47,7 @@ const DEKS = {
   ime: ['dekIme'],
   iqr: ['dekIqr', () => ({ share: fractionWord(IQR_REDUCTION_SHARE) })],
   pi: ['dekPi', () => ({ share: fractionWord(PI_REDUCTION_SHARE) })],
+  infections: ['dekInfections'],
   team: ['dekTeam', () => ({ surgeries: spelled(TEAM_SURGERIES) })],
   'work-requirement': ['dekWorkRequirement'],
 };

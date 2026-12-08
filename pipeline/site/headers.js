@@ -92,12 +92,12 @@ const rulesFor = (env, noindexFiles = [], emitted = null) => [
   ]],
   // Content-hashed files (assets.js writeHashed): a changed file gets a new name, so a browser may keep one for good.
   // The share cards (.png) too: a link preview's cache fetches a changed card by its new name. A splat matches slashes
-  // too, so these would also take a .js, .css, .json or .png file under /assets/fonts/; that folder holds only fonts
+  // too, so these would also take a .js, .css, .json, .csv or .png file under /assets/fonts/; that folder holds only fonts
   // and their licenses, and a test checks every built file against the rule.
   // Data files of a site not yet released (no meta robots on a CSV): a production build keeps them out of search results
   // by path; every other build already says noindex on every path.
   ...(isProduction(env) ? noindexPaths(noindexFiles, emitted).map((path) => [path, [['X-Robots-Tag', 'noindex']]]) : []),
-  ...['js', 'css', 'json', 'png'].map((ext) => [`/assets/*.${ext}`, [['Cache-Control', IMMUTABLE]]]),
+  ...['js', 'css', 'json', 'csv', 'png'].map((ext) => [`/assets/*.${ext}`, [['Cache-Control', IMMUTABLE]]]),
   // Fixed names whose content can change in place: kept a week, then checked again.
   ['/assets/fonts/*', [['Cache-Control', WEEK]]],
   ['/favicon.svg', [['Cache-Control', WEEK]]],

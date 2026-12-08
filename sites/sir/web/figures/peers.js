@@ -1,0 +1,132 @@
+// Part 4, "Peers": where one hospital sits among hospitals like it, in the groups the hospital pages use (state, size band,
+// teaching status; engine/js/peers.js). Two subsections: one measure (C. diff) across the hospital's four groups (its state,
+// its size, its teaching status, all hospitals), and its six measures within one group (a switch for the three groups).
+// Pure: the build draws the example's; the page's script redraws for another hospital from the same functions.
+import { figure, imagePair, num } from '../../../../web/charts/figure.js';
+import { WIDTH } from '../../../../web/charts/svg.js';
+import { BED_BAND_EDGES, median, peerKey } from '../../../../engine/js/peers.js';
+import { STATE_NAMES } from '../../../../engine/js/states.js';
+import { capitalize, count, listText } from '../../../../web/render/format.js';
+import { html } from '../../../../web/render/html.js';
+import { peerStrips } from '../charts/places.js';
+import { LEAD, MEASURE_IDS, PEER_MAX, PEER_STEP } from '../constants.js';
+import { fill, t } from '../copy.js';
+import { sub } from '../pages/parts.js';
+import { measureName, measureShort, sirText } from '../words.js';
+import { switchChart, switchText } from './switch.js';
+
+const SIDE = 600;
+export const MODES = Object.freeze(['state', 'size', 'teach']);
+const ONE = sirText(1, 1);
+
+// A group's name as a sentence says it ("Texas hospitals", "hospitals with 100 to 299 beds", "all hospitals"); groupLabel: as a row's label.
+export function groupName(mode, key) {
+  if (mode === 'all') return t('groupAll');
+  if (mode === 'state') return fill('groupInState', { state: STATE_NAMES[key] ?? key });
+  if (mode === 'size') {
+    const i = Number(key.slice(1));
+    const lo = i === 0 ? null : BED_BAND_EDGES[i - 1];
+    const hi = BED_BAND_EDGES[i] ?? null;
+    const band = lo === null ? fill('groupBedsUnder', { n: count(hi) }) : hi === null ? fill('groupBedsOver', { n: count(lo) }) : fill('groupBedsRange', { a: count(lo), b: count(hi - 1) });
+    return fill('groupBeds', { band });
+  }
+  return t(`groupTeach${key[0].toUpperCase()}${key.slice(1)}`);
+}
+
+// The hospitals in h's group under mode ('all' for every hospital), and the SIRs on measure id among them.
+export const groupLabel = (mode, key) => capitalize(groupName(mode, key));
+
+const members = (hospitals, h, mode) => (mode === 'all' ? hospitals : hospitals.filter((o) => peerKey(o, mode) !== null && peerKey(o, mode) === peerKey(h, mode)));
+const sirsOf = (list, id) => list.map((o) => o.m[id]?.sir).filter((v) => v !== null && v !== undefined).sort((a, b) => a - b);
+
+function row(hospitals, h, mode, id, label, name = label) {
+  const values = sirsOf(members(hospitals, h, mode), id);
+  const med = median(values);
+  const at = h.m[id]?.sir ?? null;
+  return {
+    label, name, values, median: med, at,
+    sub: fill('peersSub', { n: count(values.length), v: sirText(med, 2) }),
+    medianTip: fill('peersMedian', { group: label, v: sirText(med, 2) }),
+  };
+}
+
+const labels = { one: fill('peersOne', { one: ONE }), ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3], format: (v) => (v === PEER_MAX ? `${v}+` : sirText(v, 1)), mark: (r) => sirText(r.at, 2) };
+
+// The four-group rows of measure id for h, and the six-measure rows of h's group under each mode.
+export function fourGroups(hospitals, h, id = LEAD) {
+  return [...MODES, 'all'].filter((mode) => mode === 'all' || peerKey(h, mode) !== null).map((mode) => row(hospitals, h, mode, id, groupLabel(mode, mode === 'all' ? null : peerKey(h, mode)), groupName(mode, mode === 'all' ? null : peerKey(h, mode))));
+}
+export const sixMeasures = (hospitals, h, mode) => MEASURE_IDS.map((id) => row(hospitals, h, mode, id, measureShort(id)));
+
+export const peersDrawing = (rows, width) => peerStrips({ rows, max: PEER_MAX, step: PEER_STEP, labels, width });
+
+export function fourFigure(hospitals, h, { n, source }) {
+  const rows = fourGroups(hospitals, h);
+  const sir = h.m[LEAD]?.sir ?? null;
+  const above = rows.filter((r) => sir !== null && sir > r.median).length;
+  return {
+    rows, above,
+    fig: figure({
+      n,
+      takeaway: fill('fig10Takeaway', { name: h.name, sir: sir === null ? '–' : sirText(sir, 2), k: count(above), n: count(rows.length) }),
+      chart: imagePair({ svg: peersDrawing(rows, WIDTH), svgWide: peersDrawing(rows, SIDE) }, t('fig10Alt')),
+      note: fill('peersNote', { max: sirText(PEER_MAX, 0) }),
+      source,
+      table: {
+        columns: [{ name: t('peersGroup'), numeric: false }, { name: t('everyHospital'), numeric: true }, { name: t('colSir'), numeric: true }],
+        rows: rows.map((r) => [r.label, num(count(r.values.length), r.values.length), num(sirText(r.median, 3), r.median)]),
+      },
+      csvName: 'peer-groups-cdiff',
+    }),
+  };
+}
+
+export function sixFigure(hospitals, h, { n, source }) {
+  const modes = MODES.filter((mode) => peerKey(h, mode) !== null);
+  const variants = modes.map((mode) => {
+    const rows = sixMeasures(hospitals, h, mode);
+    const over = rows.filter((r) => r.at !== null && r.at > r.median).length;
+    const valued = rows.filter((r) => r.at !== null).length;
+    return { key: mode, label: t(`group${mode[0].toUpperCase()}${mode.slice(1)}`), rows, over, valued, group: groupName(mode, peerKey(h, mode)), image: imagePair({ svg: peersDrawing(rows, WIDTH), svgWide: peersDrawing(rows, SIDE) }, t('fig11Alt')) };
+  });
+  return {
+    variants,
+    fig: figure({
+      n,
+      takeaway: switchText('peers', variants.map((v) => ({ key: v.key, text: fill('fig11Takeaway', { group: v.group, name: h.name, over: count(v.over), n: count(v.valued) }) }))),
+      chart: switchChart({ name: 'peers', label: t('peersGroup'), variants }),
+      note: fill('peersNote', { max: sirText(PEER_MAX, 0) }),
+      source,
+      table: {
+        columns: [{ name: t('peersGroup'), numeric: false }, { name: t('wsMeasure'), numeric: false }, { name: t('everyHospital'), numeric: true }, { name: t('colSir'), numeric: true }],
+        rows: variants.flatMap((v) => v.rows.map((r) => [v.group, r.label, num(count(r.values.length), r.values.length), num(sirText(r.median, 3), r.median)])),
+      },
+      csvName: 'peer-group-six-measures',
+    }),
+  };
+}
+
+export function peersPart(view, { figure: nextFigure, source }) {
+  const h = view.example;
+  const fourN = nextFigure();
+  const sixN = nextFigure();
+  const four = fourFigure(view.hospitals, h, { n: fourN, source });
+  const six = sixFigure(view.hospitals, h, { n: sixN, source });
+  const first = six.variants[0];
+  const under = first.rows.filter((r) => r.at !== null && r.at <= r.median).map((r) => r.label);
+  const over = first.rows.filter((r) => r.at !== null && r.at > r.median).map((r) => r.label);
+  return html`<p class="part__intro">${t('peersIntro')}</p>
+<div data-peers>
+${sub({
+    id: 'peers-four', heading: t('peers1Title'),
+    text: html`<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: count(four.above), n: count(four.rows.length) })}</p>`,
+    fig: html`<div data-peers-four data-figure-n="${String(fourN)}">${four.fig}</div>`,
+  })}
+${sub({
+    id: 'peers-six', heading: t('peers2Title'),
+    text: html`<p>${fill('peers2Text', { group: first.group, under: under.length ? listText(under) : t('wsNone'), over: over.length ? listText(over) : t('wsNone') })}</p>
+<p>${t('peers2Switch')}</p>`,
+    fig: html`<div data-peers-six data-figure-n="${String(sixN)}">${six.fig}</div>`,
+  })}
+</div>`;
+}

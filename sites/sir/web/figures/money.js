@@ -1,0 +1,131 @@
+// Part 5, "Where infections cost money": where each infection measure reaches Medicare payments. Three subsections, each
+// its words beside its figure: which year, which baseline (the calendar of Care Compare releases and HACRP and HVBP program
+// years), five of HACRP's six measures are infections (the cut hospitals by the measure that added most to their score),
+// and up to a fifth of value-based purchasing's score (hospitals by the score points their infection measures earned).
+// The HACRP and HVBP numbers are FY2026's, on the old baseline; each figure says so.
+import { barRows } from '../../../../web/charts/barRows.js';
+import { columns } from '../../../../web/charts/columns.js';
+import { figure, imagePair, num } from '../../../../web/charts/figure.js';
+import { WIDTH } from '../../../../web/charts/svg.js';
+import { count, decimal, isoDate, pct } from '../../../../web/render/format.js';
+import { html } from '../../../../web/render/html.js';
+import { calendar } from '../charts/calendar.js';
+import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE } from '../constants.js';
+import { fill, t } from '../copy.js';
+import { HACRP_PATH } from '../links.js';
+import { sub } from '../pages/parts.js';
+
+const SIDE = 600;
+const iso = ([y, m, d]) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const HACRP_NAMES = Object.fromEntries(HACRP_IDS.map((id) => [id, id === HACRP_NOT_INFECTION ? fill('hacrpPsi', { n: HACRP_PSI }) : t(`hacrp${id}`)]));
+const byKey = (key, fy) => CALENDAR.find((r) => r.key === key && (fy === undefined || r.fy === fy));
+
+function rowLabel(r) {
+  const key = `cal${r.key[0].toUpperCase()}${r.key.slice(1)}`;
+  return fill(key, { y: String(r.release ?? r.fy), ...(key.endsWith('Last') ? { old: String(OLD_BASELINE) } : {}), ...(key.endsWith('First') ? { baseline: String(NEW_BASELINE) } : {}) });
+}
+
+function calendarFigure(view, n) {
+  const { meta } = view;
+  const rows = CALENDAR.map((r) => {
+    const label = rowLabel(r);
+    const tip = r.baselinePeriod
+      ? fill('calTipBaseline', { row: label, a: isoDate(iso(r.baselinePeriod.start)), b: isoDate(iso(r.baselinePeriod.end)), c: isoDate(iso(r.data.start)), d: isoDate(iso(r.data.end)), base: String(r.data.baseline) })
+      : fill('calTipData', { row: label, a: isoDate(iso(r.data.start)), b: isoDate(iso(r.data.end)), base: String(r.data.baseline) });
+    return {
+      label, group: r.group,
+      data: { start: r.data.start, end: r.data.end, baseline: r.data.baseline, tip },
+      pay: r.pay ? { start: r.pay.start, end: r.pay.end, tip: fill('calTipPay', { row: label, a: isoDate(iso(r.pay.start)), b: isoDate(iso(r.pay.end)) }) } : null,
+    };
+  });
+  const cy = [[meta.cy, 1, 1], [meta.cy, 12, 31]];
+  const labels = { year: (y, short) => (short ? `’${String(y).slice(2)}` : String(y)), shade: fill('fig12Shade', { cy: String(meta.cy) }), shadeSub: t('fig12ShadeSub') };
+  const draw = (width) => calendar({ id: width < 400 ? 'cal-n' : 'cal-w', rows, newBaseline: NEW_BASELINE, shade: cy, labels, width });
+  const h28 = byKey('hacrpFyFirst');
+  const v29 = byKey('hvbpFyFirst');
+  return figure({
+    n,
+    takeaway: fill('fig12Takeaway', { hacrpNew: String(h28.fy), hacrpStart: isoDate(iso(h28.pay.start)), hvbpNew: String(v29.fy), hvbpStart: isoDate(iso(v29.pay.start)) }),
+    chart: imagePair({ svg: draw(WIDTH), svgWide: draw(SIDE) }, t('fig12Alt')),
+    note: fill('fig12Key', { old: String(OLD_BASELINE), baseline: String(NEW_BASELINE) }),
+    source: fill('srcCalendar', { a: String(view.ruleYears[0]), b: String(view.ruleYears[1]) }),
+    table: {
+      columns: [{ name: t('calTitle'), numeric: false }, { name: t('cardWindow'), numeric: false }, { name: t('cardBaseline'), numeric: true }, { name: t('fig12Pay'), numeric: false }],
+      rows: rows.map((r) => [r.label, `${isoDate(iso(r.data.start))} – ${isoDate(iso(r.data.end))}`, num(String(r.data.baseline), r.data.baseline), r.pay ? `${isoDate(iso(r.pay.start))} – ${isoDate(iso(r.pay.end))}` : '']),
+    },
+    csvName: 'baseline-calendar',
+  });
+}
+
+function driversFigure(view, n) {
+  const { hacrp } = view;
+  const ids = [...HACRP_IDS].sort((a, b) => hacrp.drivers[b] - hacrp.drivers[a]);
+  const rows = ids.map((id) => ({ label: HACRP_NAMES[id], value: hacrp.drivers[id], valueText: count(hacrp.drivers[id]), tip: fill('fig13Tip', { measure: HACRP_NAMES[id], n: count(hacrp.drivers[id]) }), pen: id !== HACRP_NOT_INFECTION }));
+  const max = Math.max(...rows.map((r) => r.value));
+  const inf = hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION];
+  const top = ids[0];
+  const draw = (width) => barRows({ rows, max, width });
+  return figure({
+    n,
+    takeaway: fill('fig13Takeaway', { top: HACRP_NAMES[top], topN: count(hacrp.drivers[top]), inf: count(inf), cut: count(hacrp.cut) }),
+    svg: draw(WIDTH), svgWide: draw(SIDE),
+    alt: fill('fig13Alt', { fy: String(hacrp.fy) }),
+    note: fill('fig13Note', { fy: String(hacrp.fy), a: String(hacrp.dataYears[0]), b: String(hacrp.dataYears[1]), old: String(OLD_BASELINE), baseline: String(NEW_BASELINE), hacrpNew: String(HACRP_FIRST_NEW) }),
+    claimLevel: 'recomputed',
+    source: fill('srcHacrp', { fy: String(hacrp.fy) }),
+    table: { columns: [{ name: t('wsMeasure'), numeric: false }, { name: t('everyHospital'), numeric: true }], rows: rows.map((r) => [r.label, num(r.valueText, r.value)]) },
+    csvName: 'hacrp-added-most',
+  });
+}
+
+function hvbpFigure(view, n) {
+  const { hvbp } = view;
+  const step = 1;
+  const top = Math.ceil(hvbp.most);
+  const bins = Array.from({ length: top / step }, (_, i) => {
+    const x0 = i * step;
+    const x1 = x0 + step;
+    const k = hvbp.points.filter((p) => p >= x0 && (p < x1 || (i === top / step - 1 && p <= x1))).length;
+    return { x0, x1, n: k, cls: 'sir-col', tip: fill('fig14Tip', { n: count(k), a: decimal(x0, 0), b: decimal(x1, 0) }) };
+  });
+  const draw = (width) => columns({ bins, domain: [0, top], ticks: [0, 5, 10, 15, 20].filter((v) => v <= top), format: (v) => String(v), width, height: width < 400 ? 150 : 190 });
+  return figure({
+    n,
+    takeaway: fill('fig14Takeaway', { median: decimal(hvbp.median, 1), most: decimal(hvbp.most, 1), fy: String(hvbp.fy) }),
+    svg: draw(WIDTH), svgWide: draw(SIDE),
+    alt: fill('fig14Alt', { fy: String(hvbp.fy) }),
+    note: fill('fig14Note', { fy: String(hvbp.fy), y: String(hvbp.dataYear), old: String(OLD_BASELINE) }),
+    claimLevel: 'recomputed',
+    source: fill('srcHvbp', { fy: String(hvbp.fy) }),
+    table: { columns: [{ name: t('colPoints'), numeric: false }, { name: t('everyHospital'), numeric: true }], rows: bins.map((b) => [`${decimal(b.x0, 0)}–${decimal(b.x1, 0)}`, num(count(b.n), b.n)]) },
+    csvName: 'hvbp-infection-points',
+  });
+}
+
+export function moneyPart(view, { figure: nextFigure }) {
+  const { meta, hacrp, hvbp } = view;
+  const f12 = calendarFigure(view, nextFigure());
+  const f13 = driversFigure(view, nextFigure());
+  const f14 = hvbpFigure(view, nextFigure());
+  const old = (key) => byKey(key).fy;
+  return html`<p class="part__intro">${fill('moneyIntro', { hacrp: t('hacrpName') })}</p>
+${sub({
+    id: 'money-calendar', heading: t('calTitle'),
+    text: html`<p>${fill('calText', { cy: String(meta.cy), old: String(OLD_BASELINE), hacrpOld: String(old('hacrpFyLast')), hvbpOld: String(old('hvbpFy')), baseline: String(NEW_BASELINE), hacrpNew: String(HACRP_FIRST_NEW) })}</p>
+<p>${fill('calLag', { hvbpNew: String(HVBP_FIRST_NEW), cy: String(meta.cy) })}</p>`,
+    fig: f12,
+  })}
+${sub({
+    id: 'money-hacrp', heading: t('driversTitle'),
+    text: html`<p>${fill('driversText', { pct: pct(HACRP_CUT, 0), psi: HACRP_PSI })}</p>
+<p>${fill('driversMost', { fy: String(hacrp.fy), inf: count(hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION]), cut: count(hacrp.cut) })}</p>
+<p><a href="${HACRP_PATH}">${t('hacrpName')}</a></p>`,
+    fig: f13,
+  })}
+${sub({
+    id: 'money-hvbp', heading: t('hvbpTitle'),
+    text: html`<p>${fill('hvbpText', { max: count(HVBP_MAX_POINTS) })}</p>
+<p>${fill('hvbpSum', { most: decimal(hvbp.most, 1), tps: count(TPS_MAX), median: decimal(hvbp.median, 1), fy: String(hvbp.fy) })}</p>`,
+    fig: f14,
+  })}`;
+}

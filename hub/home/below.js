@@ -208,12 +208,14 @@ function scenarioCard(p, figure) {
 // on CMS's list (figure: the shell's facts', the footer's same count) and the way to its page. No histogram and no
 // estimate tag: the dollar estimates hold no such model.
 function modelCard(p, figure) {
-  if (!Number.isInteger(figure?.listed)) throw new RangeError(`hub home: the directory has no count for the program "${p.id}" (hub/model.js shellFacts)`);
+  const measures = p.group === 'measures';
+  const n = measures ? figure?.results : figure?.listed;
+  if (!Number.isInteger(n)) throw new RangeError(`hub home: the directory has no count for the program "${p.id}" (hub/model.js shellFacts)`);
   return html`<article class="pc pc--model">
 <h3><span>${p.name}</span> <abbr class="ab" title="${p.long}">${p.ab}</abbr></h3>
 <p class="pc__dek">${programDek(p.id)}</p>
-<p class="pc__big">${fill('dirModelBig', { n: count(figure.listed) })}</p>
-<p class="pc__sub">${COPY.dirModelSub}</p>
+<p class="pc__big">${fill(measures ? 'dirMeasuresBig' : 'dirModelBig', { n: count(n) })}</p>
+<p class="pc__sub">${measures ? fill('dirMeasuresSub', { cy: String(figure.cy) }) : COPY.dirModelSub}</p>
 <a class="go" href="${p.path}" aria-label="${fill('dirOpenLabel', { ab: p.ab, name: p.name })}">${fill('dirOpen', { ab: p.ab })}${arrow}</a>
 </article>`;
 }

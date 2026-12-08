@@ -164,6 +164,11 @@ export const COPY = typesetCopy({
   // hospitals on CMS's list for it, as the footer gives them, and the way to its page.
   dirModelBig: '{n} hospitals',
   dirModelSub: "On CMS's list. Its dollar figures on this site are scenarios, never part of these estimates.",
+  // CMS's infection results (web/site.js group `measures`): what programs score, not a payment; the card counts the hospitals
+  // with a result.
+  dirMeasures: 'Measures, not payments',
+  dirMeasuresBig: '{n} hospitals',
+  dirMeasuresSub: 'With an infection result for CY{cy}. Two penalty programs score these ratios; they move no money on their own.',
   // A program whose page here is under construction: its card's link (to the placeholder page) says so.
   dirBuilding: '{ab}: under construction',
   dirBuildingLabel: '{ab}: under construction, {name}',
@@ -223,4 +228,4 @@ export const COPY = typesetCopy({
 
 // What a program does to payment (web/site.js `group`), in words, in the order the directory shows the groups: the
 // directory's group headings and the placeholder pages' kickers (hub/coming.js).
-export const GROUP_WORDS = Object.freeze({ quality: COPY.dirGroup, scenario: COPY.dirScenario, price: COPY.soonPrice, reporting: COPY.soonReporting, episode: COPY.soonEpisode });
+export const GROUP_WORDS = Object.freeze({ quality: COPY.dirGroup, measures: COPY.dirMeasures, scenario: COPY.dirScenario, price: COPY.soonPrice, reporting: COPY.soonReporting, episode: COPY.soonEpisode });

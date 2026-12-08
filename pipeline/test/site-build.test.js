@@ -14,6 +14,7 @@ import { loadHrrp } from '../../sites/hrrp/web/data.js';
 import { hospitalPath as hrrpHospitalPath } from '../../sites/hrrp/web/links.js';
 import { loadMedicaid } from '../../sites/work-requirement/web/data.js';
 import { WR, generateWr } from '../../sites/work-requirement/web/generate.js';
+import { SIR, generateSir } from '../../sites/sir/web/generate.js';
 import { TEAM, generateTeam } from '../../sites/team/web/generate.js';
 import { METHODS_PATH as WR_METHODS, PROGRAM_PATH as WR_PROGRAM } from '../../sites/work-requirement/web/links.js';
 import { checkLinks } from '../../tools/ci/link-check.js';
@@ -257,7 +258,8 @@ test('build writes the hub\'s asset once and hands every site the shell\'s facts
     assert.equal(shell.fy, asset.fy);
     assert.equal(shell.hospitals, asset.rows.filter((row) => row[asset.cols.indexOf('status')] === 'e').length);
     assert.match(shell.changed, /^\d{4}-\d{2}-\d{2}$/);
-    assert.deepEqual(Object.keys(shell.programs), ['hrrp', 'hacrp', 'hvbp', 'team', 'work-requirement']);
+    assert.deepEqual(Object.keys(shell.programs).sort(), ['hacrp', 'hrrp', 'hvbp', 'infections', 'team', 'work-requirement']); // a set: the key order carries no meaning
+    assert.ok(Number.isInteger(shell.programs.infections.results) && shell.programs.infections.results > 0 && Number.isInteger(shell.programs.infections.cy), 'infections: the hospitals with a result and the file\'s year');
     assert.ok(Number.isInteger(shell.programs.team.listed) && shell.programs.team.listed > 0, 'TEAM: the hospitals on CMS\'s list');
     assert.ok(shell.programs.hrrp.dollars < 0 && shell.programs.hrrp.cutN > 0);
     assert.ok(shell.programs.hacrp.dollars < 0 && shell.programs.hacrp.cutN > 0);
@@ -378,15 +380,21 @@ const HRRP_DATA = loadHrrp();
 const HRRP_SLICE = { ...HRRP, generate: (ctx) => generateHrrp(ctx, { data: { ...HRRP_DATA, hospitals: HRRP_DATA.hospitals.filter((h) => SLICE_CCNS.has(h.id)) }, log: () => {} }) };
 // The work-requirement site's two pages are built whole: every page's tabs link its folder. Its states step links a
 // hospital's hub page only where one exists, so it is told the slice's.
-// TEAM's two pages are built whole too (every page's tabs link its folder); it links no hospital page yet.
-const builtSlice = sliceBuild(SLICE, [HRRP_SLICE, { ...WR, generate: (ctx) => generateWr(ctx, { log: () => {}, hubCcns: SLICE_CCNS }) }, { ...TEAM, generate: (ctx) => generateTeam(ctx, { log: () => {} }) }]);
+// TEAM's two pages are built whole too (every page's tabs link its folder); it links no hospital page yet. So are the
+// infections site's (the tabs, the footer and the hub's card link its folder). Its page links a hospital's hub page for the
+// hospitals it names, which the slice does not build (the link check below sets those aside, and only those).
+const builtSlice = sliceBuild(SLICE, [HRRP_SLICE, { ...WR, generate: (ctx) => generateWr(ctx, { log: () => {}, hubCcns: SLICE_CCNS }) }, { ...TEAM, generate: (ctx) => generateTeam(ctx, { log: () => {} }) }, { ...SIR, generate: (ctx) => generateSir(ctx, { log: () => {} }) }]);
 
 // CI's link check (tools/ci/link-check.js) runs over the whole build; this runs it over the slice, with the Readmissions
 // site built too (the hub links to its pages), so a moved anchor or a missing page fails before CI does. The slice's
 // hospitals are the only HACRP ones built, and "#state=" names their states.
 test('every internal link on the built pages lands on a file, and every fragment on an id or a state the page reads', async () => {
   const { pages, found } = checkLinks(await builtSlice(), SLICE.hospitals.map((h) => h.state));
-  assert.deepEqual(found, []);
+  // The infections page links the hub's page (#infections) of the hospitals it names, whichever they are; the slice
+  // builds the hub pages of its own hospitals only, so those links are missing here and nowhere in a full build
+  // (tools/ci/link-check.js checks it whole). Any other broken link on that page still fails.
+  const sliceHospital = (href) => { const ccn = /^\/hospital\/([0-9a-z]{6})\/#infections$/.exec(href)?.[1]; return ccn === undefined || SLICE_CCNS.has(ccn); };
+  assert.deepEqual(found.filter((f) => !(f.from === '/infections/' && f.problem === 'missing file' && !sliceHospital(f.href))), []);
   assert.ok(pages > SLICE.hospitals.length, `${pages} pages checked`);
 });
 
@@ -576,7 +584,7 @@ test('the immutable rule matches the content-hashed files under /assets/ and not
     assert.equal(cache.includes('immutable'), hashed, path);
     if (hashed) seen.add(path.split('.').at(-1));
   }
-  assert.deepEqual([...seen].sort(), ['css', 'js', 'json', 'png']);
+  assert.deepEqual([...seen].sort(), ['css', 'csv', 'js', 'json', 'png']);
 });
 
 test('robotsFor: only a production build of a released site indexes, and only eligible pages', () => {

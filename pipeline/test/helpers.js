@@ -27,6 +27,7 @@ export const testAssets = ({ css = '/assets/site.test.css', sheets = { hacrp: '/
       hvbp: { moved: 500000, net: -100000 },
       'work-requirement': { scenario: { year: 2023, lost: { low: 4000000, middle: 6000000, high: 9000000 } } },
       team: { listed: 3 },
+      infections: { results: 4, cy: 2025 },
     },
     hubUrl: '/assets/hub-hospitals.test.json',
     searchUrl: '/assets/hub-search.test.json',
