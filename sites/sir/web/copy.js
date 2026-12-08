@@ -407,7 +407,7 @@ export const COPY = {
   fig13Alt: { text: 'For the hospitals HACRP cut in FY{fy}, how many had each measure as the one that added most to their score.', claim: null },
   fig13Tip: { text: '{measure}: added most for {n} cut hospitals', claim: null },
   fig13Note: { text: 'FY{fy} scores use CY{a} to CY{b} infections on the {old} baseline, before this page’s data year. The {baseline} baseline first scores HACRP in FY{hacrpNew}.', claim: ['SIR-22', 'SIR-24'] },
-  hvbpTitle: { text: 'Up to a fifth of value-based purchasing’s score', claim: null },
+  hvbpTitle: { text: 'Infections in value-based purchasing’s score', claim: null },
   hvbpText: {
     text: "Value-based purchasing's Safety domain is a quarter of the total performance score. Each infection measure earns up to {max} points, against thresholds set in a baseline period.",
     claim: ['SIR-17', 'SIR-18', 'SIR-39'],
