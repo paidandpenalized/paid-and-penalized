@@ -45,7 +45,9 @@ export const COPY = {
   ratingKey: { text: 'CMS rating: {better}, {same} or {worse} than the national benchmark.', claim: 'SIR-08' },
   // HVBP's line, like HACRP's, names its program year's data year and baseline; no share of the total performance score
   // (CMS rescales the Safety domain's weight for a hospital scored in three domains).
-  hvbp: { text: 'HVBP FY{fy} (CY{cy} data, {old} baseline): {sum} of {possible} infection points.', claim: ['SIR-18', 'SIR-48', 'SIR-52'] },
+  // "SIRs on the … baseline" names CDC's SIR baseline, so it isn't read as HVBP's own baseline period (whose claim backs
+  // only the performance period's data year here).
+  hvbp: { text: 'HVBP FY{fy} (CY{cy} data, SIRs on the {old} baseline): {sum} of {possible} infection points.', claim: ['SIR-04', 'SIR-18', 'SIR-48', 'SIR-52'] },
   hac: { text: 'HACRP FY{fy} (CY{a}–{b} data, {old} baseline): {score} · {cut}.', claim: 'SIR-22' },
   hacScore: 'Total HAC Score {total}',
   hacNoScore: 'no Total HAC Score',

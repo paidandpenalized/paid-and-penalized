@@ -45,12 +45,13 @@ const SWAP = must(HOSPITALS.find((h) => h.ccn !== FOUND.ccn && plain(h) && rated
 const NO_RATIO = must(HOSPITALS.find((h) => plain(h) && MEASURE_IDS.some((id) => h.m[id] && h.m[id].sir === null) && rated(h) > 0), 'hospital with a measure that has no ratio');
 const NO_RATIO_NONE = MEASURE_IDS.filter((id) => NO_RATIO.m[id] && NO_RATIO.m[id].sir === null).length;
 // The every-hospital table's states, by property (never Virginia): one with two or more hospitals CMS rated worse than
-// national on C. diff, and one small enough for a page (at most 25 hospitals) with C. diff ratios and hospitals without one.
+// national on C. diff, and one small enough for a page (at most 25 hospitals) with C. diff ratios, hospitals without one,
+// and a hospital with no C. diff reported count (so both sorted columns have empty cells).
 const cdiffRatio = (h) => Boolean(h.m.cdiff) && h.m.cdiff.sir !== null;
 const inState = (st) => HOSPITALS.filter((h) => h.state === st);
 const STATES = [...new Set(HOSPITALS.map((h) => h.state))].filter((st) => st !== 'VA').sort();
 const WORSE_STATE = must(STATES.find((st) => inState(st).filter((h) => h.m.cdiff?.call === 'worse').length >= 2), 'state with two C. diff "worse" calls');
-const MIXED_STATE = must(STATES.find((st) => inState(st).length <= 25 && inState(st).filter(cdiffRatio).length >= 3 && inState(st).some((h) => !cdiffRatio(h))), 'small state with and without C. diff ratios');
+const MIXED_STATE = must(STATES.find((st) => inState(st).length <= 25 && inState(st).filter(cdiffRatio).length >= 3 && inState(st).some((h) => !cdiffRatio(h)) && inState(st).some((h) => !h.m.cdiff || h.m.cdiff.obs === null)), 'small state with and without C. diff ratios and counts');
 
 // ---------- 400 px ----------
 describe('at 400 px', { concurrency: CONCURRENCY }, () => {

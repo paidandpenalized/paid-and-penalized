@@ -89,8 +89,8 @@ export const hospitalSample = (type, all = readNewestEmitted().hospitals) => sam
 // variant page), and, outside Virginia (never a page of the hospitals a page must not default to) and with an estimate,
 // whose Medicaid work-requirement band (hub/hospital/medicaid.js) draws a scenario, and whose band gives only the reason
 // it has none for a class the scenario can't reach (no expansion group in CMS-64, or no cost report; the net-cut sample
-// above already shows a non-expansion state's), and whose infections section has every part: [type, what it is, the test
-// (h, its scenario: hospitalScenario's, or null)].
+// above already shows a non-expansion state's), and whose infections section has every part and a Medicaid band after it
+// (any scenario row draws one): [type, what it is, the test (h, its scenario: hospitalScenario's, or null)].
 const bandSample = (h) => h.est !== null && h.state !== DEFAULT_SKIP_STATE;
 // An infections section (hub/hospital/infections.js) with every part drawn: a row tinted for CMS's worse call, CMS's
 // reason across a measure with no ratio, the HACRP column and the HVBP line.
@@ -101,8 +101,8 @@ const HUB_HOSPITALS = [
   ['hub-hospital-medicaid', 'with a Medicaid scenario band', (h, one) => bandSample(h) && Boolean(one?.shares)],
   ['hub-hospital-medicaid-reason', 'with a Medicaid band giving only its reason (no expansion group or no cost report)',
     (h, one) => bandSample(h) && ['no_viii_group', 'no_cost_report'].includes(one?.reason)],
-  ['hub-hospital-infections', 'with the fullest infections section (a worse call, a measure with no ratio, HACRP and HVBP)',
-    (h) => h.est !== null && h.state !== DEFAULT_SKIP_STATE && fullInfections(hubModel().hub.sir.hospitals.get(h.ccn))],
+  ['hub-hospital-infections', 'with the fullest infections section (a worse call, a measure with no ratio, HACRP and HVBP) and a Medicaid band after it',
+    (h, one) => bandSample(h) && one !== null && fullInfections(hubModel().hub.sir.hospitals.get(h.ccn))],
 ];
 
 // The sample hospital's page across the programs of a type (HUB_HOSPITALS), { type, name, path, hospital: its hub

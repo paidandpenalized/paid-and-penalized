@@ -8,10 +8,10 @@ import { counter } from '../../../web/charts/figure.js';
 import { US_MAP_CODES } from '../../../web/charts/geo.js';
 import { textOf } from '../../../pipeline/site/html.js';
 import { count, spelled } from '../../../web/render/format.js';
-import { HACRP_NOT_INFECTION, NEW_BASELINE, OLD_BASELINE } from '../web/constants.js';
+import { HACRP_NOT_INFECTION, MEASURE_IDS, NEW_BASELINE, OLD_BASELINE } from '../web/constants.js';
 import { loadAtlas, loadSir } from '../web/data.js';
-import { countsPart } from '../web/figures/counts.js';
-import { moneyPart } from '../web/figures/money.js';
+import { countsPart, roseText } from '../web/figures/counts.js';
+import { driverText, moneyPart } from '../web/figures/money.js';
 import { statesPart } from '../web/figures/states.js';
 import { programView } from '../web/view.js';
 import { programNames } from '../web/words.js';
@@ -67,7 +67,7 @@ test('Figure 13 says what it counts, names FY and its data years and baseline, a
   assert.ok(!text.includes(`CY${view.meta.cy}`), 'no word of this page\'s data year');
   assert.ok(text.includes('Measure that added most to the score') && text.includes('Cut hospitals'), 'the chart\'s label words');
   assert.ok(text.includes(`${NEW_BASELINE} baseline first`), 'when the new baseline first scores HACRP');
-  // The table (Figure 13 passes chart:, so figure() doesn't check what it plots): one row per measure, its value the file's.
+  // The table: one row per measure, its value the file's (figure() also checks the bars' values against it, through svgWide).
   const values = [.../<tbody>([\s\S]*?)<\/tbody>/.exec(fig)[1].matchAll(/data-value="([^"]*)"/g)].map((m) => Number(m[1]));
   assert.deepEqual(values.sort((x, y) => x - y), Object.values(hacrp.drivers).sort((x, y) => x - y));
 });
@@ -82,6 +82,32 @@ test('Part 1\'s "New for" callout: the predicted rate fell further only on measu
   const v = programView(copy, { atlas });
   assert.equal(v.fell, view.fell - 1);
   assert.ok(v.further <= v.fell);
+});
+
+test('Part 1\'s "New for" callout: "all of them" only when two or more fell; none fell stops the build', () => {
+  const rose = (fell, further) => textOf(String(roseText({ meta: view.meta, fell, further })));
+  const tail = (s) => s.slice(s.indexOf('fell on'));
+  assert.ok(tail(rose(3, 3)).includes(`fell on ${count(3)} of the six measures, and the predicted rate fell even more on all of them`), tail(rose(3, 3)));
+  assert.ok(tail(rose(3, 2)).includes(`even more on ${count(2)} of them`), tail(rose(3, 2)));
+  assert.ok(tail(rose(MEASURE_IDS.length, MEASURE_IDS.length)).includes('fell on all of the six measures, and the predicted rate fell even more on all of them'));
+  // One measure: never "all of them" for one.
+  assert.ok(tail(rose(1, 1)).includes(`fell on ${count(1)} of the six measures, and the predicted rate fell even more on ${count(1)} of them`), tail(rose(1, 1)));
+  assert.ok(tail(rose(1, 0)).includes(`even more on ${count(0)} of them`), tail(rose(1, 0)));
+  // None fell: the callout's title ("infections fell") would be wrong.
+  assert.throws(() => rose(0, 0), /reword Part 1/);
+});
+
+test('Figure 13 and the HACRP words: with no PSI 90 hospital among the cut, no "for the other 0" clause', () => {
+  const none = { ...view.hacrp, drivers: { ...view.hacrp.drivers, [HACRP_NOT_INFECTION]: 0 } };
+  const most = textOf(String(driverText(none, 'driversMost')));
+  const take = textOf(String(driverText(none, 'fig13Takeaway')));
+  assert.equal(most, `HACRP cut ${count(none.cut)} hospitals in FY${none.fy}. For every one of them, the measure that added most to the score was an infection measure.`);
+  assert.equal(take, `Of the ${count(none.cut)} hospitals HACRP cut in FY${none.fy}, every one had an infection measure as the one that added most to its score.`);
+  for (const text of [most, take]) assert.ok(!/PSI|other/.test(text), text);
+  // With PSI 90 hospitals, the split as before.
+  const psi = view.hacrp.drivers[HACRP_NOT_INFECTION];
+  assert.ok(psi > 0, 'the file has PSI 90 hospitals among the cut');
+  assert.ok(textOf(String(driverText(view.hacrp, 'driversMost'))).includes(`for the other ${count(psi)}, it was PSI`));
 });
 
 test('copy fixes from review: forestText hedges, countsIntro doesn\'t call counts new, driversText says measures', () => {

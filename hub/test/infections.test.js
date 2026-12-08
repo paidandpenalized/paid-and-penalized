@@ -191,7 +191,7 @@ test('every column head names its data year; the HACRP share is HACRP\'s year, s
   for (const line of lines) assert.ok(!line.includes(`CY${meta.cy}`), 'a program line on the file\'s year');
   // The HVBP line names its own data year and baseline (its performance period, SIR-52), never the file's.
   const hv = hvbpData(meta.hvbpFy);
-  assert.ok(textOf(b).includes(`HVBP FY${meta.hvbpFy} (CY${hv.cy} data, ${hv.baseline} baseline):`), 'the HVBP line\'s data year and baseline, its year\'s');
+  assert.ok(textOf(b).includes(`HVBP FY${meta.hvbpFy} (CY${hv.cy} data, SIRs on the ${hv.baseline} baseline):`), 'the HVBP line\'s data year and baseline, its year\'s');
   assert.notEqual(hv.cy, meta.cy, 'HVBP\'s data year is not the file\'s');
   assert.ok(textOf(b).includes(`HACRP FY${meta.hacrpFy} (CY${a}–${String(z).slice(-2)} data, ${hacOld} baseline)`), 'the HACRP line\'s, its year\'s');
   // The share: hac.c in HACRP's order, the SSI value once, across both SSI rows; the hysterectomy row's own cell is a
@@ -213,7 +213,7 @@ test('HVBP and HACRP lines: the infection points as the program page counts them
   const scored = row.vbp.s.filter((s) => s !== null).length;
   // The points over ten for each infection measure scored; no share of the total performance score, whose Safety weight
   // CMS rescales for a hospital scored in three domains.
-  assert.ok(textOf(b).includes(`${HVBP_START}CY${hvbpData(SIR.meta.hvbpFy).cy} data, ${hvbpData(SIR.meta.hvbpFy).baseline} baseline): ${count(row.vbp.sum)} of ${count(HVBP_MAX_POINTS * scored)} infection points.`), 'the HVBP line');
+  assert.ok(textOf(b).includes(`${HVBP_START}CY${hvbpData(SIR.meta.hvbpFy).cy} data, SIRs on the ${hvbpData(SIR.meta.hvbpFy).baseline} baseline): ${count(row.vbp.sum)} of ${count(HVBP_MAX_POINTS * scored)} infection points.`), 'the HVBP line');
   assert.ok(!/total performance score/i.test(textOf(b)), 'no total performance score figure');
   assert.ok(b.includes(esc(textOf(fill('hacScore', { total: decimal(row.hac.total, 4) })))), 'the Total HAC Score');
   assert.ok(textOf(b).includes(`in the highest quarter, so cut ${pct(HACRP_CUT, 0)}`), 'the cut in words');

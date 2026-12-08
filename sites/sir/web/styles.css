@@ -134,6 +134,8 @@
 .usmap[data-firm="on"] .chart-mark:not([data-firm="yes"]) path { fill-opacity: 0.25; stroke-opacity: 0.4; }
 .sir-wide { container-type: inline-size; }
 .usmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* The phone's map (under 560px) fills its column, past charts-map.css's cap; the wide one stops at its drawn width. */
+.usmap .chart[data-fit="narrow"] { max-width: none; }
 .usmap .chart[data-fit="wide"] { max-width: calc(var(--vb) * 1px); }
 /* Wide enough for the map at its drawn width and a legend column: the buttons and the box on one row, the legend a list
    beside the map's lower right. */

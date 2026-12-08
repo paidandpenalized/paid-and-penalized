@@ -378,6 +378,9 @@ export const COPY = {
   },
   driversMost: { text: 'HACRP cut {cut} hospitals in FY{fy}. For {inf} of them, the measure that added most to the score was an infection measure; for the other {psiN}, it was {psi}.', claim: null },
   fig13Takeaway: { text: 'Of the {cut} hospitals HACRP cut in FY{fy}, {inf} had an infection measure as the one that added most to their score, and {psiN} had {psi}.', claim: null },
+  // The two above when no cut hospital had {psi} as the measure that added most.
+  driversMostAll: { text: 'HACRP cut {cut} hospitals in FY{fy}. For every one of them, the measure that added most to the score was an infection measure.', claim: null },
+  fig13TakeawayAll: { text: 'Of the {cut} hospitals HACRP cut in FY{fy}, every one had an infection measure as the one that added most to its score.', claim: null },
   fig13Alt: { text: 'Bars for the {cut} hospitals HACRP cut in FY{fy}: how many had each measure as the one that added most to their score.', claim: null },
   fig13Tip: { text: '{measure} added most to the score for {n} cut hospitals', claim: null },
   fig13ColMeasure: { text: 'Measure that added most to the score', claim: null },

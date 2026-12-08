@@ -18,6 +18,17 @@ import { worksheet } from './worksheet.js';
 const CI = `${CI_LEVEL}%`;
 
 // ---------- the callouts ----------
+// "Infections fell": the measures whose reported rate fell (fell), and of those, the ones whose predicted rate fell more
+// (further). "All of them" only for two or more; with none fell, the callout's title would be wrong, so the build stops.
+export function roseText({ meta, fell, further }) {
+  if (fell === 0) throw new RangeError('no measure\'s reported rate fell: reword Part 1\'s "Ratios rose, infections fell" callout');
+  return fill('newRoseText', {
+    prior: String(meta.prior), cy: String(meta.cy),
+    fell: fell === MEASURE_IDS.length ? t('allSix') : count(fell),
+    further: fell > 1 && further === fell ? t('allSix') : count(further),
+  });
+}
+
 function callouts(view) {
   const { meta, totals } = view;
   return html`<div class="hgrid">
@@ -25,7 +36,7 @@ function callouts(view) {
 <p class="cap callout__title" id="callout-new-h">${fill('newTitle', { cy: String(meta.cy) })}</p>
 <ul>
 <li><strong>${t('newYardstick')}</strong>${fill('newYardstickText', { baseline: String(meta.baseline) })}</li>
-<li><strong>${t('newRose')}</strong>${fill('newRoseText', { prior: String(meta.prior), cy: String(meta.cy), fell: view.fell === MEASURE_IDS.length ? t('allSix') : count(view.fell), further: view.further === view.fell ? t('allSix') : count(view.further) })}</li>
+<li><strong>${t('newRose')}</strong>${roseText(view)}</li>
 </ul>
 </aside>
 <aside class="callout callout--ink" aria-labelledby="callout-who-h">

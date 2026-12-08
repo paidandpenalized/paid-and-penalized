@@ -6,7 +6,7 @@
 // The HACRP and HVBP numbers are FY2026's, on the old baseline; each figure says so.
 import { barRows } from '../../../../web/charts/barRows.js';
 import { columns } from '../../../../web/charts/columns.js';
-import { figure, imagePair, num } from '../../../../web/charts/figure.js';
+import { drawn, figure, imagePair, num } from '../../../../web/charts/figure.js';
 import { WIDTH } from '../../../../web/charts/svg.js';
 import { count, decimal, isoDate, numberWord, pct } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
@@ -52,24 +52,29 @@ function calendarFigure(view, n) {
   });
 }
 
-// The cut hospitals' split: an infection measure added most to the score (inf), or PSI 90 did (psiN), as the words fill it.
-const driverWords = (hacrp) => ({
-  fy: String(hacrp.fy), cut: count(hacrp.cut), inf: count(hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION]),
-  psiN: count(hacrp.drivers[HACRP_NOT_INFECTION]), psi: HACRP_NAMES[HACRP_NOT_INFECTION],
-});
+// The cut hospitals' split in words (key: 'driversMost' or 'fig13Takeaway'): an infection measure added most to the score
+// (inf), or PSI 90 did (psiN). With no PSI 90 hospital, the words without the PSI clause (key + 'All').
+export function driverText(hacrp, key) {
+  const psiN = hacrp.drivers[HACRP_NOT_INFECTION];
+  const words = { fy: String(hacrp.fy), cut: count(hacrp.cut) };
+  if (psiN === 0) return fill(`${key}All`, words);
+  return fill(key, { ...words, inf: count(hacrp.cut - psiN), psiN: count(psiN), psi: HACRP_NAMES[HACRP_NOT_INFECTION] });
+}
 
 function driversFigure(view, n) {
   const { hacrp } = view;
   const ids = [...HACRP_IDS].sort((a, b) => hacrp.drivers[b] - hacrp.drivers[a]);
   const rows = ids.map((id) => ({ label: HACRP_NAMES[id], value: hacrp.drivers[id], valueText: count(hacrp.drivers[id]), tip: fill('fig13Tip', { measure: HACRP_NAMES[id], n: count(hacrp.drivers[id]) }), pen: false }));
   const max = Math.max(...rows.map((r) => r.value));
-  const draw = (width) => barRows({ rows, max, width });
+  const pair = drawn((width) => barRows({ rows, max, width }), SIDE);
   const alt = fill('fig13Alt', { fy: String(hacrp.fy), cut: count(hacrp.cut) });
   return figure({
     n,
-    takeaway: fill('fig13Takeaway', driverWords(hacrp)),
+    takeaway: driverText(hacrp, 'fig13Takeaway'),
     chart: html`<p class="cap sir-bars__head" aria-hidden="true"><span>${t('fig13ColMeasure')}</span><span>${t('fig13ColN')}</span></p>
-${imagePair({ svg: draw(WIDTH), svgWide: draw(SIDE) }, alt)}`,
+${imagePair(pair, alt)}`,
+    // Passed next to chart so figure() checks what the bars plot against the table (both drawings plot the same rows).
+    svgWide: pair.svgWide,
     alt,
     note: fill('fig13Note', { fy: String(hacrp.fy), a: String(hacrp.dataYears[0]), b: String(hacrp.dataYears[1]), old: String(OLD_BASELINE), baseline: String(NEW_BASELINE), hacrpNew: String(HACRP_FIRST_NEW) }),
     claimLevel: 'recomputed',
@@ -125,7 +130,7 @@ ${sub({
 ${sub({
     id: 'money-hacrp', heading: t('driversTitle'),
     text: html`<p>${fill('driversText', { pct: pct(HACRP_CUT, 0), psi: HACRP_PSI })}</p>
-<p>${fill('driversMost', driverWords(hacrp))}</p>
+<p>${driverText(hacrp, 'driversMost')}</p>
 <p><a href="${HACRP_PATH}">${t('hacrpName')}</a></p>`,
     fig: f13,
   })}
