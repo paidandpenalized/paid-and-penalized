@@ -12,7 +12,7 @@ import { CALLS, CI_LEVEL, EXAMPLE_PAIR, EXCESS_REACH, LEAD, MEASURE_IDS, MOSTLY_
 import { fill, t } from '../copy.js';
 import { step } from '../pages/parts.js';
 import { ONE, callLong, callShort, measureName, measureShort, overText, predText, shareText, sirText, sourceHospital } from '../words.js';
-import { worseCount } from './every.js';
+import { worseCount } from './every-view.js';
 import { worksheet } from './worksheet.js';
 
 const CI = `${CI_LEVEL}%`;

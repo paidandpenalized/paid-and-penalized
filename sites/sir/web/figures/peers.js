@@ -17,17 +17,19 @@ import { switchChart, switchText } from './switch.js';
 const SIDE = 600;
 const MODES = Object.freeze(['state', 'size', 'teach']);
 
+// A size band's bed counts in words ("fewer than 100", "100 to 299", "500 or more"), by its key (b0, b1, …; peerKey).
+export function bandWords(key) {
+  const i = Number(key.slice(1));
+  const lo = i === 0 ? null : BED_BAND_EDGES[i - 1];
+  const hi = BED_BAND_EDGES[i] ?? null;
+  return lo === null ? fill('groupBedsUnder', { n: count(hi) }) : hi === null ? fill('groupBedsOver', { n: count(lo) }) : fill('groupBedsRange', { a: count(lo), b: count(hi - 1) });
+}
+
 // A group's name as a sentence says it ("Texas hospitals", "hospitals with 100 to 299 beds", "all hospitals"); groupLabel: as a row's label.
 export function groupName(mode, key) {
   if (mode === 'all') return t('groupAll');
   if (mode === 'state') return fill('groupInState', { state: STATE_NAMES[key] ?? key });
-  if (mode === 'size') {
-    const i = Number(key.slice(1));
-    const lo = i === 0 ? null : BED_BAND_EDGES[i - 1];
-    const hi = BED_BAND_EDGES[i] ?? null;
-    const band = lo === null ? fill('groupBedsUnder', { n: count(hi) }) : hi === null ? fill('groupBedsOver', { n: count(lo) }) : fill('groupBedsRange', { a: count(lo), b: count(hi - 1) });
-    return fill('groupBeds', { band });
-  }
+  if (mode === 'size') return fill('groupBeds', { band: bandWords(key) });
   return t(`groupTeach${capitalize(key)}`);
 }
 

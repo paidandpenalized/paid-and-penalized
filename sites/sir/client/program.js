@@ -4,26 +4,24 @@
 //   map        the "only states whose interval clears 1.0" toggle
 //   search     the hero's and the bar's boxes: find a hospital by name, city, state or CCN and open its page
 //   worksheet  the worksheet's box: swap in another hospital's Worksheet I, its intervals figure and its peers
-//   every      the every-hospital table: filter, sort, show more
+//   every      the every-hospital table: filter, menus, sort, show more, the address's query (client/every.js)
 // Data reaches the page through the kit's escaped html tag or textContent only.
 import { CCN } from '../../../engine/js/ccn.js';
 import { STATE_NAMES } from '../../../engine/js/states.js';
 import { fetchAsset } from '../../../web/client/fetch-asset.js';
 import { mountFigure, mountScroll, unmountScroll } from '../../../web/client/figure.js';
-import { liveStatus } from '../../../web/client/live-status.js';
 import { mountOmnibox } from '../../../web/client/omnibox.js';
 import { once } from '../../../web/client/once.js';
-import { buildIndex, normalize } from '../../../web/client/search.js';
+import { buildIndex } from '../../../web/client/search.js';
 import { mountSwitch } from '../../../web/client/switch.js';
 import { count } from '../../../web/render/format.js';
-import { html } from '../../../web/render/html.js';
 import { decodeHospitals } from '../web/asset.js';
 import { fill, t } from '../web/copy.js';
 import { forestFigure, step4Words } from '../web/figures/counts.js';
-import { PAGE_ROWS, byName, rowHtml, worseCount } from '../web/figures/every.js';
 import { fourFigure, peersWords, sixFigure } from '../web/figures/peers.js';
 import { worksheet } from '../web/figures/worksheet.js';
 import { hospitalHref } from '../web/links.js';
+import { mountEvery } from './every.js';
 
 const loadHospitals = once(async (src) => decodeHospitals(await fetchAsset(src, 'hospital list')).filter((h) => CCN.test(h.ccn)));
 const setHtml = (el, safe) => { el.innerHTML = safe.text; };
@@ -110,83 +108,8 @@ function mountWorksheet() {
   form.hidden = false;
 }
 
-// ---------- every hospital ----------
-// The table's hospitals load when the reader reaches for them (the filter, a sort, "Show more") or the table nears the
-// screen; the build wrote the first page of rows, so nothing is redrawn until the reader changes it. Each hospital's
-// words to match and its "worse" count are worked out once; the list is sorted once per sort and filtered per keystroke.
-const NEAR = '600px 0px';
-const haystack = (h) => normalize(`${h.name} ${h.city} ${h.state} ${STATE_NAMES[h.state] ?? ''} ${h.ccn}`).split(' ');
-const ORDER = {
-  name: (a, b) => byName(a.h, b.h),
-  worse: (a, b) => a.worse - b.worse || byName(a.h, b.h),
-};
-
-function mountEvery() {
-  const box = document.querySelector('[data-every]');
-  if (!box?.dataset.src) return;
-  const input = box.querySelector('[data-every-q]');
-  const rows = box.querySelector('[data-every-rows]');
-  const status = box.querySelector('[data-every-status]');
-  const more = box.querySelector('[data-every-more]');
-  const cap = box.querySelector('[data-every-cap]');
-  const sorts = box.querySelectorAll('button[data-sort]');
-  const say = liveStatus(status);
-  let shown = PAGE_ROWS;
-  let sort = 'name';
-  let dir = 1;
-  let sorted = null; // every hospital in the current order; null until the next draw after a sort
-  let announce = null; // the sort just made, said once in the status after the redraw
-  const ready = once(() => loadHospitals(box.dataset.src).then((all) => all.map((h) => ({ h, hay: haystack(h), worse: worseCount(h) }))));
-  const draw = (items, typing = false) => {
-    sorted ??= [...items].sort((a, b) => dir * ORDER[sort](a, b));
-    const q = normalize(input.value);
-    const terms = q ? q.split(' ') : [];
-    const list = terms.length ? sorted.filter(({ hay }) => terms.every((w) => hay.some((x) => x.startsWith(w)))) : sorted;
-    const k = Math.min(shown, list.length);
-    setHtml(rows, html`${list.slice(0, k).map(({ h }) => rowHtml(h))}`);
-    const worse = list.filter((it) => it.worse > 0).length;
-    cap.textContent = q ? fill('fig15TakeawayFiltered', { n: count(list.length), q: input.value.trim(), worse: count(worse) }) : fill('fig15Takeaway', { n: count(list.length), worse: count(worse) });
-    const shownWords = list.length ? fill('everyShown', { k: count(k), n: count(list.length) }) : fill('everyNoMatch', { q: input.value.trim() });
-    say(announce ? `${announce} ${shownWords}` : shownWords, typing);
-    announce = null;
-    more.hidden = k >= list.length;
-  };
-  const update = (typing) => ready().then((items) => draw(items, typing), () => { say(t('searchFailed')); });
-  input.closest('.every__filter').hidden = false;
-  for (const b of sorts) {
-    b.hidden = false;
-    b.previousElementSibling.hidden = true; // the plain head words, now inside the button
-  }
-  // "Show more", as the first draw would have left it: the build wrote the first page of every row.
-  more.hidden = rows.rows.length >= Number(box.dataset.n);
-  input.addEventListener('focus', () => { ready().catch(() => {}); });
-  input.addEventListener('input', () => { shown = PAGE_ROWS; update(true); });
-  more.addEventListener('click', () => { shown += PAGE_ROWS; update(false); });
-  for (const b of sorts) {
-    b.addEventListener('click', () => {
-      dir = sort === b.dataset.sort ? -dir : 1;
-      sort = b.dataset.sort;
-      sorted = null;
-      for (const o of sorts) {
-        if (o === b) o.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
-        else o.closest('th').removeAttribute('aria-sort');
-      }
-      announce = fill(dir > 0 ? 'everySortedUp' : 'everySortedDown', { col: b.textContent });
-      update(false);
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    const near = new IntersectionObserver((seen) => {
-      if (!seen.some((e) => e.isIntersecting)) return;
-      near.disconnect();
-      ready().catch(() => {});
-    }, { rootMargin: NEAR });
-    near.observe(box);
-  }
-}
-
 mountSwitches();
 mountMap();
 mountSearch();
 mountWorksheet();
-mountEvery();
+mountEvery(loadHospitals);

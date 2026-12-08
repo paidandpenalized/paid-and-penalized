@@ -3,8 +3,10 @@
 // hero's two silhouettes, the map's states, the pressed switch button); every figure but the last has its table; the
 // hero box and the bar's box find a hospital by name, city and CCN and open its infections section; Figure 5's switch
 // moves the grid, the takeaway and the pressed button together; the worksheet's box swaps in another hospital; and the
-// every-hospital table finds, shows and sorts a hospital CMS gave no ratio for. Hospitals are picked by property from the
-// built hospitals asset, never named. axe and the load checks over both pages are pages.test.js's (site.js samplePages).
+// every-hospital table finds, shows and sorts a hospital CMS gave no ratio for, takes a measure, filters and a sort into its
+// rows and the address (a reload restores them), sorts rows with no value last, and on phones prints a measure's counts in
+// each card (axe passing with the menus shown). Hospitals and states are picked by property from the built hospitals asset,
+// never named. axe and the load checks over both pages are pages.test.js's (site.js samplePages).
 // Runs against dist/ (make build); see site.js.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +17,7 @@ import { decodeHospitals } from '../../sites/sir/web/asset.js';
 import { METHODS_PATH, PROGRAM_PATH, hospitalHref } from '../../sites/sir/web/links.js';
 import { normalize } from '../../web/client/search.js';
 import { DIST_DIR } from '../../pipeline/files.js';
+import { audit } from './axe.js';
 import { CONCURRENCY, SCHEMES, assertNoSideways, assertQuiet, eventually, useBrowser, useContext, withPage } from './lib.js';
 
 const shared = useBrowser();
@@ -41,6 +44,13 @@ const SWAP = must(HOSPITALS.find((h) => h.ccn !== FOUND.ccn && plain(h) && rated
 // A hospital with at least one measure CMS gave no ratio for, and at least one it did.
 const NO_RATIO = must(HOSPITALS.find((h) => plain(h) && MEASURE_IDS.some((id) => h.m[id] && h.m[id].sir === null) && rated(h) > 0), 'hospital with a measure that has no ratio');
 const NO_RATIO_NONE = MEASURE_IDS.filter((id) => NO_RATIO.m[id] && NO_RATIO.m[id].sir === null).length;
+// The every-hospital table's states, by property (never Virginia): one with two or more hospitals CMS rated worse than
+// national on C. diff, and one small enough for a page (at most 25 hospitals) with C. diff ratios and hospitals without one.
+const cdiffRatio = (h) => Boolean(h.m.cdiff) && h.m.cdiff.sir !== null;
+const inState = (st) => HOSPITALS.filter((h) => h.state === st);
+const STATES = [...new Set(HOSPITALS.map((h) => h.state))].filter((st) => st !== 'VA').sort();
+const WORSE_STATE = must(STATES.find((st) => inState(st).filter((h) => h.m.cdiff?.call === 'worse').length >= 2), 'state with two C. diff "worse" calls');
+const MIXED_STATE = must(STATES.find((st) => inState(st).length <= 25 && inState(st).filter(cdiffRatio).length >= 3 && inState(st).some((h) => !cdiffRatio(h))), 'small state with and without C. diff ratios');
 
 // ---------- 400 px ----------
 describe('at 400 px', { concurrency: CONCURRENCY }, () => {
@@ -263,7 +273,7 @@ describe('the every-hospital table', () => {
     await page.locator('#every-q').fill(NO_RATIO.ccn);
     await eventually(async () => (await page.locator(`[data-every-rows] tr[data-ccn="${NO_RATIO.ccn}"]`).count()) === 1, 'the table\'s script is not wired');
     await page.locator('#every-q').fill('');
-    const cells = () => page.locator('[data-every-rows] tr td.num').evaluateAll((tds) => tds.map((td) => ({ text: td.textContent.trim(), value: td.dataset.value })));
+    const cells = () => page.locator('[data-every-rows] tr td[data-col="worse"]').evaluateAll((tds) => tds.map((td) => ({ text: td.textContent.trim(), value: td.dataset.value })));
     for (const direction of ['ascending', 'descending']) {
       await sort.click();
       await eventually(async () => (await sort.locator('xpath=ancestor::th').getAttribute('aria-sort')) === direction, `the column does not sort ${direction}`);
@@ -277,4 +287,104 @@ describe('the every-hospital table', () => {
     }
     await assertQuiet(seen, 'every-hospital sort');
   }));
+
+  const rowCcns = (page) => page.locator('[data-every-rows] tr').evaluateAll((trs) => trs.map((tr) => tr.dataset.ccn));
+  const values = (page, col) => page.locator(`[data-every-rows] td[data-col="${col}"]`).evaluateAll((tds) => tds.map((td) => td.dataset.value));
+  const sortOf = (page, col) => page.locator(`button[data-sort="${col}"]`).locator('xpath=ancestor::th').getAttribute('aria-sort');
+
+  it('a measure, two filters and a sort: the columns, the rows and the address follow, and a reload restores the view', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
+    const measure = page.locator('#every-m');
+    await measure.scrollIntoViewIfNeeded();
+    await measure.waitFor({ state: 'visible' });
+    assert.equal(await page.locator('[data-every-field="rating"]').isVisible(), false, 'no rating menu on "All six"');
+    assert.equal(await page.locator('th[data-every-mcol]:visible').count(), 0, 'no measure columns on "All six"');
+    await measure.selectOption('cdiff');
+    await eventually(async () => (await page.locator('[data-every-rows] td[data-col="obs"]').count()) > 0, 'picking C. diff adds its columns to the rows');
+    assert.deepEqual(await page.locator('th[data-every-mcol]').evaluateAll((ths) => ths.map((th) => th.checkVisibility() && th.querySelector('button').textContent)), ['Reported', 'Predicted', 'Over prediction', 'CMS rating'], 'the measure\'s four columns');
+    await page.locator('#every-state').selectOption(WORSE_STATE);
+    await page.locator('#every-rating').selectOption('worse');
+    const expected = inState(WORSE_STATE).filter((h) => h.m.cdiff?.call === 'worse').map((h) => h.ccn).sort();
+    await eventually(async () => JSON.stringify([...(await rowCcns(page))].sort()) === JSON.stringify(expected), 'the rows are the state\'s C. diff "worse" hospitals');
+    const over = page.locator('button[data-sort="over"]');
+    await over.click();
+    await eventually(async () => (await sortOf(page, 'over')) === 'ascending', 'over prediction sorts ascending');
+    await over.click();
+    await eventually(async () => (await sortOf(page, 'over')) === 'descending', 'and then descending');
+    assert.equal(await sortOf(page, 'name'), null, 'aria-sort on the sorted head alone');
+    const got = (await values(page, 'over')).map(Number);
+    assert.deepEqual(got, [...got].sort((a, b) => b - a), 'the rows run down by over prediction');
+    assert.match(await page.locator('[data-every-status]').textContent(), new RegExp(`Sorted by Over prediction \\(C\\. diff\\), descending\\. Showing ${expected.length} of ${expected.length} hospitals\\.`));
+    const query = `?m=cdiff&state=${WORSE_STATE}&rating=worse&sort=over&dir=desc`;
+    await eventually(async () => new URL(page.url()).search === query, 'the address carries the view');
+    const order = await rowCcns(page);
+    const history = await page.evaluate(() => window.history.length);
+    await assertQuiet(seen, 'every-hospital menus');
+
+    // A reload: the page's own requests were judged above (a reload's are a second page load's).
+    await page.reload();
+    await page.locator('#every-m').waitFor({ state: 'visible' });
+    await eventually(async () => JSON.stringify(await rowCcns(page)) === JSON.stringify(order), 'a reload restores the rows in their order');
+    assert.deepEqual(await page.evaluate(() => ['m', 'state', 'rating'].map((k) => document.getElementById(`every-${k}`).value)), ['cdiff', WORSE_STATE, 'worse']);
+    assert.equal(await sortOf(page, 'over'), 'descending');
+    assert.equal(await page.evaluate(() => window.history.length), history, 'the view writes no history entries');
+
+    await page.locator('#every-m').selectOption('');
+    await eventually(async () => new URL(page.url()).search === `?state=${WORSE_STATE}`, '"All six" drops the measure, its rating filter and its sort from the address');
+    assert.equal(await page.locator('[data-every-field="rating"]').isVisible(), false);
+    assert.equal(await page.locator('[data-every-rows] td[data-col="obs"]').count(), 0);
+    assert.equal(await sortOf(page, 'name'), 'ascending', 'back to name order');
+    await page.locator('[data-every-clear]').click();
+    await eventually(async () => new URL(page.url()).search === '', '"Clear filters" empties the address');
+  }));
+
+  it('a query the menus don\'t offer is dropped from the address, and its text reaches only the box', () => withPage(tabs, { path: `${PROGRAM_PATH}?m=sepsis&state=ZZ&sort=rank&q=${encodeURIComponent('<img src=x id=planted>')}`, watched: true }, async (page, { seen }) => {
+    await page.locator('#every-m').waitFor({ state: 'visible' });
+    await eventually(async () => new URL(page.url()).search === `?q=${encodeURIComponent('<img src=x id=planted>').replace(/%20/g, '+')}`, 'only the text stays in the address');
+    assert.equal(await page.locator('#every-q').inputValue(), '<img src=x id=planted>');
+    assert.equal(await page.locator('#planted').count(), 0, 'no markup from the address');
+    assert.deepEqual(await page.evaluate(() => ['m', 'state'].map((k) => document.getElementById(`every-${k}`).value)), ['', '']);
+    assert.match(await page.locator('[data-every-status]').textContent(), /^No hospital with a result matches ["“]<img src=x id=planted>["”]\.$/);
+    await assertQuiet(seen, 'every-hospital bad query');
+  }));
+
+  it('sorting a measure\'s column puts the hospitals with no value last, in both directions', () => withPage(tabs, { path: `${PROGRAM_PATH}?m=cdiff&state=${MIXED_STATE}`, watched: true }, async (page, { seen }) => {
+    await page.locator('#every-m').waitFor({ state: 'visible' });
+    const n = inState(MIXED_STATE).length;
+    await eventually(async () => (await page.locator('[data-every-rows] td[data-col="over"]').count()) === n, 'the state\'s rows with C. diff\'s columns');
+    for (const col of ['over', 'obs']) {
+      for (const direction of ['ascending', 'descending']) {
+        await page.locator(`button[data-sort="${col}"]`).click();
+        await eventually(async () => (await sortOf(page, col)) === direction, `${col} sorts ${direction}`);
+        const got = await values(page, col);
+        const firstEmpty = got.indexOf('');
+        assert.ok(firstEmpty > 0, `${col}: rows with and without a value`);
+        assert.ok(got.slice(firstEmpty).every((v) => v === ''), `${col} ${direction}: a row without a value above a number`);
+        const nums = got.slice(0, firstEmpty).map(Number);
+        assert.deepEqual(nums, [...nums].sort((a, b) => (direction === 'ascending' ? a - b : b - a)), `${col} ${direction}: in order`);
+      }
+    }
+    assert.ok(await page.locator('[data-every-rows] td[data-col="call"][data-call="none"]').count() > 0, 'CMS\'s reason in the rating cell');
+    await assertQuiet(seen, 'every-hospital measure sort');
+  }));
+});
+
+// ---------- the every-hospital table on phones ----------
+describe('the every-hospital table on phones', { concurrency: CONCURRENCY }, () => {
+  for (const width of [400, 320]) {
+    const tabs = useContext(shared, { width, height: 844 });
+    it(`at ${width} px, a picked measure's counts sit in each card under their words, and axe passes with the menus shown`, () => withPage(tabs, { path: `${PROGRAM_PATH}?m=cdiff&rating=same`, watched: true }, async (page, { seen }) => {
+      await page.locator('#every-rating').waitFor({ state: 'visible' });
+      await eventually(async () => (await page.locator('[data-every-rows] td[data-col="obs"]').count()) > 0, 'the cards have C. diff\'s counts');
+      const card = await page.locator('[data-every-rows] tr').first().evaluate((tr) => ['obs', 'pred', 'over', 'call'].map((col) => {
+        const td = tr.querySelector(`td[data-col="${col}"]`);
+        return { label: getComputedStyle(td, '::before').content, text: td.textContent.trim(), shown: td.checkVisibility() && td.getBoundingClientRect().width > 0 };
+      }));
+      assert.deepEqual(card.map((c) => c.label), ['"Reported"', '"Predicted"', '"Over prediction"', '"CMS rating"']);
+      assert.ok(card.every((c) => c.shown && c.text !== ''), JSON.stringify(card));
+      assert.match(card[0].text, /^\d/, 'a count');
+      await assertNoSideways(page, `the every-hospital cards at ${width} px`);
+      await audit(page, `${PROGRAM_PATH} at ${width} px with a measure picked and the menus shown`);
+      await assertQuiet(seen, 'every-hospital cards');
+    }));
+  }
 });
