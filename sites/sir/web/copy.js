@@ -387,7 +387,7 @@ export const COPY = {
   fig14Takeaway: { text: 'The median value-based purchasing hospital earned {median} score points from infection measures in FY{fy}, of a possible {most} when all {k} Safety measures are scored ({alone} for a hospital scored on infections alone).', claim: null },
   fig14Alt: { text: 'A histogram of FY{fy} value-based purchasing hospitals by the total performance score points their infection measures earned.', claim: null },
   fig14Tip: { text: '{n} hospitals earned {a} to {b} points', claim: null },
-  fig14Note: { text: "Assumes every domain is scored; a hospital missing a domain has its weights rescaled. FY{fy} scores CY{y} infections on the {old} baseline.", claim: ['SIR-25', 'SIR-47'] },
+  fig14Note: { text: "Assumes every domain is scored; a hospital missing a domain has its weights rescaled. FY{fy} scores infections on the {old} baseline.", claim: ['SIR-17', 'SIR-48'] },
   fig14MedianNote: { text: 'The dark column holds the median, {v}.', claim: null },
 
   // ---------- Part 6: every hospital ----------

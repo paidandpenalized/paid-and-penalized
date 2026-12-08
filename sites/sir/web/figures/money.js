@@ -99,7 +99,7 @@ function hvbpFigure(view, n) {
     takeaway: fill('fig14Takeaway', { median: decimal(hvbp.median, 1), most: decimal(hvbp.most, 1), k: numberWord(HVBP_DATA.infections + 1), alone: decimal(hvbp.mostAlone, 1), fy: String(hvbp.fy) }),
     svg: draw(WIDTH), svgWide: draw(SIDE),
     alt: fill('fig14Alt', { fy: String(hvbp.fy) }),
-    note: `${fill('fig14MedianNote', { v: decimal(hvbp.median, 1) })} ${fill('fig14Note', { fy: String(hvbp.fy), y: String(hvbp.dataYear), old: String(OLD_BASELINE) })}`,
+    note: `${fill('fig14MedianNote', { v: decimal(hvbp.median, 1) })} ${fill('fig14Note', { fy: String(hvbp.fy), old: String(OLD_BASELINE) })}`,
     claimLevel: 'recomputed',
     source: fill('srcHvbp', { fy: String(hvbp.fy) }),
     table: { columns: [{ name: t('colPoints'), numeric: false }, { name: t('everyHospital'), numeric: true }], rows: bins.map((b) => [`${decimal(b.x0, 0)}–${decimal(b.x1, 0)}`, num(count(b.n), b.n)]) },
