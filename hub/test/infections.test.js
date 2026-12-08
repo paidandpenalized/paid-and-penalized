@@ -10,7 +10,7 @@ import { escapeHtml } from '../../web/render/html.js';
 import { hospitalPathOf, programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
 import { CALENDAR, HACRP_CUT, HACRP_IDS, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData } from '../../web/sir/rules.js';
-import { callShort, measureName, reasonText } from '../../web/sir/words.js';
+import { callShort, measureName, measureShort, reasonText } from '../../web/sir/words.js';
 import { hubModel } from '../data.js';
 import { COPY } from '../hospital/infections-copy.js';
 import { infectionsBand } from '../hospital/infections.js';
@@ -66,16 +66,25 @@ test('a hospital without a result: no section and no #infections target on its p
   assert.equal(String(infectionsBand(HOSPITALS[0], null)), '', 'no file: none on any page');
 });
 
-test('the section sits after the TEAM section, once, on each kind of page', () => {
-  const estimated = pick((r) => HUB_BY_CCN.get(r.ccn)?.est && HUB.team.participants.get(r.ccn)?.active, 'a TEAM participant with an estimate');
-  const variant = pick((r) => HUB_BY_CCN.has(r.ccn) && !HUB_BY_CCN.get(r.ccn).est, 'a hub hospital without an estimate');
-  const outside = pick((r) => OUT_BY_CCN.has(r.ccn), 'an outside hospital');
-  for (const row of [estimated, variant, outside]) {
+test('the section sits directly under the what-if, before the Medicaid band and the TEAM section, once, on each kind of page', () => {
+  // Each kind of page, with the Medicaid band and the TEAM section where the files have them, so the order is tested.
+  const withBoth = (r) => HUB.medicaid.hospitals.has(r.ccn) && HUB.team.participants.has(r.ccn);
+  const estimated = pick((r) => HUB_BY_CCN.get(r.ccn)?.est && withBoth(r), 'a TEAM participant with an estimate and a Medicaid row');
+  const variant = pick((r) => HUB_BY_CCN.has(r.ccn) && !HUB_BY_CCN.get(r.ccn).est && HUB.medicaid.hospitals.has(r.ccn), 'a hub hospital without an estimate, with a Medicaid row');
+  const outside = pick((r) => OUT_BY_CCN.has(r.ccn) && HUB.medicaid.hospitals.has(r.ccn), 'an outside hospital with a Medicaid row');
+  for (const [row, kind] of [[estimated, 'estimated'], [variant, 'variant'], [outside, 'outside']]) {
     const main = mainOf(page(row.ccn));
-    assert.equal(main.split('data-infections').length - 1, 1, 'one section');
-    assert.equal(main.split('id="infections"').length - 1, 1, 'one anchor');
+    assert.equal(main.split('data-infections').length - 1, 1, `${kind}: one section`);
+    assert.equal(main.split('id="infections"').length - 1, 1, `${kind}: one anchor`);
+    const at = main.indexOf('<section class="hh__wb" aria-labelledby="infections"');
+    const medicaid = main.indexOf('data-medicaid');
+    assert.ok(medicaid > at, `${kind}: before the Medicaid band`);
     const team = main.indexOf('data-team');
-    if (team >= 0) assert.ok(main.indexOf('data-infections') > team, 'after TEAM');
+    if (kind === 'estimated') {
+      assert.ok(team > medicaid, `${kind}: the TEAM section after the Medicaid band`);
+      // Directly under the what-if: nothing between the what-if section's end and this one.
+      assert.equal(main.slice(main.indexOf('</section>', main.indexOf('id="whatif"')) + '</section>'.length, at).trim(), '', `${kind}: directly under the what-if`);
+    } else if (team >= 0) assert.ok(team > medicaid, `${kind}: the TEAM section after the Medicaid band`);
   }
 });
 
@@ -99,7 +108,7 @@ test('RF1: a measure with no ratio shows CMS\'s reason in words across SIR and r
   const trs = rowsOf(b);
   row.m.forEach((e, i) => {
     const tr = trs[i];
-    assert.ok(tr.includes(`<th scope="row">${esc(measureName(MEASURES[i].id))}</th>`), 'rows in CMS\'s order');
+    assert.ok(tr.includes(`<th scope="row">${esc(measureShort(MEASURES[i].id))}</th>`), 'rows in CMS\'s order');
     if (e.sir === null) {
       assert.ok(tr.includes(`<td class="hi-why" colspan="2">${esc(reasonText(e.fn, e.p))}</td>`), 'the reason across SIR and rating');
       assert.equal(cellOf(tr, 'SIR'), null, 'no SIR cell');
@@ -165,17 +174,21 @@ test('every column head names its data year; the HACRP share is HACRP\'s year, s
   const { meta } = SIR;
   const { years: [a, z], baseline: hacOld } = hacrpYear(meta.hacrpFy);
   const head = element(b, '<thead>', 'thead');
-  const top = textOf(element(head, '<tr>', 'tr'));
-  const years = [`CY${meta.cy} · ${meta.baseline} baseline`, `CY${meta.prior.cy} · ${meta.prior.baseline} baseline`, `HACRP FY${meta.hacrpFy} · CY${a}–${String(z).slice(-2)} data, ${hacOld} baseline`];
-  for (const y of years) assert.ok(top.includes(y), `the years over the columns: ${y}`);
+  const top = element(head, '<tr>', 'tr');
+  // Each year head in short lines (the year, then its data and baseline), so the table fits beside the section's words.
+  const years = [`CY${meta.cy}<br>${meta.baseline} baseline`, `CY${meta.prior.cy}<br>${meta.prior.baseline} baseline`, `HACRP FY${meta.hacrpFy}<br>CY${a}–${String(z).slice(-2)} data<br>${hacOld} baseline`];
+  for (const y of years) assert.ok(top.includes(`>${y}</th>`), `the years over the columns: ${y}`);
   assert.ok(head.includes('scope="colgroup" colspan="5"'), 'the file\'s year over its five columns');
-  // A colgroup for that head to name: the measure's column, then the file's year's five.
-  assert.ok(b.includes('<colgroup></colgroup><colgroup span="5"></colgroup>\n<thead>'), 'the file\'s year\'s column group');
+  // A colgroup per year (the wide table's rules between them): the measure's column, the file's year's five, the year
+  // before's, HACRP's.
+  assert.ok(b.includes('<colgroup></colgroup><colgroup span="5"></colgroup><colgroup></colgroup><colgroup></colgroup>\n<thead>'), 'a column group per year');
   // The phone's labels and caption carry the years too.
   assert.ok(b.includes(`<caption id="hi-cap">`) && textOf(element(b, '<caption', 'caption')).includes(`CY${meta.cy}`));
   assert.ok(PRIOR_LABEL.includes(`CY${meta.prior.cy}`) && HAC_LABEL.includes(`FY${meta.hacrpFy}`));
   // No HACRP or HVBP figure is labeled with the file's year (its counts never made those years' dollars).
-  for (const line of b.match(/<p class="hh__why">(HVBP|HACRP)[^<]*<\/p>/g) ?? []) assert.ok(!line.includes(`CY${meta.cy}`), 'a program line on the file\'s year');
+  const lines = b.match(/<p class="hh__wbnote">(HVBP|HACRP)[^<]*<\/p>/g) ?? [];
+  assert.equal(lines.length, 2, 'the HVBP and HACRP lines, beside the table');
+  for (const line of lines) assert.ok(!line.includes(`CY${meta.cy}`), 'a program line on the file\'s year');
   assert.ok(b.includes(`infection points (${hvbpData(meta.hvbpFy).baseline} baseline).`), 'the HVBP line\'s baseline, its year\'s');
   assert.ok(textOf(b).includes(`HACRP FY${meta.hacrpFy} (CY${a}–${String(z).slice(-2)} data, ${hacOld} baseline)`), 'the HACRP line\'s, its year\'s');
   // The share: hac.c in HACRP's order, the SSI value once, across both SSI rows; the hysterectomy row's own cell is a

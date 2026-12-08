@@ -1,18 +1,21 @@
-// The infections section on a hospital's page across the programs (hub/hospital/page.js and outside.js, after the TEAM
-// section), at #infections, where the infections program page's table and search link. In the Medicaid band's and TEAM
-// section's classes and rhythm; server-drawn, no script, no chart, the hospital's numbers inlined in its own page.
+// The infections section on a hospital's page across the programs (hub/hospital/page.js and outside.js: directly under
+// the what-if, before the Medicaid band and the TEAM section), at #infections, where the infections program page's table
+// and search link. In the Medicaid band's and TEAM section's classes and rhythm, its words beside its table where the
+// page is wide enough (hub/styles.css .hi-cols); server-drawn, no script, no chart, the hospital's numbers inlined in its
+// own page.
 //
 // For a hospital with a CY result in the infections file (loadHub().sir; any other gets ''):
 //   left   the kicker (the file's year and baseline), the heading, the stamp (CMS's worse calls among the measures CMS
 //          rated) with "No payment effect" beside it for a hospital outside both payment programs, the sentence summing
 //          its measures with a ratio, the payment line of a hospital outside both programs or in Maryland (scored by
-//          HACRP, paid under the state's own system), and the links to the program page and its HACRP history;
+//          HACRP, paid under the state's own system), the HVBP line (a hospital in the Safety file) and the HACRP line,
+//          each on its own program year's baseline (web/sir/rules.js: the build stops on a year the rules don't hold),
+//          and the links to the program page and its HACRP history;
 //   right  a table, one row per measure in CMS's order: reported, predicted, over prediction (this site's arithmetic),
 //          SIR and CMS's rating in the file's year; CMS's rating the year before (the old baseline); and, for a hospital
 //          in HACRP, what the measure adds to its Total HAC Score (HACRP's own year, data and baseline: never the file's,
-//          so nothing here says these counts made that year's dollars). Under it, the HVBP line (a hospital in the Safety
-//          file) and the HACRP line, each on its own program year's baseline (web/sir/rules.js: the build stops on a
-//          year the rules don't hold). A phone shows each measure as a card, each value under its column's label.
+//          so nothing here says these counts made that year's dollars). Each year heads its columns in short lines, a
+//          rule between the years. A phone shows each measure as a card, each value under its column's label.
 // The measures' names, CMS's calls and its reasons for no ratio are the program page's (web/sir/). The hub imports no
 // site's code.
 import { copyOf } from '../../web/render/components.js';
@@ -21,7 +24,7 @@ import { html } from '../../web/render/html.js';
 import { programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
 import { HACRP_CUT, HACRP_IDS, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData, programsOf } from '../../web/sir/rules.js';
-import { callShort, measureName, reasonText } from '../../web/sir/words.js';
+import { callShort, measureName, measureShort, reasonText } from '../../web/sir/words.js';
 import { arrow } from '../parts.js';
 import { COPY } from './infections-copy.js';
 import { pageOf } from './record.js';
@@ -52,6 +55,14 @@ function sumLine(cells) {
 }
 
 const num = (x, text) => (x === null ? DASH : text);
+
+// A year head in short lines, so its column stays narrow beside the words: the year, then its data and baseline (the
+// copy's " · " and ", " are where it breaks).
+function headLines(text) {
+  const parts = text.split(/ · |, /);
+  if (parts.length < 2) throw new RangeError(`infections: the year head "${text}" has no " · " or ", " to break at`);
+  return parts.map((part, i) => (i ? html`<br>${part}` : part));
+}
 
 /**
  * The section for a hospital (h: the hub's, or an outside one; its ccn, and inHacrp for whether the HACRP site has its
@@ -99,24 +110,24 @@ export function infectionsBand(h, sir) {
     const now = e.sir === null
       ? html`${td(2, DASH)}<td class="hi-why" colspan="2">${reasonText(e.fn, e.p)}</td>`
       : html`${td(2, signed(e.o - e.p, 1))}${td(3, decimal(e.sir, 3))}${td(4, callShort(e.call))}`;
-    return html`<tr${e.call === 'worse' ? html` class="hi-w"` : ''}><th scope="row">${measureName(m.id)}</th>${counts}${now}${td(5, prior)}${hac ? hacCell(m) : ''}</tr>`;
+    return html`<tr${e.call === 'worse' ? html` class="hi-w"` : ''}><th scope="row">${measureShort(m.id)}</th>${counts}${now}${td(5, prior)}${hac ? hacCell(m) : ''}</tr>`;
   });
   const table = html`<div class="hi-t" role="region" aria-labelledby="hi-cap" tabindex="0"><table class="hi">
 <caption id="hi-cap">${fill('caption', { six: SIX, cy, baseline })}</caption>
-<colgroup></colgroup><colgroup span="5"></colgroup>
-<thead><tr><td></td><th scope="colgroup" colspan="5">${fill('yearNow', { cy, baseline })}</th><th scope="col">${fill('yearPrior', priorYear)}</th>${hac ? html`<th scope="col">${fill('yearHac', hacYears)}</th>` : ''}</tr>
+<colgroup></colgroup><colgroup span="5"></colgroup><colgroup></colgroup>${hac ? html`<colgroup></colgroup>` : ''}
+<thead><tr><td></td><th scope="colgroup" colspan="5">${headLines(fill('yearNow', { cy, baseline }))}</th><th scope="col">${headLines(fill('yearPrior', priorYear))}</th>${hac ? html`<th scope="col">${headLines(fill('yearHac', hacYears))}</th>` : ''}</tr>
 <tr><th scope="col">${t('colMeasure')}</th>${L.slice(0, 5).map((l) => html`<th scope="col">${l}</th>`)}<th scope="col">${t('colCall')}</th>${hac ? html`<th scope="col">${t('colHac')}</th>` : ''}</tr></thead>
 <tbody>${body}</tbody>
 </table></div>`;
 
-  // Under the table: the footnote, then the HVBP line (a hospital in CMS's Safety file with a scored infection measure)
-  // and the HACRP line.
+  // Beside the table, under the words: the HVBP line (a hospital in CMS's Safety file with a scored infection measure) and
+  // the HACRP line. Under the table: its footnote.
   const scored = vbp ? vbp.s.filter((s) => s !== null).length : 0;
   const hvbp = scored && vbp.sum !== null && vbp.n > 0
-    ? html`<p class="hh__why">${fill('hvbp', { fy: String(meta.hvbpFy), sum: count(vbp.sum), possible: count(HVBP_MAX_POINTS * scored), old: hvbpOld })}</p>`
+    ? html`<p class="hh__wbnote">${fill('hvbp', { fy: String(meta.hvbpFy), sum: count(vbp.sum), possible: count(HVBP_MAX_POINTS * scored), old: hvbpOld })}</p>`
     : '';
   const hacLine = hac
-    ? html`<p class="hh__why">${fill('hac', {
+    ? html`<p class="hh__wbnote">${fill('hac', {
       ...hacYears,
       score: hac.total === null ? t('hacNoScore') : fill('hacScore', { total: decimal(hac.total, 4) }),
       cut: maryland ? t('hacMaryland') : hac.cut === 'na' ? t('hacNa') : hac.cut === 'yes' ? fill('hacCut', { pct: pct(HACRP_CUT, 0) }) : t('hacNoCut'),
@@ -124,20 +135,21 @@ export function infectionsBand(h, sir) {
     : '';
 
   return html`<section class="hh__wb" aria-labelledby="infections" data-infections>
-<div class="wrap"><div class="hh__wbi hi-stack">
+<div class="wrap"><div class="hh__wbi hi-cols">
 <div class="hh__wbh">
 <p class="cap kicker">${fill('kicker', { cy, baseline })}</p>
 <h2 id="infections">${t('heading')}</h2>
 <div class="hi-st">${stampOf(cells)}${outside ? html`<span class="pill pill--na">${t('noEffect')}</span>` : ''}</div>
 <p class="hh__wbnote">${sumLine(cells)}</p>
 ${pay ? html`<p class="hh__wbnote">${pay}</p>` : ''}
+${hvbp}${hacLine}
 <a class="hh__deep" href="${programById('infections').path}">${t('linkAll')}${arrow}</a>
 ${hacrp ? html`<a class="hh__deep" href="${hacrp}">${fill('linkHacrp', { old: hacYears.old })}${arrow}</a>` : ''}
 </div>
 <div class="hh__wbb">
 ${table}
 <p class="hh__why">${t('own')}</p>
-${hvbp}${hacLine}</div>
+</div>
 </div></div>
 </section>
 `;

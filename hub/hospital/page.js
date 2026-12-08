@@ -4,12 +4,12 @@
 // estimate: the record card, the net of the three programs (its stamp and the common fiscal year's note) with each
 // program's dollars as rows adding to it, each beside its peers' median; the headline that compares the net with the
 // same-state peers' median, over the frame the page's script draws the peer swarm in; the what-if section's rows; the
-// peer table's fold; the source and fairness lines. After the what-if, apart from the net and never added to it, the
-// Medicaid work-requirement band (medicaid.js: a scenario, not a payment), for a hospital the scenario file has a row for,
-// then the TEAM section (team.js: a scenario of a payment model's reconciliation), for a participant on CMS's TEAM list,
-// then the infections section (infections.js: CMS's infection results), for a hospital with one.
+// peer table's fold; the source and fairness lines. Directly under the what-if, the infections section (infections.js:
+// CMS's infection results), for a hospital with one; then, apart from the net and never added to it, the Medicaid
+// work-requirement band (medicaid.js: a scenario, not a payment), for a hospital the scenario file has a row for, then the
+// TEAM section (team.js: a scenario of a payment model's reconciliation), for a participant on CMS's TEAM list.
 // Without one (Maryland's all-payer model, or no inputs): the record card, the status and why, the program pages it has,
-// and the Medicaid band, TEAM and infections sections as above. Everything a reader needs is in the HTML; the script (entry hub-hospital,
+// and the infections, Medicaid and TEAM sections in that order. Everything a reader needs is in the HTML; the script (entry hub-hospital,
 // hub/client/hospital.js) adds the swarm, the peer toggle, the strips and the peer table, on these hooks:
 //   [data-peers]        the sticky peer row; its buttons, and the disabled toggles' notes under it ([data-peer-note]), are
 //                       hidden until the script
@@ -228,7 +228,7 @@ ${netBlock(h, master, group.figures, fy, sets)}
 ${figure(h, group, { fy, all })}
 </div>
 ${whatifSection(h, group, { fy, hrrp })}
-${medicaidBand(h, medicaid, { net: true })}${teamBand(h, team, { net: true })}${infectionsBand(h, sir)}<div class="wrap"><div class="hh__tbl">
+${infectionsBand(h, sir)}${medicaidBand(h, medicaid, { net: true })}${teamBand(h, team, { net: true })}<div class="wrap"><div class="hh__tbl">
 <details class="hh__det" data-peer-table><summary>${fill('tableSummary')} <span>${fill('tableCount', { n: count(peers.length), group: group.group })}</span></summary></details>
 </div></div>
 ${notes(fy, true)}
@@ -255,7 +255,7 @@ ${links.length ? html`<section class="hh__pages" aria-labelledby="hh-pages-h">
 </section>` : ''}
 </div>
 </div>
-${medicaidBand(h, medicaid, { net: false })}${teamBand(h, team, { net: false })}${infectionsBand(h, sir)}${notes(fy, false)}
+${infectionsBand(h, sir)}${medicaidBand(h, medicaid, { net: false })}${teamBand(h, team, { net: false })}${notes(fy, false)}
 </article>`;
 }
 
@@ -314,8 +314,8 @@ function shell({ h, assets, robots }, place, fy, { description, body, scripts })
 // shell's); robots: the page's robots value; hrrp: loadHub().hrrp, for the Readmissions row's note on its page's newer
 // factor (none: no note); medicaid: loadHub().medicaid, for the Medicaid band (required: loadHub always reads the scenario
 // file; a hospital with no row in it gets no band); team: loadHub().team, for the TEAM section (team.js; a hospital CMS's
-// TEAM list doesn't name gets none; null, none on any page); sir: loadHub().sir, for the infections section after it
-// (infections.js; a hospital without a result gets none; null, none on any page).
+// TEAM list doesn't name gets none; null, none on any page); sir: loadHub().sir, for the infections section before the
+// Medicaid band (infections.js; a hospital without a result gets none; null, none on any page).
 export function hospitalPage(args) {
   const fy = String(args.assets.shell.fy);
   const place = { name: shownName(args.h), place: placeText(args.h) };

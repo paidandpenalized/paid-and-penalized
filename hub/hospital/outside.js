@@ -2,11 +2,10 @@
 // hospital master that the dollar file does not estimate), at /hospital/<ccn>/ like every hub hospital page (page.js
 // dispatches to it). Server-drawn, in this order: the hero (the record card; the stamp, unless a program file lists the
 // hospital; why the programs don't adjust its pay, from the master's reason code for each program; the program pages it
-// has; the note on a hospital whose Medicare agreement has ended), the Medicaid band where the scenario file has a row,
-// the TEAM section for a participant on CMS's TEAM list (team.js), the infections section for a hospital with a result
-// (infections.js),
-// the nearest hospitals in the programs and the hospitals like this one (each a figure block its own module draws, '' for
-// none), and the source line (the dollar model in it only beside the nearest hospitals' dollars).
+// has; the note on a hospital whose Medicare agreement has ended), the infections section for a hospital with a result
+// (infections.js), the Medicaid band where the scenario file has a row, the TEAM section for a participant on CMS's TEAM
+// list (team.js), the nearest hospitals in the programs and the hospitals like this one (each a figure block its own
+// module draws, '' for none), and the source line (the dollar model in it only beside the nearest hospitals' dollars).
 import { fillCopy } from '../../web/render/components.js';
 import { endedBy } from '../../web/render/closed.js';
 import { html } from '../../web/render/html.js';
@@ -78,7 +77,7 @@ export function outsideDescription(h, place, fy) {
 // The body. h: an OutsideHospital; master: its master record; fy: the shell's fiscal year (text); programYears: the
 // master's { hacrp, hrrp } (loadHub().programYears), the years its reason codes are for; medicaid: loadHub().medicaid;
 // team: loadHub().team, for the TEAM section after the Medicaid band (team.js; null: none); sir: loadHub().sir, for the
-// infections section after it (infections.js; null: none);
+// infections section before the Medicaid band (infections.js; null: none);
 // near, like: the figure blocks of the nearest hospitals in the programs and of the hospitals like this one ('' for none).
 export function outsideBody(h, { master, fy, programYears, medicaid, team = null, sir = null, near = '', like = '' }) {
   const years = yearsOf(programYears);
@@ -109,6 +108,6 @@ ${links.length ? html`<section class="hh__pages" aria-labelledby="hh-pages-h">
 ${note}
 </div>
 </div>
-${band}${teamBand(h, team, { net: false })}${infectionsBand(h, sir)}${near}${like}${sourceNote(years, near !== '')}
+${infectionsBand(h, sir)}${band}${teamBand(h, team, { net: false })}${near}${like}${sourceNote(years, near !== '')}
 </article>`;
 }
