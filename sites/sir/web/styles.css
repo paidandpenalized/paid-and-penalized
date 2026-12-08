@@ -103,6 +103,7 @@
 .sir-dots--ring { stroke: var(--ink); stroke-opacity: 0.7; }
 .sir-dots--hole { stroke: var(--paper); }
 .sir-ci { stroke: var(--ink-2); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.sir-ci--pen { stroke: var(--pen); }
 .sir-pt { fill: var(--neutral); }
 .sir-pt--pen { fill: var(--pen); }
 .sir-pt--ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
