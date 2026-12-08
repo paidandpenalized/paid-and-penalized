@@ -3,7 +3,7 @@
 // rows), "no different" is the usual call (the call bars), and the worksheet (the example's six intervals,
 // with Worksheet I under both and a box that swaps in another hospital).
 import { drawn, figure, num } from '../../../../web/charts/figure.js';
-import { count, spelled } from '../../../../web/render/format.js';
+import { count } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { searchForm } from '../../../../web/render/shell.js';
 import { callBars, excessRows, forest } from '../charts/rows.js';
@@ -11,8 +11,8 @@ import { scatter } from '../charts/scatter.js';
 import { CALLS, CI_LEVEL, EXAMPLE_PAIR, EXCESS_REACH, LEAD, MEASURE_IDS, MOSTLY_SAME, WITHIN } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { step } from '../pages/parts.js';
-import { ONE, callLong, callShort, measureName, measureShort, overText, predText, shareText, sirText, sourceHospital } from '../words.js';
-import { worseCount } from './every-view.js';
+import { ONE, callLong, callShort, excessWords, measureName, measureShort, overText, predText, shareText, sirText, sourceHospital } from '../words.js';
+import { worseCount, worseIds } from './every-view.js';
 import { worksheet } from './worksheet.js';
 
 const CI = `${CI_LEVEL}%`;
@@ -157,10 +157,10 @@ function leadWords(r) {
   return fill('step4Lead', { obs: count(r.obs), pred: predText(r.pred), sir: sirText(r.sir, 2), call: callLong(r.call).toLowerCase() });
 }
 export function step4Words(h) {
-  const worseIds = MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse');
-  const worseLine = worseIds.length === 1
-    ? fill('step4Worse', { measure: measureName(worseIds[0]), obs: count(h.m[worseIds[0]].obs), pred: predText(h.m[worseIds[0]].pred) })
-    : worseIds.length ? fill('step4WorseMany', { list: worseIds.map(measureName).join(', ') }) : '';
+  const ids = worseIds(h);
+  const worseLine = ids.length === 1
+    ? fill('step4Worse', { measure: measureName(ids[0]), obs: count(h.m[ids[0]].obs), pred: predText(h.m[ids[0]].pred) })
+    : ids.length ? fill('step4WorseMany', { list: ids.map(measureName).join(', ') }) : '';
   const lead = leadWords(h.m[LEAD]);
   return worseLine ? `${lead} ${worseLine}` : lead;
 }
@@ -188,7 +188,7 @@ ${step({
   })}
 ${step({
     n: 2, id: 'step-2', heading: t('step2Title'),
-    text: html`<p>${fill('step2Text', { lo: spelled(view.excessSpan[0]), hi: spelled(view.excessSpan[1]) })}</p>
+    text: html`<p>${fill('step2Text', excessWords(view))}</p>
 <p>${fill('step2Band', { lo: shareText(loW.within1), loM: measureName(loW.id), hi: shareText(hiW.within1), hiM: measureName(hiW.id) })}</p>
 <p class="small muted">${t('step2Own')}</p>`,
     fig: f2,

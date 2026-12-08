@@ -1,7 +1,8 @@
 // The counts the infections Methods page states, read from the program page's view (view.js programView) and the
 // manifest's entries for the SIR file's pins (data.js loadSources). Pure.
-import { US_STATES } from '../../../../engine/js/states.js';
+import { US_MAP_CODES } from '../../../../web/charts/geo.js';
 import { EXCESS_REACH, FOOTNOTES, MEASURE_IDS } from '../constants.js';
+import { payKey } from '../figures/every-view.js';
 import { t } from './copy.js';
 
 // Every measure entry of every hospital on the page (six per hospital; an entry is null only where CMS has no row).
@@ -88,15 +89,14 @@ export const endBinCount = (view) => view.measures.reduce((s, m) => s + m.excess
 
 // ---------- who is outside ----------
 
-const IN_STATES = new Set(US_STATES.map(([code]) => code));
 // The hospitals the page tags "No payment effect" (a row in neither HACRP's nor HVBP's file: Maryland's VA and military
 // hospitals among them), by kind and outside the states and D.C.; and the Maryland hospitals HACRP scores, which the page
 // tags apart.
 export function outsideCounts(view) {
-  const out = view.hospitals.filter((h) => !h.inHacrp && !h.inHvbp && !h.maryland);
+  const out = view.hospitals.filter((h) => payKey(h) === 'none');
   const byKind = { acute: 0, cah: 0, va: 0, dod: 0 };
   for (const h of out) byKind[h.kind] += 1;
-  return { n: out.length, byKind, territories: out.filter((h) => !IN_STATES.has(h.state)).length, maryland: view.hospitals.filter((h) => h.maryland).length };
+  return { n: out.length, byKind, territories: out.filter((h) => !US_MAP_CODES.includes(h.state)).length, maryland: view.hospitals.filter((h) => h.maryland).length };
 }
 
 // The states and territories in CMS's state file, and its state-measures with no SIR.

@@ -42,12 +42,12 @@ const programsTag = (h) => {
 
 const rated = (h) => MEASURE_IDS.filter((id) => h.m[id] && h.m[id].sir !== null).length;
 
+// A picked measure's columns' words: their heads', and a phone's card's (data-l).
+const COL_WORDS = { obs: 'everyColObs', pred: 'everyColPred', over: 'everyColOver', call: 'everyColCall' };
 // A picked measure's four cells: reported, predicted, over prediction (only with a ratio) and CMS's rating, or CMS's reason
 // for no ratio. A missing value is a dash, never a zero. data-value: the number a sort reads; data-l: the column's words,
-// which a phone's card prints before the value.
-// The heads' words, and a card's (data-l): the column's words, the first with the measure's name ("C. diff reported"), since a
-// phone's card is read far from the menu.
-const COL_WORDS = { obs: 'everyColObs', pred: 'everyColPred', over: 'everyColOver', call: 'everyColCall' };
+// which a phone's card prints before the value, the first with the measure's name ("C. diff reported"), since a phone's
+// card is read far from the menu.
 function measureCells(r, m) {
   const v = measureValues(r);
   const label = (key) => (key === 'obs' ? fill('everyCardObs', { measure: measureShort(m) }) : t(COL_WORDS[key]));
@@ -57,7 +57,10 @@ function measureCells(r, m) {
 }
 
 // A hospital's row; with m (a measure id), that measure's four cells after the glyph.
-export const rowHtml = (h, m = null) => html`<tr data-ccn="${h.ccn}"><th scope="row"><a href="${hospitalHref(h.ccn)}">${h.name}</a> <span class="every__place">${h.city}, ${h.state}</span></th><td>${glyph(h)}</td>${m ? measureCells(h.m[m], m) : ''}<td class="num" data-col="worse" data-l="${t('everyCardWorse')}" data-value="${String(worseCount(h))}">${fill('everyOf', { k: count(worseCount(h)), n: count(rated(h)) })}</td><td>${programsTag(h)}</td></tr>`;
+export function rowHtml(h, m = null) {
+  const worse = worseCount(h);
+  return html`<tr data-ccn="${h.ccn}"><th scope="row"><a href="${hospitalHref(h.ccn)}">${h.name}</a> <span class="every__place">${h.city}, ${h.state}</span></th><td>${glyph(h)}</td>${m ? measureCells(h.m[m], m) : ''}<td class="num" data-col="worse" data-l="${t('everyCardWorse')}" data-value="${String(worse)}">${fill('everyOf', { k: count(worse), n: count(rated(h)) })}</td><td>${programsTag(h)}</td></tr>`;
+}
 
 const key = () => html`<ul class="glyph__key" role="list"><li><b>${t('everyBoxes')}</b> ${MEASURE_IDS.map(measureShort).join(', ')}</li>${['worse', 'same', 'better', 'none'].map((c) => html`<li><span class="glyph__b glyph__b--${c}" aria-hidden="true"></span>${c === 'none' ? t('noResult') : callLong(c)}</li>`)}</ul>`;
 

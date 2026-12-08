@@ -21,7 +21,10 @@ import { forestFigure, step4Words } from '../web/figures/counts.js';
 import { fourFigure, peersWords, sixFigure } from '../web/figures/peers.js';
 import { worksheet } from '../web/figures/worksheet.js';
 import { hospitalHref } from '../web/links.js';
-import { mountEvery, setHtml } from './every.js';
+import { mountEvery } from './every.js';
+
+// Writes markup the kit's html tag escaped.
+const setHtml = (el, safe) => { el.innerHTML = safe.text; };
 
 const loadHospitals = once(async (src) => decodeHospitals(await fetchAsset(src, 'hospital list')).filter((h) => CCN.test(h.ccn)));
 

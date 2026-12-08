@@ -2,7 +2,7 @@
 // which the hub's infections section shares), the exposure a measure is per, the numbers (counts, predicted counts,
 // ratios, over prediction), a hospital's payment programs, a calendar row's name and the hospital file's source line.
 // Shared by the build and the page's script.
-import { capitalize, count, decimal, pct, signed } from '../../../web/render/format.js';
+import { capitalize, count, decimal, pct, signed, spelled } from '../../../web/render/format.js';
 import { MEASURES, NEW_BASELINE, OLD_BASELINE } from './constants.js';
 import { fill, t } from './copy.js';
 
@@ -21,6 +21,8 @@ export const overText = (x) => signed(x, 1);
 export const shareText = (x) => pct(x, 0);
 // A ratio of 1.0, as the words write it.
 export const ONE = sirText(1, 1);
+// The whole numbers that bracket every measure's median over prediction (view.excessSpan), spelled, as { lo, hi }.
+export const excessWords = (view) => ({ lo: spelled(view.excessSpan[0]), hi: spelled(view.excessSpan[1]) });
 
 // The payment programs a hospital's infection results reach, by their abbreviations (none: outside both, or Maryland's).
 export const programNames = (h) => [h.inHacrp ? 'HACRP' : null, h.inHvbp ? 'HVBP' : null].filter(Boolean);

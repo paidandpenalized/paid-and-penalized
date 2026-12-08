@@ -55,7 +55,8 @@ function sumLine(cells) {
 }
 
 const num = (x, text) => (x === null ? DASH : text);
-const lower = (text) => text.toLowerCase();
+// The key to the rating columns' words, CMS's short calls in lower case: the same on every page.
+const RATING_KEY = fill('ratingKey', Object.fromEntries(['better', 'same', 'worse'].map((c) => [c, callShort(c).toLowerCase()])));
 
 // A year head in short lines, so its column stays narrow beside the words: the year, then its data and baseline (the
 // copy's " · " and ", " are where it breaks).
@@ -152,7 +153,7 @@ ${hacrp ? html`<a class="hh__deep" href="${hacrp}">${fill('linkHacrp', { old: ha
 </div>
 <div class="hh__wbb">
 ${table}
-<p class="hh__why">${t('own')} ${fill('ratingKey', { better: lower(callShort('better')), same: lower(callShort('same')), worse: lower(callShort('worse')) })}</p>
+<p class="hh__why">${t('own')} ${RATING_KEY}</p>
 </div>
 </div></div>
 </section>

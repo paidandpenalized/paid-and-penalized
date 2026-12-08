@@ -5,7 +5,7 @@
 import { counter, imagePair } from '../../../../web/charts/figure.js';
 import { WIDTH } from '../../../../web/charts/svg.js';
 import { fillAround, recordCard, stamp } from '../../../../web/render/components.js';
-import { count, shortIsoDate, signed, spelled } from '../../../../web/render/format.js';
+import { count, shortIsoDate, signed } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { page } from '../../../../web/render/layout.js';
 import { searchForm } from '../../../../web/render/shell.js';
@@ -20,7 +20,7 @@ import { everyPart } from '../figures/every.js';
 import { moneyPart } from '../figures/money.js';
 import { peersPart } from '../figures/peers.js';
 import { statesPart } from '../figures/states.js';
-import { overText, sourceHospital } from '../words.js';
+import { excessWords, overText, sourceHospital } from '../words.js';
 import { SECTIONS, labelOf, part, shellOf } from './parts.js';
 
 const HERO_WIDE = 1120;
@@ -61,7 +61,7 @@ function top(view, { hospitalsUrl }) {
 <div class="prog__intro stack">
 <p class="cap kicker prog__kicker">${fill('kicker', { cy: String(meta.cy), baseline: String(meta.baseline) })}</p>
 <h1 class="prog__title"><span class="prog__title-lead">${t('heroLead')}</span> <span class="prog__title-pen">${t('heroPen')}</span></h1>
-<p class="prog__deck">${fill('deckLead', { cy: String(meta.cy) })}<strong>${fill('deckCount', { n: count(totals.hospitals) })}</strong>${fill('deckRest', { obs: count(totals.obs), pred: count(Math.round(totals.pred)), gap: deckGap(Math.round(totals.pred) - totals.obs), baseline: String(meta.baseline), lo: spelled(view.excessSpan[0]), hi: spelled(view.excessSpan[1]) })}</p>
+<p class="prog__deck">${fill('deckLead', { cy: String(meta.cy) })}<strong>${fill('deckCount', { n: count(totals.hospitals) })}</strong>${fill('deckRest', { obs: count(totals.obs), pred: count(Math.round(totals.pred)), gap: deckGap(Math.round(totals.pred) - totals.obs), baseline: String(meta.baseline), ...excessWords(view) })}</p>
 <div class="prog__find stack">
 ${hospitalsUrl && searchForm({ id: 'hero', hero: true, src: hospitalsUrl, label: t('searchLabel'), find: t('searchFind'), findRest: t('searchFindRest'), placeholder: t('heroPlaceholder') })}
 <p class="prog__try">${hints}</p>

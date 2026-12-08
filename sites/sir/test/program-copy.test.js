@@ -5,8 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { counter } from '../../../web/charts/figure.js';
+import { US_MAP_CODES } from '../../../web/charts/geo.js';
 import { textOf } from '../../../pipeline/site/html.js';
-import { US_STATES } from '../../../engine/js/states.js';
 import { count, spelled } from '../../../web/render/format.js';
 import { HACRP_NOT_INFECTION, NEW_BASELINE, OLD_BASELINE } from '../web/constants.js';
 import { loadAtlas, loadSir } from '../web/data.js';
@@ -19,13 +19,12 @@ import { programNames } from '../web/words.js';
 const file = loadSir();
 const atlas = loadAtlas();
 const view = programView(file, { atlas });
-const STATE_CODES = new Set(US_STATES.map(([code]) => code));
 
 test('Part 1\'s "Who reports": its count is the "No payment effect" tag\'s own rule, and names who they are', () => {
   const tagged = view.hospitals.filter((h) => !h.maryland && programNames(h).length === 0);
   assert.equal(view.totals.noEffect, tagged.length, 'the callout counts what the table tags');
   // The callout names critical access, VA, military and territory hospitals: no acute hospital in a state or DC is among them.
-  const kinds = new Set(tagged.map((h) => (h.kind === 'acute' ? (STATE_CODES.has(h.state) ? 'acute in a state' : 'territory') : h.kind)));
+  const kinds = new Set(tagged.map((h) => (h.kind === 'acute' ? (US_MAP_CODES.includes(h.state) ? 'acute in a state' : 'territory') : h.kind)));
   assert.ok([...kinds].every((k) => ['cah', 'va', 'dod', 'territory'].includes(k)), [...kinds].join(', '));
   const text = textOf(String(countsPart(view, { figure: counter(), hospitalsUrl: null })));
   assert.ok(text.includes(`${count(view.totals.noEffect)} hospitals with a ratio are in neither`), 'the count, in the callout');
@@ -39,7 +38,7 @@ test('Part 1\'s "Who reports": its count is the "No payment effect" tag\'s own r
 
 test('the view refuses an acute hospital in a state with no payment program (the callout\'s words would be wrong)', () => {
   const copy = structuredClone(file);
-  const row = copy.hospitals.find((h) => h.kind === 'acute' && STATE_CODES.has(h.state) && h.state !== 'MD' && h.hac !== null);
+  const row = copy.hospitals.find((h) => h.kind === 'acute' && US_MAP_CODES.includes(h.state) && h.state !== 'MD' && h.hac !== null);
   assert.ok(row, 'an acute hospital in a state that HACRP scores');
   row.hac = null;
   row.vbp = null;

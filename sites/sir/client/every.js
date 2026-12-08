@@ -16,8 +16,6 @@ import { MEASURE_COLS, QUERY_KEYS, cleanState, cleared, filterItems, isNarrowed,
 import { measureShort } from '../web/words.js';
 
 const NEAR = '600px 0px';
-// Writes markup the kit's html tag escaped (shared with client/program.js).
-export const setHtml = (el, safe) => { el.innerHTML = safe.text; };
 
 // loadHospitals(src): the page's shared loader of the hospitals asset (decoded, checked hospitals).
 export function mountEvery(loadHospitals) {
@@ -42,7 +40,8 @@ export function mountEvery(loadHospitals) {
 
   let view = readState(window.location.search, allowed);
   let shown = PAGE_ROWS;
-  let order = null; // { key, items }: every hospital in the current sort, kept until the sort or the measure changes
+  let order = null; // { key, items }: every hospital in the current sort, kept until the sort changes
+  let drawn = null; // { view, k }: the view the rows were drawn for and how many, so "Show more" adds only the new ones
   let announce = null; // the change just made, said once in the status after the redraw
   const ready = once(() => loadHospitals(box.dataset.src).then((all) => all.map(itemOf)));
 
@@ -65,11 +64,17 @@ export function mountEvery(loadHospitals) {
     if (url.href !== window.location.href) replaceAddress(url.href);
   };
   const draw = (items, typing) => {
-    const key = `${view.sort} ${view.dir} ${view.m}`;
+    // A measure's column sorts by that measure; the others' order is the same whatever the measure.
+    const key = MEASURE_COLS.includes(view.sort) ? `${view.sort} ${view.dir} ${view.m}` : `${view.sort} ${view.dir}`;
     if (order?.key !== key) order = { key, items: sortItems(items, view) };
     const list = filterItems(order.items, view);
     const k = Math.min(shown, list.length);
-    setHtml(rows, html`${list.slice(0, k).map(({ h }) => rowHtml(h, view.m))}`);
+    // The kit's html tag escaped the rows' markup. The same view with more rows: only the new rows, after the drawn ones.
+    const from = drawn?.view === view && drawn.k <= k ? drawn.k : 0;
+    const markup = html`${list.slice(from, k).map(({ h }) => rowHtml(h, view.m))}`.text;
+    if (from) rows.insertAdjacentHTML('beforeend', markup);
+    else rows.innerHTML = markup;
+    drawn = { view, k };
     for (const th of measureHeads) th.hidden = !view.m;
     note.hidden = !view.m;
     const worse = count(list.filter((it) => it.worse > 0).length);

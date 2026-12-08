@@ -1,16 +1,15 @@
 // The infections program page's view: everything the page draws, derived from the emitted SIR file (schemas/sir.schema.json)
 // in one place, so the figures stay drawing code. Pure: the file and the atlas in, the view out.
 import { median } from '../../../engine/js/stats.js';
-import { US_STATES } from '../../../engine/js/states.js';
-import { stateShapes } from '../../../web/charts/geo.js';
+import { US_MAP_CODES, stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
 import { hacrpYear, hvbpData, programsOf } from '../../../web/sir/rules.js';
 import { withReason } from './asset.js';
 import { CALLS, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS, SAFETY_WEIGHT, TPS_MAX } from './constants.js';
 import { fill } from './copy.js';
+import { payKey } from './figures/every-view.js';
 import { countText } from './words.js';
 
-const STATE_CODES = new Set(US_STATES.map(([code]) => code));
 const KINDS = { acute: 'acute', critical_access: 'cah', va: 'va', dod: 'dod' };
 const gridOf = (rows) => Object.fromEntries(CALLS.map((a, i) => [a, Object.fromEntries(CALLS.map((b, j) => [b, rows[i][j]]))]));
 
@@ -81,10 +80,11 @@ export function programView(file, { atlas }) {
     if (!Object.hasOwn(byKind, h.kind)) throw new RangeError(`sir view: a hospital of a kind the page has no words for: ${JSON.stringify(h.kind)}`);
     byKind[h.kind] += 1;
   }
-  // The hospitals tagged "No payment effect" (every.js programsTag's rule). Part 1 names who they are: critical access, VA,
-  // military and territory hospitals. An acute hospital in a state or DC among them would make those words wrong.
-  const noEffect = hospitals.filter((h) => !h.maryland && !h.inHacrp && !h.inHvbp);
-  const stray = noEffect.find((h) => h.kind === 'acute' && STATE_CODES.has(h.state));
+  // The hospitals tagged "No payment effect" (payKey, the tag's and the payment menu's rule). Part 1 names who they are:
+  // critical access, VA, military and territory hospitals. An acute hospital in a state or DC among them would make those
+  // words wrong.
+  const noEffect = hospitals.filter((h) => payKey(h) === 'none');
+  const stray = noEffect.find((h) => h.kind === 'acute' && US_MAP_CODES.includes(h.state));
   if (stray) throw new RangeError(`sir view: an acute hospital in a state with no payment effect, which Part 1's words don't cover: ${stray.ccn}`);
   const totals = {
     hospitals: file.national.hospitals, obs: file.national.obs, pred: file.national.pred, worseCalls: file.national.worse, worseHospitals: file.national.worseHospitals,
@@ -100,11 +100,13 @@ export function programView(file, { atlas }) {
     return r ? { year: y, rate: r.m[i].rate === null ? null : (r.m[i].rate * m.per) / FILE_PER, sir: r.m[i].pooled, baseline: r.baseline } : { year: y, rate: null, sir: null, baseline: meta.old };
   })]));
   const yr = (y) => file.years.find((r) => r.cy === y);
-  const fellIds = MEASURE_IDS.filter((_, i) => yr(meta.cy).m[i].rate < yr(meta.prior).m[i].rate);
-  const fell = fellIds.length;
+  const [now, before] = [yr(meta.cy), yr(meta.prior)];
   const predPer = (r, i) => r.m[i].pred / r.m[i].exp;
+  const rateFell = (i) => now.m[i].rate < before.m[i].rate;
+  const predFellMore = (i) => predPer(now, i) / predPer(before, i) < now.m[i].rate / before.m[i].rate;
+  const fell = MEASURE_IDS.filter((_, i) => rateFell(i)).length;
   // Of the measures whose reported rate fell, those whose predicted rate fell by more (Part 1's "even more on … of them").
-  const further = fellIds.map((id) => MEASURE_IDS.indexOf(id)).filter((i) => predPer(yr(meta.cy), i) / predPer(yr(meta.prior), i) < yr(meta.cy).m[i].rate / yr(meta.prior).m[i].rate).length;
+  const further = MEASURE_IDS.filter((_, i) => rateFell(i) && predFellMore(i)).length;
 
   const brk = Object.fromEntries(MEASURE_IDS.map((id, i) => [id, { n: file.break[i].n, medBefore: file.break[i].med24, medAfter: file.break[i].med25, grid: gridOf(file.break[i].grid), control: gridOf(file.break[i].control.grid) }]));
   const medianRose = MEASURE_IDS.filter((id) => brk[id].medAfter > brk[id].medBefore).length;

@@ -1257,7 +1257,8 @@ for (const width of [390, 1280]) {
 // table, the table inside its column with no scroll and CMS's ratings on one line; just under that width, stacked.
 const INFECTIONS = hubHospitalSample('hub-hospital-infections');
 // Its rating cells: the file's year's for each measure with a ratio, and the year before's for every measure.
-const INFECTIONS_RATINGS = (({ m }) => m.length + m.filter((e) => e.sir !== null).length)(HUB.sir.hospitals.get(INFECTIONS.hospital.ccn));
+const { m: INFECTIONS_MEASURES } = HUB.sir.hospitals.get(INFECTIONS.hospital.ccn);
+const INFECTIONS_RATINGS = INFECTIONS_MEASURES.length + INFECTIONS_MEASURES.filter((e) => e.sir !== null).length;
 for (const [width, beside] of [[1280, true], [1180, true], [1179, false]]) {
   describe(`the infections section at ${width} px`, { concurrency: CONCURRENCY }, () => {
     const tabs = useContext(shared, { width });

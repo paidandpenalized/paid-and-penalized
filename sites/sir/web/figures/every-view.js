@@ -16,7 +16,9 @@ import { CALLS, MEASURE_IDS } from '../constants.js';
 // Names in the family's collation (numbers in names compare as numbers), ties by CCN.
 export const byName = (a, b) => compareText(a.name, b.name) || (a.ccn < b.ccn ? -1 : 1);
 
-export const worseCount = (h) => MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse').length;
+// The measures CMS called worse than national, in CMS's order, and how many.
+export const worseIds = (h) => MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse');
+export const worseCount = (h) => worseIds(h).length;
 
 // A hospital's payment group, the rule its tag is drawn by (every.js): Maryland's own system; else the programs its
 // infections reach (both, HACRP only, HVBP only); else none.
@@ -61,10 +63,10 @@ export function measureValues(r) {
   };
 }
 
-// A hospital as the table filters and sorts it: the words the text filter matches, its count and its payment group, worked
-// out once.
+// A hospital as the table filters and sorts it: the words the text filter matches, its count, its payment group and its
+// size and teaching groups, worked out once.
 export const itemOf = (h) => ({
-  h, worse: worseCount(h), pay: payKey(h),
+  h, worse: worseCount(h), pay: payKey(h), size: peerKey(h, 'size'), teach: peerKey(h, 'teach'),
   hay: normalize(`${h.name} ${h.city} ${h.state} ${STATE_NAMES[h.state] ?? ''} ${h.ccn}`).split(' '),
 });
 
@@ -82,6 +84,8 @@ export function cleanState(s, { states = [], types = TYPE_KEYS, pays = PAY_KEYS 
   const pick = (v, allowed) => (typeof v === 'string' && allowed.includes(v) ? v : null);
   const m = pick(s.m, MEASURE_IDS);
   const sort = pick(s.sort, m ? SORTS : SORTS.filter((k) => !MEASURE_COLS.includes(k))) ?? 'name';
+  // The direction goes with the sort it came with; a query with no sort is the name's (?dir=desc alone: names Z to A).
+  const keepDir = s.sort == null || sort === s.sort;
   return {
     m,
     state: pick(s.state, states),
@@ -91,7 +95,7 @@ export function cleanState(s, { states = [], types = TYPE_KEYS, pays = PAY_KEYS 
     pay: pick(s.pay, pays),
     rating: m ? pick(s.rating, RATING_KEYS) : null,
     sort,
-    dir: s.sort == null || sort === s.sort ? pick(s.dir, DIRS) ?? 'asc' : 'asc',
+    dir: keepDir ? pick(s.dir, DIRS) ?? 'asc' : 'asc',
     q: typeof s.q === 'string' ? s.q.trim().slice(0, Q_MAX) : '',
   };
 }
@@ -115,21 +119,19 @@ export const isNarrowed = (s) => FILTERS.some((k) => s[k] !== null) || s.q !== '
 // A sort click on column key: the same column flips its direction; another starts ascending.
 export const sortedBy = (s, key) => ({ ...s, sort: key, dir: s.sort === key && s.dir === 'asc' ? 'desc' : 'asc' });
 
-// The items in the state's order: by the sorted column (rows with no value last, either way), ties by name.
-const CALL_RANK = Object.fromEntries(CALLS.map((c, i) => [c, i]));
+// The items in the state's order: by name, or by the sorted column (rows with no value last, either way), ties by name.
 const KEYS = {
-  name: () => null,
   worse: (it) => it.worse,
   pay: (it) => PAY_KEYS.indexOf(it.pay),
 };
 export function sortItems(items, s) {
   const sign = s.dir === 'desc' ? -1 : 1;
+  if (s.sort === 'name') return [...items].sort((a, b) => sign * byName(a.h, b.h));
   const valueOf = MEASURE_COLS.includes(s.sort)
-    ? (it) => { const v = measureValues(it.h.m[s.m])[s.sort]; return s.sort === 'call' && v !== null ? CALL_RANK[v] : v; }
+    ? (it) => { const v = measureValues(it.h.m[s.m])[s.sort]; return s.sort === 'call' && v !== null ? CALLS.indexOf(v) : v; }
     : KEYS[s.sort];
   const keyed = items.map((it) => ({ it, v: valueOf(it) }));
   keyed.sort((a, b) => {
-    if (s.sort === 'name') return sign * byName(a.it.h, b.it.h);
     if (a.v === null || b.v === null) return (a.v === null) - (b.v === null) || byName(a.it.h, b.it.h);
     return sign * (a.v - b.v) || byName(a.it.h, b.it.h);
   });
@@ -140,9 +142,9 @@ export function sortItems(items, s) {
 // words (its name, city, state, state's name, CCN).
 export function filterItems(items, s) {
   const terms = s.q ? normalize(s.q).split(' ').filter(Boolean) : [];
-  return items.filter(({ h, hay, pay }) => (s.state === null || h.state === s.state)
-    && (s.size === null || peerKey(h, 'size') === s.size)
-    && (s.teach === null || peerKey(h, 'teach') === s.teach)
+  return items.filter(({ h, hay, pay, size, teach }) => (s.state === null || h.state === s.state)
+    && (s.size === null || size === s.size)
+    && (s.teach === null || teach === s.teach)
     && (s.type === null || h.kind === s.type)
     && (s.pay === null || pay === s.pay)
     && (s.rating === null || ratingKey(h.m[s.m]) === s.rating)
