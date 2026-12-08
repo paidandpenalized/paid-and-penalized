@@ -50,7 +50,7 @@ export const SAFETY_WEIGHT = 0.25;
 
 // HVBP FY2026, the year the pages' HVBP numbers come from: its performance period's calendar year, how many of its Safety
 // measures are infection measures (the sixth is SEP-1; SIR-39), and its baseline (2015's until FY2029; SIR-48). Its
-// performance period has no row in the calendar (SIR-47 gives FY2027's on).
+// performance period (CY2024, SIR-52) has no row in the calendar (SIR-47 gives FY2027's on).
 export const HVBP_DATA = Object.freeze({ fy: 2026, cy: 2024, infections: 5, baseline: OLD_BASELINE });
 // HVBP_DATA for the infections file's HVBP year (meta.hvbpFy); throws for any other, whose data year and baseline these
 // rules don't hold.

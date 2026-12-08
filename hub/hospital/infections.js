@@ -55,6 +55,7 @@ function sumLine(cells) {
 }
 
 const num = (x, text) => (x === null ? DASH : text);
+const lower = (text) => text.toLowerCase();
 
 // A year head in short lines, so its column stays narrow beside the words: the year, then its data and baseline (the
 // copy's " · " and ", " are where it breaks).
@@ -92,10 +93,13 @@ export function infectionsBand(h, sir) {
   const priorYear = { cy: String(meta.prior.cy), old: String(meta.prior.baseline) };
   const hy = hacrpYear(meta.hacrpFy);
   const hacYears = { fy: String(meta.hacrpFy), a: String(hy.years[0]), b: String(hy.years[1]).slice(-2), old: String(hy.baseline) };
-  const hvbpOld = String(hvbpData(meta.hvbpFy).baseline);
+  const hvbpYear = hvbpData(meta.hvbpFy);
   // Each column's label: the file's year's five (their heads too), then the phone's labels for the other years'.
   const L = [t('colObs'), t('colPred'), `${t('colOver')}*`, t('colSir'), t('colCall'), fill('cardPrior', priorYear), fill('cardHac', { fy: hacYears.fy })];
   const td = (i, body) => html`<td data-l="${L[i]}">${body}</td>`;
+  // A CMS rating's cell: its call from the data (data-call: better, same, worse, or none for no call or no result), which
+  // the stylesheet sets in the body face, on one line.
+  const rating = (i, call, text = callShort(call)) => html`<td data-l="${L[i]}" data-call="${call ?? 'none'}">${text}</td>`;
   const hacCell = (m) => {
     const c = hac.c[HACRP_IDS.indexOf(m.hacrp)];
     const value = c === null ? t('noScore') : signed(c, 4);
@@ -105,12 +109,12 @@ export function infectionsBand(h, sir) {
   const body = MEASURES.map((m, i) => {
     const e = cells[i];
     const p = e.prior;
-    const prior = !p || (p.sir === null && p.call === null) ? t('noResult') : callShort(p.call);
+    const prior = !p || (p.sir === null && p.call === null) ? rating(5, null, t('noResult')) : rating(5, p.call);
     const counts = html`${td(0, num(e.o, count(e.o)))}${td(1, num(e.p, decimal(e.p, 1)))}`;
     const now = e.sir === null
       ? html`${td(2, DASH)}<td class="hi-why" colspan="2">${reasonText(e.fn, e.p)}</td>`
-      : html`${td(2, signed(e.o - e.p, 1))}${td(3, decimal(e.sir, 3))}${td(4, callShort(e.call))}`;
-    return html`<tr${e.call === 'worse' ? html` class="hi-w"` : ''}><th scope="row">${measureShort(m.id)}</th>${counts}${now}${td(5, prior)}${hac ? hacCell(m) : ''}</tr>`;
+      : html`${td(2, signed(e.o - e.p, 1))}${td(3, decimal(e.sir, 3))}${rating(4, e.call)}`;
+    return html`<tr${e.call === 'worse' ? html` class="hi-w"` : ''}><th scope="row">${measureShort(m.id)}</th>${counts}${now}${prior}${hac ? hacCell(m) : ''}</tr>`;
   });
   const table = html`<div class="hi-t" role="region" aria-labelledby="hi-cap" tabindex="0"><table class="hi">
 <caption id="hi-cap">${fill('caption', { six: SIX, cy, baseline })}</caption>
@@ -124,7 +128,7 @@ export function infectionsBand(h, sir) {
   // the HACRP line. Under the table: its footnote.
   const scored = vbp ? vbp.s.filter((s) => s !== null).length : 0;
   const hvbp = scored && vbp.sum !== null && vbp.n > 0
-    ? html`<p class="hh__wbnote">${fill('hvbp', { fy: String(meta.hvbpFy), sum: count(vbp.sum), possible: count(HVBP_MAX_POINTS * scored), old: hvbpOld })}</p>`
+    ? html`<p class="hh__wbnote">${fill('hvbp', { fy: String(meta.hvbpFy), cy: String(hvbpYear.cy), sum: count(vbp.sum), possible: count(HVBP_MAX_POINTS * scored), old: String(hvbpYear.baseline) })}</p>`
     : '';
   const hacLine = hac
     ? html`<p class="hh__wbnote">${fill('hac', {
@@ -148,7 +152,7 @@ ${hacrp ? html`<a class="hh__deep" href="${hacrp}">${fill('linkHacrp', { old: ha
 </div>
 <div class="hh__wbb">
 ${table}
-<p class="hh__why">${t('own')}</p>
+<p class="hh__why">${t('own')} ${fill('ratingKey', { better: lower(callShort('better')), same: lower(callShort('same')), worse: lower(callShort('worse')) })}</p>
 </div>
 </div></div>
 </section>

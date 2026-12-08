@@ -41,9 +41,11 @@ export const COPY = {
   ssiSame: { text: 'same score as {measure}', claim: 'SIR-16' },
   noScore: 'no score',
   own: "* This site's arithmetic: reported minus predicted.",
-  // HVBP's line names no data year (no checked claim row gives its year's) and no share of the total performance score (CMS
-  // rescales the Safety domain's weight for a hospital scored in three domains).
-  hvbp: { text: 'HVBP FY{fy}: {sum} of {possible} infection points ({old} baseline).', claim: ['SIR-18', 'SIR-48'] },
+  // The key to the rating columns' words, CMS's short calls (web/sir/copy.js), which have no room for "than national".
+  ratingKey: { text: 'CMS rating: {better}, {same} or {worse} than the national benchmark.', claim: 'SIR-08' },
+  // HVBP's line, like HACRP's, names its program year's data year and baseline; no share of the total performance score
+  // (CMS rescales the Safety domain's weight for a hospital scored in three domains).
+  hvbp: { text: 'HVBP FY{fy} (CY{cy} data, {old} baseline): {sum} of {possible} infection points.', claim: ['SIR-18', 'SIR-48', 'SIR-52'] },
   hac: { text: 'HACRP FY{fy} (CY{a}–{b} data, {old} baseline): {score} · {cut}.', claim: 'SIR-22' },
   hacScore: 'Total HAC Score {total}',
   hacNoScore: 'no Total HAC Score',

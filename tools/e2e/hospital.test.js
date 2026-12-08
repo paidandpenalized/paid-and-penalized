@@ -146,10 +146,6 @@ for (const width of [390, 1280]) {
       assert.equal(table.n.toLocaleString('en-US'), table.group, 'one row per peer');
       assert.deepEqual(table.names, [...table.names].sort((a, b) => a.localeCompare(b, 'en-US')), 'alphabetical');
       assert.equal(table.me, 1, 'this hospital\'s row marked');
-      // axe counts a link the sticky peer row happens to cover at the moment it runs as too small (target-size), so which
-      // link fails would depend on where the table's opening left the scroll: audit from the top, the table still open.
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await settle(page);
       await audit(page, `the hospital page at ${width} px with the toggle and the table`);
       await assertQuiet(seen, 'the hospital page');
     }));
@@ -1260,6 +1256,8 @@ for (const width of [390, 1280]) {
 // no ratio, a worse call): directly under the what-if and before the Medicaid band; from 1180 px its words beside its
 // table, the table inside its column with no scroll and CMS's ratings on one line; just under that width, stacked.
 const INFECTIONS = hubHospitalSample('hub-hospital-infections');
+// Its rating cells: the file's year's for each measure with a ratio, and the year before's for every measure.
+const INFECTIONS_RATINGS = (({ m }) => m.length + m.filter((e) => e.sir !== null).length)(HUB.sir.hospitals.get(INFECTIONS.hospital.ccn));
 for (const [width, beside] of [[1280, true], [1180, true], [1179, false]]) {
   describe(`the infections section at ${width} px`, { concurrency: CONCURRENCY }, () => {
     const tabs = useContext(shared, { width });
@@ -1280,7 +1278,8 @@ for (const [width, beside] of [[1280, true], [1180, true], [1179, false]]) {
           beside: table.left >= words.right && table.top < words.bottom,
           stacked: table.top >= words.bottom,
           fits: box.scrollWidth <= box.clientWidth,
-          wrapped: [...section.querySelectorAll('.hi [data-l*=rating]')].filter((td) => lines(td) > 1).map((td) => td.textContent),
+          ratings: section.querySelectorAll('.hi [data-call]').length,
+          wrapped: [...section.querySelectorAll('.hi [data-call]')].filter((td) => lines(td) > 1).map((td) => td.textContent),
         };
       });
       assert.ok(s.next, 'the next section after the what-if');
@@ -1288,6 +1287,7 @@ for (const [width, beside] of [[1280, true], [1180, true], [1179, false]]) {
       if (beside) {
         assert.ok(s.beside, 'the table beside the words');
         assert.ok(s.fits, 'the table fits its column');
+        assert.equal(s.ratings, INFECTIONS_RATINGS, 'every rating cell found');
         assert.deepEqual(s.wrapped, [], 'CMS\'s ratings on one line');
       } else assert.ok(s.stacked, 'the table under the words');
       await assertNoSideways(page, `the infections section at ${width} px`);

@@ -59,6 +59,7 @@ FY2027 IPPS final rule (https://www.federalregister.gov/documents/2026/08/04/202
 | SIR-49 | CMS's infection file includes Veterans Health Administration hospitals (central line and urinary catheter infections) and Department of Defense hospitals (central line, urinary catheter and C. diff). [quotation as read: "CLABSI and CAUTI data are available for Veterans Health Administration (VHA) hospitals." · "CLABSI, CAUTI, and C. diff data are available for Department of Defense (DoD) hospitals."] | https://data.cms.gov/provider-data/topics/hospitals/complications-deaths | "CLABSI and CAUTI data are available for Veterans Health Administration (VHA) hospitals" · "CLABSI, CAUTI, and C. diff data … Department of Defense (DoD) hospitals" | 2026-12-07 |
 | SIR-50 | CMS's Care Compare infection results are rolling four quarters of data, refreshed quarterly. [90 FR 36964] | https://www.federalregister.gov/documents/2025/08/04/2025-14681/ | "it will continue to display on a quarterly basis calculated from a rolling four quarters of data" | 2026-12-07 |
 | SIR-51 | The infection measures count patients of every insurer, not only Medicare's. | https://qualitynet.cms.gov/inpatient/hac | "The HAI measures are calculated using data from an all-payer patient population, which is not limited to Medicare FFS patients." | 2026-12-07 |
+| SIR-52 | Hospital Value-Based Purchasing's FY2026 Safety-domain infection measures had a CY2024 performance period (baseline period CY2022). [CMS's FY2026 Hospital VBP Program Quick Reference Guide, Safety] [quotation as read: "Fiscal Year 2026 Hospital Value-Based Purchasing Program Quick Reference Guide" · Safety: "Baseline Period Performance Period Jan. 1, 2022–Dec. 31, 2022 Jan. 1, 2024–Dec. 31, 2024"] | https://www.qualityreportingcenter.com/globalassets/2025/01/iqr/fy2026_hospital-vbp-quick-reference-guide.pdf | "Performance Period" … "Jan. 1, 2024–Dec. 31, 2024" | 2026-12-08 |
 
 ## Link check (2026-12-07)
 
@@ -87,3 +88,4 @@ register also notes); those were not re-fetched by this check, and a browser rea
 | https://www.cdc.gov/nhsn/pdfs/rebaseline/HAI-Rebaseline-FAQs.pdf | 403 | plain client refused |
 | https://data.cms.gov/provider-data/dataset/77hc-ibv8 | 403 | plain client refused |
 | https://www.federalregister.gov/documents/2026/08/04/2026-15833/ | 200 | direct |
+| https://www.qualityreportingcenter.com/globalassets/2025/01/iqr/fy2026_hospital-vbp-quick-reference-guide.pdf | 200 | direct (checked 2026-12-08) |

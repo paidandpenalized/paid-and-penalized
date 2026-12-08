@@ -43,7 +43,7 @@ const rated = (row) => row.m.filter((e) => e.call !== null);
 const stampText = (b) => textOf(b.match(/<p class="stamp[^"]*">[^<]*<\/p>/)[0]).trim();
 const PRIOR_LABEL = fill('cardPrior', { cy: String(SIR.meta.prior.cy), old: String(SIR.meta.prior.baseline) });
 const HAC_LABEL = fill('cardHac', { fy: String(SIR.meta.hacrpFy) });
-const HVBP_START = `HVBP FY${SIR.meta.hvbpFy}:`;
+const HVBP_START = `HVBP FY${SIR.meta.hvbpFy} (`;
 
 test('every hospital with a result has a page here, and the section on it; the program page links only to them', () => {
   assert.equal(SIR.hospitals.size, ROWS.length);
@@ -189,7 +189,10 @@ test('every column head names its data year; the HACRP share is HACRP\'s year, s
   const lines = b.match(/<p class="hh__wbnote">(HVBP|HACRP)[^<]*<\/p>/g) ?? [];
   assert.equal(lines.length, 2, 'the HVBP and HACRP lines, beside the table');
   for (const line of lines) assert.ok(!line.includes(`CY${meta.cy}`), 'a program line on the file\'s year');
-  assert.ok(b.includes(`infection points (${hvbpData(meta.hvbpFy).baseline} baseline).`), 'the HVBP line\'s baseline, its year\'s');
+  // The HVBP line names its own data year and baseline (its performance period, SIR-52), never the file's.
+  const hv = hvbpData(meta.hvbpFy);
+  assert.ok(textOf(b).includes(`HVBP FY${meta.hvbpFy} (CY${hv.cy} data, ${hv.baseline} baseline):`), 'the HVBP line\'s data year and baseline, its year\'s');
+  assert.notEqual(hv.cy, meta.cy, 'HVBP\'s data year is not the file\'s');
   assert.ok(textOf(b).includes(`HACRP FY${meta.hacrpFy} (CY${a}–${String(z).slice(-2)} data, ${hacOld} baseline)`), 'the HACRP line\'s, its year\'s');
   // The share: hac.c in HACRP's order, the SSI value once, across both SSI rows; the hysterectomy row's own cell is a
   // phone's card's alone (hidden where the colon's cell spans it), with the same value.
@@ -210,7 +213,7 @@ test('HVBP and HACRP lines: the infection points as the program page counts them
   const scored = row.vbp.s.filter((s) => s !== null).length;
   // The points over ten for each infection measure scored; no share of the total performance score, whose Safety weight
   // CMS rescales for a hospital scored in three domains.
-  assert.ok(textOf(b).includes(`${HVBP_START} ${count(row.vbp.sum)} of ${count(HVBP_MAX_POINTS * scored)} infection points (`), 'the HVBP line');
+  assert.ok(textOf(b).includes(`${HVBP_START}CY${hvbpData(SIR.meta.hvbpFy).cy} data, ${hvbpData(SIR.meta.hvbpFy).baseline} baseline): ${count(row.vbp.sum)} of ${count(HVBP_MAX_POINTS * scored)} infection points.`), 'the HVBP line');
   assert.ok(!/total performance score/i.test(textOf(b)), 'no total performance score figure');
   assert.ok(b.includes(esc(textOf(fill('hacScore', { total: decimal(row.hac.total, 4) })))), 'the Total HAC Score');
   assert.ok(textOf(b).includes(`in the highest quarter, so cut ${pct(HACRP_CUT, 0)}`), 'the cut in words');
@@ -240,4 +243,25 @@ test('links: all results, and the HACRP history where the HACRP site has the hos
   assert.ok(b.includes(`href="${hospitalPathOf('hacrp', inHub.ccn)}"`), 'its HACRP page');
   const out = pick((r) => OUT_BY_CCN.has(r.ccn), 'an outside hospital');
   assert.ok(!String(infectionsBand(OUT_BY_CCN.get(out.ccn), SIR)).includes('/hacrp/hospital/'), 'no HACRP page to link');
+});
+
+test('the rating cells carry CMS\'s call from the data, and the table has the key to their words', () => {
+  const keyed = { better: 0, same: 0, worse: 0, none: 0 };
+  for (const row of ROWS) {
+    const b = band(row);
+    const trs = rowsOf(b);
+    row.m.forEach((e, i) => {
+      const calls = [...trs[i].matchAll(/<td data-l="[^"]*" data-call="([a-z]+)">([^<]*)<\/td>/g)].map((m) => [m[1], m[2]]);
+      const p = e.prior;
+      const prior = !p || (p.sir === null && p.call === null) ? ['none', t('noResult')] : [p.call ?? 'none', callShort(p.call)];
+      // The file's year's rating (none where CMS gives no ratio: its reason spans that cell), then the year before's.
+      const want = [...(e.sir === null ? [] : [[e.call ?? 'none', callShort(e.call)]]), prior].map(([k, w]) => [k, esc(w)]);
+      assert.deepEqual(calls, want, 'each rating cell\'s call and words');
+      for (const [k] of calls) keyed[k] += 1;
+    });
+    // The key, once, beside the footnote: CMS's short words, compared with the national benchmark (SIR-08).
+    const key = fill('ratingKey', { better: callShort('better').toLowerCase(), same: callShort('same').toLowerCase(), worse: callShort('worse').toLowerCase() });
+    assert.equal(b.split(esc(key)).length - 1, 1, 'the key');
+  }
+  for (const [k, n] of Object.entries(keyed)) assert.ok(n > 0, `some cell carries the call "${k}"`);
 });
