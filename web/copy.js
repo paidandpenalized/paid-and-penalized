@@ -122,7 +122,7 @@ export const COPY = typesetCopy({
     text: "The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children's, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico's hospitals are not in it, so they have no Readmissions page here; each has a page across the programs.",
     claim: ['HRRP-11', 'HRRP-12', 'HRRP-13', 'HRRP-16'],
   },
-  dekInfections: { text: 'Each hospital’s infections against the number CDC predicts for it: the ratios two penalty programs score.', claim: ['SIR-01', 'SIR-23'] },
+  dekInfections: { text: 'Each hospital’s infections against the number CDC predicts for it: the ratios Medicare’s hospital-acquired conditions penalty and value-based purchasing score.', claim: ['SIR-01', 'SIR-23'] },
   dekTeam: { text: 'In selected areas, hospitals earn or owe money against a spending target for {surgeries} surgeries.', claim: ['HUB-11', 'HUB-12'] },
   // A scenario, not a payment: the law it models (the work-requirement site's register, WR-01 and WR-02).
   dekWorkRequirement: {

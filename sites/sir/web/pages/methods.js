@@ -260,7 +260,7 @@ ${para(['moHacrpYears', { fy: S(h26.fy), a: S(h26.data.start[0]), b: S(h26.data.
 ${para(['moHvbp'])}
 ${para(['moHvbpDomain', { weight: pct(SAFETY_WEIGHT, 0) }], ['moHvbpPoints', { max: count(HVBP_MAX_POINTS) }])}
 ${equation(t('moEqCap'), html`${term(count(v.sum), t('moEqPoints'))}${op('÷')}<span class="sirm-eq__op" aria-hidden="true">(</span>${term(count(HVBP_MAX_POINTS), t('moEqMax'))}${op('×')}${term(count(v.n), t('moEqScored'))}<span class="sirm-eq__op" aria-hidden="true">)</span>${op('×')}${term(count(weight), fill('moEqWeight', { tps: count(TPS_MAX) }))}${op('=')}${term(decimal(tps, 1), ex.name, 'sirm-eq__t--out')}`, spoken)}
-${para(['moTps', { most: decimal(hvbp.most, 1), k: numberWord(HVBP_DATA.infections + 1), max: count(HVBP_MAX_POINTS), n: count(hvbp.points.length), median: decimal(hvbp.median, 1) }])}
+${para(['moTps', { most: decimal(hvbp.most, 1), alone: decimal(hvbp.mostAlone, 1), k: numberWord(HVBP_DATA.infections + 1), max: count(HVBP_MAX_POINTS), n: count(hvbp.points.length), median: decimal(hvbp.median, 1) }])}
 ${para(['moHvbpYears', { fy: S(hvbp.fy), old: S(OLD_BASELINE), last: S(v28.fy) }], ['moHvbpFirst', { baseline: S(NEW_BASELINE), fy: S(v29.fy), a: S(v29.baselinePeriod.start[0]), b: S(v29.data.start[0]) }])}
 ${para(['moLag'])}
 ${para(['moCalReach', { cy: S(meta.cy), hacrp: S(HACRP_FIRST_NEW), hvbp: S(HVBP_FIRST_NEW) }])}

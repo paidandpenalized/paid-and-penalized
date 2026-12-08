@@ -25,6 +25,9 @@ import { SECTIONS, labelOf, part, shellOf } from './parts.js';
 
 const HERO_WIDE = 1120;
 
+// The deck's gap: how many fewer infections were reported than predicted, or how many more.
+const deckGap = (gap) => fill(gap >= 0 ? 'deckFewer' : 'deckMore', { n: count(Math.abs(gap)) });
+
 function card(view) {
   const { meta, totals } = view;
   const lead = view.byId[LEAD];
@@ -58,7 +61,7 @@ function top(view, { hospitalsUrl }) {
 <div class="prog__intro stack">
 <p class="cap kicker prog__kicker">${fill('kicker', { cy: String(meta.cy), baseline: String(meta.baseline) })}</p>
 <h1 class="prog__title"><span class="prog__title-lead">${t('heroLead')}</span> <span class="prog__title-pen">${t('heroPen')}</span></h1>
-<p class="prog__deck">${fill('deckLead', { cy: String(meta.cy) })}<strong>${fill('deckCount', { n: count(totals.hospitals) })}</strong>${fill('deckRest', { obs: count(totals.obs), pred: count(Math.round(totals.pred)), gap: count(Math.round(totals.pred) - totals.obs), baseline: String(meta.baseline) })}</p>
+<p class="prog__deck">${fill('deckLead', { cy: String(meta.cy) })}<strong>${fill('deckCount', { n: count(totals.hospitals) })}</strong>${fill('deckRest', { obs: count(totals.obs), pred: count(Math.round(totals.pred)), gap: deckGap(Math.round(totals.pred) - totals.obs), baseline: String(meta.baseline) })}</p>
 <div class="prog__find stack">
 ${hospitalsUrl && searchForm({ id: 'hero', hero: true, src: hospitalsUrl, label: t('searchLabel'), find: t('searchFind'), findRest: t('searchFindRest'), placeholder: t('heroPlaceholder') })}
 <p class="prog__try">${hints}</p>

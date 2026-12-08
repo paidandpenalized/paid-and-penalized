@@ -313,7 +313,7 @@ export const COPY = {
   moEqScored: { text: 'measures scored', claim: null },
   moEqWeight: { text: "Safety's share of {tps}", claim: null },
   moTps: {
-    text: "CMS publishes the points, not this share. The \"most possible\", {most}, assumes all {k} Safety measures scored and every infection measure at {max}; the median of the {n} hospitals with infection points is {median}.",
+    text: "CMS publishes the points, not this share. The \"most possible\", {most}, assumes all {k} Safety measures scored and every infection measure at {max} (a hospital scored on its infection measures alone can reach {alone}); the median of the {n} hospitals with infection points is {median}.",
     claim: null,
   },
   moHvbpYears: { text: "The page's HVBP numbers are FY{fy}'s, on the {old} baseline, which HVBP uses through FY{last}.", claim: 'SIR-25' },

@@ -43,7 +43,10 @@ export const COPY = {
     claim: ['SIR-01', 'SIR-02'],
   },
   deckCount: { text: '{n} hospitals', claim: null },
-  deckRest: { text: ' reported {obs} infections where {pred} were predicted: {gap} fewer, on a yardstick fitted to {baseline} national data. A hospital over its prediction is usually one or two infections over.', claim: null },
+  // The deck's gap between the infections predicted and reported, by its sign.
+  deckFewer: { text: '{n} fewer', claim: null },
+  deckMore: { text: '{n} more', claim: null },
+  deckRest: { text: ' reported {obs} infections where {pred} were predicted: {gap}, on a yardstick fitted to {baseline} national data. A hospital over its prediction is usually one or two infections over.', claim: null },
   heroTry: { text: 'Try {example}, or {every}. New to this? Start with {how}.', claim: null },
   heroEvery: { text: 'browse every hospital', claim: null },
   heroHow: { text: 'what an SIR is', claim: null },
@@ -169,6 +172,9 @@ export const COPY = {
     text: 'It reported {obs} C. diff infections where {pred} were predicted: {over} over prediction and an SIR of {sir}, yet "no different", because its interval reaches down to {lo}.',
     claim: null,
   },
+  // Step 4's words for a hospital the box swaps in whose C. diff the example's sentence does not fit.
+  step4Lead: { text: 'It reported {obs} C. diff infections where {pred} were predicted, an SIR of {sir}: {call}.', claim: null },
+  step4NoRatio: { text: 'Its C. diff has no ratio: {reason}.', claim: null },
   step4Worse: { text: 'Its "worse" call: {measure}, {obs} infections where {pred} were predicted.', claim: null },
   step4WorseMany: { text: 'Its "worse" calls: {list}.', claim: null },
   step4Pick: { text: 'Try another hospital', claim: null },
@@ -331,12 +337,15 @@ export const COPY = {
   groupTeach: { text: 'Same teaching', claim: null },
   peers1Title: { text: 'One measure, four groups', claim: null },
   peers1Text: { text: "{name}'s C. diff SIR, {sir}, against each group it belongs to: {groups}.", claim: null },
+  peers1None: { text: "{name} has no C. diff SIR to set against its groups: {groups}.", claim: null },
   peers1Above: { text: 'It sits above the median in {k}.', claim: null },
   groupsAll: { text: 'every one of them', claim: null },
   groupsSome: { text: '{k} of the {n}', claim: null },
   peersAside: { text: 'Groups: {list}. A small group spreads widely by chance; compare with care.', claim: null },
   peers2Title: { text: 'Six measures, one group', claim: null },
   peers2Text: { text: 'Among {group}, the example is under the median on {under} and over it on {over}.', claim: null },
+  // For a hospital the worksheet's box swaps in: its name in place of "the example".
+  peers2TextOf: { text: 'Among {group}, {name} is under the median on {under} and over it on {over}.', claim: null },
   peers2Switch: { text: 'Switch the group on the figure to see the same six rows among hospitals its size or teaching status.', claim: null },
   fig10Takeaway: { text: "{name}'s C. diff SIR, {sir}, sits above the median in {k}.", claim: null },
   groupsAllIts: { text: 'every one of its groups', claim: null },
@@ -361,7 +370,7 @@ export const COPY = {
 
   // ---------- Part 5: money ----------
   moneyIntro: {
-    text: "Infection ratios reach Medicare payments through two programs: the hospital-acquired conditions penalty (HACRP) and value-based purchasing (HVBP). The new baseline reaches them a year or two after Care Compare. The {hacrp} page has the full arithmetic; here, only the infection part.",
+    text: "Infection ratios reach Medicare payments through the hospital-acquired conditions penalty (HACRP) and value-based purchasing (HVBP). The new baseline reaches them a year or two after Care Compare. The {hacrp} page has the full arithmetic; here, only the infection part.",
     claim: ['SIR-23'],
   },
   calTitle: { text: 'Which year, which baseline', claim: null },
@@ -403,8 +412,8 @@ export const COPY = {
     text: "Value-based purchasing's Safety domain is a quarter of the total performance score. Each infection measure earns up to {max} points, against thresholds set in a baseline period.",
     claim: ['SIR-17', 'SIR-18', 'SIR-39'],
   },
-  hvbpSum: { text: "Add a hospital's infection points and scale them by the domain's weight: at most {most} of {tps} score points ride on infections. The median hospital earned {median} in FY{fy}.", claim: null },
-  fig14Takeaway: { text: 'The median value-based purchasing hospital earned {median} of a possible {most} score points from infection measures in FY{fy}.', claim: null },
+  hvbpSum: { text: "Add a hospital's infection points and scale them by the domain's weight: at most {most} of {tps} score points ride on infections when all {k} Safety measures are scored, and up to {alone} for a hospital scored on its infection measures alone. The median hospital earned {median} in FY{fy}.", claim: null },
+  fig14Takeaway: { text: 'The median value-based purchasing hospital earned {median} score points from infection measures in FY{fy}, of a possible {most} when all {k} Safety measures are scored ({alone} for a hospital scored on infections alone).', claim: null },
   fig14Alt: { text: 'A histogram of FY{fy} value-based purchasing hospitals by the total performance score points their infection measures earned.', claim: null },
   fig14Tip: { text: '{n} hospitals earned {a} to {b} points', claim: null },
   fig14Note: { text: "Assumes every domain is scored; a hospital missing a domain has its weights rescaled. FY{fy} scores CY{y} infections on the {old} baseline.", claim: ['SIR-25', 'SIR-47'] },

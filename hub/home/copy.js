@@ -168,7 +168,7 @@ export const COPY = typesetCopy({
   // CMS's infection results (web/site.js group `measures`): what programs score, not a payment; the card counts the hospitals
   // with a result.
   dirMeasures: 'Measures, not payments',
-  dirMeasuresSub: 'With an infection result for CY{cy}. Two penalty programs score these ratios; they move no money on their own.',
+  dirMeasuresSub: "With an infection result for CY{cy}. Medicare's hospital-acquired conditions penalty and value-based purchasing score these ratios; they move no money on their own.",
   // A program whose page here is under construction: its card's link (to the placeholder page) says so.
   dirBuilding: '{ab}: under construction',
   dirBuildingLabel: '{ab}: under construction, {name}',

@@ -9,6 +9,7 @@
 import { CCN } from '../../../engine/js/ccn.js';
 import { STATE_NAMES } from '../../../engine/js/states.js';
 import { fetchAsset } from '../../../web/client/fetch-asset.js';
+import { mountFigure, mountScroll, unmountScroll } from '../../../web/client/figure.js';
 import { liveStatus } from '../../../web/client/live-status.js';
 import { mountOmnibox } from '../../../web/client/omnibox.js';
 import { once } from '../../../web/client/once.js';
@@ -18,9 +19,9 @@ import { count } from '../../../web/render/format.js';
 import { html } from '../../../web/render/html.js';
 import { decodeHospitals } from '../web/asset.js';
 import { fill, t } from '../web/copy.js';
-import { forestFigure } from '../web/figures/counts.js';
+import { forestFigure, step4Words } from '../web/figures/counts.js';
 import { PAGE_ROWS, byName, rowHtml, worseCount } from '../web/figures/every.js';
-import { fourFigure, sixFigure } from '../web/figures/peers.js';
+import { fourFigure, peersWords, sixFigure } from '../web/figures/peers.js';
 import { worksheet } from '../web/figures/worksheet.js';
 import { hospitalHref } from '../web/links.js';
 
@@ -69,26 +70,40 @@ function mountSearch() {
 }
 
 // ---------- the worksheet's box ----------
+// A hospital chosen in the box replaces the example everywhere the example is followed: Worksheet I, Step 4's words and
+// Figure 4, and the peers' two figures and their words. Each new figure is wired as the figure client wired the page's
+// (tooltips, keys, sort, CSV, scroll box).
 function mountWorksheet() {
   const form = document.getElementById('ws-pick');
   const holder = document.getElementById('worksheet');
   const figHolder = document.querySelector('.ws-fig');
   const peers = document.querySelector('[data-peers]');
+  const stepWords = document.querySelector('[data-ws-words]');
   if (!form || !holder || !figHolder) return;
   const meta = JSON.parse(holder.dataset.meta);
+  const exampleCcn = document.querySelector('[data-example]')?.dataset.example;
+  const slots = () => [figHolder, ...(peers ? peers.querySelectorAll('[data-peers-four], [data-peers-six]') : [])];
   const show = async (ccn) => {
     const hospitals = await loadHospitals(form.dataset.src);
     const h = hospitals.find((o) => o.ccn === ccn);
     if (!h) return;
+    for (const slot of slots()) slot.querySelectorAll('.printout__scroll').forEach(unmountScroll);
     setHtml(holder, worksheet(h, { meta }));
+    if (stepWords) stepWords.textContent = step4Words(h);
     setHtml(figHolder, forestFigure(h, { n: Number(figHolder.dataset.figureN), meta }));
     if (peers) {
-      const source = meta.source;
-      for (const [sel, make] of [['[data-peers-four]', fourFigure], ['[data-peers-six]', sixFigure]]) {
-        const slot = peers.querySelector(sel);
-        if (slot && h.m) setHtml(slot, make(hospitals, h, { n: Number(slot.dataset.figureN), source }).fig);
-      }
+      const n = (sel) => Number(peers.querySelector(sel).dataset.figureN);
+      const four = fourFigure(hospitals, h, { n: n('[data-peers-four]'), source: meta.source });
+      const six = sixFigure(hospitals, h, { n: n('[data-peers-six]'), source: meta.source });
+      setHtml(peers.querySelector('[data-peers-four]'), four.fig);
+      setHtml(peers.querySelector('[data-peers-six]'), six.fig);
+      const said = peersWords(h, four, six, { example: h.ccn === exampleCcn });
+      for (const el of peers.querySelectorAll('[data-peers-words]')) el.textContent = said[el.dataset.peersWords];
       mountSwitches();
+    }
+    for (const slot of slots()) {
+      for (const fig of slot.querySelectorAll('figure[data-figure]')) mountFigure(fig);
+      slot.querySelectorAll('.printout__scroll').forEach(mountScroll);
     }
   };
   mountOmnibox(form, { load: () => loadIndex(form.dataset.src), words, types: ['hospital'], open: (href) => show(href.match(/hospital\/([0-9a-z]+)\//i)?.[1]?.toUpperCase()) });

@@ -71,7 +71,10 @@ export function programView(file, { atlas }) {
 
   const outside = Object.values(file.national.outsideHacrp).reduce((s, n) => s + n, 0);
   const byKind = { acute: 0, cah: 0, va: 0, dod: 0 };
-  for (const h of hospitals) byKind[h.kind] += 1;
+  for (const h of hospitals) {
+    if (!Object.hasOwn(byKind, h.kind)) throw new RangeError(`sir view: a hospital of a kind the page has no words for: ${JSON.stringify(h.kind)}`);
+    byKind[h.kind] += 1;
+  }
   const totals = {
     hospitals: file.national.hospitals, obs: file.national.obs, pred: file.national.pred, worseCalls: file.national.worse, worseHospitals: file.national.worseHospitals,
     noEffect: hospitals.filter((h) => !h.maryland && !h.inHacrp && !h.inHvbp).length, betterCalls: file.national.better, betterHospitals: hospitals.filter((h) => MEASURE_IDS.some((id) => h.m[id]?.call === 'better')).length, byKind, outside,
@@ -98,13 +101,15 @@ export function programView(file, { atlas }) {
   const hacrp = { fy: file.meta.hacrpFy, cut: file.hacrpLink.cut, drivers: Object.fromEntries(HACRP_IDS.map((id) => [id, file.hacrpLink.drivers[id]])), dataYears: [hacrpRow.data.start[0], hacrpRow.data.end[0]] };
   // HVBP: each hospital's infection points as total performance score points: its infection measure points over the Safety
   // domain's possible points (ten for each measure CMS scored), times the domain's weight. "Most" assumes all six Safety
-  // measures scored (five infection measures and SEP-1).
+  // measures scored (five infection measures and SEP-1); "mostAlone" is the most for a hospital scored on infection
+  // measures alone (no SEP-1 score), every one at the top: the whole domain's weight.
   const tps = (v) => (v.sum / (HVBP_MAX_POINTS * v.n)) * SAFETY_WEIGHT * TPS_MAX;
   const points = hospitals.filter((h) => h.vbp && h.vbp.n > 0 && h.vbp.sum !== null).map((h) => tps(h.vbp)).sort((a, b) => a - b);
   const hvbp = {
     fy: file.meta.hvbpFy, dataYear: HVBP_DATA.cy, points,
     median: median(points),
     most: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections + 1 }),
+    mostAlone: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections }),
   };
 
   return {

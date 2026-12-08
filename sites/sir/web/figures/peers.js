@@ -124,28 +124,44 @@ export function sixFigure(hospitals, h, { n, source }) {
   };
 }
 
+// The words beside the two figures, for hospital h (the example at build time; the page's script, another hospital the
+// worksheet's box swaps in): four, its C. diff SIR against its groups; aside, the groups' sizes; six, the first group's
+// measures under and over its medians. Plain text. four and six: fourFigure's and sixFigure's results.
+export function peersWords(h, four, six, { example }) {
+  const sir = h.m[LEAD]?.sir ?? null;
+  const groups = listText(four.rows.map((r) => r.name));
+  const above = fill('peers1Above', { k: four.above === four.rows.length ? t('groupsAll') : fill('groupsSome', { k: count(four.above), n: count(four.rows.length) }) });
+  const first = six.variants[0];
+  const under = first.rows.filter((r) => r.at !== null && r.at <= r.median).map((r) => r.label);
+  const over = first.rows.filter((r) => r.at !== null && r.at > r.median).map((r) => r.label);
+  const lists = { under: under.length ? listText(under) : t('wsNone'), over: over.length ? listText(over) : t('wsNone') };
+  return {
+    four: sir === null ? fill('peers1None', { name: h.name, groups }) : `${fill('peers1Text', { name: h.name, sir: sirText(sir, 2), groups })} ${above}`,
+    aside: fill('peersAside', { list: four.rows.map((r) => `${r.name} ${count(r.values.length)}`).join(', ') }),
+    six: example ? fill('peers2Text', { group: first.group, ...lists }) : fill('peers2TextOf', { group: first.group, name: h.name, ...lists }),
+  };
+}
+
 export function peersPart(view, { figure: nextFigure, source }) {
   const h = view.example;
   const fourN = nextFigure();
   const sixN = nextFigure();
   const four = fourFigure(view.hospitals, h, { n: fourN, source });
   const six = sixFigure(view.hospitals, h, { n: sixN, source });
-  const first = six.variants[0];
-  const under = first.rows.filter((r) => r.at !== null && r.at <= r.median).map((r) => r.label);
-  const over = first.rows.filter((r) => r.at !== null && r.at > r.median).map((r) => r.label);
+  const words = peersWords(h, four, six, { example: true });
   // Two figures side by side (one measure across four groups; six measures in one group), each with its heading and words
   // above it, as the Readmissions page pairs its peer figures; stacked on a phone.
   return html`<p class="part__intro">${t('peersIntro')}</p>
 <div class="picpair" data-peers>
 <section class="pp" id="peers-four" aria-labelledby="peers-four-h">
 <h3 class="hsub__title" id="peers-four-h">${t('peers1Title')}</h3>
-<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: four.above === four.rows.length ? t('groupsAll') : fill('groupsSome', { k: count(four.above), n: count(four.rows.length) }) })}</p>
-<p class="small muted">${fill('peersAside', { list: four.rows.map((r) => `${r.name} ${count(r.values.length)}`).join(', ') })}</p>
+<p data-peers-words="four">${words.four}</p>
+<p class="small muted" data-peers-words="aside">${words.aside}</p>
 <div data-peers-four data-figure-n="${String(fourN)}">${four.fig}</div>
 </section>
 <section class="pp" id="peers-six" aria-labelledby="peers-six-h">
 <h3 class="hsub__title" id="peers-six-h">${t('peers2Title')}</h3>
-<p>${fill('peers2Text', { group: first.group, under: under.length ? listText(under) : t('wsNone'), over: over.length ? listText(over) : t('wsNone') })}</p>
+<p data-peers-words="six">${words.six}</p>
 <p class="small muted">${t('peers2Switch')}</p>
 <div data-peers-six data-figure-n="${String(sixN)}">${six.fig}</div>
 </section>

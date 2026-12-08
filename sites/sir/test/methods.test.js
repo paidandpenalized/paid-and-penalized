@@ -109,7 +109,7 @@ test('every Methods number is from data or a constant', () => {
     count(st.n), count(st.none), ...MAP_UNDER.map((x) => decimal(x, 1)), ...MAP_OVER.map((x) => decimal(x, 1)),
     pct(HACRP_CUT, 0), HACRP_PSI, count(hacrp.cut), hacrp.fy, count(hacrp.cut - hacrp.drivers.PSI90),
     pct(SAFETY_WEIGHT, 0), count(HVBP_MAX_POINTS), count(weight), count(TPS_MAX), count(ex.vbp.sum), count(ex.vbp.n),
-    decimal((ex.vbp.sum / (HVBP_MAX_POINTS * ex.vbp.n)) * weight, 1), decimal(hvbp.most, 1), decimal(hvbp.median, 1), count(hvbp.points.length), hvbp.fy,
+    decimal((ex.vbp.sum / (HVBP_MAX_POINTS * ex.vbp.n)) * weight, 1), decimal(hvbp.most, 1), decimal(hvbp.mostAlone, 1), decimal(hvbp.median, 1), count(hvbp.points.length), hvbp.fy,
     ...CALENDAR.flatMap((r) => [r.fy, r.release, r.data.baseline, ...sec(r.data), ...(r.pay ? sec(r.pay) : []), ...(r.baselinePeriod ? sec(r.baselinePeriod) : [])]),
     ...CALENDAR.filter((r) => r.pay).flatMap((r) => [r.pay.start, r.pay.end].map((date) => shortIsoDate(iso(date)))),
     ...Object.values(out.byKind).map(count), count(out.n), count(out.territories), count(out.maryland),

@@ -8,7 +8,7 @@ import { html } from '../../../../web/render/html.js';
 import { searchForm } from '../../../../web/render/shell.js';
 import { callBars, excessRows, forest } from '../charts/rows.js';
 import { scatter } from '../charts/scatter.js';
-import { CI_LEVEL, EXAMPLE_PAIR, EXCESS_REACH, LEAD, MEASURE_IDS, WITHIN } from '../constants.js';
+import { CI_LEVEL, EXAMPLE_PAIR, EXCESS_REACH, LEAD, MEASURE_IDS, MOSTLY_SAME, WITHIN } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { step } from '../pages/parts.js';
 import { callLong, callShort, countText, measureName, measureShort, overText, predText, shareText, sirText } from '../words.js';
@@ -148,18 +148,32 @@ export function forestFigure(h, { n, meta }) {
   });
 }
 
+// ---------- Step 4's words ----------
+// What the worksheet's hospital shows (the example's at build time; the page's script, another's after the box swaps it
+// in): its C. diff reported over predicted and why CMS calls it as it does, then its "worse" calls. Plain text.
+function leadWords(r) {
+  if (!r || r.sir === null) return fill('step4NoRatio', { reason: r ? r.reasonText : t('noResult') });
+  if (r.call === 'same' && r.obs > r.pred && r.lo !== null) {
+    return fill('step4Example', { obs: count(r.obs), pred: predText(r.pred), over: overText(r.obs - r.pred), sir: sirText(r.sir, 2), lo: sirText(r.lo, 2) });
+  }
+  return fill('step4Lead', { obs: count(r.obs), pred: predText(r.pred), sir: sirText(r.sir, 2), call: callLong(r.call).toLowerCase() });
+}
+export function step4Words(h) {
+  const worseIds = MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse');
+  const worseLine = worseIds.length === 1
+    ? fill('step4Worse', { measure: measureName(worseIds[0]), obs: count(h.m[worseIds[0]].obs), pred: predText(h.m[worseIds[0]].pred) })
+    : worseIds.length ? fill('step4WorseMany', { list: worseIds.map(measureName).join(', ') }) : '';
+  const lead = leadWords(h.m[LEAD]);
+  return worseLine ? `${lead} ${worseLine}` : lead;
+}
+
 // ---------- the Part ----------
 export function countsPart(view, { figure: nextFigure, hospitalsUrl }) {
   const { meta } = view;
   const ex = view.example;
-  const exC = ex.m[LEAD];
-  const worseIds = MEASURE_IDS.filter((id) => ex.m[id]?.call === 'worse');
-  const worseLine = worseIds.length === 1
-    ? fill('step4Worse', { measure: measureName(worseIds[0]), obs: count(ex.m[worseIds[0]].obs), pred: predText(ex.m[worseIds[0]].pred) })
-    : worseIds.length ? fill('step4WorseMany', { list: worseIds.map(measureName).join(', ') }) : '';
   const loW = view.measures.reduce((a, b) => (b.within1 < a.within1 ? b : a));
   const hiW = view.measures.reduce((a, b) => (b.within1 > a.within1 ? b : a));
-  const mostSame = view.measures.filter((m) => m.same / m.n > 0.8).length;
+  const mostSame = view.measures.filter((m) => m.same / m.n > MOSTLY_SAME).length;
   const f1 = scatterFigure(view, nextFigure());
   const f2 = excessFigure(view, nextFigure());
   const f3 = callsFigure(view, nextFigure());
@@ -190,7 +204,7 @@ ${step({
 ${step({
     n: 4, id: 'step-4', heading: t('step4Title'),
     text: html`<p>${t('step4Text')}</p>
-<p>${fill('step4Example', { obs: count(exC.obs), pred: predText(exC.pred), over: overText(exC.obs - exC.pred), sir: sirText(exC.sir, 2), lo: sirText(exC.lo, 2) })}${worseLine ? ` ${worseLine}` : ''}</p>
+<p data-ws-words>${step4Words(ex)}</p>
 ${pick}`,
     fig: html`<div class="ws-fig" data-figure-n="${String(f4n)}">${forestFigure(ex, { n: f4n, meta })}</div>`,
     below: html`<div class="ws-holder" id="worksheet" data-meta="${JSON.stringify({ ...meta, source: sourceHospital(meta) })}">${worksheet(ex, { meta })}</div>`,

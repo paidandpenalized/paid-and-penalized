@@ -85,6 +85,9 @@ export const HERO_CLIP = 16;
 export const EXCESS_REACH = 6;
 // "Within one infection" of the prediction, either way.
 export const WITHIN = 1;
+// Step 3's "more than four in five": a measure counts as mostly "no different" when over this share of its hospitals
+// are (this page's choice of words, not a CMS rule).
+export const MOSTLY_SAME = 0.8;
 // The peer strips and state chart's scale top (an SIR past it is drawn at it) and the strips' bin width.
 export const PEER_MAX = 3;
 export const PEER_STEP = 0.05;

@@ -7,10 +7,10 @@ import { barRows } from '../../../../web/charts/barRows.js';
 import { columns } from '../../../../web/charts/columns.js';
 import { figure, imagePair, num } from '../../../../web/charts/figure.js';
 import { WIDTH } from '../../../../web/charts/svg.js';
-import { count, decimal, isoDate, pct } from '../../../../web/render/format.js';
+import { count, decimal, isoDate, numberWord, pct } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { calendar } from '../charts/calendar.js';
-import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE, iso } from '../constants.js';
+import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_DATA, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE, iso } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { HACRP_PATH } from '../links.js';
 import { sub } from '../pages/parts.js';
@@ -77,20 +77,26 @@ function driversFigure(view, n) {
   });
 }
 
+// The histogram runs to the most any hospital can earn (a hospital scored on its infection measures alone), or to the
+// highest hospital's points should that ever be more; a hospital at the top falls in the last bin.
+const HVBP_STEP = 1;
+const HVBP_TICK = 5;
 function hvbpFigure(view, n) {
   const { hvbp } = view;
-  const step = 1;
-  const top = Math.ceil(hvbp.most);
-  const bins = Array.from({ length: top / step }, (_, i) => {
-    const x0 = i * step;
-    const x1 = x0 + step;
-    const k = hvbp.points.filter((p) => p >= x0 && (p < x1 || (i === top / step - 1 && p <= x1))).length;
+  const top = Math.ceil(Math.max(hvbp.mostAlone, ...hvbp.points));
+  const nBins = top / HVBP_STEP;
+  const counts = new Array(nBins).fill(0);
+  for (const p of hvbp.points) counts[Math.min(nBins - 1, Math.floor(p / HVBP_STEP))] += 1;
+  const bins = counts.map((k, i) => {
+    const x0 = i * HVBP_STEP;
+    const x1 = x0 + HVBP_STEP;
     return { x0, x1, n: k, cls: hvbp.median >= x0 && hvbp.median < x1 ? 'chart-col' : 'sir-col', tip: fill('fig14Tip', { n: count(k), a: decimal(x0, 0), b: decimal(x1, 0) }) };
   });
-  const draw = (width) => columns({ bins, domain: [0, top], ticks: [0, 5, 10, 15, 20].filter((v) => v <= top), format: (v) => String(v), width, height: width < 400 ? 150 : 190 });
+  const ticks = Array.from({ length: Math.floor(top / HVBP_TICK) + 1 }, (_, i) => i * HVBP_TICK);
+  const draw = (width) => columns({ bins, domain: [0, top], ticks, format: (v) => String(v), width, height: width < 400 ? 150 : 190 });
   return figure({
     n,
-    takeaway: fill('fig14Takeaway', { median: decimal(hvbp.median, 1), most: decimal(hvbp.most, 1), fy: String(hvbp.fy) }),
+    takeaway: fill('fig14Takeaway', { median: decimal(hvbp.median, 1), most: decimal(hvbp.most, 1), k: numberWord(HVBP_DATA.infections + 1), alone: decimal(hvbp.mostAlone, 1), fy: String(hvbp.fy) }),
     svg: draw(WIDTH), svgWide: draw(SIDE),
     alt: fill('fig14Alt', { fy: String(hvbp.fy) }),
     note: `${fill('fig14MedianNote', { v: decimal(hvbp.median, 1) })} ${fill('fig14Note', { fy: String(hvbp.fy), y: String(hvbp.dataYear), old: String(OLD_BASELINE) })}`,
@@ -124,7 +130,7 @@ ${sub({
 ${sub({
     id: 'money-hvbp', heading: t('hvbpTitle'),
     text: html`<p>${fill('hvbpText', { max: count(HVBP_MAX_POINTS) })}</p>
-<p>${fill('hvbpSum', { most: decimal(hvbp.most, 1), tps: count(TPS_MAX), median: decimal(hvbp.median, 1), fy: String(hvbp.fy) })}</p>`,
+<p>${fill('hvbpSum', { most: decimal(hvbp.most, 1), k: numberWord(HVBP_DATA.infections + 1), alone: decimal(hvbp.mostAlone, 1), tps: count(TPS_MAX), median: decimal(hvbp.median, 1), fy: String(hvbp.fy) })}</p>`,
     fig: f14,
   })}`;
 }
