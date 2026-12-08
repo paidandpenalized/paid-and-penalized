@@ -121,7 +121,7 @@ export function infectionsBand(h, sir) {
     : '';
 
   return html`<section class="hh__wb" aria-labelledby="infections" data-infections>
-<div class="wrap"><div class="hh__wbi">
+<div class="wrap"><div class="hh__wbi hi-stack">
 <div class="hh__wbh">
 <p class="cap kicker">${fill('kicker', { cy, baseline })}</p>
 <h2 id="infections">${t('heading')}</h2>

@@ -23,7 +23,7 @@ function hospitalOf(row) {
   }));
   return {
     ccn: row.ccn, name: row.name, city: row.city ?? '', state: row.state, beds: row.beds, teach: row.teach, kind: KINDS[row.kind] ?? row.kind,
-    maryland: row.state === MARYLAND, inHacrp: row.hac !== null && row.state !== MARYLAND, inHvbp: row.vbp !== null, hac: row.hac, vbp: row.vbp, m,
+    maryland: row.state === MARYLAND && row.hac !== null, inHacrp: row.hac !== null && row.state !== MARYLAND, inHvbp: row.vbp !== null, hac: row.hac, vbp: row.vbp, m,
   };
 }
 
