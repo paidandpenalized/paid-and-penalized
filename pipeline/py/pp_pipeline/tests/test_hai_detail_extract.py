@@ -318,8 +318,7 @@ class Committed(unittest.TestCase):
                 self.assertEqual(entry["retrieved"], "2026-12-07")
                 self.assertLess(entry["bytes"], 10 * 1024 * 1024)
                 self.assertRegex(entry["sha256"], r"[0-9a-f]{64}")
-                self.assertEqual(sorted(entry), sorted({*sibling, "note", "staged"}))
-                self.assertTrue(entry["staged"])
+                self.assertEqual(sorted(entry), sorted(sibling))  # read by the hospital-infections file: not staged
 
     def test_extract_shape_values_and_agreement_with_the_sir_extract(self):
         for entry in detail_entries():

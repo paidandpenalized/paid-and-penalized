@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { yearCheck } from '../../../engine/js/hacrp/history.js';
 import { MEASURE_IDS } from '../../../engine/js/hacrp/measures.js';
-import { newestYear, readJson, REPO_ROOT } from '../../../pipeline/files.js';
+import { newestYear, newestYearFolder, readJson, REPO_ROOT } from '../../../pipeline/files.js';
 import { createContext } from '../../../pipeline/site/context.js';
 import { typeset } from '../../../web/render/components.js';
 import { SITE } from '../../../web/site.js';
@@ -256,14 +256,16 @@ test('the changes and the sources: every changelog entry with its date and items
   // Pins exclusive to another site: its emitted file names them and neither the hospital master, the dollars file nor
   // HACRP's own files do. That site's Methods page lists its own pins (checked by that site's tests when its pages
   // exist); every pin the HACRP pages read stays in pinsUsed.
-  const newestFile = (dir, name) => readJson(`${REPO_ROOT}data/emitted/${dir}/fy${newestYear(`data/emitted/${dir}`)}/${name}.json`);
+  const newestPath = (dir, name) => `${REPO_ROOT}data/emitted/${dir}/${newestYearFolder(`data/emitted/${dir}`)}/${name}.json`;
+  const newestFile = (dir, name) => readJson(newestPath(dir, name));
   const shared = new Set([['hospital', 'hospital_master'], ['dollars', 'dollars'], ['hacrp', 'hacrp'], ['hacrp-history', 'hacrp_history']]
     .flatMap(([dir, name]) => newestFile(dir, name).sources));
-  // Another site's emitted file is data/emitted/<site>/fy<YYYY>/<site>.json; the Medicaid scenarios' file has no site of its
-  // own yet (their page is work-requirement) and sits at data/emitted/medicaid/.../medicaid.json.
-  const otherSites = [...readdirSync(`${REPO_ROOT}sites`).filter((site) => site !== 'hacrp'), 'medicaid']
-    .filter((site) => existsSync(`${REPO_ROOT}data/emitted/${site}`))
-    .flatMap((site) => newestFile(site, site).sources)
+  // Another site's emitted file is data/emitted/<name>/<year folder>/<name>.json (the Medicaid scenarios' file has no
+  // site of its own yet: their page is work-requirement), so every such file counts, whether or not its pages exist yet.
+  const otherSites = readdirSync(`${REPO_ROOT}data/emitted`, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && e.name !== 'hacrp' && existsSync(newestPath(e.name, e.name)))
+    .map((e) => e.name)
+    .flatMap((dir) => newestFile(dir, dir).sources)
     .filter((id) => !shared.has(id));
   const used = new Set(DATA.pinsUsed.map((e) => e.id));
   const listed = new Set([...used, ...otherSites]);

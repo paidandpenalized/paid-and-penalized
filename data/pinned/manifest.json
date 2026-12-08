@@ -708,8 +708,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -727,8 +725,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -746,8 +742,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -765,8 +759,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -784,8 +776,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -803,8 +793,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -822,8 +810,6 @@
     },
     "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
     "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -845,8 +831,6 @@
     "landingPage": "https://data.cms.gov/provider-data/dataset/77hc-ibv8",
     "pdcModified": "2026-10-19",
     "pdcReleased": "2026-11-12",
-    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -865,8 +849,6 @@
     "landingPage": "https://data.cms.gov/provider-data/dataset/k2ze-bqvw",
     "pdcModified": "2026-10-19",
     "pdcReleased": "2026-11-12",
-    "note": "Staged: CMS's state SIRs for the page on hospital infections, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {
@@ -885,8 +867,6 @@
     "landingPage": "https://data.cms.gov/provider-data/dataset/dgmq-aat3",
     "pdcModified": "2026-04-28",
     "pdcReleased": "2026-11-12",
-    "note": "Staged: each hospital's infection measure points in the FY2026 Safety domain, for the page on hospital infections, pinned ahead of use; nothing built from the pins reads it yet.",
-    "staged": true,
     "retrieved": "2026-12-07"
   },
   {

@@ -658,3 +658,59 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   377 under). The shares move little either way: leaving out every "Below Acceptable" row in the counted years leaves
   693 rows, 304 within 5% of target (43.9%, against 43.9%; 44% either way on the page) and 499 within 10% (72.0%,
   against 71.0%; 72% against 71%). The page keeps the method above; these figures are recorded here only.
+
+## sir methods_version 1 (2026-12-07)
+- `data/emitted/sir/cy2025/sir.json` holds the data behind the hospital-infections pages: CMS's standardized infection
+  ratios (SIRs) for Care Compare's six healthcare-associated infection measures (CLABSI, CAUTI, SSI after colon surgery,
+  SSI after abdominal hysterectomy, MRSA bacteremia, C. difficile) in calendar year 2025, the first year on CDC's 2022
+  baseline, with CY2024 (2015 baseline) beside it and CY2017 to CY2025 as a series (CY2020 was not published). Care
+  Compare's results are by calendar year, so the file sits in a `cy<YYYY>` folder and its `fy` is the calendar year,
+  2025. Built by `pp_pipeline/emit_sir.py` (run by `run.py emit`) from the SIR extracts (`hai-cy<YYYY>`: SIR, observed,
+  predicted) and their companions (`hai-detail-cy<YYYY>`: 95% interval, exposure, CMS's call, footnote), CMS's CY2025
+  state file (`hai-state-cy2025`), the HVBP FY2026 Safety file (`hvbp-safety-fy2026`), the emitted hospital master and
+  the HACRP site's emitted FY2026 file. Method: `pp_engine/sir.py`.
+- Hospitals: one row for each hospital with at least one numeric CY2025 SIR (2,810 of the 4,787 CCNs in CMS's file),
+  with the master's name, city, state, beds, teaching status and kind. All six measures are kept for each, with CMS's
+  counts even where there is no SIR (footnote 13: fewer than 1.0 infection predicted), so the page can give CMS's
+  reason. CY2024's SIR, call and observed count are null where the hospital had no row or no result that year, never 0.
+- CMS's call is its own "Compared to National" text, never recomputed: better, same (no different) or worse than the
+  national benchmark, or null (no call; it comes exactly where the SIR does, or the build stops). Recomputing observed
+  over predicted matches CMS's SIR to half a unit of its third decimal for every numeric SIR in every year; the only
+  third-decimal differences are exact halves (e.g. 2 / 1.28 = 1.5625, published 1.563), which CMS rounds up.
+- Footnotes: CMS's codes as integers, ascending. CY2017's file spells them out ("13 - Results cannot be calculated
+  ...") and joins several with a comma; each is reduced to its leading number. The detail extract keeps the SIR row's
+  footnote; footnote 8 (no lower limit) sits on CMS's lower-limit row, so it is added where the SIR is numeric and
+  observed is 0, which is exactly where CMS gives it.
+- National, per measure (CY2025, hospitals with a numeric SIR on the measure): the count, CMS's better, same and worse
+  calls, observed and predicted sums (`math.fsum`, 3 decimals) and their ratio (the pooled SIR), the median SIR, how
+  many have an SIR over 1, the median of observed minus predicted among them, and how many sit within one infection of
+  predicted either way. Across measures: 61,043 observed and 83,372.676 predicted over every hospital-measure with a
+  numeric SIR; worse and better calls; hospitals with a worse call; and hospitals with an SIR outside HACRP FY2026 (no
+  row in its file) by master kind.
+- The series (`years`): per year and measure, hospitals with a numeric SIR, and, over every hospital in that year's
+  file with counts (observed, predicted and exposure; a hospital has all three or none, but for a few exposure-only
+  rows, which are left out), the observed, predicted and exposure sums, the pooled SIR and the reported rate (observed
+  per 1,000 central-line days, catheter days, procedures or patient days). The rate is not risk-adjusted, so it alone
+  runs across the baseline change; SIRs on the two baselines are not comparable. The series' pooled SIR pools more
+  hospitals than the national figure above (those with counts but no SIR too), so the two differ slightly (C. diff,
+  CY2025: 0.710 against 0.709).
+- The break (`break`): per measure, hospitals with a numeric SIR in both CY2024 and CY2025, their median SIR each year,
+  and the 3x3 grid of CMS's calls (rows CY2024's, columns CY2025's), with the same grid for CY2023 to CY2024 (one
+  baseline) as a control.
+- States: CMS's state file as published (56 states and territories; SIR and 95% limits, null with footnote 5 where CMS
+  has none). It has no national row (CMS's national SIR is 1 by definition), so none is carried.
+- HACRP FY2026, for a hospital with a row in the HACRP site's file: each measure's contribution to the Total HAC Score,
+  its z-score over the number of measures with one (the score is their equal-weight mean), to 6 decimals; the total;
+  and CMS's decision (yes, no, or na for Maryland). The contributions' sum must equal CMS's total within 0.0001 (both
+  published to 4 decimals) for every hospital, or the build stops. `hacrpLink`: among hospitals CMS cut (a total and a
+  Yes; 718), how many had each measure as the one that added most (the largest z-score, ties to the first in PSI 90,
+  CLABSI, CAUTI, SSI, CDI, MRSA order, as the HACRP page counts it).
+- HVBP FY2026, for a hospital with a row in CMS's Safety file: the points (0-10) CMS gave each infection measure
+  (CLABSI, CAUTI, SSI combined, MRSA, C. diff; null when not scored) and their sum, SEP-1's points, and how many Safety
+  measures CMS scored (the five and SEP-1), so the page can put the infection points over the domain's possible points
+  (10 per scored measure).
+- The example hospital (`example`): the lowest CCN that passes, in order: 200 to 400 beds; a numeric CY2025 SIR on all
+  six measures; in HACRP FY2026 and in HVBP FY2026; at least one better and one worse CY2025 call; 8 to 20 C. diff
+  infections predicted in CY2025; C. diff called better in CY2024 and no different in CY2025, with a CY2025 SIR over
+  1. No hospital passing stops the build. The file records how many pass each step; in this build 840, 156, 149, 18,
+  8 and 1.
