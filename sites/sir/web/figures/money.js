@@ -60,7 +60,7 @@ function calendarFigure(view, n) {
 function driversFigure(view, n) {
   const { hacrp } = view;
   const ids = [...HACRP_IDS].sort((a, b) => hacrp.drivers[b] - hacrp.drivers[a]);
-  const rows = ids.map((id) => ({ label: HACRP_NAMES[id], value: hacrp.drivers[id], valueText: count(hacrp.drivers[id]), tip: fill('fig13Tip', { measure: HACRP_NAMES[id], n: count(hacrp.drivers[id]) }), pen: id !== HACRP_NOT_INFECTION }));
+  const rows = ids.map((id) => ({ label: HACRP_NAMES[id], value: hacrp.drivers[id], valueText: count(hacrp.drivers[id]), tip: fill('fig13Tip', { measure: HACRP_NAMES[id], n: count(hacrp.drivers[id]) }), pen: false }));
   const max = Math.max(...rows.map((r) => r.value));
   const inf = hacrp.cut - hacrp.drivers[HACRP_NOT_INFECTION];
   const top = ids[0];
@@ -86,7 +86,7 @@ function hvbpFigure(view, n) {
     const x0 = i * step;
     const x1 = x0 + step;
     const k = hvbp.points.filter((p) => p >= x0 && (p < x1 || (i === top / step - 1 && p <= x1))).length;
-    return { x0, x1, n: k, cls: 'sir-col', tip: fill('fig14Tip', { n: count(k), a: decimal(x0, 0), b: decimal(x1, 0) }) };
+    return { x0, x1, n: k, cls: hvbp.median >= x0 && hvbp.median < x1 ? 'chart-col' : 'sir-col', tip: fill('fig14Tip', { n: count(k), a: decimal(x0, 0), b: decimal(x1, 0) }) };
   });
   const draw = (width) => columns({ bins, domain: [0, top], ticks: [0, 5, 10, 15, 20].filter((v) => v <= top), format: (v) => String(v), width, height: width < 400 ? 150 : 190 });
   return figure({
@@ -94,7 +94,7 @@ function hvbpFigure(view, n) {
     takeaway: fill('fig14Takeaway', { median: decimal(hvbp.median, 1), most: decimal(hvbp.most, 1), fy: String(hvbp.fy) }),
     svg: draw(WIDTH), svgWide: draw(SIDE),
     alt: fill('fig14Alt', { fy: String(hvbp.fy) }),
-    note: fill('fig14Note', { fy: String(hvbp.fy), y: String(hvbp.dataYear), old: String(OLD_BASELINE) }),
+    note: `${fill('fig14MedianNote', { v: decimal(hvbp.median, 1) })} ${fill('fig14Note', { fy: String(hvbp.fy), y: String(hvbp.dataYear), old: String(OLD_BASELINE) })}`,
     claimLevel: 'recomputed',
     source: fill('srcHvbp', { fy: String(hvbp.fy) }),
     table: { columns: [{ name: t('colPoints'), numeric: false }, { name: t('everyHospital'), numeric: true }], rows: bins.map((b) => [`${decimal(b.x0, 0)}–${decimal(b.x1, 0)}`, num(count(b.n), b.n)]) },

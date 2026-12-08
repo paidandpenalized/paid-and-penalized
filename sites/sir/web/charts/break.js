@@ -36,7 +36,7 @@ export function callGrid({ grid, labels, pen, width }) {
     const y0 = top + i * cell;
     const s = side(n);
     const cls = pen(a, b) ? 'sir-sq sir-sq--pen' : a === b ? 'sir-sq sir-sq--same' : 'sir-sq sir-sq--other';
-    const big = s > 40;
+    const big = s > 40 && !narrow;
     return mark({
       tip: labels.tip(a, b, n), value: n, hit: { x: x0, y: y0, width: cell, height: cell },
       body: html`<rect class="sir-grid__cell" x="${r2(x0)}" y="${r2(y0)}" width="${r2(cell)}" height="${r2(cell)}"/>${s ? html`<rect class="${cls}" x="${r2(x0 + (cell - s) / 2)}" y="${r2(y0 + (cell - s) / 2 - (big ? 0 : 7))}" width="${r2(s)}" height="${r2(s)}"/>` : ''}${big
@@ -46,7 +46,7 @@ export function callGrid({ grid, labels, pen, width }) {
   }));
   return frame({
     kind: 'sir-grid', width, height, body: html`${text({ x: left + cell * 1.5, y: 12, cls: 'chart-cap', body: labels.cols })}
-${CALLS.map((b, j) => text({ x: left + j * cell + cell / 2, y: top - 10, cls: 'chart-label', body: labels.heads[b] }))}
+${CALLS.map((b, j) => text({ x: left + j * cell + cell / 2, y: top - 10, cls: narrow ? 'chart-note' : 'chart-label', body: narrow ? labels.short[b] : labels.heads[b] }))}
 ${text({ x: width, y: top - 10, anchor: 'end', cls: 'chart-note', body: labels.total })}
 ${CALLS.map((a, i) => html`${text({ x: left - 10, y: top + i * cell + cell / 2 + 4, anchor: 'end', cls: 'chart-label', body: labels.heads[a] })}${text({ x: width, y: top + i * cell + cell / 2 + 4, anchor: 'end', cls: 'chart-value', body: labels.count(rowsTotal(a)) })}`)}
 ${cells}
@@ -92,7 +92,7 @@ export function breakLines({ years, baselines, labels, width }) {
   const right = 18;
   const gapW = narrow ? 18 : 26;
   const panelH = narrow ? 120 : 140;
-  const top = 34;
+  const top = narrow ? 46 : 34;
   const mid = top + panelH + 64;
   const height = mid + panelH + 30;
   const [old, nu] = baselines;
@@ -112,7 +112,7 @@ export function breakLines({ years, baselines, labels, width }) {
   const breakX = r2(left + firstNew * slot + gapW / 2);
   return frame({
     kind: 'sir-break', width, height, body: html`${text({ x: left, y: 12, anchor: 'start', cls: 'chart-cap', body: labels.rate })}
-${text({ x: left, y: 25, anchor: 'start', cls: 'chart-note', body: labels.rateSub })}
+${(narrow ? labels.rateSub.split('; ') : [labels.rateSub]).map((l, k) => text({ x: left, y: 25 + k * 11, anchor: 'start', cls: 'chart-note', body: l }))}
 <g transform="translate(${left} 0)">${axis({ scale: yRate, orient: 'left', ticks: 4, grid: width - left - right, format: labels.rateFmt })}</g>
 <path class="sir-line" d="${rateLine}"/>
 ${years.map((r, i) => (r.rate === null ? '' : dot(xr(i), yRate(r.rate), r, 'rate')))}
@@ -120,7 +120,7 @@ ${gapAt < 0 ? '' : text({ x: xr(gapAt), y: top + panelH - 10, cls: 'chart-note',
 ${text({ x: left, y: mid - 14, anchor: 'start', cls: 'chart-cap', body: labels.sir(old) })}
 ${text({ x: width - right, y: mid - 14, anchor: 'end', cls: 'chart-cap', body: labels.sir(nu) })}
 <g transform="translate(${left} 0)">${axis({ scale: ySir, orient: 'left', ticks: 4, grid: breakX - left - gapW / 2, format: labels.sirFmt })}</g>
-<line class="chart-grid" x1="${r2(breakX + gapW / 2)}" x2="${width - right}" y1="${r2(ySir(1))}" y2="${r2(ySir(1))}"/>
+${ySir.ticks(4).map((v) => html`<line class="chart-grid" x1="${r2(breakX + 14)}" x2="${width - right}" y1="${r2(ySir(v))}" y2="${r2(ySir(v))}"/>${text({ x: breakX + 12, y: ySir(v) + 3, anchor: 'end', cls: 'chart-axis__label', body: labels.sirFmt(v) })}`)}
 <line class="sir-break__wall" x1="${breakX}" x2="${breakX}" y1="${mid - 4}" y2="${mid + panelH}"/>
 <path class="sir-line" d="${oldLine}"/>
 ${years.map((r, i) => (r.sir === null ? '' : dot(xOf(i), ySir(r.sir), r, 'sir', r.baseline === nu ? 'sir-pt sir-pt--pen' : 'sir-pt sir-pt--sm')))}

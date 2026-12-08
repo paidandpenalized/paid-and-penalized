@@ -58,7 +58,7 @@ function top(view, { hospitalsUrl }) {
 <div class="prog__intro stack">
 <p class="cap kicker prog__kicker">${fill('kicker', { cy: String(meta.cy), baseline: String(meta.baseline) })}</p>
 <h1 class="prog__title"><span class="prog__title-lead">${t('heroLead')}</span> <span class="prog__title-pen">${t('heroPen')}</span></h1>
-<p class="prog__deck">${fill('deckLead', { cy: String(meta.cy) })}<strong>${fill('deckCount', { n: count(totals.hospitals) })}</strong>${fill('deckRest', { obs: count(totals.obs), pred: count(Math.round(totals.pred)) })}</p>
+<p class="prog__deck">${fill('deckLead', { cy: String(meta.cy) })}<strong>${fill('deckCount', { n: count(totals.hospitals) })}</strong>${fill('deckRest', { obs: count(totals.obs), pred: count(Math.round(totals.pred)), gap: count(Math.round(totals.pred) - totals.obs), baseline: String(meta.baseline) })}</p>
 <div class="prog__find stack">
 ${hospitalsUrl && searchForm({ id: 'hero', hero: true, src: hospitalsUrl, label: t('searchLabel'), find: t('searchFind'), findRest: t('searchFindRest'), placeholder: t('heroPlaceholder') })}
 <p class="prog__try">${hints}</p>
@@ -87,7 +87,7 @@ function hero(view) {
   return html`<figure class="sir-hero" aria-labelledby="sir-hero-cap">
 <figcaption class="cap sir-hero__cap" id="sir-hero-cap">${t('heroCap')}</figcaption>
 <div class="sir-hero__chart">${imagePair({ svg: draw(WIDTH), svgWide: draw(HERO_WIDE) }, fill('heroAlt', { over: count(over), under: count(values.length - over) }))}</div>
-<p class="sir-hero__note">${fill('heroNote', { clip: count(HERO_CLIP) })}</p>
+<p class="sir-hero__note">${fill('heroNote', { n: count(values.length), clip: count(HERO_CLIP) })}</p>
 </figure>`;
 }
 

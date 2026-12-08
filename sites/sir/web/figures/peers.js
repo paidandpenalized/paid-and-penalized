@@ -49,7 +49,7 @@ function row(hospitals, h, mode, id, label, name = label) {
   };
 }
 
-const labels = { one: fill('peersOne', { one: ONE }), ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3], format: (v) => (v === PEER_MAX ? `${v}+` : sirText(v, 1)), mark: (r) => sirText(r.at, 2) };
+const labels = { one: fill('peersOne', { one: ONE }), ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3], format: (v) => (v === PEER_MAX ? `${v}+` : sirText(v, 1)), mark: (r) => sirText(r.at, 2), per: (k) => fill('peersPer', { n: count(k) }) };
 
 // The four-group rows of measure id for h, and the six-measure rows of h's group under each mode.
 export function fourGroups(hospitals, h, id = LEAD) {
@@ -67,7 +67,7 @@ export function fourFigure(hospitals, h, { n, source }) {
     rows, above,
     fig: figure({
       n,
-      takeaway: fill('fig10Takeaway', { name: h.name, sir: sir === null ? '–' : sirText(sir, 2), k: count(above), n: count(rows.length) }),
+      takeaway: fill('fig10Takeaway', { name: h.name, sir: sir === null ? '–' : sirText(sir, 2), k: above === rows.length ? t('groupsAllIts') : fill('groupsSomeIts', { k: count(above), n: count(rows.length) }) }),
       chart: imagePair({ svg: peersDrawing(rows, WIDTH), svgWide: peersDrawing(rows, SIDE) }, t('fig10Alt')),
       note: fill('peersNote', { max: sirText(PEER_MAX, 0) }),
       source,
@@ -120,7 +120,7 @@ export function peersPart(view, { figure: nextFigure, source }) {
 <div class="picpair" data-peers>
 <section class="pp" id="peers-four" aria-labelledby="peers-four-h">
 <h3 class="hsub__title" id="peers-four-h">${t('peers1Title')}</h3>
-<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: count(four.above), n: count(four.rows.length) })}</p>
+<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: four.above === four.rows.length ? t('groupsAll') : fill('groupsSome', { k: count(four.above), n: count(four.rows.length) }) })}</p>
 <p class="small muted">${fill('peersAside', { list: four.rows.map((r) => `${r.name} ${count(r.values.length)}`).join(', ') })}</p>
 <div data-peers-four data-figure-n="${String(fourN)}">${four.fig}</div>
 </section>

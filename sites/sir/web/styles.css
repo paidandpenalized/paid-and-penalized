@@ -324,3 +324,40 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
 .picpair > .pp { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 10px; min-width: 0; align-content: start; }
 .picpair > .pp > p { margin: 0; line-height: 1.55; }
 @media (min-width: 980px) { .picpair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- critic round 1 ---------- */
+/* One set of marks for CMS's ratings everywhere: worse, the penalty ink; no different, a mid gray; better, a ring. */
+.sir-pt { fill: var(--neutral); }
+.sir-pt--pen { fill: var(--pen); }
+.sir-pt--sm { fill: var(--ink-2); }
+.sir-ci { stroke: var(--ink-2); }
+.glyph__b--better::before { inset: 2px; border: 1.5px solid var(--ink); background: none; }
+.glyph__b--same { background: var(--neutral); border-color: var(--neutral); }
+/* The map's steps under 1.0: paper for the lowest ratios, then two light grays toward 1.0 (darker never means better). */
+.sir-map__under-0 { fill: var(--paper); }
+.sir-map__under-1 { fill: var(--paper-2); }
+.sir-map__under-2 { fill: var(--neutral); fill-opacity: 0.45; }
+.sir-map__firm { stroke: var(--ink-3); stroke-width: 0.75px; }
+.usmap[data-firm="on"] .sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
+/* The hero's under side and the grid's unchanged ratings in a lighter gray, so the red side leads. */
+.sir-hero .chart-rule__ink { fill: var(--neutral); }
+.sir-sq--same { fill: var(--neutral); }
+.sir-strip-dot { stroke: var(--ink-2); stroke-opacity: 0.7; }
+.sir-hero__note { font-family: var(--font-body); }
+.page--prog .fig__table > summary::before { content: "\25B8"; content: "\25B8" / ""; margin-right: 6px; }
+.page--prog .fig__table[open] > summary::before { content: "\25BE"; content: "\25BE" / ""; }
+@media (forced-colors: active) { .glyph__b--same { background: GrayText; } .sir-map__under-2 { fill: GrayText; } }
+/* Phones: Worksheet I as one card per measure (each value with its line's label), the every-hospital table without its
+   programs column (each hospital's page has it), and place words that wrap. */
+@media (max-width: 559px) {
+  .ws table, .ws thead, .ws tbody, .ws tr, .ws th, .ws td { display: block; min-width: 0; }
+  .ws table { min-width: 0; }
+  .ws thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ws tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; padding: 10px; border-bottom: 1px solid var(--line); }
+  .ws tbody th { grid-column: 1 / -1; padding: 0 0 4px; border: 0; }
+  .ws tbody td { padding: 0; border: 0; text-align: left; white-space: normal; }
+  .ws tbody td::before { content: attr(data-label); display: block; color: var(--ink-2); font: 600 var(--fs-xs)/1.3 var(--font-body); }
+  .ws tbody td.ws__why { grid-column: 1 / -1; }
+  .every th:nth-child(4), .every td:nth-child(4) { display: none; }
+  .every__place { white-space: normal; display: block; }
+}

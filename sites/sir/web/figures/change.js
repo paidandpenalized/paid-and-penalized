@@ -25,10 +25,11 @@ function gridFigure(view, n) {
   const years = { prior: String(meta.prior), cy: String(meta.cy) };
   const labels = {
     rows: fill('fig5Rows', { prior: years.prior, old: String(meta.old) }), cols: fill('fig5Cols', { cy: years.cy, baseline: String(meta.baseline) }),
-    heads: { better: callShort('better'), same: callShort('same'), worse: callShort('worse') }, total: t('fig5Total'), count,
+    heads: { better: callShort('better'), same: callShort('same'), worse: callShort('worse') }, short: { better: callShort('better'), same: t('callSameShort'), worse: callShort('worse') }, total: t('fig5Total'), count,
     tip: (a, b, k) => fill('fig5Tip', { n: count(k), from: callLong(a).toLowerCase(), to: callLong(b).toLowerCase(), ...years }),
   };
-  const pen = (a, b) => a === 'better' && b !== 'better';
+  const ORDER = { better: 0, same: 1, worse: 2 };
+  const pen = (a, b) => ORDER[b] > ORDER[a];
   const variants = order.map((id) => {
     const g = view.break[id].grid;
     const draw = (width) => callGrid({ grid: g, labels, pen, width });

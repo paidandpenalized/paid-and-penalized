@@ -32,11 +32,16 @@ export function worksheet(h, { meta }) {
   const worse = withSir.filter(({ r }) => r.call === 'worse');
   const matched = withSir.filter(({ r }) => sirMatches(r)).length;
   const ofSix = (list) => (list.length ? fill('wsOfSix', { k: count(list.length), n: count(withSir.length) }) + ' · ' + listText(list.map(({ id }) => measureName(id))) : t('wsNone'));
+  // Each cell names its line, for the phone layout's cards (styles.css): exposure, reported, predicted, SIR, interval, over
+  // prediction, CMS's call.
+  const L = [t('wsExposure'), t('wsReported'), t('wsPredicted'), t('colSir'), fill('wsInterval', { ci: `${CI_LEVEL}%` }), t('wsOverShort'), t('wsCall')];
+  const td = (i, body, cls = '') => html`<td data-label="${L[i]}"${cls ? html` class="${cls}"` : ''}>${body}</td>`;
+  const exposure = (r, id) => (r && r.exp !== null ? html`${count(r.exp)} <span class="muted">${unitWord(id)}</span>` : '');
   const body = rows.map(({ id, r }) => {
     if (!r || r.sir === null) {
-      return html`<tr><th scope="row">${measureName(id)}</th><td>${r && r.exp !== null ? html`${count(r.exp)} <span class="muted">${unitWord(id)}</span>` : ''}</td><td>${r && r.obs !== null ? count(r.obs) : ''}</td><td>${r && r.pred !== null ? sirText(r.pred) : ''}</td><td class="ws__why" colspan="4">${r ? r.reasonText : t('noResult')}</td></tr>`;
+      return html`<tr><th scope="row">${measureName(id)}</th>${td(0, exposure(r, id))}${td(1, r && r.obs !== null ? count(r.obs) : '')}${td(2, r && r.pred !== null ? sirText(r.pred) : '')}<td class="ws__why" colspan="4">${r ? r.reasonText : t('noResult')}</td></tr>`;
     }
-    return html`<tr${r.call === 'worse' ? html` class="ws__worse"` : ''}><th scope="row">${measureName(id)}</th><td>${r.exp === null ? '' : html`${count(r.exp)} <span class="muted">${unitWord(id)}</span>`}</td><td>${count(r.obs)}</td><td>${sirText(r.pred)}</td><td>${sirText(r.sir)}</td><td>${r.lo === null ? html`${t('wsNoLower')}–${sirText(r.hi, 2)}` : html`${sirText(r.lo, 2)}–${sirText(r.hi, 2)}`}</td><td class="ws__over">${overText(r.obs - r.pred)}</td><td>${callLong(r.call)}</td></tr>`;
+    return html`<tr${r.call === 'worse' ? html` class="ws__worse"` : ''}><th scope="row">${measureName(id)}</th>${td(0, exposure(r, id))}${td(1, count(r.obs))}${td(2, sirText(r.pred))}${td(3, sirText(r.sir))}${td(4, r.lo === null ? html`${t('wsNoLower')}–${sirText(r.hi, 2)}` : html`${sirText(r.lo, 2)}–${sirText(r.hi, 2)}`)}${td(5, overText(r.obs - r.pred), 'ws__over')}${td(6, callLong(r.call))}</tr>`;
   });
   return html`<div class="ws" data-ccn="${h.ccn}">
 ${formTitle(fill('wsTitle', { cy: String(meta.cy) }), fill('wsBaseline', { baseline: String(meta.baseline) }))}

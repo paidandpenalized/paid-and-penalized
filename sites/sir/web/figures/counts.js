@@ -38,13 +38,13 @@ function callouts(view) {
 }
 
 // ---------- Figure: the scatter ----------
-const SCATTER_TICKS = [0, 1, 5, 10, 25, 50, 100, 200];
+const SCATTER_TICKS = [0, 5, 10, 25, 50, 100, 200];
 function scatterFigure(view, n) {
   const lead = view.byId[LEAD];
   const ex = view.example.m[LEAD];
   const max = SCATTER_TICKS[SCATTER_TICKS.length - 1];
   const labels = { x: t('fig1X'), y: t('fig1Y'), line: fill('fig1Line', { one: ONE }), mark: t('fig1Mark'), mark2: fill('fig1Mark2', { obs: count(ex.obs), pred: predText(ex.pred) }) };
-  const draw = (width) => scatter({ points: lead.points, max, ticks: width < 400 ? [0, 1, 10, 50, 200] : SCATTER_TICKS, at: ex.sir === null ? null : { obs: ex.obs, pred: ex.pred }, labels, width });
+  const draw = (width) => scatter({ points: lead.points, max, ticks: width < 400 ? [0, 10, 50, 200] : SCATTER_TICKS, at: ex.sir === null ? null : { obs: ex.obs, pred: ex.pred }, labels, width });
   return figure({
     n,
     takeaway: fill('fig1Takeaway', { n: count(lead.n), over: count(lead.over), worse: count(lead.worse) }),
@@ -64,7 +64,7 @@ function scatterFigure(view, n) {
 function excessFigure(view, n) {
   const edges = Array.from({ length: 2 * EXCESS_REACH + 1 }, (_, i) => i - EXCESS_REACH - 0.5);
   const rows = view.measures.map((m) => ({
-    label: measureShort(m.id), sub: fill('hospitalsN', { n: count(m.n) }), bins: m.excessBins,
+    label: measureShort(m.id), sub: count(m.n), bins: m.excessBins,
     right: fill('fig2Over', { n: count(m.over) }), right2: fill('fig2Median', { v: predText(m.medianExcess) }),
     tips: m.excessBins.map((c, j) => fill('fig2Tip', { measure: measureName(m.id), n: count(c), range: view.binRange(j) })),
   }));
@@ -91,7 +91,7 @@ function excessFigure(view, n) {
 // ---------- Figure: CMS's calls ----------
 function callsFigure(view, n) {
   const rows = view.measures.map((m) => ({
-    label: measureShort(m.id), sub: fill('hospitalsN', { n: count(m.n) }), better: m.better, same: m.same, worse: m.worse, n: m.n,
+    label: measureShort(m.id), sub: count(m.n), better: m.better, same: m.same, worse: m.worse, n: m.n,
     tips: Object.fromEntries(['better', 'same', 'worse'].map((k) => [k, fill('fig3Tip', { measure: measureName(m.id), n: count(m[k]), call: callLong(k).toLowerCase(), pct: shareText(m[k] / m.n) })])),
   }));
   const all = view.measures.reduce((s, m) => ({ n: s.n + m.n, better: s.better + m.better, worse: s.worse + m.worse }), { n: 0, better: 0, worse: 0 });

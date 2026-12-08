@@ -50,7 +50,7 @@ ${labels.mark2 ? text({ x: lx, y: my + 10, anchor: 'end', cls: 'chart-note chart
 <g transform="translate(0 ${M.top + side})">${axis({ scale: x, ticks, format: (t) => String(t) })}</g>
 <g transform="translate(${M.left} 0)">${axis({ scale: y, orient: 'left', ticks, format: (t) => String(t) })}</g>
 ${diag}
-<text class="chart-cap" transform="translate(${r2(x(lineAt) + 6)} ${r2(y(lineAt) - 6)}) rotate(${angle})">${labels.line}</text>
+${width < 400 ? '' : html`<text class="chart-cap" transform="translate(${r2(x(lineAt) + 6)} ${r2(y(lineAt) - 6)}) rotate(${angle})">${labels.line}</text>`}
 ${dotsPath(byCall.same, 'chart-dots--faint', d)}
 ${dotsPath(byCall.better, 'sir-dots--ring', d)}${dotsPath(byCall.better, 'sir-dots--hole', d * 0.5)}
 ${dotsPath(byCall.worse, 'chart-dots--pen', d)}
