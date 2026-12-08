@@ -46,7 +46,7 @@ test('the build writes a placeholder page at each program\'s folder: noindex, on
       assert.ok(text.includes(`<title>${esc(p.name)} · Paid &amp; Penalized</title>`), `${p.id}: title`);
       // A program with estimates keeps its tab, current here; one under consideration has none, so no tab is current.
       const tabbed = LISTED_PROGRAMS.includes(p);
-      if (tabbed) assert.match(headerOf(text), new RegExp(`<a class="tab" href="${p.path}" aria-current="page">`), `${p.id}: its tab is current`);
+      if (tabbed) assert.match(headerOf(text), new RegExp(`<a class="tab" href="${p.path}" aria-current="page"[ >]`), `${p.id}: its tab is current`);
       else assert.ok(!headerOf(text).includes(`href="${p.path}"`), `${p.id}: no tab`);
       assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, tabbed ? 1 : 0, `${p.id}: the only current tab, or none`);
       assert.ok(text.includes(`href="${esc(feedbackFor({ path: p.path }))}"`), `${p.id}: the prefilled feedback link`);

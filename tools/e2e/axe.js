@@ -5,7 +5,8 @@
 // the site; a confirmed false positive would be set aside by rule and exact selector, with the reason beside it, and
 // there has been none.
 //
-// axe judges each page with three changes, made for the run only:
+// axe judges each page with four changes, made for the run only:
+//   - the page is scrolled to its top (audit), so no sticky bar covers a link at the moment axe measures it;
 //   - every <details> is opened (openFolds): what a fold keeps closed is not laid out, so axe skips it;
 //   - the body's grain image is replaced by one flat colour, the grain's worst pixel for text (flatten, grainWorst). The
 //     grain is a faint noise image; over it axe reports "background could not be determined" and leaves nearly all text
@@ -113,8 +114,12 @@ const describeViolations = (violations) => violations
   .join('\n');
 
 // Runs axe and requires that it ran, judged some text, left none unjudged for something drawn behind or over it, and found
-// nothing.
+// nothing. It runs from the top of the page: axe counts a link that a sticky bar (the header, a hospital page's peer row)
+// covers at that moment as too small (target-size), so which link failed would depend on where the test left the scroll.
+// Scrolling changes nothing else axe judges: it checks every element on the page, in view or not.
 export async function audit(page, what) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await settle(page);
   const { violations, passes, contrastPassed, unjudgedDrawnOver } = await runAxe(page);
   assert.ok(passes > 20, `${what}: axe passed only ${passes} rules: did it run?`);
   assert.ok(contrastPassed > 0, `${what}: axe judged the contrast of no text`);

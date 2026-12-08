@@ -65,7 +65,7 @@ test('an emitted folder with a year but no file stops the build and says to run 
 });
 
 test('an emitted folder with no year folder in it falls back to the pin', () => {
-  const noYear = (dir) => { if (dir.endsWith('hrrp')) throw new RangeError('no fy<YYYY> folder under data/emitted/hrrp'); return newestYear(dir); };
+  const noYear = (dir) => { if (dir.endsWith('hrrp')) throw new RangeError('no year folder under data/emitted/hrrp'); return newestYear(dir); };
   assert.equal(loadHrrp({ exists: (p) => p.endsWith('data/emitted/hrrp'), newest: noYear }).source, 'pin');
 });
 

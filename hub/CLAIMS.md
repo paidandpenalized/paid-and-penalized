@@ -4,8 +4,8 @@ Every sentence on the hub's pages (the front page, the hospital pages across the
 placeholder pages and the not-found page) and in what every page shares (the shell and footer, the program deks and the
 rule constants they print, the registry's program names) that states a fact about CMS's programs, the law or Medicare's
 payment system carries a claim id (`HUB-NN`), or a list of them when it states more than one, in its copy file
-(`hub/copy.js`, `hub/home/copy.js`, `hub/hospital/copy.js`, `hub/hospital/outside-copy.js`, `hub/client/story/copy.js`,
-`web/copy.js`, `web/medicaid/copy.js`) or, for a rule
+(`hub/copy.js`, `hub/home/copy.js`, `hub/hospital/copy.js`, `hub/hospital/bands-copy.js`, `hub/hospital/outside-copy.js`,
+`hub/client/story/copy.js`, `web/copy.js`, `web/medicaid/copy.js`) or, for a rule
 constant (`web/programs.js`) or a program's name (`web/site.js` `long`), in the hub's claims map (`hub/claims.js`). The
 copy gate (`pipeline/test/copy-gate.test.js`) holds this register to the same rules as the program sites'. Each id is a row here:
 the claim in this site's own words, the primary source that supports it, a short quotation from that source, and the
@@ -83,7 +83,7 @@ already support hub sentences, so the hub cites them instead of repeating them:
   Medicaid band, WR-05 and WR-18 (Urban's mitigation scenarios and its table of each state's expansion-enrollment
   decline; `wbHow`), WR-03 (Urban projects the expansion group only; `web/medicaid/copy.js` why_not_expansion) and WR-10
   (Maryland's all-payer model; why_all_payer), the reasons the work-requirement pages give in the same words.
-- TEAM, on a participant's hospital page (`hub/hospital/copy.js` `tm*`, with HUB-11 and HUB-25 for its heading):
+- TEAM, on a participant's hospital page (`hub/hospital/bands-copy.js` `tm*`, with HUB-11 and HUB-25 for its heading):
   TEAM-09 (CMS's participant list gives each start and end date; the status line, the list's date and a participant
   that left), HUB-11 (a mandatory participant's "area", one CMS selected; a voluntary participant's place is printed
   without the word), TEAM-06 (voluntary participation), TEAM-24 (Track 3 from performance year 2 unless CMS approves another),
@@ -309,7 +309,7 @@ labels, or a statement about the site: the next section).
 | `hub/hospital/copy.js` | fyNote, whyHrrpYear, whyHrrpYearOut | HACRP-12 |
 | `hub/hospital/copy.js` | whyHacCut, statusHacCut, partHacCut, partUnscoredCut, wiIfHacOn | HACRP-01 |
 | `hub/hospital/copy.js` | whatifStanding | HRRP-04, HACRP-02, HUB-02 |
-| `hub/hospital/copy.js` | wbHow (the Medicaid band) | WR-05, WR-18 |
+| `hub/hospital/bands-copy.js` | wbHow (the Medicaid band) | WR-05, WR-18 |
 | `hub/claims.js` | CAH_COST_PCT, IPFQR_REDUCTION_PTS (`web/programs.js`; the outside page's rule numbers) | HUB-27, HUB-28 |
 | `hub/hospital/outside-copy.js` | reason.critical_access | HUB-30, HRRP-13, HUB-29, HACRP-18 |
 | `hub/hospital/outside-copy.js` | reason.psychiatric, reason.childrens, reason.cancer, reason.long_term | HRRP-12, HUB-29, HACRP-18 |

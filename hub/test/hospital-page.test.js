@@ -20,6 +20,7 @@ import { escapeHtml } from '../../web/render/html.js';
 import { BUDGETS, pageWeight } from '../../tools/ci/size-budget.js';
 import { LISTED_PROGRAMS, SITE, hospitalPathOf } from '../../web/site.js';
 import { hubModel, loadHub } from '../data.js';
+import { COPY as BANDS } from '../hospital/bands-copy.js';
 import { COPY } from '../hospital/copy.js';
 import { placeOf, rangeBox, scaleTicks, scaleTop } from '../hospital/medicaid.js';
 import { hospitalPage, outsidePage } from '../hospital/page.js';
@@ -348,7 +349,7 @@ test('the header follows the hospital: All programs is this page, the chip names
   const header = headerOf(page);
   assert.ok(header.includes(`data-hospital="${CUT.ccn}"`), 'the header names the hospital');
   const own = hospitalPathOf('hub', CUT.ccn);
-  const tabs = [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"(?: title="[^"]*")?( aria-current="page")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
+  const tabs = [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
   const readmissions = hospitalPathOf('hrrp', CUT.ccn, { inHrrp: true });
   const named = tabs.map(([href, current]) => [href === readmissions ? 'its Readmissions page' : href, current]);
   assert.deepEqual(named, [['own', true], ['its Readmissions page', false], ['hacrp page', false], ...LISTED_PROGRAMS.slice(2).map((p) => [p.path, false])]);
@@ -596,7 +597,7 @@ test('TEAM never enters the net total: a participant\'s page is the page without
     assert.equal(net(page), net(without), 'the net and its stamp');
     assert.ok(page.indexOf(section) > page.indexOf('data-medicaid'), 'after the Medicaid band');
     assert.ok(page.indexOf(section) < page.indexOf('data-peer-table'), 'before the peer table');
-    assert.ok(section.includes(esc(COPY.tmNote)), 'its note: never added to the net above');
+    assert.ok(section.includes(esc(BANDS.tmNote)), 'its note: never added to the net above');
     assert.doesNotMatch(section, /<script|<button|data-row|data-sum/, 'no script, control or hook the page\'s script reads');
   }
 });
@@ -613,7 +614,7 @@ test('band only on participants: a non-participant\'s page is byte for byte the 
 test('the section on a participant with no estimate and on one outside the penalty programs: after the Medicaid band, no net named', () => {
   const variant = pick((h) => !h.est && inTeam(h), 'a participant with no estimate');
   const vs = teamOf(renderTeam(variant));
-  assert.ok(vs && vs.includes(esc(COPY.tmNoteAlone)) && !vs.includes('Medicare net'), 'a participant with no estimate: its section names no net');
+  assert.ok(vs && vs.includes(esc(BANDS.tmNoteAlone)) && !vs.includes('Medicare net'), 'a participant with no estimate: its section names no net');
   const out = OUTSIDE.find(inTeam);
   assert.ok(out, 'a participant outside the penalty programs');
   const page = renderOutside(out, TEAM);

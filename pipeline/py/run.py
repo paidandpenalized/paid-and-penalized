@@ -2,11 +2,11 @@
 
 Isolated mode (-I) keeps the working directory and user site-packages off sys.path; the two package roots are added
 here instead, so nothing needs installing. Commands: `test`, `emit` (the hospital master, the Readmissions data,
-the dollar estimates, the HCRIS layer, the Medicaid scenarios, then the TEAM file), `backtest` (prints the dollar estimates' back-test
+the dollar estimates, the HCRIS layer, the Medicaid scenarios, the TEAM file, then the hospital-infections file), `backtest` (prints the dollar estimates' back-test
 against hospitals' cost reports; see pp_pipeline/backtest_dollars.py), `extract-pos <raw POS csv>`,
 `derive-team <raw directory> --retrieved <date> [--repin]` (the TEAM source pins; see pp_pipeline/team/derive.py),
 `derive-cjr <workbook> --retrieved <date> --last-modified <date> [--repin]` (CMS's CJR reconciliation results, the TEAM
-calculator band's evidence; see pp_pipeline/team/cjr.py), `extract-hai <zip or csv> <pin id>` (see pp_pipeline/hai_extract.py), `extract-hcris <HCRIS zip>` (see
+calculator band's evidence; see pp_pipeline/team/cjr.py), `extract-hai <zip or csv> <pin id>` (see pp_pipeline/hai_extract.py), `extract-hai-detail <zip or csv> <pin id>` (the companion pins: interval, exposure, CMS's call and footnote; see pp_pipeline/hai_detail_extract.py), `extract-hcris <HCRIS zip>` (see
 pp_pipeline/hcris_extract.py), `medicaid build` (the Medicaid work-requirement scenarios; see
 pp_pipeline/emit_medicaid.py), `medicaid conformance` (the JS port's cases; see pp_pipeline/medicaid/conformance.py),
 `hcris <command> ...` (the HCRIS layer: pin, emit, downloads, puf-check, puf-sample, archive-plan; see
@@ -35,11 +35,12 @@ def emit():
     """Run every emitter, so one that reports a failure does not hide the next; the exit code is the worst of them.
     (The dollars read the HACRP file and the HACRP site's emitted file, not the master; `make emit` runs that site's
     emitter first. The HCRIS layer reads only its own pins; the Medicaid scenarios read
-    the layer's, the master's and the dollars' emitted files, so they run after them. The TEAM file reads the master.)"""
-    from pp_pipeline import emit_dollars, emit_hospital, emit_hrrp, emit_medicaid, emit_team
+    the layer's, the master's and the dollars' emitted files, so they run after them. The TEAM file reads the master;
+    the hospital-infections file reads the master and the HACRP site's file.)"""
+    from pp_pipeline import emit_dollars, emit_hospital, emit_hrrp, emit_medicaid, emit_sir, emit_team
     from pp_pipeline.hcris import emit as emit_hcris
     # Each has a main() that returns its exit code. Order matters: Readmissions reads the master's committed file.
-    EMITTERS = (emit_hospital, emit_hrrp, emit_dollars, emit_hcris, emit_medicaid, emit_team)
+    EMITTERS = (emit_hospital, emit_hrrp, emit_dollars, emit_hcris, emit_medicaid, emit_team, emit_sir)
     return max([emitter.main() for emitter in EMITTERS])
 
 
@@ -82,6 +83,9 @@ def main(argv):
     if command == "extract-hai" and len(args) == 2:
         from pp_pipeline import hai_extract
         return hai_extract.main(args[0], args[1])
+    if command == "extract-hai-detail" and len(args) == 2:
+        from pp_pipeline import hai_detail_extract
+        return hai_detail_extract.main(args[0], args[1])
     print(__doc__.strip(), file=sys.stderr)
     return 2
 

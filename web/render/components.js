@@ -250,6 +250,14 @@ ${note && html`<div class="field__note">${note}</div>`}</div>`;
 // The record's title bar across the top of a .form: two runs of words, left and right (null: the left alone).
 export const formTitle = (left, right = null) => html`<p class="form__title"><span>${left}</span>${right === null ? '' : html`<span>${right}</span>`}</p>`;
 
+// A program or place page's numbered record card (its At a glance): the title bar, then each field, numbered from 1, a
+// note under its value. card: { left, right, fields: [{ label, value, note, estimated }] }; tag: the markup an estimated
+// field's value carries after it (a site's estimate tag; '' for a site with no estimates).
+export const recordCard = (card, { tag = '' } = {}) => html`<div class="form prog__summary">
+${formTitle(card.left, card.right)}
+${card.fields.map((f, i) => html`${formField({ no: i + 1, label: f.label, value: f.estimated ? html`${f.value}${tag}` : f.value, note: f.note })}
+`)}</div>`;
+
 // A rubber stamp (Thirty Day Readmissions): the decision in the display face, rotated and grain-masked. ink: the
 // neutral variant (no cut, no score, not subject); otherwise it is in the penalty ink.
 export const stamp = ({ label, ink = false }) => html`<p class="stamp${ink ? ' stamp--ink' : ''}">${label}</p>`;

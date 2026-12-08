@@ -16,6 +16,7 @@ import { groupLabel } from '../../sites/hacrp/web/groups.js';
 import { loadHrrp } from '../../sites/hrrp/web/data.js';
 import { DICTIONARY_PAGE as HRRP_DICTIONARY_PAGE, KINDS as HRRP_KINDS, METHODS_PATH as HRRP_METHODS_PATH, PROGRAM_PATH as HRRP_PROGRAM_PATH, hospitalPath as hrrpHospitalPath } from '../../sites/hrrp/web/links.js';
 import { buildPlaces } from '../../sites/hrrp/web/places.js';
+import { METHODS_PATH as SIR_METHODS_PATH, PROGRAM_PATH as SIR_PROGRAM_PATH } from '../../sites/sir/web/links.js';
 import { METHODS_PATH as WR_METHODS_PATH, PROGRAM_PATH as WR_PROGRAM_PATH } from '../../sites/work-requirement/web/links.js';
 import { METHODS_PATH as TEAM_METHODS_PATH, PROGRAM_PATH as TEAM_PROGRAM_PATH } from '../../sites/team/web/links.js';
 import { nearestTo, pointOf } from '../../web/charts/geo.js';
@@ -88,15 +89,20 @@ export const hospitalSample = (type, all = readNewestEmitted().hospitals) => sam
 // variant page), and, outside Virginia (never a page of the hospitals a page must not default to) and with an estimate,
 // whose Medicaid work-requirement band (hub/hospital/medicaid.js) draws a scenario, and whose band gives only the reason
 // it has none for a class the scenario can't reach (no expansion group in CMS-64, or no cost report; the net-cut sample
-// above already shows a non-expansion state's): [type, what it is, the test (h, its scenario: hospitalScenario's, or
-// null)].
+// above already shows a non-expansion state's), and whose infections section has every part and a Medicaid band after it
+// (any scenario row draws one): [type, what it is, the test (h, its scenario: hospitalScenario's, or null)].
 const bandSample = (h) => h.est !== null && h.state !== DEFAULT_SKIP_STATE;
+// An infections section (hub/hospital/infections.js) with every part drawn: a row tinted for CMS's worse call, CMS's
+// reason across a measure with no ratio, the HACRP column and the HVBP line.
+const fullInfections = (r) => Boolean(r?.hac && r.vbp && r.m.some((e) => e.call === 'worse') && r.m.some((e) => e.sir === null));
 const HUB_HOSPITALS = [
   ['hub-hospital-cut', 'with a net cut and the HAC cut', (h) => h.est !== null && h.est.cut && h.est.net < 0],
   ['hub-hospital-maryland', 'in Maryland', (h) => h.status === 'maryland'],
   ['hub-hospital-medicaid', 'with a Medicaid scenario band', (h, one) => bandSample(h) && Boolean(one?.shares)],
   ['hub-hospital-medicaid-reason', 'with a Medicaid band giving only its reason (no expansion group or no cost report)',
     (h, one) => bandSample(h) && ['no_viii_group', 'no_cost_report'].includes(one?.reason)],
+  ['hub-hospital-infections', 'with the fullest infections section (a worse call, a measure with no ratio, HACRP and HVBP) and a Medicaid band after it',
+    (h, one) => bandSample(h) && one !== null && fullInfections(hubModel().hub.sir.hospitals.get(h.ccn))],
 ];
 
 // The sample hospital's page across the programs of a type (HUB_HOSPITALS), { type, name, path, hospital: its hub
@@ -166,10 +172,10 @@ export function peerChartSamples() {
 
 // One page of every type, [{ type, name, path }]: the hub's home and each of its policy pages, a program's
 // placeholder page (value-based purchasing's, the one with a figure), the program page, its Methods and dictionary, the three sample hospitals
-// (hospitalSample), the first region, division, state and metro page in dist/, the four sample hospitals' pages across the
+// (hospitalSample), the first region, division, state and metro page in dist/, the five sample hospitals' pages across the
 // programs (hubHospitalSample), the Readmissions program page, its three sample hospitals' pages (hrrpHospitalSample), its
 // first place of each kind (hrrpPlaceSamples) and its Methods page and its data dictionary, the work requirement's
-// program page and its Methods page, and
+// program page and its Methods page, the infections program page and its Methods page, and
 // a path no page has (the not-found page, served with status 404). name is the page's
 // name in a test's title: its type, and a policy page's path; never a hospital's name or address. Needs dist/ and the
 // emitted data, whichever site the browser visits.
@@ -198,6 +204,8 @@ export function samplePages() {
     page('wr-methods', WR_METHODS_PATH),
     page('team-program', TEAM_PROGRAM_PATH),
     page('team-methods', TEAM_METHODS_PATH),
+    page('sir-program', SIR_PROGRAM_PATH),
+    page('sir-methods', SIR_METHODS_PATH),
     page('not-found', '/no-page-has-this-address/'),
   ];
 }

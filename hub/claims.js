@@ -19,6 +19,7 @@ export const METHOD_CONSTANTS = Object.freeze({
 export const PROGRAM_NAME_CLAIMS = Object.freeze({
   hrrp: 'HUB-17', hacrp: 'HUB-18', hvbp: 'HUB-19', 'wage-index': 'HUB-20', dsh: 'HUB-21', ime: 'HUB-22', iqr: 'HUB-23',
   pi: 'HUB-24', team: 'HUB-25', 'work-requirement': 'HUB-26',
+  infections: 'SIR-01',
 });
 
 export const CLAIMS = Object.freeze({

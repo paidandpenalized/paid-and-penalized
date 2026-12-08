@@ -3,7 +3,7 @@
 // the table at a time. Without this script the average cut shows, the dots are off and the whole table reads.
 import { placePath } from '../web/links.js';
 import { mountPager } from './pager.js';
-import { mountSwitch } from './switch.js';
+import { mountSwitch } from '../../../web/client/switch.js';
 
 // The measures and the dots. The controls are hidden in the page; unhiding them is what offers them.
 function mountSwitches(box) {

@@ -204,16 +204,17 @@ function scenarioCard(p, figure) {
 </article>`;
 }
 
-// A payment model's card (live here, outside the dollar estimates: TEAM): its name, CMS's name, its dek, the hospitals
-// on CMS's list (figure: the shell's facts', the footer's same count) and the way to its page. No histogram and no
-// estimate tag: the dollar estimates hold no such model.
-function modelCard(p, figure) {
-  if (!Number.isInteger(figure?.listed)) throw new RangeError(`hub home: the directory has no count for the program "${p.id}" (hub/model.js shellFacts)`);
+// The card of a program live here outside the dollar estimates and counted in hospitals (TEAM's list, the infection
+// results): its name, CMS's name, its dek, the count (figure: the shell's facts', the footer's same count) over its line
+// (the figure's `sub`, filled from its `values`) and the way to its page. No histogram and no estimate tag: the dollar
+// estimates hold no such program.
+function countCard(p, figure) {
+  if (!Number.isInteger(figure?.count)) throw new RangeError(`hub home: the directory has no count for the program "${p.id}" (hub/model.js shellFacts)`);
   return html`<article class="pc pc--model">
 <h3><span>${p.name}</span> <abbr class="ab" title="${p.long}">${p.ab}</abbr></h3>
 <p class="pc__dek">${programDek(p.id)}</p>
-<p class="pc__big">${fill('dirModelBig', { n: count(figure.listed) })}</p>
-<p class="pc__sub">${COPY.dirModelSub}</p>
+<p class="pc__big">${fill('dirCountBig', { n: count(figure.count) })}</p>
+<p class="pc__sub">${fill(figure.sub, figure.values)}</p>
 <a class="go" href="${p.path}" aria-label="${fill('dirOpenLabel', { ab: p.ab, name: p.name })}">${fill('dirOpen', { ab: p.ab })}${arrow}</a>
 </article>`;
 }
@@ -261,7 +262,7 @@ export function directory({ programs, figures = {}, facts, hospitals, fy, hrrpFy
 <p class="grp cap"><span>${GROUP_WORDS.quality}</span><span>${fill('dirGroupNote', { fy: fyText })}</span></p>
 <div class="dir">${live.map((p) => card(p, { hospitals, facts, fy: fyText, hrrpFy, domain }))}</div>
 ${models.map((p) => html`<p class="grp cap"><span>${GROUP_WORDS[p.group]}</span></p>
-<div class="dir dir--model">${modelCard(p, figures[p.id])}</div>
+<div class="dir dir--model">${countCard(p, figures[p.id])}</div>
 `)}${scenarios.length ? html`<p class="grp cap"><span>${GROUP_WORDS.scenario}</span></p>
 <div class="dir dir--scen">${scenarios.map((p) => scenarioCard(p, figures[p.id]))}</div>
 ` : ''}<div class="soon" style="--slips:${soon.length}">${groups.map(([words, members]) => html`<div class="sg" style="--n:${members.length}"><p class="grp cap"><span>${words}</span></p>${members.map(slip)}</div>`)}</div>

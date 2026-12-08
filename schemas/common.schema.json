@@ -26,6 +26,6 @@
       "minItems": 1,
       "items": { "type": "string", "minLength": 1 }
     },
-    "fy": { "description": "Federal fiscal year of the program data.", "type": "integer", "minimum": 2013, "maximum": 2100 }
+    "fy": { "description": "Federal fiscal year of the program data; for a site whose data are by calendar year (its files in cy<YYYY>/), that calendar year.", "type": "integer", "minimum": 2013, "maximum": 2100 }
   }
 }

@@ -1,0 +1,1009 @@
+"State","Measure ID","Measure Name","Score","Footnote","Start Date","End Date"
+AK,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.570,,01/01/2025,12/31/2025
+AK,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.320,,01/01/2025,12/31/2025
+AK,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.886,,01/01/2025,12/31/2025
+AK,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.704,,01/01/2025,12/31/2025
+AK,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.574,,01/01/2025,12/31/2025
+AK,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),1.074,,01/01/2025,12/31/2025
+AK,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.769,,01/01/2025,12/31/2025
+AK,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.900,,01/01/2025,12/31/2025
+AK,HAI_3_SIR,SSI - Colon Surgery,1.240,,01/01/2025,12/31/2025
+AK,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.631,,01/01/2025,12/31/2025
+AK,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,4.793,,01/01/2025,12/31/2025
+AK,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.987,,01/01/2025,12/31/2025
+AK,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.419,,01/01/2025,12/31/2025
+AK,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.206,,01/01/2025,12/31/2025
+AK,HAI_5_SIR,MRSA Bacteremia,0.737,,01/01/2025,12/31/2025
+AK,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.559,,01/01/2025,12/31/2025
+AK,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.017,,01/01/2025,12/31/2025
+AK,HAI_6_SIR,Clostridium Difficile (C.Diff),0.762,,01/01/2025,12/31/2025
+AL,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.686,,01/01/2025,12/31/2025
+AL,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.899,,01/01/2025,12/31/2025
+AL,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.787,,01/01/2025,12/31/2025
+AL,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.685,,01/01/2025,12/31/2025
+AL,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.875,,01/01/2025,12/31/2025
+AL,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.776,,01/01/2025,12/31/2025
+AL,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.700,,01/01/2025,12/31/2025
+AL,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.006,,01/01/2025,12/31/2025
+AL,HAI_3_SIR,SSI - Colon Surgery,0.843,,01/01/2025,12/31/2025
+AL,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.634,,01/01/2025,12/31/2025
+AL,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.180,,01/01/2025,12/31/2025
+AL,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.875,,01/01/2025,12/31/2025
+AL,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.867,,01/01/2025,12/31/2025
+AL,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.149,,01/01/2025,12/31/2025
+AL,HAI_5_SIR,MRSA Bacteremia,1.000,,01/01/2025,12/31/2025
+AL,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.886,,01/01/2025,12/31/2025
+AL,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.027,,01/01/2025,12/31/2025
+AL,HAI_6_SIR,Clostridium Difficile (C.Diff),0.955,,01/01/2025,12/31/2025
+AR,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.639,,01/01/2025,12/31/2025
+AR,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.931,,01/01/2025,12/31/2025
+AR,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.775,,01/01/2025,12/31/2025
+AR,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.514,,01/01/2025,12/31/2025
+AR,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.761,,01/01/2025,12/31/2025
+AR,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.629,,01/01/2025,12/31/2025
+AR,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.711,,01/01/2025,12/31/2025
+AR,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.140,,01/01/2025,12/31/2025
+AR,HAI_3_SIR,SSI - Colon Surgery,0.906,,01/01/2025,12/31/2025
+AR,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.068,,01/01/2025,12/31/2025
+AR,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.348,,01/01/2025,12/31/2025
+AR,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.614,,01/01/2025,12/31/2025
+AR,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.781,,01/01/2025,12/31/2025
+AR,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.169,,01/01/2025,12/31/2025
+AR,HAI_5_SIR,MRSA Bacteremia,0.960,,01/01/2025,12/31/2025
+AR,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.606,,01/01/2025,12/31/2025
+AR,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.785,,01/01/2025,12/31/2025
+AR,HAI_6_SIR,Clostridium Difficile (C.Diff),0.691,,01/01/2025,12/31/2025
+AS,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+AS,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+AS,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_3_SIR,SSI - Colon Surgery,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_4_SIR,SSI - Abdominal Hysterectomy,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_5_SIR,MRSA Bacteremia,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+AS,HAI_6_SIR,Clostridium Difficile (C.Diff),Not Available,5,01/01/2025,12/31/2025
+AZ,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.579,,01/01/2025,12/31/2025
+AZ,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.767,,01/01/2025,12/31/2025
+AZ,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.668,,01/01/2025,12/31/2025
+AZ,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.463,,01/01/2025,12/31/2025
+AZ,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.642,,01/01/2025,12/31/2025
+AZ,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.547,,01/01/2025,12/31/2025
+AZ,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.850,,01/01/2025,12/31/2025
+AZ,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.153,,01/01/2025,12/31/2025
+AZ,HAI_3_SIR,SSI - Colon Surgery,0.993,,01/01/2025,12/31/2025
+AZ,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.645,,01/01/2025,12/31/2025
+AZ,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.324,,01/01/2025,12/31/2025
+AZ,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.939,,01/01/2025,12/31/2025
+AZ,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.440,,01/01/2025,12/31/2025
+AZ,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.651,,01/01/2025,12/31/2025
+AZ,HAI_5_SIR,MRSA Bacteremia,0.538,,01/01/2025,12/31/2025
+AZ,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.724,,01/01/2025,12/31/2025
+AZ,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.845,,01/01/2025,12/31/2025
+AZ,HAI_6_SIR,Clostridium Difficile (C.Diff),0.783,,01/01/2025,12/31/2025
+CA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.658,,01/01/2025,12/31/2025
+CA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.744,,01/01/2025,12/31/2025
+CA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.700,,01/01/2025,12/31/2025
+CA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.748,,01/01/2025,12/31/2025
+CA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.847,,01/01/2025,12/31/2025
+CA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.796,,01/01/2025,12/31/2025
+CA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.839,,01/01/2025,12/31/2025
+CA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.979,,01/01/2025,12/31/2025
+CA,HAI_3_SIR,SSI - Colon Surgery,0.907,,01/01/2025,12/31/2025
+CA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.831,,01/01/2025,12/31/2025
+CA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.155,,01/01/2025,12/31/2025
+CA,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.983,,01/01/2025,12/31/2025
+CA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.691,,01/01/2025,12/31/2025
+CA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.808,,01/01/2025,12/31/2025
+CA,HAI_5_SIR,MRSA Bacteremia,0.748,,01/01/2025,12/31/2025
+CA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.718,,01/01/2025,12/31/2025
+CA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.772,,01/01/2025,12/31/2025
+CA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.745,,01/01/2025,12/31/2025
+CO,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.415,,01/01/2025,12/31/2025
+CO,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.613,,01/01/2025,12/31/2025
+CO,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.506,,01/01/2025,12/31/2025
+CO,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.591,,01/01/2025,12/31/2025
+CO,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.847,,01/01/2025,12/31/2025
+CO,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.711,,01/01/2025,12/31/2025
+CO,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.797,,01/01/2025,12/31/2025
+CO,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.133,,01/01/2025,12/31/2025
+CO,HAI_3_SIR,SSI - Colon Surgery,0.954,,01/01/2025,12/31/2025
+CO,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.643,,01/01/2025,12/31/2025
+CO,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.352,,01/01/2025,12/31/2025
+CO,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.948,,01/01/2025,12/31/2025
+CO,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.557,,01/01/2025,12/31/2025
+CO,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.867,,01/01/2025,12/31/2025
+CO,HAI_5_SIR,MRSA Bacteremia,0.699,,01/01/2025,12/31/2025
+CO,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.498,,01/01/2025,12/31/2025
+CO,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.622,,01/01/2025,12/31/2025
+CO,HAI_6_SIR,Clostridium Difficile (C.Diff),0.557,,01/01/2025,12/31/2025
+CT,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.376,,01/01/2025,12/31/2025
+CT,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.580,,01/01/2025,12/31/2025
+CT,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.469,,01/01/2025,12/31/2025
+CT,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.368,,01/01/2025,12/31/2025
+CT,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.582,,01/01/2025,12/31/2025
+CT,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.466,,01/01/2025,12/31/2025
+CT,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.604,,01/01/2025,12/31/2025
+CT,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.973,,01/01/2025,12/31/2025
+CT,HAI_3_SIR,SSI - Colon Surgery,0.772,,01/01/2025,12/31/2025
+CT,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.570,,01/01/2025,12/31/2025
+CT,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.378,,01/01/2025,12/31/2025
+CT,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.908,,01/01/2025,12/31/2025
+CT,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.450,,01/01/2025,12/31/2025
+CT,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.738,,01/01/2025,12/31/2025
+CT,HAI_5_SIR,MRSA Bacteremia,0.580,,01/01/2025,12/31/2025
+CT,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.613,,01/01/2025,12/31/2025
+CT,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.776,,01/01/2025,12/31/2025
+CT,HAI_6_SIR,Clostridium Difficile (C.Diff),0.691,,01/01/2025,12/31/2025
+DC,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.544,,01/01/2025,12/31/2025
+DC,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.964,,01/01/2025,12/31/2025
+DC,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.731,,01/01/2025,12/31/2025
+DC,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.208,,01/01/2025,12/31/2025
+DC,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.482,,01/01/2025,12/31/2025
+DC,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.324,,01/01/2025,12/31/2025
+DC,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.246,,01/01/2025,12/31/2025
+DC,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.772,,01/01/2025,12/31/2025
+DC,HAI_3_SIR,SSI - Colon Surgery,0.454,,01/01/2025,12/31/2025
+DC,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.065,,01/01/2025,12/31/2025
+DC,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.288,,01/01/2025,12/31/2025
+DC,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.390,,01/01/2025,12/31/2025
+DC,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.710,,01/01/2025,12/31/2025
+DC,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.322,,01/01/2025,12/31/2025
+DC,HAI_5_SIR,MRSA Bacteremia,0.981,,01/01/2025,12/31/2025
+DC,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.478,,01/01/2025,12/31/2025
+DC,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.697,,01/01/2025,12/31/2025
+DC,HAI_6_SIR,Clostridium Difficile (C.Diff),0.580,,01/01/2025,12/31/2025
+DE,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.391,,01/01/2025,12/31/2025
+DE,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.835,,01/01/2025,12/31/2025
+DE,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.582,,01/01/2025,12/31/2025
+DE,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.412,,01/01/2025,12/31/2025
+DE,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.974,,01/01/2025,12/31/2025
+DE,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.648,,01/01/2025,12/31/2025
+DE,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.439,,01/01/2025,12/31/2025
+DE,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.037,,01/01/2025,12/31/2025
+DE,HAI_3_SIR,SSI - Colon Surgery,0.690,,01/01/2025,12/31/2025
+DE,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.012,,01/01/2025,12/31/2025
+DE,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.143,,01/01/2025,12/31/2025
+DE,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.232,,01/01/2025,12/31/2025
+DE,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.600,,01/01/2025,12/31/2025
+DE,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.216,,01/01/2025,12/31/2025
+DE,HAI_5_SIR,MRSA Bacteremia,0.867,,01/01/2025,12/31/2025
+DE,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.725,,01/01/2025,12/31/2025
+DE,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.061,,01/01/2025,12/31/2025
+DE,HAI_6_SIR,Clostridium Difficile (C.Diff),0.881,,01/01/2025,12/31/2025
+FL,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.441,,01/01/2025,12/31/2025
+FL,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.528,,01/01/2025,12/31/2025
+FL,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.483,,01/01/2025,12/31/2025
+FL,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.375,,01/01/2025,12/31/2025
+FL,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.463,,01/01/2025,12/31/2025
+FL,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.417,,01/01/2025,12/31/2025
+FL,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.624,,01/01/2025,12/31/2025
+FL,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.754,,01/01/2025,12/31/2025
+FL,HAI_3_SIR,SSI - Colon Surgery,0.687,,01/01/2025,12/31/2025
+FL,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.715,,01/01/2025,12/31/2025
+FL,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.033,,01/01/2025,12/31/2025
+FL,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.863,,01/01/2025,12/31/2025
+FL,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.695,,01/01/2025,12/31/2025
+FL,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.820,,01/01/2025,12/31/2025
+FL,HAI_5_SIR,MRSA Bacteremia,0.755,,01/01/2025,12/31/2025
+FL,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.418,,01/01/2025,12/31/2025
+FL,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.465,,01/01/2025,12/31/2025
+FL,HAI_6_SIR,Clostridium Difficile (C.Diff),0.441,,01/01/2025,12/31/2025
+GA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.657,,01/01/2025,12/31/2025
+GA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.797,,01/01/2025,12/31/2025
+GA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.725,,01/01/2025,12/31/2025
+GA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.499,,01/01/2025,12/31/2025
+GA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.634,,01/01/2025,12/31/2025
+GA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.564,,01/01/2025,12/31/2025
+GA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.958,,01/01/2025,12/31/2025
+GA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.204,,01/01/2025,12/31/2025
+GA,HAI_3_SIR,SSI - Colon Surgery,1.075,,01/01/2025,12/31/2025
+GA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.296,,01/01/2025,12/31/2025
+GA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.822,,01/01/2025,12/31/2025
+GA,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.542,,01/01/2025,12/31/2025
+GA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.648,,01/01/2025,12/31/2025
+GA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.827,,01/01/2025,12/31/2025
+GA,HAI_5_SIR,MRSA Bacteremia,0.733,,01/01/2025,12/31/2025
+GA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.539,,01/01/2025,12/31/2025
+GA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.625,,01/01/2025,12/31/2025
+GA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.581,,01/01/2025,12/31/2025
+GU,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+GU,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+GU,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_3_SIR,SSI - Colon Surgery,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_4_SIR,SSI - Abdominal Hysterectomy,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_5_SIR,MRSA Bacteremia,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+GU,HAI_6_SIR,Clostridium Difficile (C.Diff),Not Available,5,01/01/2025,12/31/2025
+HI,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.548,,01/01/2025,12/31/2025
+HI,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.992,,01/01/2025,12/31/2025
+HI,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.745,,01/01/2025,12/31/2025
+HI,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.616,,01/01/2025,12/31/2025
+HI,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.147,,01/01/2025,12/31/2025
+HI,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.851,,01/01/2025,12/31/2025
+HI,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.772,,01/01/2025,12/31/2025
+HI,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.698,,01/01/2025,12/31/2025
+HI,HAI_3_SIR,SSI - Colon Surgery,1.168,,01/01/2025,12/31/2025
+HI,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.645,,01/01/2025,12/31/2025
+HI,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,3.901,,01/01/2025,12/31/2025
+HI,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.760,,01/01/2025,12/31/2025
+HI,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.181,,01/01/2025,12/31/2025
+HI,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.634,,01/01/2025,12/31/2025
+HI,HAI_5_SIR,MRSA Bacteremia,0.356,,01/01/2025,12/31/2025
+HI,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.730,,01/01/2025,12/31/2025
+HI,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.042,,01/01/2025,12/31/2025
+HI,HAI_6_SIR,Clostridium Difficile (C.Diff),0.876,,01/01/2025,12/31/2025
+IA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.663,,01/01/2025,12/31/2025
+IA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.981,,01/01/2025,12/31/2025
+IA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.810,,01/01/2025,12/31/2025
+IA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.557,,01/01/2025,12/31/2025
+IA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.840,,01/01/2025,12/31/2025
+IA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.687,,01/01/2025,12/31/2025
+IA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.825,,01/01/2025,12/31/2025
+IA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.333,,01/01/2025,12/31/2025
+IA,HAI_3_SIR,SSI - Colon Surgery,1.057,,01/01/2025,12/31/2025
+IA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.577,,01/01/2025,12/31/2025
+IA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.660,,01/01/2025,12/31/2025
+IA,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.013,,01/01/2025,12/31/2025
+IA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.678,,01/01/2025,12/31/2025
+IA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.071,,01/01/2025,12/31/2025
+IA,HAI_5_SIR,MRSA Bacteremia,0.858,,01/01/2025,12/31/2025
+IA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.738,,01/01/2025,12/31/2025
+IA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.947,,01/01/2025,12/31/2025
+IA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.838,,01/01/2025,12/31/2025
+ID,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.569,,01/01/2025,12/31/2025
+ID,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.060,,01/01/2025,12/31/2025
+ID,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.786,,01/01/2025,12/31/2025
+ID,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.580,,01/01/2025,12/31/2025
+ID,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.073,,01/01/2025,12/31/2025
+ID,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.798,,01/01/2025,12/31/2025
+ID,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.531,,01/01/2025,12/31/2025
+ID,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.103,,01/01/2025,12/31/2025
+ID,HAI_3_SIR,SSI - Colon Surgery,0.778,,01/01/2025,12/31/2025
+ID,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.694,,01/01/2025,12/31/2025
+ID,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.838,,01/01/2025,12/31/2025
+ID,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.495,,01/01/2025,12/31/2025
+ID,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.233,,01/01/2025,12/31/2025
+ID,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.731,,01/01/2025,12/31/2025
+ID,HAI_5_SIR,MRSA Bacteremia,0.430,,01/01/2025,12/31/2025
+ID,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.684,,01/01/2025,12/31/2025
+ID,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.950,,01/01/2025,12/31/2025
+ID,HAI_6_SIR,Clostridium Difficile (C.Diff),0.809,,01/01/2025,12/31/2025
+IL,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.749,,01/01/2025,12/31/2025
+IL,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.901,,01/01/2025,12/31/2025
+IL,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.822,,01/01/2025,12/31/2025
+IL,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.716,,01/01/2025,12/31/2025
+IL,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.876,,01/01/2025,12/31/2025
+IL,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.793,,01/01/2025,12/31/2025
+IL,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.938,,01/01/2025,12/31/2025
+IL,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.181,,01/01/2025,12/31/2025
+IL,HAI_3_SIR,SSI - Colon Surgery,1.054,,01/01/2025,12/31/2025
+IL,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.756,,01/01/2025,12/31/2025
+IL,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.213,,01/01/2025,12/31/2025
+IL,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.964,,01/01/2025,12/31/2025
+IL,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.559,,01/01/2025,12/31/2025
+IL,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.728,,01/01/2025,12/31/2025
+IL,HAI_5_SIR,MRSA Bacteremia,0.639,,01/01/2025,12/31/2025
+IL,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.806,,01/01/2025,12/31/2025
+IL,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.902,,01/01/2025,12/31/2025
+IL,HAI_6_SIR,Clostridium Difficile (C.Diff),0.853,,01/01/2025,12/31/2025
+IN,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.534,,01/01/2025,12/31/2025
+IN,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.705,,01/01/2025,12/31/2025
+IN,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.615,,01/01/2025,12/31/2025
+IN,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.609,,01/01/2025,12/31/2025
+IN,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.805,,01/01/2025,12/31/2025
+IN,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.702,,01/01/2025,12/31/2025
+IN,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.596,,01/01/2025,12/31/2025
+IN,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.851,,01/01/2025,12/31/2025
+IN,HAI_3_SIR,SSI - Colon Surgery,0.715,,01/01/2025,12/31/2025
+IN,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.820,,01/01/2025,12/31/2025
+IN,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.493,,01/01/2025,12/31/2025
+IN,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.119,,01/01/2025,12/31/2025
+IN,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.599,,01/01/2025,12/31/2025
+IN,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.844,,01/01/2025,12/31/2025
+IN,HAI_5_SIR,MRSA Bacteremia,0.713,,01/01/2025,12/31/2025
+IN,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.651,,01/01/2025,12/31/2025
+IN,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.768,,01/01/2025,12/31/2025
+IN,HAI_6_SIR,Clostridium Difficile (C.Diff),0.708,,01/01/2025,12/31/2025
+KS,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.481,,01/01/2025,12/31/2025
+KS,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.806,,01/01/2025,12/31/2025
+KS,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.628,,01/01/2025,12/31/2025
+KS,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.512,,01/01/2025,12/31/2025
+KS,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.858,,01/01/2025,12/31/2025
+KS,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.669,,01/01/2025,12/31/2025
+KS,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.849,,01/01/2025,12/31/2025
+KS,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.336,,01/01/2025,12/31/2025
+KS,HAI_3_SIR,SSI - Colon Surgery,1.072,,01/01/2025,12/31/2025
+KS,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.750,,01/01/2025,12/31/2025
+KS,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.773,,01/01/2025,12/31/2025
+KS,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.180,,01/01/2025,12/31/2025
+KS,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.435,,01/01/2025,12/31/2025
+KS,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.782,,01/01/2025,12/31/2025
+KS,HAI_5_SIR,MRSA Bacteremia,0.590,,01/01/2025,12/31/2025
+KS,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.609,,01/01/2025,12/31/2025
+KS,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.805,,01/01/2025,12/31/2025
+KS,HAI_6_SIR,Clostridium Difficile (C.Diff),0.702,,01/01/2025,12/31/2025
+KY,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.755,,01/01/2025,12/31/2025
+KY,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.005,,01/01/2025,12/31/2025
+KY,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.873,,01/01/2025,12/31/2025
+KY,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.792,,01/01/2025,12/31/2025
+KY,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.051,,01/01/2025,12/31/2025
+KY,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.914,,01/01/2025,12/31/2025
+KY,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.009,,01/01/2025,12/31/2025
+KY,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.373,,01/01/2025,12/31/2025
+KY,HAI_3_SIR,SSI - Colon Surgery,1.181,,01/01/2025,12/31/2025
+KY,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.767,,01/01/2025,12/31/2025
+KY,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.554,,01/01/2025,12/31/2025
+KY,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.109,,01/01/2025,12/31/2025
+KY,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.750,,01/01/2025,12/31/2025
+KY,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.009,,01/01/2025,12/31/2025
+KY,HAI_5_SIR,MRSA Bacteremia,0.872,,01/01/2025,12/31/2025
+KY,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.629,,01/01/2025,12/31/2025
+KY,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.762,,01/01/2025,12/31/2025
+KY,HAI_6_SIR,Clostridium Difficile (C.Diff),0.693,,01/01/2025,12/31/2025
+LA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.668,,01/01/2025,12/31/2025
+LA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.888,,01/01/2025,12/31/2025
+LA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.772,,01/01/2025,12/31/2025
+LA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.643,,01/01/2025,12/31/2025
+LA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.867,,01/01/2025,12/31/2025
+LA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.749,,01/01/2025,12/31/2025
+LA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.812,,01/01/2025,12/31/2025
+LA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.164,,01/01/2025,12/31/2025
+LA,HAI_3_SIR,SSI - Colon Surgery,0.976,,01/01/2025,12/31/2025
+LA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.379,,01/01/2025,12/31/2025
+LA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.244,,01/01/2025,12/31/2025
+LA,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.772,,01/01/2025,12/31/2025
+LA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.878,,01/01/2025,12/31/2025
+LA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.187,,01/01/2025,12/31/2025
+LA,HAI_5_SIR,MRSA Bacteremia,1.024,,01/01/2025,12/31/2025
+LA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.503,,01/01/2025,12/31/2025
+LA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.620,,01/01/2025,12/31/2025
+LA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.559,,01/01/2025,12/31/2025
+MA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.535,,01/01/2025,12/31/2025
+MA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.688,,01/01/2025,12/31/2025
+MA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.608,,01/01/2025,12/31/2025
+MA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.844,,01/01/2025,12/31/2025
+MA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.050,,01/01/2025,12/31/2025
+MA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.943,,01/01/2025,12/31/2025
+MA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.818,,01/01/2025,12/31/2025
+MA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.105,,01/01/2025,12/31/2025
+MA,HAI_3_SIR,SSI - Colon Surgery,0.953,,01/01/2025,12/31/2025
+MA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.675,,01/01/2025,12/31/2025
+MA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.420,,01/01/2025,12/31/2025
+MA,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.996,,01/01/2025,12/31/2025
+MA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.670,,01/01/2025,12/31/2025
+MA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.898,,01/01/2025,12/31/2025
+MA,HAI_5_SIR,MRSA Bacteremia,0.778,,01/01/2025,12/31/2025
+MA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.974,,01/01/2025,12/31/2025
+MA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.109,,01/01/2025,12/31/2025
+MA,HAI_6_SIR,Clostridium Difficile (C.Diff),1.040,,01/01/2025,12/31/2025
+MD,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.609,,01/01/2025,12/31/2025
+MD,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.816,,01/01/2025,12/31/2025
+MD,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.707,,01/01/2025,12/31/2025
+MD,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.754,,01/01/2025,12/31/2025
+MD,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.002,,01/01/2025,12/31/2025
+MD,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.871,,01/01/2025,12/31/2025
+MD,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.647,,01/01/2025,12/31/2025
+MD,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.954,,01/01/2025,12/31/2025
+MD,HAI_3_SIR,SSI - Colon Surgery,0.789,,01/01/2025,12/31/2025
+MD,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.638,,01/01/2025,12/31/2025
+MD,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.325,,01/01/2025,12/31/2025
+MD,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.934,,01/01/2025,12/31/2025
+MD,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.508,,01/01/2025,12/31/2025
+MD,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.737,,01/01/2025,12/31/2025
+MD,HAI_5_SIR,MRSA Bacteremia,0.614,,01/01/2025,12/31/2025
+MD,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.685,,01/01/2025,12/31/2025
+MD,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.815,,01/01/2025,12/31/2025
+MD,HAI_6_SIR,Clostridium Difficile (C.Diff),0.748,,01/01/2025,12/31/2025
+ME,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.587,,01/01/2025,12/31/2025
+ME,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.018,,01/01/2025,12/31/2025
+ME,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.780,,01/01/2025,12/31/2025
+ME,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,1.086,,01/01/2025,12/31/2025
+ME,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.731,,01/01/2025,12/31/2025
+ME,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),1.380,,01/01/2025,12/31/2025
+ME,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.630,,01/01/2025,12/31/2025
+ME,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.237,,01/01/2025,12/31/2025
+ME,HAI_3_SIR,SSI - Colon Surgery,0.895,,01/01/2025,12/31/2025
+ME,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.451,,01/01/2025,12/31/2025
+ME,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.316,,01/01/2025,12/31/2025
+ME,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.113,,01/01/2025,12/31/2025
+ME,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.377,,01/01/2025,12/31/2025
+ME,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.817,,01/01/2025,12/31/2025
+ME,HAI_5_SIR,MRSA Bacteremia,0.566,,01/01/2025,12/31/2025
+ME,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.543,,01/01/2025,12/31/2025
+ME,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.805,,01/01/2025,12/31/2025
+ME,HAI_6_SIR,Clostridium Difficile (C.Diff),0.664,,01/01/2025,12/31/2025
+MI,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.607,,01/01/2025,12/31/2025
+MI,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.764,,01/01/2025,12/31/2025
+MI,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.682,,01/01/2025,12/31/2025
+MI,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.582,,01/01/2025,12/31/2025
+MI,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.740,,01/01/2025,12/31/2025
+MI,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.657,,01/01/2025,12/31/2025
+MI,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.986,,01/01/2025,12/31/2025
+MI,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.242,,01/01/2025,12/31/2025
+MI,HAI_3_SIR,SSI - Colon Surgery,1.108,,01/01/2025,12/31/2025
+MI,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.110,,01/01/2025,12/31/2025
+MI,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.746,,01/01/2025,12/31/2025
+MI,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.401,,01/01/2025,12/31/2025
+MI,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.673,,01/01/2025,12/31/2025
+MI,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.876,,01/01/2025,12/31/2025
+MI,HAI_5_SIR,MRSA Bacteremia,0.769,,01/01/2025,12/31/2025
+MI,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.620,,01/01/2025,12/31/2025
+MI,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.712,,01/01/2025,12/31/2025
+MI,HAI_6_SIR,Clostridium Difficile (C.Diff),0.665,,01/01/2025,12/31/2025
+MN,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.562,,01/01/2025,12/31/2025
+MN,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.758,,01/01/2025,12/31/2025
+MN,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.654,,01/01/2025,12/31/2025
+MN,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.840,,01/01/2025,12/31/2025
+MN,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.090,,01/01/2025,12/31/2025
+MN,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.959,,01/01/2025,12/31/2025
+MN,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.705,,01/01/2025,12/31/2025
+MN,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.004,,01/01/2025,12/31/2025
+MN,HAI_3_SIR,SSI - Colon Surgery,0.844,,01/01/2025,12/31/2025
+MN,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.927,,01/01/2025,12/31/2025
+MN,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.802,,01/01/2025,12/31/2025
+MN,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.310,,01/01/2025,12/31/2025
+MN,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.505,,01/01/2025,12/31/2025
+MN,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.785,,01/01/2025,12/31/2025
+MN,HAI_5_SIR,MRSA Bacteremia,0.633,,01/01/2025,12/31/2025
+MN,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.689,,01/01/2025,12/31/2025
+MN,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.823,,01/01/2025,12/31/2025
+MN,HAI_6_SIR,Clostridium Difficile (C.Diff),0.754,,01/01/2025,12/31/2025
+MO,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.632,,01/01/2025,12/31/2025
+MO,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.822,,01/01/2025,12/31/2025
+MO,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.722,,01/01/2025,12/31/2025
+MO,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.613,,01/01/2025,12/31/2025
+MO,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.804,,01/01/2025,12/31/2025
+MO,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.703,,01/01/2025,12/31/2025
+MO,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.850,,01/01/2025,12/31/2025
+MO,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.135,,01/01/2025,12/31/2025
+MO,HAI_3_SIR,SSI - Colon Surgery,0.985,,01/01/2025,12/31/2025
+MO,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.849,,01/01/2025,12/31/2025
+MO,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.497,,01/01/2025,12/31/2025
+MO,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.138,,01/01/2025,12/31/2025
+MO,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.678,,01/01/2025,12/31/2025
+MO,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.911,,01/01/2025,12/31/2025
+MO,HAI_5_SIR,MRSA Bacteremia,0.788,,01/01/2025,12/31/2025
+MO,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.657,,01/01/2025,12/31/2025
+MO,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.760,,01/01/2025,12/31/2025
+MO,HAI_6_SIR,Clostridium Difficile (C.Diff),0.707,,01/01/2025,12/31/2025
+MP,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+MP,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+MP,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_3_SIR,SSI - Colon Surgery,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_4_SIR,SSI - Abdominal Hysterectomy,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_5_SIR,MRSA Bacteremia,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+MP,HAI_6_SIR,Clostridium Difficile (C.Diff),Not Available,5,01/01/2025,12/31/2025
+MS,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.679,,01/01/2025,12/31/2025
+MS,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.959,,01/01/2025,12/31/2025
+MS,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.810,,01/01/2025,12/31/2025
+MS,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.713,,01/01/2025,12/31/2025
+MS,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.988,,01/01/2025,12/31/2025
+MS,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.842,,01/01/2025,12/31/2025
+MS,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.966,,01/01/2025,12/31/2025
+MS,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.441,,01/01/2025,12/31/2025
+MS,HAI_3_SIR,SSI - Colon Surgery,1.186,,01/01/2025,12/31/2025
+MS,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.221,,01/01/2025,12/31/2025
+MS,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.373,,01/01/2025,12/31/2025
+MS,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.726,,01/01/2025,12/31/2025
+MS,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.586,,01/01/2025,12/31/2025
+MS,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.914,,01/01/2025,12/31/2025
+MS,HAI_5_SIR,MRSA Bacteremia,0.737,,01/01/2025,12/31/2025
+MS,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.797,,01/01/2025,12/31/2025
+MS,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.991,,01/01/2025,12/31/2025
+MS,HAI_6_SIR,Clostridium Difficile (C.Diff),0.890,,01/01/2025,12/31/2025
+MT,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.725,,01/01/2025,12/31/2025
+MT,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.526,,01/01/2025,12/31/2025
+MT,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),1.070,,01/01/2025,12/31/2025
+MT,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.421,,01/01/2025,12/31/2025
+MT,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.864,,01/01/2025,12/31/2025
+MT,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.613,,01/01/2025,12/31/2025
+MT,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.883,,01/01/2025,12/31/2025
+MT,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.770,,01/01/2025,12/31/2025
+MT,HAI_3_SIR,SSI - Colon Surgery,1.269,,01/01/2025,12/31/2025
+MT,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.084,,01/01/2025,12/31/2025
+MT,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,3.584,,01/01/2025,12/31/2025
+MT,HAI_4_SIR,SSI - Abdominal Hysterectomy,2.062,,01/01/2025,12/31/2025
+MT,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.272,,01/01/2025,12/31/2025
+MT,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.853,,01/01/2025,12/31/2025
+MT,HAI_5_SIR,MRSA Bacteremia,0.502,,01/01/2025,12/31/2025
+MT,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.741,,01/01/2025,12/31/2025
+MT,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.123,,01/01/2025,12/31/2025
+MT,HAI_6_SIR,Clostridium Difficile (C.Diff),0.917,,01/01/2025,12/31/2025
+NC,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.689,,01/01/2025,12/31/2025
+NC,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.834,,01/01/2025,12/31/2025
+NC,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.759,,01/01/2025,12/31/2025
+NC,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.636,,01/01/2025,12/31/2025
+NC,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.787,,01/01/2025,12/31/2025
+NC,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.708,,01/01/2025,12/31/2025
+NC,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.946,,01/01/2025,12/31/2025
+NC,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.183,,01/01/2025,12/31/2025
+NC,HAI_3_SIR,SSI - Colon Surgery,1.059,,01/01/2025,12/31/2025
+NC,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.989,,01/01/2025,12/31/2025
+NC,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.581,,01/01/2025,12/31/2025
+NC,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.259,,01/01/2025,12/31/2025
+NC,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.632,,01/01/2025,12/31/2025
+NC,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.797,,01/01/2025,12/31/2025
+NC,HAI_5_SIR,MRSA Bacteremia,0.711,,01/01/2025,12/31/2025
+NC,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.512,,01/01/2025,12/31/2025
+NC,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.585,,01/01/2025,12/31/2025
+NC,HAI_6_SIR,Clostridium Difficile (C.Diff),0.547,,01/01/2025,12/31/2025
+ND,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.392,,01/01/2025,12/31/2025
+ND,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.928,,01/01/2025,12/31/2025
+ND,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.617,,01/01/2025,12/31/2025
+ND,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.436,,01/01/2025,12/31/2025
+ND,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.053,,01/01/2025,12/31/2025
+ND,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.694,,01/01/2025,12/31/2025
+ND,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.706,,01/01/2025,12/31/2025
+ND,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.635,,01/01/2025,12/31/2025
+ND,HAI_3_SIR,SSI - Colon Surgery,1.098,,01/01/2025,12/31/2025
+ND,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.444,,01/01/2025,12/31/2025
+ND,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,4.747,,01/01/2025,12/31/2025
+ND,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.744,,01/01/2025,12/31/2025
+ND,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.327,,01/01/2025,12/31/2025
+ND,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.981,,01/01/2025,12/31/2025
+ND,HAI_5_SIR,MRSA Bacteremia,0.589,,01/01/2025,12/31/2025
+ND,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.575,,01/01/2025,12/31/2025
+ND,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.947,,01/01/2025,12/31/2025
+ND,HAI_6_SIR,Clostridium Difficile (C.Diff),0.744,,01/01/2025,12/31/2025
+NE,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.320,,01/01/2025,12/31/2025
+NE,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.674,,01/01/2025,12/31/2025
+NE,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.473,,01/01/2025,12/31/2025
+NE,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.441,,01/01/2025,12/31/2025
+NE,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.842,,01/01/2025,12/31/2025
+NE,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.618,,01/01/2025,12/31/2025
+NE,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.598,,01/01/2025,12/31/2025
+NE,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.089,,01/01/2025,12/31/2025
+NE,HAI_3_SIR,SSI - Colon Surgery,0.816,,01/01/2025,12/31/2025
+NE,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.533,,01/01/2025,12/31/2025
+NE,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.599,,01/01/2025,12/31/2025
+NE,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.959,,01/01/2025,12/31/2025
+NE,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.441,,01/01/2025,12/31/2025
+NE,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.866,,01/01/2025,12/31/2025
+NE,HAI_5_SIR,MRSA Bacteremia,0.627,,01/01/2025,12/31/2025
+NE,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.463,,01/01/2025,12/31/2025
+NE,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.655,,01/01/2025,12/31/2025
+NE,HAI_6_SIR,Clostridium Difficile (C.Diff),0.553,,01/01/2025,12/31/2025
+NH,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.367,,01/01/2025,12/31/2025
+NH,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.754,,01/01/2025,12/31/2025
+NH,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.535,,01/01/2025,12/31/2025
+NH,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.436,,01/01/2025,12/31/2025
+NH,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.848,,01/01/2025,12/31/2025
+NH,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.617,,01/01/2025,12/31/2025
+NH,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.112,,01/01/2025,12/31/2025
+NH,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.928,,01/01/2025,12/31/2025
+NH,HAI_3_SIR,SSI - Colon Surgery,1.478,,01/01/2025,12/31/2025
+NH,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.865,,01/01/2025,12/31/2025
+NH,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,3.253,,01/01/2025,12/31/2025
+NH,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.773,,01/01/2025,12/31/2025
+NH,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.217,,01/01/2025,12/31/2025
+NH,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.603,,01/01/2025,12/31/2025
+NH,HAI_5_SIR,MRSA Bacteremia,0.374,,01/01/2025,12/31/2025
+NH,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.864,,01/01/2025,12/31/2025
+NH,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.216,,01/01/2025,12/31/2025
+NH,HAI_6_SIR,Clostridium Difficile (C.Diff),1.028,,01/01/2025,12/31/2025
+NJ,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.446,,01/01/2025,12/31/2025
+NJ,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.606,,01/01/2025,12/31/2025
+NJ,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.521,,01/01/2025,12/31/2025
+NJ,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.508,,01/01/2025,12/31/2025
+NJ,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.683,,01/01/2025,12/31/2025
+NJ,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.590,,01/01/2025,12/31/2025
+NJ,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.612,,01/01/2025,12/31/2025
+NJ,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.846,,01/01/2025,12/31/2025
+NJ,HAI_3_SIR,SSI - Colon Surgery,0.722,,01/01/2025,12/31/2025
+NJ,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.789,,01/01/2025,12/31/2025
+NJ,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.361,,01/01/2025,12/31/2025
+NJ,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.046,,01/01/2025,12/31/2025
+NJ,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.768,,01/01/2025,12/31/2025
+NJ,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.991,,01/01/2025,12/31/2025
+NJ,HAI_5_SIR,MRSA Bacteremia,0.874,,01/01/2025,12/31/2025
+NJ,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.707,,01/01/2025,12/31/2025
+NJ,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.815,,01/01/2025,12/31/2025
+NJ,HAI_6_SIR,Clostridium Difficile (C.Diff),0.760,,01/01/2025,12/31/2025
+NM,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.902,,01/01/2025,12/31/2025
+NM,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.457,,01/01/2025,12/31/2025
+NM,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),1.154,,01/01/2025,12/31/2025
+NM,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.494,,01/01/2025,12/31/2025
+NM,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.905,,01/01/2025,12/31/2025
+NM,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.676,,01/01/2025,12/31/2025
+NM,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.102,,01/01/2025,12/31/2025
+NM,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.862,,01/01/2025,12/31/2025
+NM,HAI_3_SIR,SSI - Colon Surgery,1.444,,01/01/2025,12/31/2025
+NM,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.224,,01/01/2025,12/31/2025
+NM,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,3.102,,01/01/2025,12/31/2025
+NM,HAI_4_SIR,SSI - Abdominal Hysterectomy,2.002,,01/01/2025,12/31/2025
+NM,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.453,,01/01/2025,12/31/2025
+NM,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.929,,01/01/2025,12/31/2025
+NM,HAI_5_SIR,MRSA Bacteremia,0.659,,01/01/2025,12/31/2025
+NM,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.991,,01/01/2025,12/31/2025
+NM,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.251,,01/01/2025,12/31/2025
+NM,HAI_6_SIR,Clostridium Difficile (C.Diff),1.115,,01/01/2025,12/31/2025
+NV,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.386,,01/01/2025,12/31/2025
+NV,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.611,,01/01/2025,12/31/2025
+NV,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.489,,01/01/2025,12/31/2025
+NV,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.338,,01/01/2025,12/31/2025
+NV,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.569,,01/01/2025,12/31/2025
+NV,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.442,,01/01/2025,12/31/2025
+NV,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.521,,01/01/2025,12/31/2025
+NV,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.936,,01/01/2025,12/31/2025
+NV,HAI_3_SIR,SSI - Colon Surgery,0.706,,01/01/2025,12/31/2025
+NV,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.049,,01/01/2025,12/31/2025
+NV,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.595,,01/01/2025,12/31/2025
+NV,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.693,,01/01/2025,12/31/2025
+NV,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.509,,01/01/2025,12/31/2025
+NV,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.849,,01/01/2025,12/31/2025
+NV,HAI_5_SIR,MRSA Bacteremia,0.663,,01/01/2025,12/31/2025
+NV,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.377,,01/01/2025,12/31/2025
+NV,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.518,,01/01/2025,12/31/2025
+NV,HAI_6_SIR,Clostridium Difficile (C.Diff),0.444,,01/01/2025,12/31/2025
+NY,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.595,,01/01/2025,12/31/2025
+NY,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.693,,01/01/2025,12/31/2025
+NY,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.642,,01/01/2025,12/31/2025
+NY,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.549,,01/01/2025,12/31/2025
+NY,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.643,,01/01/2025,12/31/2025
+NY,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.594,,01/01/2025,12/31/2025
+NY,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.666,,01/01/2025,12/31/2025
+NY,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.830,,01/01/2025,12/31/2025
+NY,HAI_3_SIR,SSI - Colon Surgery,0.745,,01/01/2025,12/31/2025
+NY,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.716,,01/01/2025,12/31/2025
+NY,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.110,,01/01/2025,12/31/2025
+NY,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.896,,01/01/2025,12/31/2025
+NY,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.716,,01/01/2025,12/31/2025
+NY,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.850,,01/01/2025,12/31/2025
+NY,HAI_5_SIR,MRSA Bacteremia,0.781,,01/01/2025,12/31/2025
+NY,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.715,,01/01/2025,12/31/2025
+NY,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.786,,01/01/2025,12/31/2025
+NY,HAI_6_SIR,Clostridium Difficile (C.Diff),0.750,,01/01/2025,12/31/2025
+OH,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.661,,01/01/2025,12/31/2025
+OH,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.802,,01/01/2025,12/31/2025
+OH,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.729,,01/01/2025,12/31/2025
+OH,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.594,,01/01/2025,12/31/2025
+OH,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.730,,01/01/2025,12/31/2025
+OH,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.659,,01/01/2025,12/31/2025
+OH,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.021,,01/01/2025,12/31/2025
+OH,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.243,,01/01/2025,12/31/2025
+OH,HAI_3_SIR,SSI - Colon Surgery,1.128,,01/01/2025,12/31/2025
+OH,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.160,,01/01/2025,12/31/2025
+OH,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.732,,01/01/2025,12/31/2025
+OH,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.425,,01/01/2025,12/31/2025
+OH,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.787,,01/01/2025,12/31/2025
+OH,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.975,,01/01/2025,12/31/2025
+OH,HAI_5_SIR,MRSA Bacteremia,0.877,,01/01/2025,12/31/2025
+OH,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.857,,01/01/2025,12/31/2025
+OH,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.952,,01/01/2025,12/31/2025
+OH,HAI_6_SIR,Clostridium Difficile (C.Diff),0.904,,01/01/2025,12/31/2025
+OK,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.430,,01/01/2025,12/31/2025
+OK,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.608,,01/01/2025,12/31/2025
+OK,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.513,,01/01/2025,12/31/2025
+OK,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.450,,01/01/2025,12/31/2025
+OK,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.654,,01/01/2025,12/31/2025
+OK,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.544,,01/01/2025,12/31/2025
+OK,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.251,,01/01/2025,12/31/2025
+OK,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.739,,01/01/2025,12/31/2025
+OK,HAI_3_SIR,SSI - Colon Surgery,1.480,,01/01/2025,12/31/2025
+OK,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.915,,01/01/2025,12/31/2025
+OK,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.634,,01/01/2025,12/31/2025
+OK,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.236,,01/01/2025,12/31/2025
+OK,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.599,,01/01/2025,12/31/2025
+OK,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.906,,01/01/2025,12/31/2025
+OK,HAI_5_SIR,MRSA Bacteremia,0.740,,01/01/2025,12/31/2025
+OK,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.437,,01/01/2025,12/31/2025
+OK,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.548,,01/01/2025,12/31/2025
+OK,HAI_6_SIR,Clostridium Difficile (C.Diff),0.490,,01/01/2025,12/31/2025
+OR,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.417,,01/01/2025,12/31/2025
+OR,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.647,,01/01/2025,12/31/2025
+OR,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.522,,01/01/2025,12/31/2025
+OR,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,1.004,,01/01/2025,12/31/2025
+OR,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.376,,01/01/2025,12/31/2025
+OR,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),1.179,,01/01/2025,12/31/2025
+OR,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.885,,01/01/2025,12/31/2025
+OR,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.285,,01/01/2025,12/31/2025
+OR,HAI_3_SIR,SSI - Colon Surgery,1.071,,01/01/2025,12/31/2025
+OR,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.884,,01/01/2025,12/31/2025
+OR,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.944,,01/01/2025,12/31/2025
+OR,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.337,,01/01/2025,12/31/2025
+OR,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.498,,01/01/2025,12/31/2025
+OR,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.823,,01/01/2025,12/31/2025
+OR,HAI_5_SIR,MRSA Bacteremia,0.645,,01/01/2025,12/31/2025
+OR,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.883,,01/01/2025,12/31/2025
+OR,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.083,,01/01/2025,12/31/2025
+OR,HAI_6_SIR,Clostridium Difficile (C.Diff),0.979,,01/01/2025,12/31/2025
+PA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.681,,01/01/2025,12/31/2025
+PA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.809,,01/01/2025,12/31/2025
+PA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.743,,01/01/2025,12/31/2025
+PA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.718,,01/01/2025,12/31/2025
+PA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.849,,01/01/2025,12/31/2025
+PA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.781,,01/01/2025,12/31/2025
+PA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.761,,01/01/2025,12/31/2025
+PA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.945,,01/01/2025,12/31/2025
+PA,HAI_3_SIR,SSI - Colon Surgery,0.850,,01/01/2025,12/31/2025
+PA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.614,,01/01/2025,12/31/2025
+PA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.048,,01/01/2025,12/31/2025
+PA,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.809,,01/01/2025,12/31/2025
+PA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.801,,01/01/2025,12/31/2025
+PA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.974,,01/01/2025,12/31/2025
+PA,HAI_5_SIR,MRSA Bacteremia,0.884,,01/01/2025,12/31/2025
+PA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.865,,01/01/2025,12/31/2025
+PA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.956,,01/01/2025,12/31/2025
+PA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.910,,01/01/2025,12/31/2025
+PR,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,1.934,,01/01/2025,12/31/2025
+PR,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,2.428,,01/01/2025,12/31/2025
+PR,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),2.170,,01/01/2025,12/31/2025
+PR,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.890,,01/01/2025,12/31/2025
+PR,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.198,,01/01/2025,12/31/2025
+PR,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),1.035,,01/01/2025,12/31/2025
+PR,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.033,,01/01/2025,12/31/2025
+PR,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,3.266,,01/01/2025,12/31/2025
+PR,HAI_3_SIR,SSI - Colon Surgery,0.662,,01/01/2025,12/31/2025
+PR,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.183,,01/01/2025,12/31/2025
+PR,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,3.613,,01/01/2025,12/31/2025
+PR,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.093,,01/01/2025,12/31/2025
+PR,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.396,,01/01/2025,12/31/2025
+PR,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.098,,01/01/2025,12/31/2025
+PR,HAI_5_SIR,MRSA Bacteremia,0.681,,01/01/2025,12/31/2025
+PR,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.457,,01/01/2025,12/31/2025
+PR,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.779,,01/01/2025,12/31/2025
+PR,HAI_6_SIR,Clostridium Difficile (C.Diff),0.602,,01/01/2025,12/31/2025
+RI,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.406,,01/01/2025,12/31/2025
+RI,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.824,,01/01/2025,12/31/2025
+RI,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.587,,01/01/2025,12/31/2025
+RI,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.508,,01/01/2025,12/31/2025
+RI,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.978,,01/01/2025,12/31/2025
+RI,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.714,,01/01/2025,12/31/2025
+RI,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.569,,01/01/2025,12/31/2025
+RI,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.374,,01/01/2025,12/31/2025
+RI,HAI_3_SIR,SSI - Colon Surgery,0.906,,01/01/2025,12/31/2025
+RI,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.013,,01/01/2025,12/31/2025
+RI,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.266,,01/01/2025,12/31/2025
+RI,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.257,,01/01/2025,12/31/2025
+RI,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.574,,01/01/2025,12/31/2025
+RI,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.177,,01/01/2025,12/31/2025
+RI,HAI_5_SIR,MRSA Bacteremia,0.835,,01/01/2025,12/31/2025
+RI,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.608,,01/01/2025,12/31/2025
+RI,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.944,,01/01/2025,12/31/2025
+RI,HAI_6_SIR,Clostridium Difficile (C.Diff),0.762,,01/01/2025,12/31/2025
+SC,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.580,,01/01/2025,12/31/2025
+SC,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.790,,01/01/2025,12/31/2025
+SC,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.679,,01/01/2025,12/31/2025
+SC,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.647,,01/01/2025,12/31/2025
+SC,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.882,,01/01/2025,12/31/2025
+SC,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.758,,01/01/2025,12/31/2025
+SC,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.988,,01/01/2025,12/31/2025
+SC,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.342,,01/01/2025,12/31/2025
+SC,HAI_3_SIR,SSI - Colon Surgery,1.155,,01/01/2025,12/31/2025
+SC,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.005,,01/01/2025,12/31/2025
+SC,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.795,,01/01/2025,12/31/2025
+SC,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.357,,01/01/2025,12/31/2025
+SC,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.522,,01/01/2025,12/31/2025
+SC,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.752,,01/01/2025,12/31/2025
+SC,HAI_5_SIR,MRSA Bacteremia,0.629,,01/01/2025,12/31/2025
+SC,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.606,,01/01/2025,12/31/2025
+SC,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.746,,01/01/2025,12/31/2025
+SC,HAI_6_SIR,Clostridium Difficile (C.Diff),0.673,,01/01/2025,12/31/2025
+SD,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.323,,01/01/2025,12/31/2025
+SD,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.843,,01/01/2025,12/31/2025
+SD,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.537,,01/01/2025,12/31/2025
+SD,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.463,,01/01/2025,12/31/2025
+SD,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.002,,01/01/2025,12/31/2025
+SD,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.694,,01/01/2025,12/31/2025
+SD,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.386,,01/01/2025,12/31/2025
+SD,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.035,,01/01/2025,12/31/2025
+SD,HAI_3_SIR,SSI - Colon Surgery,0.651,,01/01/2025,12/31/2025
+SD,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.903,,01/01/2025,12/31/2025
+SD,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.983,,01/01/2025,12/31/2025
+SD,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.716,,01/01/2025,12/31/2025
+SD,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.446,,01/01/2025,12/31/2025
+SD,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.034,,01/01/2025,12/31/2025
+SD,HAI_5_SIR,MRSA Bacteremia,0.694,,01/01/2025,12/31/2025
+SD,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.592,,01/01/2025,12/31/2025
+SD,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.935,,01/01/2025,12/31/2025
+SD,HAI_6_SIR,Clostridium Difficile (C.Diff),0.749,,01/01/2025,12/31/2025
+TN,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.638,,01/01/2025,12/31/2025
+TN,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.800,,01/01/2025,12/31/2025
+TN,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.715,,01/01/2025,12/31/2025
+TN,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.539,,01/01/2025,12/31/2025
+TN,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.696,,01/01/2025,12/31/2025
+TN,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.613,,01/01/2025,12/31/2025
+TN,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.950,,01/01/2025,12/31/2025
+TN,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.236,,01/01/2025,12/31/2025
+TN,HAI_3_SIR,SSI - Colon Surgery,1.086,,01/01/2025,12/31/2025
+TN,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.282,,01/01/2025,12/31/2025
+TN,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.102,,01/01/2025,12/31/2025
+TN,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.654,,01/01/2025,12/31/2025
+TN,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.896,,01/01/2025,12/31/2025
+TN,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.128,,01/01/2025,12/31/2025
+TN,HAI_5_SIR,MRSA Bacteremia,1.007,,01/01/2025,12/31/2025
+TN,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.507,,01/01/2025,12/31/2025
+TN,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.610,,01/01/2025,12/31/2025
+TN,HAI_6_SIR,Clostridium Difficile (C.Diff),0.557,,01/01/2025,12/31/2025
+TX,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.508,,01/01/2025,12/31/2025
+TX,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.588,,01/01/2025,12/31/2025
+TX,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.547,,01/01/2025,12/31/2025
+TX,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.460,,01/01/2025,12/31/2025
+TX,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.545,,01/01/2025,12/31/2025
+TX,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.501,,01/01/2025,12/31/2025
+TX,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.808,,01/01/2025,12/31/2025
+TX,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,0.951,,01/01/2025,12/31/2025
+TX,HAI_3_SIR,SSI - Colon Surgery,0.877,,01/01/2025,12/31/2025
+TX,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.896,,01/01/2025,12/31/2025
+TX,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.188,,01/01/2025,12/31/2025
+TX,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.035,,01/01/2025,12/31/2025
+TX,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.607,,01/01/2025,12/31/2025
+TX,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.719,,01/01/2025,12/31/2025
+TX,HAI_5_SIR,MRSA Bacteremia,0.661,,01/01/2025,12/31/2025
+TX,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.522,,01/01/2025,12/31/2025
+TX,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.575,,01/01/2025,12/31/2025
+TX,HAI_6_SIR,Clostridium Difficile (C.Diff),0.548,,01/01/2025,12/31/2025
+UT,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.470,,01/01/2025,12/31/2025
+UT,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.799,,01/01/2025,12/31/2025
+UT,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.618,,01/01/2025,12/31/2025
+UT,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.419,,01/01/2025,12/31/2025
+UT,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.730,,01/01/2025,12/31/2025
+UT,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.558,,01/01/2025,12/31/2025
+UT,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.659,,01/01/2025,12/31/2025
+UT,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.104,,01/01/2025,12/31/2025
+UT,HAI_3_SIR,SSI - Colon Surgery,0.860,,01/01/2025,12/31/2025
+UT,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.116,,01/01/2025,12/31/2025
+UT,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,0.704,,01/01/2025,12/31/2025
+UT,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.318,,01/01/2025,12/31/2025
+UT,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.377,,01/01/2025,12/31/2025
+UT,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.764,,01/01/2025,12/31/2025
+UT,HAI_5_SIR,MRSA Bacteremia,0.545,,01/01/2025,12/31/2025
+UT,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.603,,01/01/2025,12/31/2025
+UT,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.792,,01/01/2025,12/31/2025
+UT,HAI_6_SIR,Clostridium Difficile (C.Diff),0.693,,01/01/2025,12/31/2025
+VA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.596,,01/01/2025,12/31/2025
+VA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.777,,01/01/2025,12/31/2025
+VA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.682,,01/01/2025,12/31/2025
+VA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.514,,01/01/2025,12/31/2025
+VA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.697,,01/01/2025,12/31/2025
+VA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.600,,01/01/2025,12/31/2025
+VA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.830,,01/01/2025,12/31/2025
+VA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.100,,01/01/2025,12/31/2025
+VA,HAI_3_SIR,SSI - Colon Surgery,0.958,,01/01/2025,12/31/2025
+VA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.763,,01/01/2025,12/31/2025
+VA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.322,,01/01/2025,12/31/2025
+VA,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.014,,01/01/2025,12/31/2025
+VA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.529,,01/01/2025,12/31/2025
+VA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.729,,01/01/2025,12/31/2025
+VA,HAI_5_SIR,MRSA Bacteremia,0.623,,01/01/2025,12/31/2025
+VA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.528,,01/01/2025,12/31/2025
+VA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.624,,01/01/2025,12/31/2025
+VA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.575,,01/01/2025,12/31/2025
+VI,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+VI,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),Not Available,5,01/01/2025,12/31/2025
+VI,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_3_SIR,SSI - Colon Surgery,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_4_SIR,SSI - Abdominal Hysterectomy,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_5_SIR,MRSA Bacteremia,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+VI,HAI_6_SIR,Clostridium Difficile (C.Diff),Not Available,5,01/01/2025,12/31/2025
+VT,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.600,,01/01/2025,12/31/2025
+VT,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,1.483,,01/01/2025,12/31/2025
+VT,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.968,,01/01/2025,12/31/2025
+VT,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.790,,01/01/2025,12/31/2025
+VT,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.662,,01/01/2025,12/31/2025
+VT,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),1.165,,01/01/2025,12/31/2025
+VT,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.919,,01/01/2025,12/31/2025
+VT,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,2.272,,01/01/2025,12/31/2025
+VT,HAI_3_SIR,SSI - Colon Surgery,1.482,,01/01/2025,12/31/2025
+VT,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.163,,01/01/2025,12/31/2025
+VT,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,3.215,,01/01/2025,12/31/2025
+VT,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.973,,01/01/2025,12/31/2025
+VT,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.339,,01/01/2025,12/31/2025
+VT,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.188,,01/01/2025,12/31/2025
+VT,HAI_5_SIR,MRSA Bacteremia,0.667,,01/01/2025,12/31/2025
+VT,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.932,,01/01/2025,12/31/2025
+VT,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.457,,01/01/2025,12/31/2025
+VT,HAI_6_SIR,Clostridium Difficile (C.Diff),1.172,,01/01/2025,12/31/2025
+WA,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.741,,01/01/2025,12/31/2025
+WA,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.951,,01/01/2025,12/31/2025
+WA,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.841,,01/01/2025,12/31/2025
+WA,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.681,,01/01/2025,12/31/2025
+WA,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.888,,01/01/2025,12/31/2025
+WA,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.779,,01/01/2025,12/31/2025
+WA,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.089,,01/01/2025,12/31/2025
+WA,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.446,,01/01/2025,12/31/2025
+WA,HAI_3_SIR,SSI - Colon Surgery,1.258,,01/01/2025,12/31/2025
+WA,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.993,,01/01/2025,12/31/2025
+WA,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.879,,01/01/2025,12/31/2025
+WA,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.383,,01/01/2025,12/31/2025
+WA,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.639,,01/01/2025,12/31/2025
+WA,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.904,,01/01/2025,12/31/2025
+WA,HAI_5_SIR,MRSA Bacteremia,0.763,,01/01/2025,12/31/2025
+WA,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.818,,01/01/2025,12/31/2025
+WA,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,0.971,,01/01/2025,12/31/2025
+WA,HAI_6_SIR,Clostridium Difficile (C.Diff),0.892,,01/01/2025,12/31/2025
+WI,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.559,,01/01/2025,12/31/2025
+WI,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.761,,01/01/2025,12/31/2025
+WI,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.654,,01/01/2025,12/31/2025
+WI,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.639,,01/01/2025,12/31/2025
+WI,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,0.856,,01/01/2025,12/31/2025
+WI,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.741,,01/01/2025,12/31/2025
+WI,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,1.086,,01/01/2025,12/31/2025
+WI,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.437,,01/01/2025,12/31/2025
+WI,HAI_3_SIR,SSI - Colon Surgery,1.253,,01/01/2025,12/31/2025
+WI,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,1.156,,01/01/2025,12/31/2025
+WI,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,2.135,,01/01/2025,12/31/2025
+WI,HAI_4_SIR,SSI - Abdominal Hysterectomy,1.589,,01/01/2025,12/31/2025
+WI,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.428,,01/01/2025,12/31/2025
+WI,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,0.693,,01/01/2025,12/31/2025
+WI,HAI_5_SIR,MRSA Bacteremia,0.548,,01/01/2025,12/31/2025
+WI,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.874,,01/01/2025,12/31/2025
+WI,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.025,,01/01/2025,12/31/2025
+WI,HAI_6_SIR,Clostridium Difficile (C.Diff),0.947,,01/01/2025,12/31/2025
+WV,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.602,,01/01/2025,12/31/2025
+WV,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.904,,01/01/2025,12/31/2025
+WV,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.741,,01/01/2025,12/31/2025
+WV,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.716,,01/01/2025,12/31/2025
+WV,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.024,,01/01/2025,12/31/2025
+WV,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.860,,01/01/2025,12/31/2025
+WV,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.949,,01/01/2025,12/31/2025
+WV,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,1.527,,01/01/2025,12/31/2025
+WV,HAI_3_SIR,SSI - Colon Surgery,1.212,,01/01/2025,12/31/2025
+WV,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,0.347,,01/01/2025,12/31/2025
+WV,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,1.420,,01/01/2025,12/31/2025
+WV,HAI_4_SIR,SSI - Abdominal Hysterectomy,0.748,,01/01/2025,12/31/2025
+WV,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.786,,01/01/2025,12/31/2025
+WV,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.169,,01/01/2025,12/31/2025
+WV,HAI_5_SIR,MRSA Bacteremia,0.963,,01/01/2025,12/31/2025
+WV,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.943,,01/01/2025,12/31/2025
+WV,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.185,,01/01/2025,12/31/2025
+WV,HAI_6_SIR,Clostridium Difficile (C.Diff),1.059,,01/01/2025,12/31/2025
+WY,HAI_1_CILOWER,Central Line Associated Bloodstream Infection (ICU + select Wards): Lower Confidence Limit,0.088,,01/01/2025,12/31/2025
+WY,HAI_1_CIUPPER,Central Line Associated Bloodstream Infection (ICU + select Wards): Upper Confidence Limit,0.946,,01/01/2025,12/31/2025
+WY,HAI_1_SIR,Central Line Associated Bloodstream Infection (ICU + select Wards),0.348,,01/01/2025,12/31/2025
+WY,HAI_2_CILOWER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Lower Confidence Limit,0.362,,01/01/2025,12/31/2025
+WY,HAI_2_CIUPPER,Catheter Associated Urinary Tract Infections (ICU + select Wards): Upper Confidence Limit,1.361,,01/01/2025,12/31/2025
+WY,HAI_2_SIR,Catheter Associated Urinary Tract Infections (ICU + select Wards),0.742,,01/01/2025,12/31/2025
+WY,HAI_3_CILOWER,SSI - Colon Surgery: Lower Confidence Limit,0.590,,01/01/2025,12/31/2025
+WY,HAI_3_CIUPPER,SSI - Colon Surgery: Upper Confidence Limit,2.219,,01/01/2025,12/31/2025
+WY,HAI_3_SIR,SSI - Colon Surgery,1.209,,01/01/2025,12/31/2025
+WY,HAI_4_CILOWER,SSI - Abdominal Hysterectomy: Lower Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+WY,HAI_4_CIUPPER,SSI - Abdominal Hysterectomy: Upper Confidence Limit,Not Available,5,01/01/2025,12/31/2025
+WY,HAI_4_SIR,SSI - Abdominal Hysterectomy,Not Available,5,01/01/2025,12/31/2025
+WY,HAI_5_CILOWER,MRSA Bacteremia: Lower Confidence Limit,0.067,,01/01/2025,12/31/2025
+WY,HAI_5_CIUPPER,MRSA Bacteremia: Upper Confidence Limit,1.323,,01/01/2025,12/31/2025
+WY,HAI_5_SIR,MRSA Bacteremia,0.401,,01/01/2025,12/31/2025
+WY,HAI_6_CILOWER,Clostridium Difficile (C.Diff): Lower Confidence Limit,0.692,,01/01/2025,12/31/2025
+WY,HAI_6_CIUPPER,Clostridium Difficile (C.Diff): Upper Confidence Limit,1.359,,01/01/2025,12/31/2025
+WY,HAI_6_SIR,Clostridium Difficile (C.Diff),0.983,,01/01/2025,12/31/2025
