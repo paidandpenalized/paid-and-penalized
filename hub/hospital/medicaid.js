@@ -18,7 +18,7 @@ import { printedLost, printedShares } from '../../web/medicaid/format.js';
 import { reasonStamp, reasonWhy } from '../../web/medicaid/reasons.js';
 import { SITE } from '../../web/site.js';
 import { arrow } from '../parts.js';
-import { COPY } from './copy.js';
+import { COPY } from './bands-copy.js';
 
 const fill = (key, values) => fillCopy(COPY, key, values);
 

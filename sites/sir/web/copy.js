@@ -2,6 +2,7 @@
 // filled. A sentence that states a fact about CMS's or CDC's rules or files carries the claim id (or ids) of its row in
 // sites/sir/CLAIMS.md; the site's own arithmetic and its words about the page carry null.
 import { copyOf } from '../../../web/render/components.js';
+import { CALL_COPY, NAME_COPY, REASON_COPY } from '../../../web/sir/copy.js';
 
 export const COPY = {
   // ---------- the page's head and the shell ----------
@@ -153,14 +154,7 @@ export const COPY = {
   step3Most: { text: 'On {k} of the six measures, more than four in five hospitals are "no different". C. diff, with the most infections per hospital, has the most firm calls either way.', claim: null },
   fig3Takeaway: { text: 'CMS called {worse} of hospital results worse than national and {better} better; the rest are no different.', claim: null },
   fig3Alt: { text: "One bar per measure split by CMS's three calls: better than national, no different, and worse than national.", claim: null },
-  callBetter: { text: 'Better', claim: null },
-  callSame: { text: 'No different', claim: null },
-  callWorse: { text: 'Worse', claim: null },
-  callSameShort: { text: 'No diff.', claim: null },
-  callBetterLong: { text: 'Better than national', claim: null },
-  callSameLong: { text: 'No different from national', claim: null },
-  callWorseLong: { text: 'Worse than national', claim: null },
-  callNone: { text: 'No CMS call', claim: null },
+  ...CALL_COPY,
   fig3Tip: { text: '{measure}: {n} hospitals called {call} ({pct})', claim: null },
 
   step4Title: { text: 'The worksheet', claim: null },
@@ -224,32 +218,9 @@ export const COPY = {
   unitProcedures: { text: 'procedures', claim: null },
   unitPatientDays: { text: 'patient days', claim: null },
 
-  // CMS's reasons for no ratio, in words (pdc-footnotes).
-  fn3: { text: 'shorter data period', claim: 'SIR-07' },
-  fn5: { text: 'not available', claim: 'SIR-07' },
-  fn8: { text: 'no lower limit: zero infections', claim: 'SIR-28' },
-  fn12: { text: "measure doesn't apply", claim: 'SIR-07' },
-  fn13: { text: 'results can’t be calculated', claim: 'SIR-29' },
-  fnFew: { text: 'fewer than one infection predicted', claim: 'SIR-06' },
-  fn19: { text: 'shown only for IQR and OQR hospitals', claim: 'SIR-30' },
-  fn28: { text: 'exception approved', claim: 'SIR-07' },
-  fn29: { text: 'part of the year excepted', claim: 'SIR-07' },
-  noResult: { text: 'no result', claim: null },
+  ...REASON_COPY,
 
-  // Measures' names.
-  mClabsi: { text: 'CLABSI', claim: null },
-  mCauti: { text: 'CAUTI', claim: null },
-  mSsiColon: { text: 'SSI colon', claim: null },
-  mSsiHyst: { text: 'SSI hysterectomy', claim: null },
-  mSsiHystShort: { text: 'SSI hyst', claim: null },
-  mMrsa: { text: 'MRSA', claim: null },
-  mCdiff: { text: 'C. diff', claim: null },
-  mClabsiLong: { text: 'Central line-associated bloodstream infection', claim: 'SIR-09' },
-  mCautiLong: { text: 'Catheter-associated urinary tract infection', claim: 'SIR-09' },
-  mSsiColonLong: { text: 'Surgical site infection after colon surgery', claim: 'SIR-09' },
-  mSsiHystLong: { text: 'Surgical site infection after abdominal hysterectomy', claim: 'SIR-09' },
-  mMrsaLong: { text: 'MRSA bloodstream infection', claim: 'SIR-09' },
-  mCdiffLong: { text: 'Clostridioides difficile infection', claim: 'SIR-09' },
+  ...NAME_COPY,
 
   // ---------- Part 2: what changed ----------
   changeIntro: {

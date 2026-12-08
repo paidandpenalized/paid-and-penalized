@@ -4,7 +4,8 @@ import { median } from '../../../engine/js/stats.js';
 import { stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
 import { withReason } from './asset.js';
-import { CALENDAR, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS, SAFETY_WEIGHT, TPS_MAX } from './constants.js';
+import { tpsPoints as tps } from '../../../web/sir/rules.js';
+import { CALENDAR, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS } from './constants.js';
 import { fill } from './copy.js';
 import { countText } from './words.js';
 
@@ -103,7 +104,6 @@ export function programView(file, { atlas }) {
   // domain's possible points (ten for each measure CMS scored), times the domain's weight. "Most" assumes all six Safety
   // measures scored (five infection measures and SEP-1); "mostAlone" is the most for a hospital scored on infection
   // measures alone (no SEP-1 score), every one at the top: the whole domain's weight.
-  const tps = (v) => (v.sum / (HVBP_MAX_POINTS * v.n)) * SAFETY_WEIGHT * TPS_MAX;
   const points = hospitals.filter((h) => h.vbp && h.vbp.n > 0 && h.vbp.sum !== null).map((h) => tps(h.vbp)).sort((a, b) => a - b);
   const hvbp = {
     fy: file.meta.hvbpFy, dataYear: HVBP_DATA.cy, points,
