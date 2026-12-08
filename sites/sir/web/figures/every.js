@@ -32,6 +32,10 @@ export const programsTag = (h) => {
   return names.length ? html`<span class="tag">${names.join(' · ')}</span>` : html`<span class="tag tag--none">${t('everyNoEffect')}</span>`;
 };
 
+// Names in one collation (numbers in names compare as numbers), ties by CCN; shared with the page's script.
+const COLLATOR = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+export const byName = (a, b) => COLLATOR.compare(a.name, b.name) || (a.ccn < b.ccn ? -1 : 1);
+
 export const rated = (h) => MEASURE_IDS.filter((id) => h.m[id] && h.m[id].sir !== null).length;
 export const worseCount = (h) => MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse').length;
 
@@ -40,21 +44,23 @@ export const rowHtml = (h) => html`<tr data-ccn="${h.ccn}"><th scope="row"><a hr
 const key = () => html`<ul class="glyph__key" role="list"><li><b>${t('everyBoxes')}</b> ${MEASURE_IDS.map(measureShort).join(', ')}</li>${['worse', 'same', 'better', 'none'].map((c) => html`<li><span class="glyph__b glyph__b--${c}" aria-hidden="true"></span>${c === 'none' ? t('noResult') : t(`call${c === 'same' ? 'Same' : c === 'worse' ? 'Worse' : 'Better'}Long`)}</li>`)}</ul>`;
 
 // A column head the script can sort by: its words, and a button (hidden without the script) that sorts.
-const sortable = (key, words) => html`<span class="every__h">${words}</span><button type="button" class="every__sort" data-sort="${key}" hidden><span class="vh">${fill('everySortBy', { col: words })}</span><span aria-hidden="true">⇅</span></button>`;
+// The button holds the column's name (aria-sort on the head carries the state; CSS draws the arrow from it); without the
+// script the head is plain text.
+const sortable = (key, words) => html`<span class="every__h" data-sort-label>${words}</span><button type="button" class="every__sort" data-sort="${key}" aria-description="${t('everySortable')}" hidden>${words}</button>`;
 
 export function everyPart(view, { n, hospitalsUrl, csvUrl }) {
-  const list = [...view.hospitals].sort((a, b) => a.name.localeCompare(b.name, 'en') || (a.ccn < b.ccn ? -1 : 1));
+  const list = [...view.hospitals].sort(byName);
   const worse = list.filter((h) => worseCount(h) > 0).length;
   return html`<p class="part__intro">${t('everyIntro')}</p>
 <div class="every" data-every${hospitalsUrl ? html` data-src="${hospitalsUrl}"` : ''}>
 <div class="every__filter omni" hidden><label class="omni__field" for="every-q"><span class="omni__label cap">${t('everyFilter')}<span class="vh"> ${t('everyFilterRest')}</span></span><input id="every-q" type="search" data-every-q autocomplete="off" spellcheck="false" placeholder="${t('everyFilterPlaceholder')}"></label></div>
 <figure class="fig" id="figure-${n}">
 <figcaption class="fig__cap" id="figure-${n}-cap"><span class="fig__n">${SHARED.figure} ${String(n)}.</span> <span data-every-cap>${fill('fig15Takeaway', { n: count(list.length), worse: count(worse) })}</span></figcaption>
-<div class="every__scroll"><table aria-labelledby="figure-${n}-cap">
-<thead><tr><th scope="col" aria-sort="ascending">${sortable('name', t('everyHospital'))}</th><th scope="col">${t('everyCalls')}</th><th scope="col" class="num" aria-sort="none">${sortable('worse', t('everyWorse'))}</th><th scope="col">${t('everyPrograms')}</th></tr></thead>
+<div class="every__scroll" role="region" aria-labelledby="figure-${n}-cap" tabindex="0"><table aria-labelledby="figure-${n}-cap">
+<thead><tr><th scope="col" aria-sort="ascending">${sortable('name', t('everyHospital'))}</th><th scope="col">${t('everyCalls')}</th><th scope="col" class="num">${sortable('worse', t('everyWorse'))}</th><th scope="col">${t('everyPrograms')}</th></tr></thead>
 <tbody data-every-rows>${list.slice(0, PAGE_ROWS).map(rowHtml)}</tbody>
 </table></div>
-<p class="every__status small muted" role="status" aria-live="polite" data-every-status>${fill('everyShown', { k: count(Math.min(PAGE_ROWS, list.length)), n: count(list.length) })}</p>
+<p class="every__status small muted" role="status" data-every-status>${fill('everyShown', { k: count(Math.min(PAGE_ROWS, list.length)), n: count(list.length) })}</p>
 <p><button type="button" class="btn every__more" data-every-more hidden>${fill('everyMore', { n: count(PAGE_ROWS) })}</button></p>
 ${key()}
 <p class="small muted">${t('everyPage')}</p>

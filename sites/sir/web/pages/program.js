@@ -2,7 +2,8 @@
 // try, the year line) beside the At-a-glance record card under its stamp; the hero rule across the page (every hospital's
 // C. diff infections over or under its prediction); then the six Parts the section menu opens, each its words beside its
 // figures. The search boxes and the switches are wired by client/program.js; without it the page shows whole.
-import { counter } from '../../../../web/charts/figure.js';
+import { counter, imagePair } from '../../../../web/charts/figure.js';
+import { WIDTH } from '../../../../web/charts/svg.js';
 import { fillAround, stamp } from '../../../../web/render/components.js';
 import { count, shortIsoDate } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
@@ -82,10 +83,10 @@ function hero(view) {
     low: fill('heroLow', { v: overText(values[0]) }), high: fill('heroHigh', { v: overText(values[values.length - 1]) }),
     mark: fill('heroMark', { v: overText(exOver) }),
   };
-  const svg = heroRule({ values, clip: HERO_CLIP, labels, at: at < 0 ? null : at, width: HERO_WIDE });
+  const draw = (width) => heroRule({ values, clip: HERO_CLIP, labels: width < 400 ? { ...labels, mark: overText(exOver) } : labels, at: at < 0 ? null : at, width, up: width < 400 ? 60 : 84, down: width < 400 ? 60 : 84 });
   return html`<figure class="sir-hero" aria-labelledby="sir-hero-cap">
 <figcaption class="cap sir-hero__cap" id="sir-hero-cap">${t('heroCap')}</figcaption>
-<div class="sir-hero__chart" role="img" aria-label="${fill('heroAlt', { over: count(over), under: count(values.length - over) })}">${svg}</div>
+<div class="sir-hero__chart">${imagePair({ svg: draw(WIDTH), svgWide: draw(HERO_WIDE) }, fill('heroAlt', { over: count(over), under: count(values.length - over) }))}</div>
 <p class="sir-hero__note">${fill('heroNote', { clip: count(HERO_CLIP) })}</p>
 </figure>`;
 }

@@ -32,7 +32,7 @@ function callouts(view) {
 </aside>
 <aside class="callout callout--ink" aria-labelledby="callout-who-h">
 <p class="cap callout__title" id="callout-who-h">${t('whoTitle')}</p>
-<p>${fill('whoText', { n: count(totals.hospitals), file: count(meta.fileN), acute: count(totals.byKind.acute), cah: count(totals.byKind.cah), va: count(totals.byKind.va), dod: count(totals.byKind.dod), out: count(totals.outside) })}</p>
+<p>${fill('whoText', { n: count(totals.hospitals), file: count(meta.fileN), acute: count(totals.byKind.acute), cah: count(totals.byKind.cah), va: count(totals.byKind.va), dod: count(totals.byKind.dod), out: count(totals.noEffect) })}</p>
 </aside>
 </div>`;
 }

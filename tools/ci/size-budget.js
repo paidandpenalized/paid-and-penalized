@@ -81,8 +81,8 @@ export const PROGRAM_BUDGETS = {
   team: { program: 110 * KB, methods: 40 * KB },
   // Infections (SIR; a program page and Methods only), set 2026-12-07 by the rule above from the pages as built then: the
   // program page 159.4 KB + 15% (183.3 KB), rounded up to 190 KB, and Methods 25.7 KB + 15% (29.6 KB), rounded up to
-  // 30 KB. Methods is still a placeholder page: re-set it, by the rule, once it is built in full.
-  sir: { program: 190 * KB, methods: 30 * KB },
+  // 30 KB (Methods then a placeholder). Methods built in full, 2026-12-07: 36.5 KB + 15% (42.0 KB), rounded up to 50 KB.
+  sir: { program: 190 * KB, methods: 50 * KB },
 };
 // The work requirement's data files: the JSON its page script fetches (not counted in a page's weight above), which carry
 // most of what a first visit to its page loads. Each file, brotli at the same quality, against its kind's budget (a kind:

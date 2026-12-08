@@ -17,7 +17,7 @@ import { html } from '../../../web/render/html.js';
 import { decodeHospitals } from '../web/asset.js';
 import { fill, t } from '../web/copy.js';
 import { forestFigure } from '../web/figures/counts.js';
-import { PAGE_ROWS, rowHtml, worseCount } from '../web/figures/every.js';
+import { PAGE_ROWS, byName, rowHtml, worseCount } from '../web/figures/every.js';
 import { fourFigure, sixFigure } from '../web/figures/peers.js';
 import { worksheet } from '../web/figures/worksheet.js';
 import { hospitalHref } from '../web/links.js';
@@ -113,9 +113,10 @@ function mountEvery() {
   let sort = 'name';
   let dir = 1;
   const order = {
-    name: (a, b) => a.name.localeCompare(b.name, 'en') || (a.ccn < b.ccn ? -1 : 1),
-    worse: (a, b) => worseCount(a) - worseCount(b) || a.name.localeCompare(b.name, 'en'),
+    name: byName,
+    worse: (a, b) => worseCount(a) - worseCount(b) || byName(a, b),
   };
+  let announce = null; // the sort just made, said once in the status after the redraw
   const draw = (all) => {
     const q = normalize(input.value);
     const words = q ? q.split(' ') : [];
@@ -128,19 +129,28 @@ function mountEvery() {
     setHtml(rows, html`${list.slice(0, k).map(rowHtml)}`);
     const worse = list.filter((h) => worseCount(h) > 0).length;
     cap.textContent = q ? fill('fig15TakeawayFiltered', { n: count(list.length), q: input.value.trim(), worse: count(worse) }) : fill('fig15Takeaway', { n: count(list.length), worse: count(worse) });
-    status.textContent = list.length ? fill('everyShown', { k: count(k), n: count(list.length) }) : fill('everyNoMatch', { q: input.value.trim() });
+    const shownWords = list.length ? fill('everyShown', { k: count(k), n: count(list.length) }) : fill('everyNoMatch', { q: input.value.trim() });
+    status.textContent = announce ? `${announce} ${shownWords}` : shownWords;
+    announce = null;
     more.hidden = k >= list.length;
   };
   input.closest('.every__filter').hidden = false;
-  for (const b of sorts) b.hidden = false;
+  for (const b of sorts) {
+    b.hidden = false;
+    b.previousElementSibling.hidden = true; // the plain head words, now inside the button
+  }
   loadHospitals(box.dataset.src).then((all) => {
     input.addEventListener('input', () => { shown = PAGE_ROWS; draw(all); });
     more.addEventListener('click', () => { shown += PAGE_ROWS; draw(all); });
     for (const b of sorts) {
       b.addEventListener('click', () => {
-        dir = sort === b.dataset.sort ? -dir : b.dataset.sort === 'worse' ? -1 : 1;
+        dir = sort === b.dataset.sort ? -dir : 1;
         sort = b.dataset.sort;
-        for (const o of sorts) o.closest('th').setAttribute('aria-sort', o === b ? (dir > 0 ? 'ascending' : 'descending') : 'none');
+        for (const o of sorts) {
+          if (o === b) o.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+          else o.closest('th').removeAttribute('aria-sort');
+        }
+        announce = fill(dir > 0 ? 'everySortedUp' : 'everySortedDown', { col: b.textContent });
         draw(all);
       });
     }

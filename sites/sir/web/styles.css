@@ -220,3 +220,101 @@
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target-min); cursor: pointer; font-size: var(--fs-sm); }
 .ws__foot, .ws__sum, .ws__sum li { max-width: none; }
 .usmap > .sir-sw { display: contents; } .usmap > .sir-sw > .sir-switch { order: -2; } .usmap > .usmap__controls { order: -1; }
+
+/* ---------- the Methods page ---------- */
+/* The family's contents-and-sections layout (pages.css .doc), its paragraphs and lists at the reading measure; each
+   sentence that states a rule followed by its sources in the type face; the tables in the printout frame; two worked
+   equations (a value over its label, operators between) and the example rule's steps as a ruled count-down. */
+.sirm.page { padding-top: 28px; }
+.sirm__kicker { color: var(--pen-ink); }
+.sirm__title { max-width: 18ch; font: 400 clamp(2rem, 1.2rem + 3.4vw, 3.6rem)/1.02 var(--font-display); text-wrap: balance; }
+.sirm__lede { max-width: 60ch; color: var(--ink-2); font-size: clamp(1.05rem, 1rem + 0.5vw, 1.25rem); line-height: 1.45; text-wrap: pretty; }
+.sirm .doc__sec > p, .sirm__list { max-width: var(--measure); line-height: 1.6; text-wrap: pretty; }
+.sirm__list { display: grid; gap: 10px; margin: 0; padding-left: 1.1em; }
+.sirm__sub { margin-top: 12px; font: 400 clamp(1.2rem, 1rem + 0.8vw, 1.45rem)/1.15 var(--font-display); }
+.sirm__cite { color: var(--ink-2); font: 400 var(--fs-xs)/1.4 var(--font-type); overflow-wrap: break-word; }
+.sirm__cite a { color: inherit; }
+.sirm__cap { margin-top: 8px; font: 700 var(--fs-sm)/1.35 var(--font-body); text-wrap: balance; }
+.sirm__cap .sirm__cite { font-weight: 400; }
+.sirm .doc__sec > .sirm__cap + .printout { margin-top: -6px; }
+.sirm__table thead th { white-space: normal; }
+.sirm__table td { font-size: var(--fs-sm); }
+.sirm__fn td:nth-child(2) { min-width: 18rem; font-family: var(--font-body); line-height: 1.45; }
+.sirm__fn th[scope="row"] { min-width: 7rem; font-weight: 600; }
+.sirm__shows { display: inline-block; padding: 1px 6px; border: 1px solid var(--ink-3); font: 400 var(--fs-xs)/1.4 var(--font-type); }
+.sirm__cal td:last-child { min-width: 12rem; }
+/* One treatment for every Methods table: hairline rows, never the kit's green-bar banding of a long table. */
+.sirm .gb tbody:has(> tr:nth-child(11)) > tr { background: none; }
+.sirm .gb tbody > tr + tr { border-top: 1px solid var(--line); }
+.sirm__pins td { font: 400 var(--fs-sm)/1.4 var(--font-type); }
+.sirm__pins th[scope="row"] { min-width: 16rem; font-weight: 400; }
+.sirm__pins code { font: 400 var(--fs-xs)/1.35 var(--font-type); }
+/* Where the frame is narrower than the pins' columns need, each pin is a card (as TEAM's Methods): the file's link across the
+   top, then who publishes it and the source's date, the day it was fetched and the hash's start, each named by its column. */
+.sirm .printout:has(> .printout__scroll > .sirm__pins) { container-type: inline-size; }
+@container (width < 46em) {
+  .sirm .printout__scroll:has(> .sirm__pins) { overflow-x: visible; }
+  .sirm__pins, .sirm__pins tbody { display: block; }
+  .sirm__pins thead { display: none; }
+  .sirm__pins tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; padding: 10px 0; }
+  .sirm__pins tbody :is(th, td) { display: block; padding: 0; }
+  .sirm__pins th[scope="row"] { flex: 1 1 100%; min-width: 0; margin-bottom: 2px; line-height: 1.35; }
+  .sirm__pins td { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.45; }
+  .sirm__pins td.nw { white-space: normal; }
+  .sirm__pins td:nth-child(2)::after { content: "\00a0·\00a0"; content: "\00a0·\00a0" / ""; }
+  .sirm__pins td[data-label]::before { content: attr(data-label) "\00a0"; }
+  .sirm__pins td:nth-child(n+4) { flex: 1 1 100%; }
+}
+/* The footnote table, where its frame is narrow: each footnote a card, its number over CMS's meaning, then the page's words
+   and the count, each named by its column. */
+.sirm .printout:has(> .printout__scroll > .sirm__fn) { container-type: inline-size; }
+@container (width < 40em) {
+  .sirm .printout__scroll:has(> .sirm__fn) { overflow-x: visible; }
+  .sirm__fn, .sirm__fn tbody { display: block; }
+  .sirm__fn thead { display: none; }
+  .sirm__fn tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 10px 0; }
+  .sirm__fn tbody :is(th, td) { display: block; padding: 0; }
+  .sirm__fn th[scope="row"], .sirm__fn td:nth-child(2) { flex: 1 1 100%; min-width: 0; }
+  .sirm__fn td:nth-child(n+3)::before { content: attr(data-label) "\00a0"; color: var(--ink-2); font: 400 var(--fs-xs)/1.4 var(--font-type); }
+  .sirm__fn td.num { text-align: left; }
+}
+/* A worked equation: the terms in a row that wraps on a phone, each value in the type face over its label. */
+.sirm-eq { display: grid; gap: 10px; margin: 4px 0; padding: 14px 18px 16px; border: var(--rule) solid var(--ink); background: var(--paper-2); }
+.sirm-eq__cap { color: var(--ink-2); }
+.sirm-eq__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; margin: 0; }
+.sirm-eq__t { display: grid; justify-items: center; gap: 4px; max-width: 8em; text-align: center; }
+.sirm-eq__v { font: 400 clamp(1.4rem, 1.1rem + 1.2vw, 2rem)/1 var(--font-type); font-variant-numeric: tabular-nums; }
+.sirm-eq__k { color: var(--ink-2); font: 400 var(--fs-xs)/1.3 var(--font-body); text-wrap: balance; }
+.sirm-eq__op { color: var(--ink-2); font: 400 clamp(1.4rem, 1.1rem + 1.2vw, 2rem)/1 var(--font-type); }
+.sirm-eq__t--out .sirm-eq__v { color: var(--pen-ink); font-weight: 700; }
+/* The example rule: the starting count, then each step and the hospitals left after it, ruled, the last in the pen. */
+.sirm-steps { display: grid; gap: 0; max-width: 44rem; margin: 4px 0; }
+.sirm-steps__cap { margin-bottom: 6px; color: var(--ink-2); }
+.sirm-steps__list { margin: 0; padding: 0; list-style: none; counter-reset: sirm-step; }
+.sirm-steps__i { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; margin: 0; padding: 8px 6px; border-top: 1px solid var(--line); line-height: 1.4; }
+.sirm-steps__list > .sirm-steps__i { counter-increment: sirm-step; }
+.sirm-steps__list > .sirm-steps__i::before { content: counter(sirm-step); content: counter(sirm-step) / ""; color: var(--pen-ink); font: 700 var(--fs-xs)/1.6 var(--font-type); }
+.sirm-steps__i--start { grid-template-columns: minmax(0, 1fr) auto; border-top: var(--rule) solid var(--ink); font-weight: 600; }
+.sirm-steps__n { font: 400 var(--fs-md)/1.2 var(--font-type); font-variant-numeric: tabular-nums; text-align: right; }
+.sirm-steps__i--end { border-bottom: var(--rule) solid var(--pen); background: var(--pen-tint); }
+.sirm-steps__i--end .sirm-steps__n { color: var(--pen-ink); font-weight: 700; }
+@media (forced-colors: active) { .sirm-eq, .sirm-steps__i--end { border-color: CanvasText; } }
+
+/* ---------- from the modern-web-guidance audit ---------- */
+/* Parts below the first render when they near the viewport; each keeps a remembered height so the scrollbar doesn't jump. */
+.prog > .part:nth-of-type(n+2) { content-visibility: auto; contain-intrinsic-size: auto none auto 2400px; }
+.part__title, .hstep__title, .hsub__title { text-wrap: balance; }
+.page--prog .fig__note { max-width: 80ch; }
+.sir-switch .btn { font-size: var(--fs-xs); }
+/* The sortable heads: the button looks like the head's words; the arrow follows aria-sort. */
+.every__sort { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: none; cursor: pointer; min-height: var(--target-min); }
+.every__sort::after { content: "\2195"; content: "\2195" / ""; margin-left: 6px; color: var(--ink-3); }
+th[aria-sort="ascending"] .every__sort::after { content: "\2191"; content: "\2191" / ""; color: var(--ink); }
+th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\2193" / ""; color: var(--ink); }
+.every__scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .sir-band, .sir-cal__shade { fill: Canvas; stroke: GrayText; stroke-width: 1px; }
+  .sir-cal__old { stroke: CanvasText; }
+  .sir-map__none { fill: GrayText; }
+  .sir-map__over { stroke: Canvas; }
+}

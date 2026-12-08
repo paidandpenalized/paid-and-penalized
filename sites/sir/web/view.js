@@ -73,7 +73,7 @@ export function programView(file, { atlas }) {
   for (const h of hospitals) byKind[h.kind] += 1;
   const totals = {
     hospitals: file.national.hospitals, obs: file.national.obs, pred: file.national.pred, worseCalls: file.national.worse, worseHospitals: file.national.worseHospitals,
-    betterCalls: file.national.better, betterHospitals: hospitals.filter((h) => MEASURE_IDS.some((id) => h.m[id]?.call === 'better')).length, byKind, outside,
+    noEffect: hospitals.filter((h) => !h.maryland && !h.inHacrp && !h.inHvbp).length, betterCalls: file.national.better, betterHospitals: hospitals.filter((h) => MEASURE_IDS.some((id) => h.m[id]?.call === 'better')).length, byKind, outside,
   };
 
   // The years: one row per calendar year from the first to this one, a year with no file kept as a gap (no rate, no SIR).

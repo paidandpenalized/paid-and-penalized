@@ -54,11 +54,11 @@ export const HVBP_DATA = Object.freeze({ fy: 2026, cy: 2024, infections: 5 });
 // The IPPS final rules the calendar cites (FY2026's and FY2027's). SIR-48.
 export const RULE_YEARS = Object.freeze([2026, 2027]);
 
-// HVBP's infection measure scores: each 0 to 10 points (the greater of achievement and improvement). SIR-31.
+// HVBP's infection measure scores: each 0 to 10 points (the greater of achievement and improvement). SIR-18.
 export const HVBP_MAX_POINTS = 10;
 
 // The calendar (Figure: which year, which baseline): each release or program year, the infection data it uses, on which
-// baseline, and the fiscal year whose payments it changes. Dates are [year, month, day]. SIR-20 to SIR-27.
+// baseline, and the fiscal year whose payments it changes. Dates are [year, month, day]. Each row's claim is beside it.
 const CY = (y) => ({ start: [y, 1, 1], end: [y, 12, 31] });
 const CYS = (a, b) => ({ start: [a, 1, 1], end: [b, 12, 31] });
 const FY = (y) => ({ start: [y - 1, 10, 1], end: [y, 9, 30] });

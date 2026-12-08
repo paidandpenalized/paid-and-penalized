@@ -28,7 +28,9 @@ export const COPY = {
   searchCountOne: { text: 'One hospital found', claim: null },
   searchCount: { text: '{n} hospitals found', claim: null },
   searchFailed: { text: 'The hospital list didn’t load. Try again.', claim: null },
-  everySortBy: { text: 'Sort by {col}', claim: null },
+  everySortable: { text: 'Sortable', claim: null },
+  everySortedUp: { text: 'Sorted by {col}, ascending.', claim: null },
+  everySortedDown: { text: 'Sorted by {col}, descending.', claim: null },
   heroPlaceholder: { text: 'Look up a hospital by name, city or CCN', claim: null },
 
   // ---------- the top ----------
@@ -96,8 +98,8 @@ export const COPY = {
   newRoseText: { text: ' From CY{prior} to CY{cy}, infections reported per unit of exposure fell on {fell} of the six measures, and predicted infections fell further on {further}.', claim: null },
   whoTitle: { text: 'Who reports', claim: null },
   whoText: {
-    text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. {out} are outside the hospital-acquired conditions penalty; this page tags them \"No payment effect\". The rest had fewer than one infection predicted, or no result, on every measure.",
-    claim: ['SIR-06', 'SIR-14', 'SIR-49'],
+    text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. {out} are outside both payment programs; this page tags them \"No payment effect\". The rest had fewer than one infection predicted, or no result, on every measure.",
+    claim: ['SIR-06', 'SIR-14', 'SIR-36', 'SIR-49'],
   },
 
   step1Title: { text: 'An SIR is reported over predicted', claim: null },
