@@ -11,7 +11,6 @@ import { html } from '../../../../web/render/html.js';
 import { peerStrips } from '../charts/places.js';
 import { LEAD, MEASURE_IDS, PEER_MAX, PEER_STEP } from '../constants.js';
 import { fill, t } from '../copy.js';
-import { sub } from '../pages/parts.js';
 import { measureName, measureShort, sirText } from '../words.js';
 import { switchChart, switchText } from './switch.js';
 
@@ -115,19 +114,21 @@ export function peersPart(view, { figure: nextFigure, source }) {
   const first = six.variants[0];
   const under = first.rows.filter((r) => r.at !== null && r.at <= r.median).map((r) => r.label);
   const over = first.rows.filter((r) => r.at !== null && r.at > r.median).map((r) => r.label);
+  // Two figures side by side (one measure across four groups; six measures in one group), each with its heading and words
+  // above it, as the Readmissions page pairs its peer figures; stacked on a phone.
   return html`<p class="part__intro">${t('peersIntro')}</p>
-<div data-peers>
-${sub({
-    id: 'peers-four', heading: t('peers1Title'),
-    text: html`<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: count(four.above), n: count(four.rows.length) })}</p>
-<p class="hstep__aside">${fill('peersAside', { list: four.rows.map((r) => `${r.name} ${count(r.values.length)}`).join(', ') })}</p>`,
-    fig: html`<div data-peers-four data-figure-n="${String(fourN)}">${four.fig}</div>`,
-  })}
-${sub({
-    id: 'peers-six', heading: t('peers2Title'),
-    text: html`<p>${fill('peers2Text', { group: first.group, under: under.length ? listText(under) : t('wsNone'), over: over.length ? listText(over) : t('wsNone') })}</p>
-<p>${t('peers2Switch')}</p>`,
-    fig: html`<div data-peers-six data-figure-n="${String(sixN)}">${six.fig}</div>`,
-  })}
+<div class="picpair" data-peers>
+<section class="pp" id="peers-four" aria-labelledby="peers-four-h">
+<h3 class="hsub__title" id="peers-four-h">${t('peers1Title')}</h3>
+<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: count(four.above), n: count(four.rows.length) })}</p>
+<p class="small muted">${fill('peersAside', { list: four.rows.map((r) => `${r.name} ${count(r.values.length)}`).join(', ') })}</p>
+<div data-peers-four data-figure-n="${String(fourN)}">${four.fig}</div>
+</section>
+<section class="pp" id="peers-six" aria-labelledby="peers-six-h">
+<h3 class="hsub__title" id="peers-six-h">${t('peers2Title')}</h3>
+<p>${fill('peers2Text', { group: first.group, under: under.length ? listText(under) : t('wsNone'), over: over.length ? listText(over) : t('wsNone') })}</p>
+<p class="small muted">${t('peers2Switch')}</p>
+<div data-peers-six data-figure-n="${String(sixN)}">${six.fig}</div>
+</section>
 </div>`;
 }

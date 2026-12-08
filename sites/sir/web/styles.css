@@ -318,3 +318,9 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
 }
 .page--prog .fig__table > summary { min-height: var(--target-min); display: inline-flex; align-items: center; }
 .ws__scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Two figures side by side from 980px (the peers), each with its heading and words above it, as the Readmissions page pairs
+   its peer figures; their figures start level. Stacked under 980px. */
+.picpair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--pen); }
+.picpair > .pp { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 10px; min-width: 0; align-content: start; }
+.picpair > .pp > p { margin: 0; line-height: 1.55; }
+@media (min-width: 980px) { .picpair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

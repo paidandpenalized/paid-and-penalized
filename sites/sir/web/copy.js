@@ -328,7 +328,7 @@ export const COPY = {
   peersAside: { text: 'Groups: {list}. A small group spreads widely by chance; compare with care.', claim: null },
   peers2Title: { text: 'Six measures, one group', claim: null },
   peers2Text: { text: 'Among {group}, the example is under the median on {under} and over it on {over}.', claim: null },
-  peers2Switch: { text: 'Switch the group above to see the same six rows among hospitals its size or teaching status.', claim: null },
+  peers2Switch: { text: 'Switch the group on the figure to see the same six rows among hospitals its size or teaching status.', claim: null },
   fig10Takeaway: { text: "{name}'s C. diff SIR, {sir}, sits above the median of {k} of the {n} groups it belongs to.", claim: null },
   fig10Alt: { text: 'C. diff SIRs for four groups of hospitals as columns of dots on one scale, each group’s median marked, the example hospital as a triangle.', claim: null },
   fig11Takeaway: { text: 'Among {group}, {name} is over the median on {over} of its {n} measures.', claim: null },
