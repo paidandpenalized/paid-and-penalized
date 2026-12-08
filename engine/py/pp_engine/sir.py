@@ -19,6 +19,8 @@ CDIFF = MEASURES.index("HAI_6")
 CY, BASELINE, PRIOR, PRIOR_BASELINE = 2025, 2022, 2024, 2015
 CONTROL = 2023  # the same-baseline pair beside the break: CY2023 -> CY2024
 YEARS = (2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025)  # CY2020 was not published (COVID-19 exception)
+# The program years joined to each hospital. They are fixed here: a HACRP or HVBP refresh to a new fiscal year needs
+# them moved (and the HVBP Safety pin re-pinned), or this file keeps joining the old year (refresh_sites.py lists it).
 HACRP_FY = HVBP_FY = 2026
 
 # The HACRP measures in the order CMS's file and sites/hacrp/web/program-data.js (`drivers`) use; ties for the measure
@@ -69,6 +71,8 @@ def whole(text, what):
 
 def call(text, what):
     """CMS's "Compared to National" text as better / same / worse, or None when CMS made no call."""
+    if text == "":
+        return None  # a measure the hospital has no row for
     if text not in CALLS:
         raise ValueError(f"{what}: unknown comparison {text!r}")
     return CALLS[text]
@@ -123,6 +127,11 @@ def year_measures(sir_rows, detail_rows, cy):
     return out, span
 
 
+def ratio(num, den, scale=1):
+    """num / den x scale to 6 decimals; None when den is 0 (no hospital with counts)."""
+    return round(num / den * scale, 6) if den else None
+
+
 def median(values, digits=6):
     return round(statistics.median(values), digits) if values else None
 
@@ -139,7 +148,9 @@ def hacrp_entry(row):
     z = [row["measures"][m]["z"] for m in HACRP_MEASURES]
     total = row["total"]
     k = sum(v is not None for v in z)
-    if total is None or k == 0:
+    if total is not None and k == 0:
+        raise ValueError(f"HACRP {row['ccn']}: a total with no z-score")
+    if total is None:
         shares = [None] * len(z)
     else:
         exact = [None if v is None else v / k for v in z]
@@ -194,7 +205,7 @@ def national(rows):
         over = [c for c in cells if c["sir"] > 1]
         obs, pred = sum(c["o"] for c in cells), fsum3(c["p"] for c in cells)
         per.append({"n": len(cells), **{k: sum(c["call"] == k for c in cells) for k in CALL_ORDER},
-                    "obs": obs, "pred": pred, "pooled": round(obs / pred, 6),
+                    "obs": obs, "pred": pred, "pooled": ratio(obs, pred),
                     "median": median([c["sir"] for c in cells]), "over1": len(over),
                     "excess": median([round(c["o"] - c["p"], 3) for c in over], 4),
                     "within1": sum(round(abs(c["o"] - c["p"]), 3) <= 1 for c in cells)})
@@ -245,7 +256,7 @@ def series(years):
             counted = [c for c in cells if c["o"] is not None and c["exp"] is not None]
             obs, pred, exp = sum(c["o"] for c in counted), fsum3(c["p"] for c in counted), sum(c["exp"] for c in counted)
             per.append({"n": sum(c["sir"] is not None for c in cells), "obs": obs, "pred": pred, "exp": exp,
-                        "pooled": round(obs / pred, 6), "rate": round(obs / exp * 1000, 6)})
+                        "pooled": ratio(obs, pred), "rate": ratio(obs, exp, 1000)})
         out.append({"cy": cy, "baseline": BASELINE if cy >= CY else PRIOR_BASELINE, "ccns": len(years[cy]), "m": per})
     return out
 

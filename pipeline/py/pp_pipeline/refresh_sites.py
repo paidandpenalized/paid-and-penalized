@@ -54,6 +54,8 @@ SITES = {
             "Check the year's measures, periods and scoring rule against `engine/js/hacrp/eras.js`, and the copy that "
             "names the year.",
             "Add the year to `sites/hacrp/CHANGELOG.md`.",
+            "Move `HACRP_FY` in `engine/py/pp_engine/sir.py` (and `HVBP_FY`, with a new HVBP Safety pin, when HVBP's "
+            "year moves too): the hospital-infections file joins those program years.",
         ),
     ),
 }

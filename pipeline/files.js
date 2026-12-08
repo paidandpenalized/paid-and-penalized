@@ -37,7 +37,7 @@ export function newestYearFolder(dir) {
   if (!existsSync(REPO_ROOT + dir)) throw new RangeError(`no folder ${dir}`);
   const folders = readdirSync(REPO_ROOT + dir).filter(isYearFolder);
   if (!folders.length) throw new RangeError(`no year folder under ${dir}`);
-  return folders.sort().at(-1);
+  return folders.reduce((a, b) => (Number(b.slice(2)) > Number(a.slice(2)) ? b : a));
 }
 
 // The newest year folder's year, as a number.

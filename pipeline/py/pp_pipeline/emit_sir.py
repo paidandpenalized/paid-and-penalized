@@ -6,8 +6,9 @@ HACRP site's emitted FY2026 file.
     python3 -I pipeline/py/run.py emit        (runs every emitter; this one after the master)
 
 The method is pp_engine.sir; this module reads the inputs and lays the result out. The data are by calendar year, so
-the file sits in a cy<YYYY> folder and its `fy` is the calendar year, 2025. A new pin or methods version in the
-hospital master or the HACRP file makes this file stale (`require_current`).
+the file sits in a cy<YYYY> folder and its `fy` is the calendar year, 2025. A re-pin of an input to the
+hospital master or the HACRP file makes this file stale (`require_current`). The program years joined (HACRP and
+HVBP FY2026, `sir.HACRP_FY` and `sir.HVBP_FY`) are fixed: a refresh of either to a new year needs them moved.
 """
 import functools
 import sys

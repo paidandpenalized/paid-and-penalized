@@ -356,8 +356,11 @@
           "minimum": 0
         },
         "pooled": {
-          "description": "obs / pred, to 6 decimals (over hospitals with a numeric SIR; the per-year `years` value pools every hospital with counts).",
-          "type": "number",
+          "description": "obs / pred, to 6 decimals (over hospitals with a numeric SIR; the per-year `years` value pools every hospital with counts); null when the denominator is 0.",
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0
         },
         "median": {
@@ -418,13 +421,19 @@
           "minimum": 0
         },
         "pooled": {
-          "description": "obs / pred, to 6 decimals.",
-          "type": "number",
+          "description": "obs / pred, to 6 decimals; null when the denominator is 0.",
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0
         },
         "rate": {
-          "description": "Reported infections per 1,000 units of exposure (obs / exp x 1,000, 6 decimals); not risk-adjusted, so it alone runs across the baseline change.",
-          "type": "number",
+          "description": "Reported infections per 1,000 units of exposure (obs / exp x 1,000, 6 decimals); not risk-adjusted, so it alone runs across the baseline change; null when the denominator is 0.",
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0
         }
       }

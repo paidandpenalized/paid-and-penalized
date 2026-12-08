@@ -672,7 +672,9 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 - Hospitals: one row for each hospital with at least one numeric CY2025 SIR (2,810 of the 4,787 CCNs in CMS's file),
   with the master's name, city, state, beds, teaching status and kind. All six measures are kept for each, with CMS's
   counts even where there is no SIR (footnote 13: fewer than 1.0 infection predicted), so the page can give CMS's
-  reason. CY2024's SIR, call and observed count are null where the hospital had no row or no result that year, never 0.
+  reason. CY2024's SIR, call and observed count (`prior`) are each null where CMS gave none that year, never 0; the
+  observed count is kept wherever CMS gives one, so it can be a number beside a null SIR (e.g. fewer than 1.0 predicted).
+  `prior` is null when the hospital had no row in CY2024's file.
 - CMS's call is its own "Compared to National" text, never recomputed: better, same (no different) or worse than the
   national benchmark, or null (no call; it comes exactly where the SIR does, or the build stops). Recomputing observed
   over predicted matches CMS's SIR to half a unit of its third decimal for every numeric SIR in every year; the only

@@ -45,6 +45,7 @@ class Cells(unittest.TestCase):
 
     def test_calls_are_cms_texts_mapped_and_an_unknown_text_is_refused(self):
         self.assertEqual([sir.call(t, "x") for t in sir.CALLS], ["better", "same", "worse", None])
+        self.assertIsNone(sir.call("", "x"))  # a measure the hospital has no row for
         with self.assertRaises(ValueError):
             sir.call("Better than national", "x")
 
@@ -74,6 +75,20 @@ class YearJoin(unittest.TestCase):
         self.assertEqual((cell["sir"], cell["o"], cell["p"], cell["exp"], cell["call"], cell["fn"]),
                          (None, 1, 0.84, 90, None, [13]))
 
+    def test_a_measure_the_hospital_has_no_rows_for_is_all_null(self):
+        cells = [("", "", ""), *[SCORED] * 5]
+        details = [("", "", "", "", ""), *[SCORED_DETAIL] * 5]
+        cell = sir.year_measures([sir_row("990001", cells)], [detail_row("990001", details)], 2025)[0]["990001"][0]
+        self.assertEqual(cell, {"o": None, "p": None, "sir": None, "lo": None, "hi": None, "exp": None, "call": None,
+                                "fn": []})
+
+    def test_a_pool_with_nothing_in_its_denominator_is_null(self):
+        self.assertIsNone(sir.ratio(0, 0))
+        self.assertEqual(sir.ratio(1, 4, 1000), 250)
+        years = {cy: {"990001": [{"o": None, "p": None, "exp": None, "sir": None}] * 6} for cy in sir.YEARS}
+        self.assertEqual(sir.series(years)[0]["m"][0], {"n": 0, "obs": 0, "pred": 0, "exp": 0, "pooled": None,
+                                                        "rate": None})
+
     def test_an_sir_without_a_call_or_a_mismatched_pair_of_extracts_is_refused(self):
         rows = [sir_row("990001", [SCORED] * 6)]
         no_call = detail_row("990001", [("0.1", "1.6", "1000", NA, "")] + [SCORED_DETAIL] * 5)
@@ -98,6 +113,10 @@ class Hacrp(unittest.TestCase):
         self.assertEqual(sir.hacrp_entry(hacrp("990001", [0.3] * 6, 0.30009))["cut"], "no")  # within rounding
         with self.assertRaises(ValueError):
             sir.hacrp_entry(hacrp("990001", [0.3] * 6, 0.3002))
+
+    def test_a_total_with_no_z_score_is_refused(self):
+        with self.assertRaises(ValueError):
+            sir.hacrp_entry(hacrp("990001", [None] * 6, 0.1))
 
     def test_no_total_gives_no_contributions_and_na_is_not_applicable(self):
         self.assertEqual(sir.hacrp_entry(hacrp("990001", [0.3] * 6, None, "N/A")),
