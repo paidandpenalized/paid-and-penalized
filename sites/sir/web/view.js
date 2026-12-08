@@ -100,9 +100,11 @@ export function programView(file, { atlas }) {
     return r ? { year: y, rate: r.m[i].rate === null ? null : (r.m[i].rate * m.per) / FILE_PER, sir: r.m[i].pooled, baseline: r.baseline } : { year: y, rate: null, sir: null, baseline: meta.old };
   })]));
   const yr = (y) => file.years.find((r) => r.cy === y);
-  const fell = MEASURE_IDS.filter((_, i) => yr(meta.cy).m[i].rate < yr(meta.prior).m[i].rate).length;
+  const fellIds = MEASURE_IDS.filter((_, i) => yr(meta.cy).m[i].rate < yr(meta.prior).m[i].rate);
+  const fell = fellIds.length;
   const predPer = (r, i) => r.m[i].pred / r.m[i].exp;
-  const further = MEASURE_IDS.filter((_, i) => predPer(yr(meta.cy), i) / predPer(yr(meta.prior), i) < yr(meta.cy).m[i].rate / yr(meta.prior).m[i].rate).length;
+  // Of the measures whose reported rate fell, those whose predicted rate fell by more (Part 1's "even more on … of them").
+  const further = fellIds.map((id) => MEASURE_IDS.indexOf(id)).filter((i) => predPer(yr(meta.cy), i) / predPer(yr(meta.prior), i) < yr(meta.cy).m[i].rate / yr(meta.prior).m[i].rate).length;
 
   const brk = Object.fromEntries(MEASURE_IDS.map((id, i) => [id, { n: file.break[i].n, medBefore: file.break[i].med24, medAfter: file.break[i].med25, grid: gridOf(file.break[i].grid), control: gridOf(file.break[i].control.grid) }]));
   const medianRose = MEASURE_IDS.filter((id) => brk[id].medAfter > brk[id].medBefore).length;

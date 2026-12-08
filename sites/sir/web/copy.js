@@ -92,7 +92,7 @@ export const COPY = {
   },
 
   // ---------- Part 1: over prediction ----------
-  countsIntro: { text: 'For CY{cy}, CMS publishes each hospital’s infection counts, not just its ratios. This part starts from the counts.', claim: null },
+  countsIntro: { text: 'CMS publishes each hospital’s infection counts as well as its ratios. This part starts from the CY{cy} counts.', claim: null },
   allSix: { text: 'all', claim: null },
   newTitle: { text: 'New for CY{cy}', claim: null },
   newYardstick: { text: 'A new yardstick.', claim: null },
@@ -104,8 +104,8 @@ export const COPY = {
   newRoseText: { text: ' From CY{prior} to CY{cy}, the reported infection rate (per line day, catheter day, procedure or patient day) fell on {fell} of the six measures, and the predicted rate fell even more on {further} of them.', claim: null },
   whoTitle: { text: 'Who reports', claim: null },
   whoText: {
-    text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. The rest had fewer than one infection predicted, or no result, on every measure. {out} hospitals with a ratio are in neither Medicare's hospital-acquired conditions penalty nor value-based purchasing (critical access, VA, military and territory hospitals), so their results move no Medicare payment. This page tags them \"No payment effect\".",
-    claim: ['SIR-06', 'SIR-14', 'SIR-36', 'SIR-49'],
+    text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. The rest had fewer than one infection predicted, or no result, on every measure. Leaving aside the Maryland hospitals paid under the state's own system, {out} hospitals with a ratio are in neither Medicare's hospital-acquired conditions penalty nor value-based purchasing (critical access, VA, military and territory hospitals), so their results move no Medicare payment. This page tags them \"No payment effect\".",
+    claim: ['SIR-06', 'SIR-14', 'SIR-35', 'SIR-36', 'SIR-49'],
   },
 
   step1Title: { text: 'An SIR is reported over predicted', claim: null },
@@ -290,7 +290,7 @@ export const COPY = {
   mapNote: { text: 'Under {one}, the lowest ratios are lightest; {one} or over, red. With the box ticked, a heavy outline marks each state whose interval doesn’t include {one}.', claim: null },
   forestTitle: { text: 'Which states differ from {one}', claim: null },
   forestText: {
-    text: "A state's SIR combines every reporting hospital in it, so its interval is narrow enough to rule out {one} where a single hospital's can't.",
+    text: "A state's SIR combines every reporting hospital in it, so its interval is narrower, often narrow enough to rule out {one} where a single hospital's can't.",
     claim: null,
   },
   forestRest: { text: 'The chart shows the highest and lowest; the full list, with every interval, is in the figure’s table.', claim: null },
@@ -373,7 +373,7 @@ export const COPY = {
   calTipPay: { text: '{row}: payments from {a} to {b}', claim: null },
   driversTitle: { text: 'Five of HACRP’s six measures are infections', claim: null },
   driversText: {
-    text: "HACRP cuts {pct} of Medicare payments to the quarter of hospitals with the highest Total HAC Scores. The score is an equal-weight average of six measure scores (z-scores): PSI {psi} and five infection measures, with the two surgical-site infections counted as one.",
+    text: "HACRP cuts {pct} of Medicare payments to the quarter of hospitals with the highest Total HAC Scores. The score is an equal-weight average of six measure scores (z-scores): PSI {psi} and five infection measures, with the two surgical-site infection measures counted as one.",
     claim: ['SIR-15', 'SIR-16', 'SIR-38'],
   },
   driversMost: { text: 'HACRP cut {cut} hospitals in FY{fy}. For {inf} of them, the measure that added most to the score was an infection measure; for the other {psiN}, it was {psi}.', claim: null },

@@ -29,6 +29,10 @@ test('Part 1\'s "Who reports": its count is the "No payment effect" tag\'s own r
   assert.ok([...kinds].every((k) => ['cah', 'va', 'dod', 'territory'].includes(k)), [...kinds].join(', '));
   const text = textOf(String(countsPart(view, { figure: counter(), hospitalsUrl: null })));
   assert.ok(text.includes(`${count(view.totals.noEffect)} hospitals with a ratio are in neither`), 'the count, in the callout');
+  // Maryland's hospitals paid under the state's own system are in neither program too; the words set them aside.
+  const neither = view.hospitals.filter((h) => !h.inHacrp && !h.inHvbp);
+  assert.equal(neither.length, view.totals.noEffect + view.hospitals.filter((h) => h.maryland).length, 'neither program = no payment effect + Maryland\'s own system');
+  assert.ok(text.includes(`Leaving aside the Maryland hospitals paid under the state’s own system, ${count(view.totals.noEffect)} hospitals`), 'Maryland set aside');
   assert.ok(text.includes('critical access, VA, military and territory hospitals'), 'who they are');
   assert.ok(!text.includes('outside both payment programs'), 'the old words are gone');
 });
@@ -43,13 +47,13 @@ test('the view refuses an acute hospital in a state with no payment program (the
 });
 
 test('Step 2: the typical over prediction, in words that bracket every measure\'s median', () => {
-  const meds = view.measures.map((m) => m.medianExcess);
-  const lo = spelled(Math.floor(Math.min(...meds)));
-  const hi = spelled(Math.ceil(Math.max(...meds)));
+  // The words say "between {lo} and {hi}": honest only while the medians sit within one whole-number step.
+  const [a, b] = view.excessSpan;
+  assert.equal(b - a, 1, `the medians span ${a} to ${b}: reword Step 2 and the deck`);
+  const [lo, hi] = [spelled(a), spelled(b)];
   const text = textOf(String(countsPart(view, { figure: counter(), hospitalsUrl: null })));
   assert.ok(text.includes(`Reported minus predicted is the number of extra infections. On every measure, the median hospital above its prediction (the middle one) had between ${lo} and ${hi} extra.`), text.slice(text.indexOf('Reported minus'), text.indexOf('Reported minus') + 200));
   assert.ok(!text.includes('anyone can picture'), 'the old words are gone');
-  for (const m of meds) assert.ok(m >= Math.floor(Math.min(...meds)) && m <= Math.ceil(Math.max(...meds)));
 });
 
 test('Figure 13 says what it counts, names FY and its data years and baseline, and never this page\'s data year', () => {
@@ -64,6 +68,30 @@ test('Figure 13 says what it counts, names FY and its data years and baseline, a
   assert.ok(!text.includes(`CY${view.meta.cy}`), 'no word of this page\'s data year');
   assert.ok(text.includes('Measure that added most to the score') && text.includes('Cut hospitals'), 'the chart\'s label words');
   assert.ok(text.includes(`${NEW_BASELINE} baseline first`), 'when the new baseline first scores HACRP');
+  // The table (Figure 13 passes chart:, so figure() doesn't check what it plots): one row per measure, its value the file's.
+  const values = [.../<tbody>([\s\S]*?)<\/tbody>/.exec(fig)[1].matchAll(/data-value="([^"]*)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(values.sort((x, y) => x - y), Object.values(hacrp.drivers).sort((x, y) => x - y));
+});
+
+test('Part 1\'s "New for" callout: the predicted rate fell further only on measures whose reported rate fell', () => {
+  assert.ok(view.further <= view.fell, `${view.further} of ${view.fell}`);
+  const copy = structuredClone(file);
+  const i = copy.years.findIndex((r) => r.cy === view.meta.cy);
+  const prior = copy.years.find((r) => r.cy === view.meta.prior);
+  // Make the first measure's reported rate rise: it can no longer count as falling "even more".
+  copy.years[i].m[0].rate = prior.m[0].rate * 2;
+  const v = programView(copy, { atlas });
+  assert.equal(v.fell, view.fell - 1);
+  assert.ok(v.further <= v.fell);
+});
+
+test('copy fixes from review: forestText hedges, countsIntro doesn\'t call counts new, driversText says measures', () => {
+  const states = textOf(String(statesPart(view, { figure: counter(8) })));
+  assert.ok(states.includes('so its interval is narrower, often narrow enough to rule out'), 'forestText');
+  const counts = textOf(String(countsPart(view, { figure: counter(), hospitalsUrl: null })));
+  assert.ok(counts.includes(`CMS publishes each hospital’s infection counts as well as its ratios. This part starts from the CY${view.meta.cy} counts.`), 'countsIntro');
+  const money = textOf(String(moneyPart(view, { figure: counter(12) })));
+  assert.ok(money.includes('the two surgical-site infection measures counted as one'), 'driversText');
 });
 
 test('Figure 8: the wide map is drawn at about 900 px, a quarter shorter than the page-wide one', () => {

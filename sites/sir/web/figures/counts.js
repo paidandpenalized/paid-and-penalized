@@ -25,7 +25,7 @@ function callouts(view) {
 <p class="cap callout__title" id="callout-new-h">${fill('newTitle', { cy: String(meta.cy) })}</p>
 <ul>
 <li><strong>${t('newYardstick')}</strong>${fill('newYardstickText', { baseline: String(meta.baseline) })}</li>
-<li><strong>${t('newRose')}</strong>${fill('newRoseText', { prior: String(meta.prior), cy: String(meta.cy), fell: view.fell === MEASURE_IDS.length ? t('allSix') : count(view.fell), further: view.further === MEASURE_IDS.length ? t('allSix') : count(view.further) })}</li>
+<li><strong>${t('newRose')}</strong>${fill('newRoseText', { prior: String(meta.prior), cy: String(meta.cy), fell: view.fell === MEASURE_IDS.length ? t('allSix') : count(view.fell), further: view.further === view.fell ? t('allSix') : count(view.further) })}</li>
 </ul>
 </aside>
 <aside class="callout callout--ink" aria-labelledby="callout-who-h">
