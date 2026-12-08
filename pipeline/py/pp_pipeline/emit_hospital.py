@@ -12,8 +12,8 @@ from pp_engine import geo, location
 from pp_engine.master import Place, build_master
 from pp_engine.parse import (MARYLAND, SchemaError, impact_fy, index_by_ccn, read_cbsa_names, read_hgi, read_impact,
                              read_points, read_pos, read_zcta, rows, table)
-from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, read_manifest, read_pinned_bytes, read_zip_member,
-                               read_zip_text_cp1252, write_emitted)
+from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, read_json, read_manifest, read_pinned_bytes, read_zip_member,
+                               read_zip_text_cp1252, require_current, write_emitted)
 
 HGI, IMPACT, POS, HACRP, TDR = "hgi-2026-11", "ipps-impact-fy2027", "pos-q2-2026", "yq43-i98g", "tdr-hrrp-fy2027"
 HGI_PRIOR = "hgi-2026-07"  # the previous Care Compare file: the last row of a hospital the current one dropped
@@ -36,6 +36,33 @@ SCHEMA = "hospital.schema.json"
 # the file lists but the state's own payment model covers.
 ADJUSTED, EXEMPT = ("Yes", "No"), "N/A"
 _SCORE = re.compile(r"^-?\d+(\.\d+)?$")  # a Total HAC Score CMS published, as the HACRP site reads it
+
+
+def hacrp_site_path(fy):
+    """The HACRP site's emitted file for a fiscal year (sites/hacrp/pipeline/emit.js writes it; `make emit` runs it
+    before the Python emitters)."""
+    return EMITTED_DIR / "hacrp" / f"fy{fy}" / "hacrp.json"
+
+
+def checked_hacrp_site(site, manifest):
+    """`site`, the HACRP site's emitted file parsed, refused unless it was built from the HACRP pin as `manifest` now
+    has it (`require_current`, and the HACRP pin among its sources): otherwise it is an older file than the pin the
+    files built beside it read."""
+    try:
+        require_current(site, manifest, "the HACRP site's emitted file")
+        if HACRP not in site["sources"]:
+            raise ValueError("the HACRP site's emitted file does not name the HACRP pin")
+    except ValueError as e:
+        raise ValueError(f"{e}; emit the HACRP site first (`make emit` does)") from None
+    return site
+
+
+def read_hacrp_site(fy, manifest):
+    """The HACRP site's emitted file for `fy`, checked (checked_hacrp_site); a missing file says how to make it."""
+    path = hacrp_site_path(fy)
+    if not path.exists():
+        raise ValueError(f"{path.relative_to(REPO_ROOT)} is missing: emit the HACRP site first (`make emit` does)")
+    return checked_hacrp_site(read_json(path), manifest)
 
 
 def read_hacrp(text=None):

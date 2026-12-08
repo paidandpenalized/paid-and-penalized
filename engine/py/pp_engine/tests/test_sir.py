@@ -61,7 +61,8 @@ class YearJoin(unittest.TestCase):
     def test_a_numeric_sir_with_observed_zero_gains_footnote_8(self):
         cells = [("0.000", "0", "2.500"), *[SCORED] * 5]
         details = [(NA, "1.198", "800", SAME, ""), *[SCORED_DETAIL] * 5]
-        out = sir.year_measures([sir_row("990001", cells)], [detail_row("990001", details)], 2025)
+        out, span = sir.year_measures([sir_row("990001", cells)], [detail_row("990001", details)], 2025)
+        self.assertEqual(span, ("2025-01-01", "2025-12-31"))
         self.assertEqual(out["990001"][0], {"o": 0, "p": 2.5, "sir": 0, "lo": None, "hi": 1.198, "exp": 800,
                                             "call": "same", "fn": [8]})
         self.assertEqual(out["990001"][1]["fn"], [])
@@ -69,7 +70,7 @@ class YearJoin(unittest.TestCase):
     def test_a_measure_without_an_sir_keeps_its_counts_and_footnote(self):
         cells = [(NA, "1", "0.840"), *[SCORED] * 5]
         details = [(NA, NA, "90", NA, "13"), *[SCORED_DETAIL] * 5]
-        cell = sir.year_measures([sir_row("990001", cells)], [detail_row("990001", details)], 2025)["990001"][0]
+        cell = sir.year_measures([sir_row("990001", cells)], [detail_row("990001", details)], 2025)[0]["990001"][0]
         self.assertEqual((cell["sir"], cell["o"], cell["p"], cell["exp"], cell["call"], cell["fn"]),
                          (None, 1, 0.84, 90, None, [13]))
 
@@ -148,18 +149,25 @@ class States(unittest.TestCase):
         with self.assertRaises(ValueError):
             sir.states(state_rows("ZZ"), "2024-01-01", "2024-12-31")
 
+    def test_a_date_that_does_not_exist_is_refused(self):
+        self.assertEqual(sir.us("02/28/2025"), "2025-02-28")
+        for bad in ("13/45/2025", "02/30/2025", "2025-01-01"):
+            with self.assertRaises(ValueError):
+                sir.us(bad)
+
 
 def example_row(ccn, beds=300, cdiff_p=10.0, call24="better", call="same", cdiff_sir=1.2):
-    m = [{"sir": 0.5, "p": 5.0, "call": c, "call24": "same"} for c in ("better", "worse", "same", "same", "same")]
-    m.append({"sir": cdiff_sir, "p": cdiff_p, "call": call, "call24": call24})
+    m = [{"sir": 0.5, "p": 5.0, "call": c, "prior": {"call": "same"}} for c in ("better", "worse", "same", "same", "same")]
+    m.append({"sir": cdiff_sir, "p": cdiff_p, "call": call, "prior": call24 and {"call": call24}})
     return {"ccn": ccn, "beds": beds, "m": m, "hac": {}, "vbp": {}}
 
 
 class Example(unittest.TestCase):
     def test_the_lowest_passing_ccn_and_the_count_after_each_step(self):
         rows = [example_row("990003"), example_row("990002"), example_row("990001", beds=401),
-                example_row("990004", cdiff_p=7.9), example_row("990005", cdiff_sir=1.0)]
-        self.assertEqual(sir.example(rows), {"ccn": "990002", "steps": [4, 4, 4, 4, 3, 2]})
+                example_row("990004", cdiff_p=7.9), example_row("990005", cdiff_sir=1.0),
+                example_row("990006", call24=None)]  # no CY2024 row
+        self.assertEqual(sir.example(rows), {"ccn": "990002", "steps": [5, 5, 5, 5, 4, 2]})
 
     def test_no_hospital_passing_stops_the_build(self):
         with self.assertRaises(ValueError):

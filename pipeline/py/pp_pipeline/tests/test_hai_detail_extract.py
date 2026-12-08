@@ -1,6 +1,7 @@
 """The HAI detail extracts: the interval, exposure, comparison and footnote the SIR extract leaves out, plus the CY2025
 state file and the HVBP Safety file pinned beside them."""
 import csv
+import functools
 import hashlib
 import io
 import os
@@ -135,13 +136,13 @@ class Footnotes(unittest.TestCase):
 
     def test_what_keeping_the_sir_rows_drops_is_reported(self):
         rows = with_footnotes(measure_rows("990001"), SIR="13", CILOWER="8, 13", NUMERATOR="3, 13", DOPC="")
-        self.assertEqual(dict(lost_footnotes(raw(rows))), {("lower", ("8",)): 1, ("observed", ("3",)): 1})
+        self.assertEqual(dict(lost_footnotes(raw(rows))), {("lower", (8,)): 1, ("observed", (3,)): 1})
         self.assertEqual(dict(lost_footnotes(raw(measure_rows("990001")))), {})
 
     def test_the_2017_spelling_is_read_by_number(self):
         rows = with_footnotes(measure_rows("990001", sep="-"), SIR="13 - Results cannot be calculated.",
                               CILOWER="8 - The lower limit cannot be calculated., 13 - Results cannot be calculated.")
-        self.assertEqual(dict(lost_footnotes(raw(rows, header=HEADER_2017, eol="\n"))), {("lower", ("8",)): 1})
+        self.assertEqual(dict(lost_footnotes(raw(rows, header=HEADER_2017, eol="\n"))), {("lower", (8,)): 1})
 
     def test_a_measure_with_rows_but_no_sir_row_raises(self):
         rows = [r for r in measure_rows("990001") if not r[1].endswith("_SIR")]
@@ -198,8 +199,8 @@ class Refusals(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "unexpected measure ID"):
                     extract(raw([("990001", measure, "1.000", SAME, "")]))
 
-    def test_every_id_the_sir_extract_accepts_is_accepted(self):
-        for measure in sorted(set(hai_extract.USED_IDS) | hai_extract.DROPPED_IDS):
+    def test_every_id_the_shared_reader_knows_is_accepted(self):
+        for measure in sorted(hai_extract.MEASURE_IDS):
             with self.subTest(measure):
                 rows = [("990001", f"HAI_{measure[4]}_SIR", "1.000", SAME, ""), ("990001", measure, "1", SAME, "")]
                 extract(raw(rows[:1] if measure.endswith("_SIR") else rows))
@@ -288,12 +289,23 @@ class Derive(unittest.TestCase):
             derive(data, self.source(data, **{**good, "memberSha256": "0" * 64}), 2024)
 
 
+@functools.lru_cache(maxsize=None)
+def manifest():
+    return read_manifest()
+
+
+@functools.lru_cache(maxsize=None)
+def pinned_rows(pin_id):
+    """A pin's rows as lists of cells, header first (read once per run)."""
+    return parsed(read_pinned_bytes(pin_id).decode("utf-8"))
+
+
 def by_id(pin_id):
-    return next(e for e in read_manifest() if e["id"] == pin_id)
+    return next(e for e in manifest() if e["id"] == pin_id)
 
 
 def detail_entries():
-    return [e for e in read_manifest() if PIN_ID_PATTERN.fullmatch(e["id"])]
+    return [e for e in manifest() if PIN_ID_PATTERN.fullmatch(e["id"])]
 
 
 class Committed(unittest.TestCase):
@@ -329,7 +341,7 @@ class Committed(unittest.TestCase):
                 rows = parsed(text)
                 self.assertEqual(rows[0], list(COLUMNS))
                 self.assertTrue(all(len(r) == len(COLUMNS) for r in rows))
-                sir_rows = parsed(read_pinned_bytes(f"hai-cy{year}").decode("utf-8"))
+                sir_rows = pinned_rows(f"hai-cy{year}")
                 self.assertEqual([r[:3] for r in rows], [r[:3] for r in sir_rows])  # same CCNs, same period
                 number = re.compile(r"[0-9]+(\.[0-9]+)?")
                 bad = []
@@ -346,8 +358,8 @@ class Committed(unittest.TestCase):
                 self.assertEqual(bad, [])
 
     def test_a_calls_measure_has_a_sir_only_when_the_call_is_not_na_in_the_2025_file(self):
-        rows = parsed(read_pinned_bytes("hai-detail-cy2025").decode("utf-8"))
-        sir = {r[0]: dict(zip(hai_extract.COLUMNS, r)) for r in parsed(read_pinned_bytes("hai-cy2025").decode("utf-8"))[1:]}
+        rows = pinned_rows("hai-detail-cy2025")
+        sir = {r[0]: dict(zip(hai_extract.COLUMNS, r)) for r in pinned_rows("hai-cy2025")[1:]}
         wrong = [(r[0], n) for r in rows[1:] for n, _ in MEASURES
                  if dict(zip(COLUMNS, r))[f"hai_{n}_call"] != "Not Available"
                  and sir[r[0]][f"hai_{n}_sir"] == "Not Available"]
@@ -360,7 +372,7 @@ class Committed(unittest.TestCase):
         for p in Path(os.environ["PP_HAI_ZIP_DIR"]).iterdir():
             if p.is_file():
                 files.setdefault(p.stat().st_size, []).append(p)
-        allowed = {("lower", ("8",)), ("observed", ("5",)), ("predicted", ("5",))}
+        allowed = {("lower", (8,)), ("observed", (5,)), ("predicted", (5,))}
         for entry in detail_entries():
             source = entry["derivedFrom"]
             with self.subTest(entry["id"]):

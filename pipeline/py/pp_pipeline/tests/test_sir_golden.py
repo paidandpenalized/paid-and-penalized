@@ -26,10 +26,9 @@ def committed():
     return read_json(EMITTED)
 
 
-@functools.lru_cache(maxsize=None)
 def year(cy):
-    """{ccn: six measure dicts} from the year's two pins, as the engine joins them."""
-    return sir.year_measures(read_pinned_csv(emit_sir.SIR_PINS[cy]), read_pinned_csv(emit_sir.DETAIL_PINS[cy]), cy)
+    """{ccn: six measure dicts} from the year's two pins, as the engine joins them (the emitter's cached join)."""
+    return emit_sir.load_years()[0][cy]
 
 
 def rows():
@@ -77,15 +76,15 @@ class Hospitals(unittest.TestCase):
         for r in rows():
             prior = pins.get(r["ccn"])
             for i, cell in enumerate(r["m"]):
-                want = (None, None, None) if prior is None else (prior[i]["sir"], prior[i]["call"], prior[i]["o"])
-                self.assertEqual((cell["sir24"], cell["call24"], cell["o24"]), want)
+                want = None if prior is None else {"sir": prior[i]["sir"], "call": prior[i]["call"], "o": prior[i]["o"]}
+                self.assertEqual(cell["prior"], want)
 
     def test_master_facts_come_from_the_master(self):
         master = {h["ccn"]: h for h in read_json(emit_hospital.committed_path())["hospitals"]}
         for r in rows():
             h = master[r["ccn"]]
-            self.assertEqual((r["name"], r["city"], r["state"], r["beds"], r["teach"], r["kind"], r["md"]),
-                             (h["name"], h["city"], h["state"], h["beds"], h["teach"], h["kind"], h["state"] == "MD"))
+            self.assertEqual((r["name"], r["city"], r["state"], r["beds"], r["teach"], r["kind"]),
+                             (h["name"], h["city"], h["state"], h["beds"], h["teach"], h["kind"]))
 
     def test_calls_are_cms_own_column(self):
         details = {r["ccn"]: r for r in read_pinned_csv(emit_sir.DETAIL_PINS[sir.CY])}
@@ -183,7 +182,8 @@ class Example(unittest.TestCase):
             lambda r: r["hac"] is not None and r["vbp"] is not None,
             lambda r: {"better", "worse"} <= {c["call"] for c in r["m"]},
             lambda r: 8 <= r["m"][CDIFF]["p"] <= 20,
-            lambda r: (r["m"][CDIFF]["call24"], r["m"][CDIFF]["call"]) == ("better", "same") and r["m"][CDIFF]["sir"] > 1)
+            lambda r: r["m"][CDIFF]["prior"] is not None and r["m"][CDIFF]["prior"]["call"] == "better"
+            and r["m"][CDIFF]["call"] == "same" and r["m"][CDIFF]["sir"] > 1)
 
     def test_the_example_is_the_lowest_ccn_passing_every_step(self):
         left, steps = rows(), []

@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { yearCheck } from '../../../engine/js/hacrp/history.js';
 import { MEASURE_IDS } from '../../../engine/js/hacrp/measures.js';
-import { newestYear, newestYearFolder, readJson, REPO_ROOT } from '../../../pipeline/files.js';
+import { isYearFolder, newestYear, newestYearFolder, readJson, REPO_ROOT } from '../../../pipeline/files.js';
 import { createContext } from '../../../pipeline/site/context.js';
 import { typeset } from '../../../web/render/components.js';
 import { SITE } from '../../../web/site.js';
@@ -263,7 +263,8 @@ test('the changes and the sources: every changelog entry with its date and items
   // Another site's emitted file is data/emitted/<name>/<year folder>/<name>.json (the Medicaid scenarios' file has no
   // site of its own yet: their page is work-requirement), so every such file counts, whether or not its pages exist yet.
   const otherSites = readdirSync(`${REPO_ROOT}data/emitted`, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && e.name !== 'hacrp' && existsSync(newestPath(e.name, e.name)))
+    .filter((e) => e.isDirectory() && e.name !== 'hacrp')
+    .filter((e) => readdirSync(`${REPO_ROOT}data/emitted/${e.name}`).some(isYearFolder) && existsSync(newestPath(e.name, e.name)))
     .map((e) => e.name)
     .flatMap((dir) => newestFile(dir, dir).sources)
     .filter((id) => !shared.has(id));

@@ -20,8 +20,8 @@ from datetime import datetime, timezone
 from pp_engine import dollars, ipps
 from pp_engine.contract import camel, envelope
 from pp_pipeline import backtest_dollars
-from pp_pipeline.emit_hospital import HACRP, read_hacrp
-from pp_pipeline.files import EMITTED_DIR, REPO_ROOT, read_json, read_manifest, require_current, write_emitted
+from pp_pipeline.emit_hospital import HACRP, checked_hacrp_site, read_hacrp, read_hacrp_site
+from pp_pipeline.files import EMITTED_DIR, REPO_ROOT, read_manifest, write_emitted
 from pp_pipeline.ipps_pins import FY, HRRP, IMPACT, RATES, VBP, priced_rows, rates
 
 SCHEMA_VERSION, METHODS_VERSION = 3, 4
@@ -91,22 +91,13 @@ def yes_count(site, manifest):
     """The number of hospitals the HACRP site's emitted file `site` marks Yes, refused unless the file was built from
     the HACRP pin as `manifest` now has it (`require_current`, and the HACRP pin is among its sources). Otherwise the
     count is of an older file than the rows it is held against."""
-    try:
-        require_current(site, manifest, "the HACRP site's emitted file")
-        if HACRP not in site["sources"]:
-            raise ValueError("the HACRP site's emitted file does not name the HACRP pin")
-    except ValueError as e:
-        raise ValueError(f"{e}; emit the HACRP site first (`make emit` does)") from None
-    return sum(h["paymentReduction"] == "Yes" for h in site["hospitals"])
+    return sum(h["paymentReduction"] == "Yes" for h in checked_hacrp_site(site, manifest)["hospitals"])
 
 
 def site_yes_count(fy):
     """The number of hospitals the HACRP site's emitted file (built from the same pin by the site's own reader) marks
     Yes. The `hac_count` check holds the rows here against it, so the rows are not checked against themselves."""
-    path = EMITTED_DIR / "hacrp" / f"fy{fy}" / "hacrp.json"
-    if not path.exists():
-        raise ValueError(f"{path.relative_to(REPO_ROOT)} is missing: emit the HACRP site first (`make emit` does)")
-    return yes_count(read_json(path), read_manifest())
+    return sum(h["paymentReduction"] == "Yes" for h in read_hacrp_site(fy, read_manifest())["hospitals"])
 
 
 def build_from_pins(built_at):

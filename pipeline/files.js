@@ -28,13 +28,15 @@ export function writeFileMkdir(path, text) {
   writeFileSync(path, text);
 }
 
-// The newest year folder under a repo directory (e.g. data/emitted/hacrp): its name, fy<YYYY> (fiscal) or cy<YYYY>
-// (calendar, a site whose data are by calendar year). A directory holding both kinds is refused.
+// Year folders: fy<YYYY> (fiscal) or cy<YYYY> (calendar, a site whose data are by calendar year).
+export const isYearFolder = (name) => /^(fy|cy)\d{4}$/.test(name);
+
+// The newest year folder under a repo directory (e.g. data/emitted/hacrp), by name. A site uses one kind (the emitted
+// layout test holds each file's fy to its folder).
 export function newestYearFolder(dir) {
   if (!existsSync(REPO_ROOT + dir)) throw new RangeError(`no folder ${dir}`);
-  const folders = readdirSync(REPO_ROOT + dir).filter((f) => /^(fy|cy)\d{4}$/.test(f));
-  if (!folders.length) throw new RangeError(`no fy<YYYY> folder under ${dir}`);
-  if (new Set(folders.map((f) => f.slice(0, 2))).size > 1) throw new RangeError(`both fy<YYYY> and cy<YYYY> folders under ${dir}`);
+  const folders = readdirSync(REPO_ROOT + dir).filter(isYearFolder);
+  if (!folders.length) throw new RangeError(`no year folder under ${dir}`);
   return folders.sort().at(-1);
 }
 

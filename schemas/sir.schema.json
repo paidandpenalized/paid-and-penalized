@@ -14,7 +14,6 @@
     "fy",
     "meta",
     "measures",
-    "hacrpMeasures",
     "national",
     "break",
     "years",
@@ -54,7 +53,7 @@
       }
     },
     "cell": {
-      "description": "One measure for one hospital: CY2025 (2022 baseline) with CY2024 (2015 baseline) beside it. A measure with no SIR still carries CMS's counts when CMS publishes them (e.g. footnote 13), and its footnote codes.",
+      "description": "One measure for one hospital: CY2025 (2022 baseline) with CY2024 (2015 baseline) beside it in `prior`. A measure with no SIR still carries CMS's counts when CMS publishes them (e.g. footnote 13), and its footnote codes.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -66,9 +65,7 @@
         "exp",
         "call",
         "fn",
-        "sir24",
-        "call24",
-        "o24"
+        "prior"
       ],
       "properties": {
         "o": {
@@ -120,21 +117,33 @@
         "fn": {
           "$ref": "#/$defs/footnotes"
         },
-        "sir24": {
-          "description": "CY2024 SIR (2015 baseline); null when the hospital had no row or no SIR that year (never 0 for no result).",
-          "$ref": "#/$defs/sir"
-        },
-        "call24": {
-          "description": "CMS's CY2024 call; null as sir24.",
-          "$ref": "#/$defs/call"
-        },
-        "o24": {
-          "description": "CY2024 observed infections; null when the hospital had no row or no count.",
+        "prior": {
+          "description": "CY2024 (2015 baseline): the hospital's SIR, CMS's call and observed count, each null when CMS had no result that year (never 0 for no result); null when the hospital had no row in CY2024's file.",
           "type": [
-            "integer",
+            "object",
             "null"
           ],
-          "minimum": 0
+          "additionalProperties": false,
+          "required": [
+            "sir",
+            "call",
+            "o"
+          ],
+          "properties": {
+            "sir": {
+              "$ref": "#/$defs/sir"
+            },
+            "call": {
+              "$ref": "#/$defs/call"
+            },
+            "o": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -152,7 +161,7 @@
       ],
       "properties": {
         "c": {
-          "description": "Each HACRP measure's contribution to the Total HAC Score, in `hacrpMeasures` order: its z-score over the number of measures with a z-score (the score is their equal-weight mean), to 6 decimals; null for a measure without a z-score, all null when CMS published no total.",
+          "description": "Each HACRP measure's contribution to the Total HAC Score, in HACRP's order (PSI90, CLABSI, CAUTI, SSI, CDI, MRSA: the order of `hacrpLink.drivers`): its z-score over the number of measures with a z-score (the score is their equal-weight mean), to 6 decimals; null for a measure without a z-score, all null when CMS published no total.",
           "type": "array",
           "items": {
             "type": [
@@ -231,7 +240,7 @@
       }
     },
     "hospital": {
-      "description": "A hospital with at least one numeric CY2025 SIR; name, city, state, beds, teaching status and kind from the hospital master.",
+      "description": "A hospital with at least one numeric CY2025 SIR; name, city, state, beds, teaching status and kind from the hospital master (a Maryland hospital is one whose `state` is MD).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -242,7 +251,6 @@
         "beds",
         "teach",
         "kind",
-        "md",
         "m",
         "hac",
         "vbp"
@@ -286,10 +294,6 @@
           "description": "The master's hospital kind (acute, critical_access, va, dod, ...).",
           "type": "string",
           "minLength": 1
-        },
-        "md": {
-          "description": "A Maryland hospital.",
-          "type": "boolean"
         },
         "m": {
           "description": "The six measures in `measures` order.",
@@ -563,21 +567,6 @@
       },
       "minItems": 6
     },
-    "hacrpMeasures": {
-      "description": "The HACRP measures, the order of `hac.c`.",
-      "type": "array",
-      "items": {
-        "enum": [
-          "PSI90",
-          "CLABSI",
-          "CAUTI",
-          "SSI",
-          "CDI",
-          "MRSA"
-        ]
-      },
-      "minItems": 6
-    },
     "national": {
       "type": "object",
       "additionalProperties": false,
@@ -799,7 +788,7 @@
           "minimum": 0
         },
         "drivers": {
-          "description": "How many of them had each measure as the one that added most to the score (the largest z-score; ties to the first in `hacrpMeasures` order).",
+          "description": "How many of them had each measure as the one that added most to the score (the largest z-score; ties to the first in PSI90, CLABSI, CAUTI, SSI, CDI, MRSA order, the order of these keys).",
           "type": "object",
           "additionalProperties": false,
           "required": [

@@ -7,6 +7,7 @@ file's body: one row per hospital with a CY2025 SIR, the national figures, the 2
 series, CMS's state SIRs, the HACRP link and the example hospital. Every call is CMS's own "Compared to National"
 text, never recomputed. Method: docs/METHODS-LOG.md, `sir`.
 """
+import datetime
 import math
 import re
 import statistics
@@ -34,11 +35,16 @@ HVBP_INFECTION = ("HAI-1 Measure Score", "HAI-2 Measure Score", "Combined SSI Me
 HVBP_SEP1 = "SEP-1 Measure Score"
 POINTS = re.compile(r"(\d+) out of 10")
 
+# CMS's words in Care Compare's infection files, read here and by the extracts that pin them (pp_pipeline.hai_extract,
+# hai_detail_extract). The no-value set is exactly CMS's texts in these files, not parse.MISSING: that set also takes
+# ".", "na" and "too few to report", in any case, which these files never use, so a new text here stops the build.
+NOT_AVAILABLE = "Not Available"
+NO_LIMIT = ("--", "N/A")  # a confidence limit CMS could not calculate (CY2018-2022 and CY2023-2024 spellings)
+NO_VALUE = {NOT_AVAILABLE, *NO_LIMIT, ""}  # "" is a measure the hospital has no row for
 CALLS = {"Better than the National Benchmark": "better", "No Different than National Benchmark": "same",
-         "Worse than the National Benchmark": "worse", "Not Available": None}
+         "Worse than the National Benchmark": "worse", NOT_AVAILABLE: None}
 CALL_ORDER = ("better", "same", "worse")
-NO_VALUE = {"Not Available", "--", "N/A", ""}  # CMS's no-value texts (the lower limit's vary by year)
-NUMBER = re.compile(r"-?\d+(\.\d+)?")
+NUMBER = re.compile(r"[0-9]+(\.[0-9]+)?")  # a Score as CMS writes it: never negative, never an exponent
 FOOTNOTE = re.compile(r"(\d+)( - .+)?")  # "13", or CY2017's spelled-out "13 - Results cannot be calculated ..."
 NO_LOWER = 8  # CMS's footnote 8: no lower limit (observed 0); kept on the lower-limit row, which the extract drops
 SIR_DECIMALS = 3  # CMS publishes SIRs to 3 decimals
@@ -83,17 +89,19 @@ def footnote_codes(text, what):
 
 
 def year_measures(sir_rows, detail_rows, cy):
-    """{ccn: [six measure dicts]} for one year: o (observed, int), p (predicted, as CMS wrote it), sir, lo, hi, exp
+    """({ccn: [six measure dicts]}, (start, end)) for one year: o (observed, int), p (predicted, as CMS wrote it), sir, lo, hi, exp
     (exposure: device days, procedures or patient days), call, fn (footnote codes; 8 added where the SIR is numeric and
     observed is 0, CMS's no-lower-limit footnote that sits on a row the extract does not keep). The two extracts must
-    list the same hospitals over one period; a numeric SIR without a call (or a call without one) is refused."""
+    list the same hospitals over one calendar-year period; a numeric SIR without a call (or a call without one) is
+    refused."""
     details = {r["ccn"]: r for r in detail_rows}
-    if [r["ccn"] for r in sir_rows] != [r["ccn"] for r in detail_rows]:
-        raise ValueError(f"CY{cy}: the SIR and detail extracts list different hospitals")
+    if not sir_rows or [r["ccn"] for r in sir_rows] != [r["ccn"] for r in detail_rows]:
+        raise ValueError(f"CY{cy}: the SIR and detail extracts list different hospitals, or none")
+    span = (f"{cy}-01-01", f"{cy}-12-31")
     out = {}
     for row in sir_rows:
         ccn, d = row["ccn"], details[row["ccn"]]
-        if (row["start"], row["end"]) != (d["start"], d["end"]) or row["start"][:4] != str(cy):
+        if (row["start"], row["end"]) != span or (d["start"], d["end"]) != span:
             raise ValueError(f"CY{cy} {ccn}: measure period {row['start']}..{row['end']} is not calendar {cy}")
         cells = []
         for i in range(1, len(MEASURES) + 1):
@@ -112,15 +120,7 @@ def year_measures(sir_rows, detail_rows, cy):
                 m["fn"] = sorted([*m["fn"], NO_LOWER])
             cells.append(m)
         out[ccn] = cells
-    return out
-
-
-def period(sir_rows):
-    """The one (start, end) every row of a year's extract shares."""
-    periods = {(r["start"], r["end"]) for r in sir_rows}
-    if len(periods) != 1:
-        raise ValueError("the CY2025 extract covers more than one period")
-    return periods.pop()
+    return out, span
 
 
 def median(values, digits=6):
@@ -174,19 +174,20 @@ def hvbp_entry(row):
 
 
 def hospital_row(ccn, master, cy25, cy24, hacrp, hvbp):
-    """One hospital: the master's facts, its six measures (CY2025 with CY2024 beside), its HACRP and HVBP entries."""
+    """One hospital: the master's facts, its six measures (CY2025 with CY2024's SIR, call and observed count beside as
+    `prior`, null when it had no row that year), its HACRP and HVBP entries."""
     if master is None:
         raise ValueError(f"{ccn}: not in the hospital master")
     prior = cy24 or [None] * len(MEASURES)
-    m = [{**cell, **({"sir24": None, "call24": None, "o24": None} if p is None else
-                     {"sir24": p["sir"], "call24": p["call"], "o24": p["o"]})} for cell, p in zip(cy25, prior)]
+    m = [{**cell, "prior": None if p is None else {"sir": p["sir"], "call": p["call"], "o": p["o"]}}
+         for cell, p in zip(cy25, prior)]
     return {"ccn": ccn, "name": master["name"], "city": master["city"], "state": master["state"],
-            "beds": master["beds"], "teach": master["teach"], "kind": master["kind"], "md": master["state"] == "MD",
-            "m": m, "hac": hacrp_entry(hacrp) if hacrp else None, "vbp": hvbp_entry(hvbp) if hvbp else None}
+            "beds": master["beds"], "teach": master["teach"], "kind": master["kind"], "m": m, "hac": hacrp_entry(hacrp) if hacrp else None, "vbp": hvbp_entry(hvbp) if hvbp else None}
 
 
-def national(rows, kinds):
+def national(rows):
     """CY2025 national figures per measure over the hospitals with a numeric SIR on it, and totals across measures."""
+    scored = [[c for c in r["m"] if c["sir"] is not None] for r in rows]  # each row's measures with a numeric SIR
     per = []
     for i in range(len(MEASURES)):
         cells = [r["m"][i] for r in rows if r["m"][i]["sir"] is not None]
@@ -197,12 +198,12 @@ def national(rows, kinds):
                     "median": median([c["sir"] for c in cells]), "over1": len(over),
                     "excess": median([round(c["o"] - c["p"], 3) for c in over], 4),
                     "within1": sum(round(abs(c["o"] - c["p"]), 3) <= 1 for c in cells)})
-    worse = [sum(c["call"] == "worse" for c in r["m"]) for r in rows]
-    cells = [c for r in rows for c in r["m"] if c["sir"] is not None]
+    worse = [sum(c["call"] == "worse" for c in cs) for cs in scored]
+    cells = [c for cs in scored for c in cs]
     outside = {}
     for r in rows:
         if r["hac"] is None:
-            outside[kinds[r["ccn"]]] = outside.get(kinds[r["ccn"]], 0) + 1
+            outside[r["kind"]] = outside.get(r["kind"], 0) + 1
     return {"measures": per, "hospitals": len(rows), "obs": sum(c["o"] for c in cells),
             "pred": fsum3(c["p"] for c in cells), "better": sum(c["call"] == "better" for c in cells),
             "worse": sum(worse), "worseHospitals": sum(w > 0 for w in worse),
@@ -254,10 +255,13 @@ STATE_FIELD = {"SIR": "sir", "CILOWER": "lo", "CIUPPER": "hi"}
 
 
 def us(date):
-    """MM/DD/YYYY (the state file's dates) as YYYY-MM-DD."""
-    if not re.fullmatch(r"\d{2}/\d{2}/\d{4}", date):
-        raise ValueError(f"not a MM/DD/YYYY date: {date!r}")
-    return f"{date[6:10]}-{date[0:2]}-{date[3:5]}"
+    """MM/DD/YYYY (the state file's dates) as YYYY-MM-DD; anything else, or a day that doesn't exist, is refused."""
+    try:
+        if not re.fullmatch(r"\d{2}/\d{2}/\d{4}", date):
+            raise ValueError
+        return datetime.datetime.strptime(date, "%m/%d/%Y").date().isoformat()
+    except ValueError:
+        raise ValueError(f"not a MM/DD/YYYY date: {date!r}") from None
 
 
 def states(state_rows, start, end):
@@ -309,7 +313,8 @@ EXAMPLE_RULE = (
      lambda r: any(c["call"] == "better" for c in r["m"]) and any(c["call"] == "worse" for c in r["m"])),
     ("8 to 20 C. diff infections predicted", lambda r: 8 <= r["m"][CDIFF]["p"] <= 20),
     ("C. diff better in CY2024, no different in CY2025, SIR over 1",
-     lambda r: r["m"][CDIFF]["call24"] == "better" and r["m"][CDIFF]["call"] == "same" and r["m"][CDIFF]["sir"] > 1),
+     lambda r: (r["m"][CDIFF]["prior"] or {}).get("call") == "better" and r["m"][CDIFF]["call"] == "same"
+     and r["m"][CDIFF]["sir"] > 1),
 )
 
 
@@ -325,7 +330,7 @@ def example(rows):
 
 
 def build(years, start, end, master, hacrp_rows, hvbp_rows, state_rows):
-    """The file's body. years: {cy: year_measures(...)}; master: {ccn: master record}; hacrp_rows: the HACRP FY2026
+    """The file's body. years: {cy: {ccn: six measure dicts}} (year_measures); start, end: CY2025's period; master: {ccn: master record}; hacrp_rows: the HACRP FY2026
     file's hospitals; hvbp_rows: the HVBP FY2026 Safety file's rows; state_rows: CMS's state file's rows."""
     hacrp = {r["ccn"]: r for r in hacrp_rows}
     hvbp = {r["Facility ID"]: r for r in hvbp_rows}
@@ -334,7 +339,6 @@ def build(years, start, end, master, hacrp_rows, hvbp_rows, state_rows):
     cy25, cy24 = years[CY], years[PRIOR]
     rows = [hospital_row(ccn, master.get(ccn), cells, cy24.get(ccn), hacrp.get(ccn), hvbp.get(ccn))
             for ccn, cells in sorted(cy25.items()) if any(c["sir"] is not None for c in cells)]
-    return {"measures": list(MEASURES), "hacrpMeasures": list(HACRP_MEASURES),
-            "national": national(rows, {ccn: master[ccn]["kind"] for ccn in master}),
+    return {"measures": list(MEASURES), "national": national(rows),
             "break": baseline_break(years), "years": series(years), "states": states(state_rows, start, end),
             "hacrpLink": hacrp_link(hacrp_rows), "example": example(rows), "hospitals": rows}

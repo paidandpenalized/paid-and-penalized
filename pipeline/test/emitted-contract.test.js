@@ -18,9 +18,9 @@ const log = readFileSync(REPO_ROOT + METHODS_LOG, 'utf8');
 // Files git would commit (tracked, plus fresh untracked emits); gitignored files such as .DS_Store are skipped.
 const all = repoFiles('data/emitted/', { untracked: true }).map((p) => p.slice('data/emitted/'.length));
 const files = all
-  .map((p) => /^([a-z0-9-]+)\/(?:fy|cy)(\d{4})\/[^/]+\.json$/.exec(p))
+  .map((p) => /^([a-z0-9-]+)\/(fy|cy)(\d{4})\/[^/]+\.json$/.exec(p))
   .filter(Boolean)
-  .map(([path, site, fy]) => ({ path, site, fy: Number(fy), data: readJson(EMITTED_DIR + path) }));
+  .map(([path, site, kind, fy]) => ({ path, site, kind, fy: Number(fy), data: readJson(EMITTED_DIR + path) }));
 const newestYear = {};
 for (const { site, fy } of files) newestYear[site] = Math.max(newestYear[site] ?? 0, fy);
 
@@ -50,8 +50,9 @@ test('every tracked path under data/emitted/ is a regular file, not a symlink or
   assert.deepEqual(entries.filter(({ mode }) => mode !== '100644' && mode !== '100755'), []);
 });
 
-for (const { path, site, fy, data } of files) {
-  test(`${path}: its fy field matches its folder`, () => assert.equal(data.fy, fy));
+for (const { path, site, kind, fy, data } of files) {
+  // A fy<YYYY> folder's file carries that fiscal year in its envelope `fy`; a cy<YYYY> folder's, that calendar year.
+  test(`${path}: its fy field is its ${kind === 'cy' ? 'calendar' : 'fiscal'} year folder's`, () => assert.equal(data.fy, fy));
   test(`${path}: passes ${site}.schema.json`, () => {
     const schema = schemas[`${site}.schema.json`];
     assert.ok(schema, `no schemas/${site}.schema.json`);

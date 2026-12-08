@@ -9,6 +9,7 @@ The method is pp_engine.sir; this module reads the inputs and lays the result ou
 the file sits in a cy<YYYY> folder and its `fy` is the calendar year, 2025. A new pin or methods version in the
 hospital master or the HACRP file makes this file stale (`require_current`).
 """
+import functools
 import sys
 from datetime import datetime, timezone
 
@@ -26,8 +27,13 @@ STATE, HVBP = "hai-state-cy2025", "hvbp-safety-fy2026"
 PINS = (*SIR_PINS.values(), *DETAIL_PINS.values(), STATE, HVBP)
 
 
-def hacrp_path():
-    return EMITTED_DIR / "hacrp" / f"fy{sir.HACRP_FY}" / "hacrp.json"
+@functools.lru_cache(maxsize=None)
+def load_years():
+    """({cy: {ccn: six measure dicts}}, CY2025's (start, end)): every year's two pins joined (sir.year_measures), read
+    once per process and shared (callers must not modify it)."""
+    joined = {cy: sir.year_measures(read_pinned_csv(SIR_PINS[cy]), read_pinned_csv(DETAIL_PINS[cy]), cy)
+              for cy in sir.YEARS}
+    return {cy: cells for cy, (cells, _) in joined.items()}, joined[sir.CY][1]
 
 
 def meta(manifest, start, end, ccns):
@@ -43,13 +49,8 @@ def build(built_at):
     manifest = read_manifest()
     master_file = read_json(emit_hospital.committed_path())
     require_current(master_file, manifest, "the hospital master")
-    hacrp_file = read_json(hacrp_path())
-    require_current(hacrp_file, manifest, "the HACRP file")
-    if hacrp_file["fy"] != sir.HACRP_FY:
-        raise ValueError(f"the HACRP file is for FY{hacrp_file['fy']}, not FY{sir.HACRP_FY}")
-    sir_rows = {cy: read_pinned_csv(pin) for cy, pin in SIR_PINS.items()}
-    years = {cy: sir.year_measures(sir_rows[cy], read_pinned_csv(DETAIL_PINS[cy]), cy) for cy in sir.YEARS}
-    start, end = sir.period(sir_rows[sir.CY])
+    hacrp_file = emit_hospital.read_hacrp_site(sir.HACRP_FY, manifest)
+    years, (start, end) = load_years()
     master = {h["ccn"]: h for h in master_file["hospitals"]}
     body = sir.build(years, start, end, master, hacrp_file["hospitals"], read_pinned_csv(HVBP),
                      read_pinned_csv(STATE))
