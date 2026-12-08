@@ -348,7 +348,7 @@ test('the header follows the hospital: All programs is this page, the chip names
   const header = headerOf(page);
   assert.ok(header.includes(`data-hospital="${CUT.ccn}"`), 'the header names the hospital');
   const own = hospitalPathOf('hub', CUT.ccn);
-  const tabs = [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"(?: title="[^"]*")?( aria-current="page")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
+  const tabs = [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
   const readmissions = hospitalPathOf('hrrp', CUT.ccn, { inHrrp: true });
   const named = tabs.map(([href, current]) => [href === readmissions ? 'its Readmissions page' : href, current]);
   assert.deepEqual(named, [['own', true], ['its Readmissions page', false], ['hacrp page', false], ...LISTED_PROGRAMS.slice(2).map((p) => [p.path, false])]);
