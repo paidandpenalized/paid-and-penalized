@@ -301,8 +301,6 @@
 @media (forced-colors: active) { .sirm-eq, .sirm-steps__i--end { border-color: CanvasText; } }
 
 /* ---------- from the modern-web-guidance audit ---------- */
-/* Parts below the first render when they near the viewport; each keeps a remembered height so the scrollbar doesn't jump. */
-.prog > .part:nth-of-type(n+2) { content-visibility: auto; contain-intrinsic-size: auto none auto 2400px; }
 .part__title, .hstep__title, .hsub__title { text-wrap: balance; }
 .page--prog .fig__note { max-width: 80ch; }
 .sir-switch .btn { font-size: var(--fs-xs); }
