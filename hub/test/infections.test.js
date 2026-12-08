@@ -9,7 +9,7 @@ import { count, decimal, pct, signed } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { hospitalPathOf, programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
-import { HACRP_CUT, HVBP_DATA, HVBP_MAX_POINTS, MEASURES, SAFETY_WEIGHT, TPS_MAX, hacrpDataYears } from '../../web/sir/rules.js';
+import { CALENDAR, HACRP_CUT, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData } from '../../web/sir/rules.js';
 import { callShort, measureName, reasonText } from '../../web/sir/words.js';
 import { hubModel } from '../data.js';
 import { COPY } from '../hospital/infections-copy.js';
@@ -163,25 +163,30 @@ test('every column head names its data year; the HACRP share is HACRP\'s year, s
   const row = pick((r) => r.hac && r.hac.total !== null && r.vbp, 'a hospital in both programs');
   const b = band(row);
   const { meta } = SIR;
-  const [a, z] = hacrpDataYears(meta.hacrpFy);
+  const { years: [a, z], baseline: hacOld } = hacrpYear(meta.hacrpFy);
   const head = element(b, '<thead>', 'thead');
   const top = textOf(element(head, '<tr>', 'tr'));
-  const years = [`CY${meta.cy} · ${meta.baseline} baseline`, `CY${meta.prior.cy} · ${meta.prior.baseline} baseline`, `HACRP FY${meta.hacrpFy} · CY${a}–${String(z).slice(-2)} data, ${meta.prior.baseline} baseline`];
+  const years = [`CY${meta.cy} · ${meta.baseline} baseline`, `CY${meta.prior.cy} · ${meta.prior.baseline} baseline`, `HACRP FY${meta.hacrpFy} · CY${a}–${String(z).slice(-2)} data, ${hacOld} baseline`];
   for (const y of years) assert.ok(top.includes(y), `the years over the columns: ${y}`);
   assert.ok(head.includes('scope="colgroup" colspan="5"'), 'the file\'s year over its five columns');
+  // A colgroup for that head to name: the measure's column, then the file's year's five.
+  assert.ok(b.includes('<colgroup></colgroup><colgroup span="5"></colgroup>\n<thead>'), 'the file\'s year\'s column group');
   // The phone's labels and caption carry the years too.
   assert.ok(b.includes(`<caption id="hi-cap">`) && textOf(element(b, '<caption', 'caption')).includes(`CY${meta.cy}`));
   assert.ok(PRIOR_LABEL.includes(`CY${meta.prior.cy}`) && HAC_LABEL.includes(`FY${meta.hacrpFy}`));
   // No HACRP or HVBP figure is labeled with the file's year (its counts never made those years' dollars).
   for (const line of b.match(/<p class="hh__why">(HVBP|HACRP)[^<]*<\/p>/g) ?? []) assert.ok(!line.includes(`CY${meta.cy}`), 'a program line on the file\'s year');
-  assert.ok(b.includes(`(CY${HVBP_DATA.cy} data, ${meta.prior.baseline} baseline)`), 'the HVBP line\'s data year');
-  // The share: hac.c in HACRP's order, the SSI value once, across both SSI rows.
+  assert.ok(b.includes(`infection points (${hvbpData(meta.hvbpFy).baseline} baseline).`), 'the HVBP line\'s baseline, its year\'s');
+  assert.ok(textOf(b).includes(`HACRP FY${meta.hacrpFy} (CY${a}–${String(z).slice(-2)} data, ${hacOld} baseline)`), 'the HACRP line\'s, its year\'s');
+  // The share: hac.c in HACRP's order, the SSI value once, across both SSI rows; the hysterectomy row's own cell is a
+  // phone's card's alone (hidden where the colon's cell spans it), with the same value.
   const trs = rowsOf(b);
   MEASURES.forEach((m, i) => {
     const c = row.hac.c[SIR.hacrpMeasures.indexOf(m.hacrp)];
-    const cell = trs[i].match(new RegExp(`<td data-l="${literal(esc(HAC_LABEL))}"[^>]*>([^<]*)`));
-    if (m.id === 'ssiHyst') assert.equal(cell, null, 'SSI hysterectomy shares the colon row\'s cell');
-    else assert.equal(cell[1], c === null ? t('noScore') : signed(c, 4));
+    const cell = trs[i].match(new RegExp(`<td data-l="${literal(esc(HAC_LABEL))}"([^>]*)>([^<]*)`));
+    assert.equal(cell[2], c === null ? t('noScore') : signed(c, 4));
+    assert.equal(cell[1] === ' class="hi-n"', m.id === 'ssiHyst', 'only the hysterectomy row\'s cell is narrow-only');
+    if (m.id === 'ssiHyst') assert.ok(trs[i].includes(esc(fill('ssiSame', { measure: measureName('ssiColon') }))), 'and says whose score it is');
   });
   assert.ok(trs[MEASURES.findIndex((m) => m.id === 'ssiColon')].includes('rowspan="2"'));
 });
@@ -190,15 +195,24 @@ test('HVBP and HACRP lines: the infection points as the program page counts them
   const row = pick((r) => r.vbp && r.vbp.sum !== null && r.hac && r.hac.cut === 'yes', 'a cut hospital in HVBP');
   const b = band(row);
   const scored = row.vbp.s.filter((s) => s !== null).length;
-  // The program page's rule: the points over ten for each Safety measure scored, times the domain's weight, on the score's scale.
-  const tps = (row.vbp.sum / (HVBP_MAX_POINTS * row.vbp.n)) * SAFETY_WEIGHT * TPS_MAX;
-  assert.ok(textOf(b).includes(`${HVBP_START} ${count(row.vbp.sum)} of ${count(HVBP_MAX_POINTS * scored)} infection points · ${decimal(tps, 1)} of the total performance score`), 'the HVBP line');
+  // The points over ten for each infection measure scored; no share of the total performance score, whose Safety weight
+  // CMS rescales for a hospital scored in three domains.
+  assert.ok(textOf(b).includes(`${HVBP_START} ${count(row.vbp.sum)} of ${count(HVBP_MAX_POINTS * scored)} infection points (`), 'the HVBP line');
+  assert.ok(!/total performance score/i.test(textOf(b)), 'no total performance score figure');
   assert.ok(b.includes(esc(textOf(fill('hacScore', { total: decimal(row.hac.total, 4) })))), 'the Total HAC Score');
   assert.ok(textOf(b).includes(`in the highest quarter, so cut ${pct(HACRP_CUT, 0)}`), 'the cut in words');
   const notCut = band(pick((r) => r.hac && r.hac.cut === 'no' && r.state !== 'MD', 'a hospital HACRP did not cut'));
   assert.ok(notCut.includes(`· ${t('hacNoCut')}.`));
   const noVbp = band(pick((r) => r.hac && !r.vbp, 'a HACRP hospital outside HVBP'));
   assert.ok(!noVbp.includes(HVBP_START), 'no HVBP line outside its file');
+});
+
+test('a program year the rules don\'t hold stops the build', () => {
+  const row = ROWS.find((r) => r.hac && r.vbp);
+  const at = (meta) => () => infectionsBand({ ccn: row.ccn }, { ...SIR, meta: { ...SIR.meta, ...meta } });
+  const noHacrp = Math.max(...CALENDAR.filter((r) => r.group === 'hacrp').map((r) => r.fy)) + 1;
+  assert.throws(at({ hacrpFy: noHacrp }), /calendar has no HACRP/);
+  assert.throws(at({ hvbpFy: SIR.meta.hvbpFy + 1 }), /HVBP rules/);
 });
 
 test('links: all results, and the HACRP history where the HACRP site has the hospital\'s page', () => {

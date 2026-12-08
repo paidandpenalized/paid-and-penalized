@@ -40,17 +40,19 @@ export const HACRP_CUT = 0.01;
 export const TPS_MAX = 100;
 export const SAFETY_WEIGHT = 0.25;
 
-// HVBP FY2026, the year the pages' HVBP numbers come from: its performance period's calendar year (2015 baseline) and
-// how many of its Safety measures are infection measures (the sixth is SEP-1). SIR-47, SIR-39.
-export const HVBP_DATA = Object.freeze({ fy: 2026, cy: 2024, infections: 5 });
+// HVBP FY2026, the year the pages' HVBP numbers come from: its performance period's calendar year, how many of its Safety
+// measures are infection measures (the sixth is SEP-1; SIR-39), and its baseline (2015's until FY2029; SIR-48). Its
+// performance period has no row in the calendar (SIR-47 gives FY2027's on).
+export const HVBP_DATA = Object.freeze({ fy: 2026, cy: 2024, infections: 5, baseline: OLD_BASELINE });
+// HVBP_DATA for the infections file's HVBP year (meta.hvbpFy); throws for any other, whose data year and baseline these
+// rules don't hold.
+export function hvbpData(fy) {
+  if (fy !== HVBP_DATA.fy) throw new RangeError(`SIR: the HVBP rules are FY${HVBP_DATA.fy}'s, not FY${fy}'s`);
+  return HVBP_DATA;
+}
 
 // HVBP's infection measure scores: each 0 to 10 points (the greater of achievement and improvement). SIR-18.
 export const HVBP_MAX_POINTS = 10;
-
-// A hospital's HVBP infection points as total performance score points: its infection measures' points (sum) over the
-// Safety domain's possible points (ten for each of the n measures CMS scored), times the domain's weight, on the score's
-// scale. Assumes every domain is scored (a hospital missing one has its weights rescaled).
-export const tpsPoints = ({ sum, n }) => (sum / (HVBP_MAX_POINTS * n)) * SAFETY_WEIGHT * TPS_MAX;
 
 // A calendar date [year, month, day] as YYYY-MM-DD.
 export const iso = ([y, m, d]) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -72,9 +74,10 @@ export const CALENDAR = Object.freeze([
 // The first program years on the new baseline (from the calendar).
 export const HACRP_FIRST_NEW = CALENDAR.find((r) => r.key === 'hacrpFyFirst').fy;
 export const HVBP_FIRST_NEW = CALENDAR.find((r) => r.key === 'hvbpFyFirst').fy;
-// The calendar years of infection data a HACRP program year scores ([first, last]); throws for a year the calendar lacks.
-export function hacrpDataYears(fy) {
+// A HACRP program year's infection data, from its calendar row: the calendar years it scores ([first, last]) and their
+// baseline. Throws for a year the calendar lacks.
+export function hacrpYear(fy) {
   const row = CALENDAR.find((r) => r.group === 'hacrp' && r.fy === fy);
   if (!row) throw new RangeError(`SIR: the calendar has no HACRP FY${fy}`);
-  return [row.data.start[0], row.data.end[0]];
+  return { years: [row.data.start[0], row.data.end[0]], baseline: row.data.baseline };
 }

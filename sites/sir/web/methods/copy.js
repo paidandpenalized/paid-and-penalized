@@ -348,7 +348,7 @@ export const COPY = {
     claim: ['SIR-35', 'SIR-34'],
   },
   moOutHere: {
-    text: 'Of the {n} hospitals with a result, {out} have a row in neither program\'s file and are tagged "{none}": {cah} critical access, {va} VA, {dod} military and {acute} other hospitals, {terr} of them outside the states and the District of Columbia. The {md} in Maryland are tagged "{mdTag}".',
+    text: 'Of the {n} hospitals with a result, {out} have a row in neither program\'s file and are tagged "{none}": {cah} critical access, {va} VA, {dod} military and {acute} other hospitals, {terr} of them outside the states and the District of Columbia. The {md} Maryland hospitals HACRP scores are tagged "{mdTag}".',
     claim: null,
   },
 

@@ -3,7 +3,7 @@
 // through {placeholders}. A sentence that states a fact about CMS's rules carries its claim id in sites/sir/CLAIMS.md.
 // The measures' names, CMS's calls and its reasons for no ratio are the program page's (web/sir/copy.js).
 export const COPY = {
-  kicker: 'Infections · CY{cy} · {baseline} baseline',
+  kicker: { text: 'Infections · CY{cy} · {baseline} baseline', claim: 'SIR-03' },
   heading: 'Hospital infections',
   // The stamp: CMS's worse calls among the measures CMS rated.
   stampWorse: '{k} of {n} worse than national',
@@ -22,10 +22,10 @@ export const COPY = {
   linkAll: 'All infection results',
   linkHacrp: 'Its HACRP history ({old} baseline)',
   // The table: its caption (shown over a phone's cards), the year over each group of columns, and the columns.
-  caption: 'Its {six} measures, CY{cy} · {baseline} baseline',
-  yearNow: 'CY{cy} · {baseline} baseline',
+  caption: { text: 'Its {six} measures, CY{cy} · {baseline} baseline', claim: 'SIR-03' },
+  yearNow: { text: 'CY{cy} · {baseline} baseline', claim: 'SIR-03' },
   yearPrior: 'CY{cy} · {old} baseline',
-  yearHac: 'HACRP FY{fy} · CY{a}–{b} data, {old} baseline',
+  yearHac: { text: 'HACRP FY{fy} · CY{a}–{b} data, {old} baseline', claim: 'SIR-22' },
   colMeasure: 'Measure',
   colObs: 'Reported',
   colPred: 'Predicted',
@@ -37,10 +37,14 @@ export const COPY = {
   cardPrior: 'CY{cy} rating, {old} baseline',
   cardHac: 'HACRP FY{fy}: adds to Total HAC Score',
   ssi: { text: 'one score for both SSI measures', claim: 'SIR-16' },
+  // A phone's card for the second SSI measure, which the wide table's shared cell spans: the same value, and why.
+  ssiSame: { text: 'same score as {measure}', claim: 'SIR-16' },
   noScore: 'no score',
   own: "* This site's arithmetic: reported minus predicted.",
-  hvbp: { text: "HVBP FY{fy}: {sum} of {possible} infection points · {tps} of the total performance score's {max} (CY{cy} data, {old} baseline).", claim: ['SIR-17', 'SIR-18', 'SIR-25'] },
-  hac: 'HACRP FY{fy} (CY{a}–{b} data, {old} baseline): {score} · {cut}.',
+  // HVBP's line names no data year (no checked claim row gives its year's) and no share of the total performance score (CMS
+  // rescales the Safety domain's weight for a hospital scored in three domains).
+  hvbp: { text: 'HVBP FY{fy}: {sum} of {possible} infection points ({old} baseline).', claim: ['SIR-18', 'SIR-48'] },
+  hac: { text: 'HACRP FY{fy} (CY{a}–{b} data, {old} baseline): {score} · {cut}.', claim: 'SIR-22' },
   hacScore: 'Total HAC Score {total}',
   hacNoScore: 'no Total HAC Score',
   hacCut: { text: 'in the highest quarter, so cut {pct}', claim: 'SIR-15' },

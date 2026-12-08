@@ -3,9 +3,9 @@
 import { median } from '../../../engine/js/stats.js';
 import { stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
-import { MARYLAND, tpsPoints as tps } from '../../../web/sir/rules.js';
+import { MARYLAND, hacrpYear, hvbpData } from '../../../web/sir/rules.js';
 import { withReason } from './asset.js';
-import { CALENDAR, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS } from './constants.js';
+import { EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS, SAFETY_WEIGHT, TPS_MAX } from './constants.js';
 import { fill } from './copy.js';
 import { countText } from './words.js';
 
@@ -96,15 +96,16 @@ export function programView(file, { atlas }) {
   const medianRose = MEASURE_IDS.filter((id) => brk[id].medAfter > brk[id].medBefore).length;
   const states = Object.fromEntries(MEASURE_IDS.map((id, i) => [id, file.states.map((s) => ({ code: s.st, sir: s.m[i].sir, lo: s.m[i].lo, hi: s.m[i].hi, fn: s.m[i].fn }))]));
 
-  const hacrpRow = CALENDAR.find((r) => r.key === 'hacrpFy' && r.fy === file.meta.hacrpFy);
-  const hacrp = { fy: file.meta.hacrpFy, cut: file.hacrpLink.cut, drivers: Object.fromEntries(HACRP_IDS.map((id) => [id, file.hacrpLink.drivers[id]])), dataYears: [hacrpRow.data.start[0], hacrpRow.data.end[0]] };
+  const hacrp = { fy: file.meta.hacrpFy, cut: file.hacrpLink.cut, drivers: Object.fromEntries(HACRP_IDS.map((id) => [id, file.hacrpLink.drivers[id]])), dataYears: hacrpYear(file.meta.hacrpFy).years };
   // HVBP: each hospital's infection points as total performance score points: its infection measure points over the Safety
   // domain's possible points (ten for each measure CMS scored), times the domain's weight. "Most" assumes all six Safety
   // measures scored (five infection measures and SEP-1); "mostAlone" is the most for a hospital scored on infection
-  // measures alone (no SEP-1 score), every one at the top: the whole domain's weight.
+  // measures alone (no SEP-1 score), every one at the top: the whole domain's weight. Assumes every domain is scored (a
+  // hospital missing one has its weights rescaled), so the figure's aggregate, not any one hospital's score.
+  const tps = (v) => (v.sum / (HVBP_MAX_POINTS * v.n)) * SAFETY_WEIGHT * TPS_MAX;
   const points = hospitals.filter((h) => h.vbp && h.vbp.n > 0 && h.vbp.sum !== null).map((h) => tps(h.vbp)).sort((a, b) => a - b);
   const hvbp = {
-    fy: file.meta.hvbpFy, dataYear: HVBP_DATA.cy, points,
+    fy: file.meta.hvbpFy, dataYear: hvbpData(file.meta.hvbpFy).cy, points,
     median: median(points),
     most: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections + 1 }),
     mostAlone: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections }),

@@ -89,8 +89,9 @@ export const endBinCount = (view) => view.measures.reduce((s, m) => s + m.excess
 // ---------- who is outside ----------
 
 const IN_STATES = new Set(US_STATES.map(([code]) => code));
-// The hospitals the page tags "No payment effect" (a row in neither HACRP's nor HVBP's file, not in Maryland), by kind and
-// outside the states and D.C.; and Maryland's, which the page tags apart.
+// The hospitals the page tags "No payment effect" (a row in neither HACRP's nor HVBP's file: Maryland's VA and military
+// hospitals among them), by kind and outside the states and D.C.; and the Maryland hospitals HACRP scores, which the page
+// tags apart.
 export function outsideCounts(view) {
   const out = view.hospitals.filter((h) => !h.inHacrp && !h.inHvbp && !h.maryland);
   const byKind = { acute: 0, cah: 0, va: 0, dod: 0 };
