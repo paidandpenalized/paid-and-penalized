@@ -5,6 +5,7 @@
 // table nears the screen. Each change is said once in the status (liveStatus) and written back to the address with
 // replaceState, so a view can be shared and the history gains no entries. Data reaches the page through the kit's escaped
 // html tag, textContent or a control's value only.
+import { replaceAddress } from '../../../web/client/follow.js';
 import { liveStatus } from '../../../web/client/live-status.js';
 import { once } from '../../../web/client/once.js';
 import { count } from '../../../web/render/format.js';
@@ -12,10 +13,11 @@ import { html } from '../../../web/render/html.js';
 import { fill, t } from '../web/copy.js';
 import { PAGE_ROWS, rowHtml } from '../web/figures/every.js';
 import { MEASURE_COLS, QUERY_KEYS, cleanState, cleared, filterItems, isNarrowed, itemOf, queryOf, readState, sortItems, sortedBy, withMeasure } from '../web/figures/every-view.js';
-import { measureName, measureShort } from '../web/words.js';
+import { measureShort } from '../web/words.js';
 
 const NEAR = '600px 0px';
-const setHtml = (el, safe) => { el.innerHTML = safe.text; };
+// Writes markup the kit's html tag escaped (shared with client/program.js).
+export const setHtml = (el, safe) => { el.innerHTML = safe.text; };
 
 // loadHospitals(src): the page's shared loader of the hospitals asset (decoded, checked hospitals).
 export function mountEvery(loadHospitals) {
@@ -44,28 +46,23 @@ export function mountEvery(loadHospitals) {
   let announce = null; // the change just made, said once in the status after the redraw
   const ready = once(() => loadHospitals(box.dataset.src).then((all) => all.map(itemOf)));
 
-  // The controls and the head as the view says: each menu's value, the rating menu and the measure's columns only with a
-  // measure, aria-sort on the sorted column's head alone.
+  // The controls as the view says: each menu's value, the rating menu only with a measure, aria-sort on the sorted column's
+  // head alone. The measure's heads and note change with the rows (draw), so a list that fails to load leaves them matching.
   const sync = () => {
     for (const [name, el] of Object.entries(selects)) el.value = view[name] ?? '';
     rating.hidden = !view.m;
-    note.hidden = !view.m;
-    for (const th of measureHeads) th.hidden = !view.m;
     for (const b of sorts) {
       const th = b.closest('th');
       if (b.dataset.sort === view.sort) th.setAttribute('aria-sort', view.dir === 'asc' ? 'ascending' : 'descending');
       else th.removeAttribute('aria-sort');
     }
   };
+  // The view in the address's query, the page's other keys kept.
   const writeAddress = () => {
-    try {
-      const url = new URL(window.location.href);
-      for (const k of QUERY_KEYS) url.searchParams.delete(k);
-      for (const [k, v] of queryOf(view)) url.searchParams.set(k, v);
-      if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-    } catch {
-      // A browser that caps replaceState calls: the address lags behind; the table doesn't.
-    }
+    const url = new URL(window.location.href);
+    for (const k of QUERY_KEYS) url.searchParams.delete(k);
+    for (const [k, v] of queryOf(view)) url.searchParams.set(k, v);
+    if (url.href !== window.location.href) replaceAddress(url.href);
   };
   const draw = (items, typing) => {
     const key = `${view.sort} ${view.dir} ${view.m}`;
@@ -73,6 +70,8 @@ export function mountEvery(loadHospitals) {
     const list = filterItems(order.items, view);
     const k = Math.min(shown, list.length);
     setHtml(rows, html`${list.slice(0, k).map(({ h }) => rowHtml(h, view.m))}`);
+    for (const th of measureHeads) th.hidden = !view.m;
+    note.hidden = !view.m;
     const worse = count(list.filter((it) => it.worse > 0).length);
     cap.textContent = isNarrowed(view) ? fill('fig15TakeawayFiltered', { n: count(list.length), all: count(items.length), worse }) : fill('fig15Takeaway', { n: count(list.length), worse });
     const menusNarrow = isNarrowed({ ...view, q: '' });
@@ -114,8 +113,9 @@ export function mountEvery(loadHospitals) {
   for (const [name, el] of Object.entries(selects)) {
     el.addEventListener('change', () => {
       const value = el.value || null;
-      if (name === 'm') change(withMeasure(view, value), fill('everyShowing', { measure: value ? measureName(value) : t('everyMeasureAll') }));
-      else change({ ...view, [name]: value });
+      // Said first, so a change that leaves the count as it was still reads as new: "State: Texas."
+      const words = fill('everyPicked', { menu: el.labels[0].textContent, value: el.selectedOptions[0].textContent });
+      change(name === 'm' ? withMeasure(view, value) : { ...view, [name]: value }, words);
     });
   }
   clear.addEventListener('click', () => {

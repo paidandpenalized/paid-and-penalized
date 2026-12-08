@@ -396,7 +396,7 @@ export const COPY = {
   fig14MedianNote: { text: 'The dark column holds the median, {v}.', claim: null },
 
   // ---------- Part 6: every hospital ----------
-  everyIntro: { text: "Search every hospital with a result, or narrow the list with the menus. Pick a measure to add its counts: infections reported and predicted, and how far over the prediction. Each name links to the hospital’s page, which shows its infections beside its results in the other programs.", claim: null },
+  everyIntro: { text: "Search every hospital with a result, or narrow the list with the menus. Pick a measure to add its counts: infections reported and predicted, and how far over or under the prediction. Each name links to the hospital’s page, which shows its infections beside its results in the other programs.", claim: null },
   everyFilter: { text: 'Filter', claim: null },
   everyFilterRest: { text: 'hospitals by name, city, state or CCN', claim: null },
   everyFilterPlaceholder: { text: 'Name, city, state or CCN', claim: null },
@@ -443,7 +443,9 @@ export const COPY = {
   everyColOver: { text: 'Over prediction', claim: null },
   everyColCall: { text: 'CMS rating', claim: null },
   everyColOf: { text: '{col} ({measure})', claim: null },
-  everyShowing: { text: 'Measure: {measure}.', claim: null },
+  everyCardObs: { text: '{measure} reported', claim: null },
+  everyCardWorse: { text: 'Worse than national, all measures', claim: null },
+  everyPicked: { text: '{menu}: {value}.', claim: null },
   everyOverNote: { text: 'Reported and predicted are CMS’s counts for the picked measure. Over prediction is reported minus predicted: this site’s arithmetic, shown only where CMS gave a ratio.', claim: null },
   glyphItem: { text: '{measure} {call}', claim: null },
 

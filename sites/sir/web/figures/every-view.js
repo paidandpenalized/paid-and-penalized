@@ -108,8 +108,8 @@ export const queryOf = (s) => QUERY_KEYS.filter((k) => s[k] !== OPENING[k] && s[
 
 // The state after the reader picks measure m (null: all six): with none, no rating filter and no sort on a measure's column.
 export const withMeasure = (s, m) => (m ? { ...s, m } : { ...s, m: null, rating: null, ...(MEASURE_COLS.includes(s.sort) ? { sort: 'name', dir: 'asc' } : {}) });
-// The state after "Clear filters": every filter and the text cleared; the measure and the sort kept.
-export const cleared = (s) => ({ ...s, ...Object.fromEntries(FILTERS.map((k) => [k, null])), q: '' });
+// The state after "Clear filters": the opening view (every filter and the text cleared, name order) with the measure kept.
+export const cleared = (s) => ({ ...OPENING, m: s.m });
 // Whether any filter or text narrows the list.
 export const isNarrowed = (s) => FILTERS.some((k) => s[k] !== null) || s.q !== '';
 // A sort click on column key: the same column flips its direction; another starts ascending.

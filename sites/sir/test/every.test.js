@@ -9,7 +9,7 @@ import { compareText } from '../../../web/client/format.js';
 import { MEASURE_IDS } from '../web/constants.js';
 import { fill, t } from '../web/copy.js';
 import { loadAtlas, loadSir } from '../web/data.js';
-import { everyPart, rowHtml } from '../web/figures/every.js';
+import { PAGE_ROWS, everyPart, rowHtml } from '../web/figures/every.js';
 import {
   MEASURE_COLS, OPENING, PAY_KEYS, Q_MAX, SORTS, cleanState, cleared, filterItems, isNarrowed, itemOf, payKey, paysOf, queryOf,
   readState, sortItems, sortedBy, statesOf, typesOf, withMeasure,
@@ -112,8 +112,10 @@ test('every column sorts both ways, ties by name, and a row with no value sits l
   assert.deepEqual(names(sortItems(ITEMS, view({ m: 'cdiff', sort: 'obs' }))).slice(-2), ['Dogwood Medical', 'Fir Point'], 'no count: last');
   assert.deepEqual(names(sortItems(ITEMS, view({ m: 'cdiff', sort: 'obs', dir: 'desc' }))).slice(-2), ['Dogwood Medical', 'Fir Point'], 'no count: last, descending too');
   assert.deepEqual(names(sortItems(ITEMS, view({ sort: 'name', dir: 'desc' }))), [...shown({})].reverse());
-  assert.deepEqual(names(sortItems(ITEMS, view({ sort: 'worse', dir: 'desc' }))).slice(0, 2), ['Alder General', 'Hospital 9'], 'ties by name');
+  assert.deepEqual(names(sortItems(ITEMS, view({ sort: 'worse' }))), ['Birch Memorial', 'Cedar Regional', 'Dogwood Medical', 'Elm Valley', 'Fir Point', 'Hospital 10', 'Alder General', 'Hospital 9'], 'ties by name');
+  assert.deepEqual(names(sortItems(ITEMS, view({ sort: 'worse', dir: 'desc' }))), ['Alder General', 'Hospital 9', 'Birch Memorial', 'Cedar Regional', 'Dogwood Medical', 'Elm Valley', 'Fir Point', 'Hospital 10'], 'ties by name, descending too');
   assert.deepEqual(names(sortItems(ITEMS, view({ sort: 'pay' }))), ['Alder General', 'Hospital 9', 'Hospital 10', 'Dogwood Medical', 'Cedar Regional', 'Birch Memorial', 'Elm Valley', 'Fir Point']);
+  assert.deepEqual(names(sortItems(ITEMS, view({ sort: 'pay', dir: 'desc' }))), ['Birch Memorial', 'Elm Valley', 'Fir Point', 'Cedar Regional', 'Dogwood Medical', 'Alder General', 'Hospital 9', 'Hospital 10']);
 });
 
 test('a sort click starts ascending, flips on the same column, and starts over on another', () => {
@@ -127,7 +129,7 @@ test('a sort click starts ascending, flips on the same column, and starts over o
   assert.deepEqual([sortedBy(OPENING, 'name').sort, sortedBy(OPENING, 'name').dir], ['name', 'desc'], 'the name column opens ascending, so its first click flips it');
 });
 
-test('"All six" clears the rating filter and a sort on a measure\'s column; "Clear filters" keeps the measure and the sort', () => {
+test('"All six" clears the rating filter and a sort on a measure\'s column; "Clear filters" keeps only the measure', () => {
   const v = view({ m: 'cdiff', rating: 'worse', sort: 'over', dir: 'desc', state: 'TX', q: 'alder' });
   const all = withMeasure(v, null);
   assert.equal(all.m, null);
@@ -138,7 +140,8 @@ test('"All six" clears the rating filter and a sort on a measure\'s column; "Cle
   const other = withMeasure(v, 'clabsi');
   assert.deepEqual([other.m, other.rating, other.sort, other.dir], ['clabsi', 'worse', 'over', 'desc'], 'another measure keeps them');
   const c = cleared(v);
-  assert.deepEqual([c.m, c.sort, c.dir, c.state, c.rating, c.q, isNarrowed(c)], ['cdiff', 'over', 'desc', null, null, '', false]);
+  assert.deepEqual(c, { ...OPENING, m: 'cdiff' }, 'every filter, the text and the sort back to the opening view');
+  assert.equal(isNarrowed(c), false);
 });
 
 test('the address\'s query: a state there and back, and every bad value dropped', () => {
@@ -174,6 +177,8 @@ test('a row with a picked measure: its four cells, a dash (never a zero) where C
   assert.deepEqual(cells(H[4], 'cdiff').slice(0, 4), [['obs', '1'], ['pred', '0.6'], ['over', '—'], ['call', 'not available']], 'counts without a ratio: the counts, no over prediction');
   assert.deepEqual(cells(H[5], 'cdiff').slice(0, 4), [['obs', '—'], ['pred', '—'], ['over', '—'], ['call', t('noResult')]]);
   assert.ok(!/data-col="over"[^>]*>[^<]*0\.0/.test(String(rowHtml(H[3], 'cdiff'))));
+  const labels = [...String(rowHtml(H[0], 'cdiff')).matchAll(/data-col="(\w+)" data-l="([^"]+)"/g)].map(([, col, l]) => [col, l]);
+  assert.deepEqual(labels, [['obs', 'C. diff reported'], ['pred', 'Predicted'], ['over', 'Over prediction'], ['call', 'CMS rating'], ['worse', 'Worse than national, all measures']], 'each card value says what it is, the measure\'s first with its name');
 });
 
 test('the built table: the menus hidden until the script, alphabetical first page, the measure columns hidden, and no rank column', () => {
@@ -186,9 +191,8 @@ test('the built table: the menus hidden until the script, alphabetical first pag
   assert.equal((part.match(/aria-sort=/g) ?? []).length, 1, 'aria-sort on one head');
   assert.match(part, /<th scope="col" aria-sort="ascending"><span class="every__h" data-sort-label>Hospital/);
   const ccns = [...part.matchAll(/<tr data-ccn="(\w+)">/g)].map((x) => x[1]);
-  const byCcn = new Map(file.hospitals.map((h) => [h.ccn, h]));
-  const first = ccns.map((c) => byCcn.get(c).name);
-  assert.deepEqual(first, [...first].sort(compareText), 'the first page is alphabetical');
+  const opening = [...file.hospitals].sort((a, b) => compareText(a.name, b.name) || (a.ccn < b.ccn ? -1 : 1)).slice(0, PAGE_ROWS).map((h) => h.ccn);
+  assert.deepEqual(ccns, opening, 'the first page is the first rows of the whole list in name order');
   assert.ok(!/rank/i.test(textOf(part)), 'no rank');
   // The state menu lists the states the list has, by name; every option's value is one the query accepts.
   const states = [...part.matchAll(/<option value="([A-Z]{2})">/g)].map((x) => x[1]);

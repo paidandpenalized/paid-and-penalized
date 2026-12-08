@@ -45,16 +45,19 @@ const rated = (h) => MEASURE_IDS.filter((id) => h.m[id] && h.m[id].sir !== null)
 // A picked measure's four cells: reported, predicted, over prediction (only with a ratio) and CMS's rating, or CMS's reason
 // for no ratio. A missing value is a dash, never a zero. data-value: the number a sort reads; data-l: the column's words,
 // which a phone's card prints before the value.
+// The heads' words, and a card's (data-l): the column's words, the first with the measure's name ("C. diff reported"), since a
+// phone's card is read far from the menu.
 const COL_WORDS = { obs: 'everyColObs', pred: 'everyColPred', over: 'everyColOver', call: 'everyColCall' };
-const numCell = (key, v, format) => html`<td class="num" data-col="${key}" data-l="${t(COL_WORDS[key])}" data-value="${v === null ? '' : String(v)}">${v === null ? DASH : format(v)}</td>`;
-function measureCells(r) {
+function measureCells(r, m) {
   const v = measureValues(r);
+  const label = (key) => (key === 'obs' ? fill('everyCardObs', { measure: measureShort(m) }) : t(COL_WORDS[key]));
+  const num = (key, format) => html`<td class="num" data-col="${key}" data-l="${label(key)}" data-value="${v[key] === null ? '' : String(v[key])}">${v[key] === null ? DASH : format(v[key])}</td>`;
   const rating = !r ? t('noResult') : v.call === null ? r.reasonText : callShort(v.call);
-  return html`${numCell('obs', v.obs, countText)}${numCell('pred', v.pred, predText)}${numCell('over', v.over, overText)}<td class="every__call" data-col="call" data-l="${t(COL_WORDS.call)}" data-call="${v.call ?? 'none'}">${rating}</td>`;
+  return html`${num('obs', countText)}${num('pred', predText)}${num('over', overText)}<td class="every__call" data-col="call" data-l="${label('call')}" data-call="${v.call ?? 'none'}">${rating}</td>`;
 }
 
 // A hospital's row; with m (a measure id), that measure's four cells after the glyph.
-export const rowHtml = (h, m = null) => html`<tr data-ccn="${h.ccn}"><th scope="row"><a href="${hospitalHref(h.ccn)}">${h.name}</a> <span class="every__place">${h.city}, ${h.state}</span></th><td>${glyph(h)}</td>${m ? measureCells(h.m[m]) : ''}<td class="num" data-col="worse" data-value="${String(worseCount(h))}">${fill('everyOf', { k: count(worseCount(h)), n: count(rated(h)) })}</td><td>${programsTag(h)}</td></tr>`;
+export const rowHtml = (h, m = null) => html`<tr data-ccn="${h.ccn}"><th scope="row"><a href="${hospitalHref(h.ccn)}">${h.name}</a> <span class="every__place">${h.city}, ${h.state}</span></th><td>${glyph(h)}</td>${m ? measureCells(h.m[m], m) : ''}<td class="num" data-col="worse" data-l="${t('everyCardWorse')}" data-value="${String(worseCount(h))}">${fill('everyOf', { k: count(worseCount(h)), n: count(rated(h)) })}</td><td>${programsTag(h)}</td></tr>`;
 
 const key = () => html`<ul class="glyph__key" role="list"><li><b>${t('everyBoxes')}</b> ${MEASURE_IDS.map(measureShort).join(', ')}</li>${['worse', 'same', 'better', 'none'].map((c) => html`<li><span class="glyph__b glyph__b--${c}" aria-hidden="true"></span>${c === 'none' ? t('noResult') : callLong(c)}</li>`)}</ul>`;
 

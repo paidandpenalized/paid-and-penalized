@@ -21,10 +21,9 @@ import { forestFigure, step4Words } from '../web/figures/counts.js';
 import { fourFigure, peersWords, sixFigure } from '../web/figures/peers.js';
 import { worksheet } from '../web/figures/worksheet.js';
 import { hospitalHref } from '../web/links.js';
-import { mountEvery } from './every.js';
+import { mountEvery, setHtml } from './every.js';
 
 const loadHospitals = once(async (src) => decodeHospitals(await fetchAsset(src, 'hospital list')).filter((h) => CCN.test(h.ccn)));
-const setHtml = (el, safe) => { el.innerHTML = safe.text; };
 
 // ---------- switches ----------
 // Each switch once (the worksheet's box redraws the peers' figures, and with them their switches): its variants are the

@@ -303,6 +303,7 @@ describe('the every-hospital table', () => {
     assert.deepEqual(await page.locator('th[data-every-mcol]').evaluateAll((ths) => ths.map((th) => th.checkVisibility() && th.querySelector('button').textContent)), ['Reported', 'Predicted', 'Over prediction', 'CMS rating'], 'the measure\'s four columns');
     await page.locator('#every-state').selectOption(WORSE_STATE);
     await page.locator('#every-rating').selectOption('worse');
+    await eventually(async () => (await page.locator('[data-every-status]').textContent()).startsWith('CMS rating: Worse than national.'), 'a filter change says what changed');
     const expected = inState(WORSE_STATE).filter((h) => h.m.cdiff?.call === 'worse').map((h) => h.ccn).sort();
     await eventually(async () => JSON.stringify([...(await rowCcns(page))].sort()) === JSON.stringify(expected), 'the rows are the state\'s C. diff "worse" hospitals');
     const over = page.locator('button[data-sort="over"]');
@@ -333,8 +334,11 @@ describe('the every-hospital table', () => {
     assert.equal(await page.locator('[data-every-field="rating"]').isVisible(), false);
     assert.equal(await page.locator('[data-every-rows] td[data-col="obs"]').count(), 0);
     assert.equal(await sortOf(page, 'name'), 'ascending', 'back to name order');
+    await page.locator('button[data-sort="worse"]').click();
+    await eventually(async () => new URL(page.url()).search === `?state=${WORSE_STATE}&sort=worse`, 'a sort on "All six"');
     await page.locator('[data-every-clear]').click();
-    await eventually(async () => new URL(page.url()).search === '', '"Clear filters" empties the address');
+    await eventually(async () => new URL(page.url()).search === '', '"Clear filters" empties the address, the sort too');
+    assert.equal(await sortOf(page, 'name'), 'ascending', 'back to name order');
   }));
 
   it('a query the menus don\'t offer is dropped from the address, and its text reaches only the box', () => withPage(tabs, { path: `${PROGRAM_PATH}?m=sepsis&state=ZZ&sort=rank&q=${encodeURIComponent('<img src=x id=planted>')}`, watched: true }, async (page, { seen }) => {
@@ -375,13 +379,14 @@ describe('the every-hospital table on phones', { concurrency: CONCURRENCY }, () 
     it(`at ${width} px, a picked measure's counts sit in each card under their words, and axe passes with the menus shown`, () => withPage(tabs, { path: `${PROGRAM_PATH}?m=cdiff&rating=same`, watched: true }, async (page, { seen }) => {
       await page.locator('#every-rating').waitFor({ state: 'visible' });
       await eventually(async () => (await page.locator('[data-every-rows] td[data-col="obs"]').count()) > 0, 'the cards have C. diff\'s counts');
-      const card = await page.locator('[data-every-rows] tr').first().evaluate((tr) => ['obs', 'pred', 'over', 'call'].map((col) => {
+      const card = await page.locator('[data-every-rows] tr').first().evaluate((tr) => ['obs', 'pred', 'over', 'call', 'worse'].map((col) => {
         const td = tr.querySelector(`td[data-col="${col}"]`);
         return { label: getComputedStyle(td, '::before').content, text: td.textContent.trim(), shown: td.checkVisibility() && td.getBoundingClientRect().width > 0 };
       }));
-      assert.deepEqual(card.map((c) => c.label), ['"Reported"', '"Predicted"', '"Over prediction"', '"CMS rating"']);
+      assert.deepEqual(card.map((c) => c.label), ['"C. diff reported"', '"Predicted"', '"Over prediction"', '"CMS rating"', '"Worse than national, all measures"'], 'every number in the card says what it is');
       assert.ok(card.every((c) => c.shown && c.text !== ''), JSON.stringify(card));
       assert.match(card[0].text, /^\d/, 'a count');
+      assert.match(card[4].text, /^\d+ of \d+$/, 'the six-measure count');
       await assertNoSideways(page, `the every-hospital cards at ${width} px`);
       await audit(page, `${PROGRAM_PATH} at ${width} px with a measure picked and the menus shown`);
       await assertQuiet(seen, 'every-hospital cards');
