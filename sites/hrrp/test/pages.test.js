@@ -87,7 +87,7 @@ test('the page has its own title, description and canonical address, and the sec
   assert.ok(!/\d+(\.\d+)?%|\$\d/.test(desc(a)), 'no cut or dollar figure in the preview');
   assert.ok(a.includes(`<link rel="canonical" href="${SITE.origin}/hrrp/hospital/990001/">`));
   assert.match(headerOf(a), /data-nav="explore" aria-current="true"/);
-  assert.match(headerOf(a), /<a class="tab" href="\/hrrp\/hospital\/990001\/" aria-current="page">/);
+  assert.match(headerOf(a), /<a class="tab" href="\/hrrp\/hospital\/990001\/" aria-current="page"[ >]/);
 });
 
 test('the shell: six Parts and Methods, numbered, the picture Part labeled with the edition', () => {
