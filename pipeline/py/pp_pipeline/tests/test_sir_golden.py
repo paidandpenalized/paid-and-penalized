@@ -177,7 +177,9 @@ class Anchors(unittest.TestCase):
 
 
 class Example(unittest.TestCase):
-    RULE = (lambda r: r["beds"] is not None and 200 <= r["beds"] <= 400,
+    # Its own copy of the rule, the Virginia step first (web/skip-state.js DEFAULT_SKIP_STATE).
+    RULE = (lambda r: r["state"] != "VA",
+            lambda r: r["beds"] is not None and 200 <= r["beds"] <= 400,
             lambda r: all(c["sir"] is not None for c in r["m"]),
             lambda r: r["hac"] is not None and r["vbp"] is not None,
             lambda r: {"better", "worse"} <= {c["call"] for c in r["m"]},

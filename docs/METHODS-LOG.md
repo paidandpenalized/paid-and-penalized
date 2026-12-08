@@ -711,8 +711,9 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   (CLABSI, CAUTI, SSI combined, MRSA, C. diff; null when not scored) and their sum, SEP-1's points, and how many Safety
   measures CMS scored (the five and SEP-1), so the page can put the infection points over the domain's possible points
   (10 per scored measure).
-- The example hospital (`example`): the lowest CCN that passes, in order: 200 to 400 beds; a numeric CY2025 SIR on all
-  six measures; in HACRP FY2026 and in HVBP FY2026; at least one better and one worse CY2025 call; 8 to 20 C. diff
-  infections predicted in CY2025; C. diff called better in CY2024 and no different in CY2025, with a CY2025 SIR over
-  1. No hospital passing stops the build. The file records how many pass each step; in this build 840, 156, 149, 18,
-  8 and 1.
+- The example hospital (`example`): the lowest CCN that passes, in order: not in Virginia (`SKIP_STATE`, the same state
+  as web/skip-state.js `DEFAULT_SKIP_STATE`, which no page picks a hospital for the reader from); 200 to 400 beds; a
+  numeric CY2025 SIR on all six measures; in HACRP FY2026 and in HVBP FY2026; at least one better and one worse CY2025
+  call; 8 to 20 C. diff infections predicted in CY2025; C. diff called better in CY2024 and no different in CY2025, with
+  a CY2025 SIR over 1. No hospital passing stops the build. The file records how many pass each step; in this build
+  2742, 822, 150, 143, 17, 7 and 1.

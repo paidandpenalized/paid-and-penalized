@@ -49,5 +49,7 @@ export const COPY = {
   hacNoScore: 'no Total HAC Score',
   hacCut: { text: 'in the highest quarter, so cut {pct}', claim: 'SIR-15' },
   hacNoCut: 'no cut',
+  // CMS's "N/A" for a hospital outside Maryland: the file gives no decision.
+  hacNa: 'not subject to the cut',
   hacMaryland: { text: "no cut: Maryland's own system", claim: 'SIR-35' },
 };

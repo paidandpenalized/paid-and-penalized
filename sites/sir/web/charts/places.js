@@ -36,7 +36,7 @@ export function sirMap({ id, shapes, states, under, over, width }) {
 }
 
 // ---------- peer strips ----------
-//   rows    [{ label, sub, values: [sir], median, at (the example's SIR, or null) }]
+//   rows    [{ label, sub, values: [sir], median (null: no value, no median line), at (the example's SIR, or null) }]
 //   max     the scale's top: a value past it is drawn in the last bin (the axis says so)
 //   step    the bins' width in SIR
 //   labels  { ticks, format, one (the 1.0 line's caption), mark: (row) -> the example's label }
@@ -62,7 +62,7 @@ export function peerStrips({ rows, max, step, labels, width }) {
     const per = Math.max(1, Math.ceil((tallest * pitch) / stripH));
     const dots = counts.flatMap((c, bin) => Array.from({ length: Math.ceil(c / per) }, () => ({ bin })));
     const pts = unitHistogram(dots, { x0: (b) => x(b * step), binW, cols, base, pitch });
-    const med = r2(x(Math.min(row.median, max)));
+    const med = row.median === null ? null : r2(x(Math.min(row.median, max)));
     const ax = x(Math.min(row.at ?? 0, max));
     const right = ax > width - 60;
     const at = row.at === null ? '' : html`${triangle(ax, base + 4, 'chart-this')}${text({ x: right ? ax - 9 : ax + 9, y: base + 14, anchor: right ? 'end' : 'start', cls: 'chart-label', body: labels.mark(row) })}`;
@@ -70,7 +70,7 @@ export function peerStrips({ rows, max, step, labels, width }) {
 <rect class="sir-strip" x="${left}" y="${r2(y0)}" width="${width - left - right}" height="${stripH}"/>
 <line class="chart-ref" x1="${r2(x(1))}" x2="${r2(x(1))}" y1="${r2(y0)}" y2="${r2(base)}"/>
 ${dotsPath(pts, 'sir-strip-dot', pitch - 0.6)}
-${mark({ tip: row.medianTip, value: row.median, hit: { x: med - 4, y: y0, width: 8, height: stripH }, body: html`<line class="chart-median" x1="${med}" x2="${med}" y1="${r2(y0 - 2)}" y2="${r2(base + 2)}"/>` })}
+${med === null ? '' : mark({ tip: row.medianTip, value: row.median, hit: { x: med - 4, y: y0, width: 8, height: stripH }, body: html`<line class="chart-median" x1="${med}" x2="${med}" y1="${r2(y0 - 2)}" y2="${r2(base + 2)}"/>` })}
 ${at}</g>`;
   });
   const one = r2(x(1));

@@ -9,6 +9,7 @@ import { REPO_ROOT } from '../../../pipeline/files.js';
 import { textOf } from '../../../pipeline/site/html.js';
 import { ASSETS, testAssets } from '../../../pipeline/test/helpers.js';
 import { BED_BAND_EDGES } from '../../../engine/js/peers.js';
+import { DEFAULT_SKIP_STATE } from '../../../web/skip-state.js';
 import { count, decimal, isoDate, pct, placeText, shortIsoDate } from '../../../web/render/format.js';
 import {
   CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_PSI, HERO_CLIP, HVBP_MAX_POINTS, MAP_OVER, MAP_UNDER, MEASURES, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, iso,
@@ -150,6 +151,13 @@ test('the site copy the Methods page shares carries no claim the page cannot cit
   for (const key of ['mCdiffLong', 'everyNoEffect', 'everyMaryland', 'fnFew', 'fn13']) {
     for (const id of [SITE_COPY[key].claim].flat().filter(Boolean)) assert.ok(CLAIM_SOURCE[id], `${key}: ${id}`);
   }
+});
+
+test('the example rule first drops the state no page picks a hospital from (web/skip-state.js), as the engine\'s rule does', () => {
+  const py = readFileSync(`${REPO_ROOT}engine/py/pp_engine/sir.py`, 'utf8');
+  assert.match(py, new RegExp(`^SKIP_STATE = "${DEFAULT_SKIP_STATE}"$`, 'm'), 'the engine skips the pages\' state');
+  assert.match(py, /^EXAMPLE_RULE = \(\n {4}\("outside SKIP_STATE"/m, 'as the rule\'s first step');
+  assert.notEqual(view.example.state, DEFAULT_SKIP_STATE);
 });
 
 test('the example rule lists a count for each of its steps, and the calendar a row for each of its entries', () => {

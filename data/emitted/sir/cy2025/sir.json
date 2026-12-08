@@ -33,7 +33,7 @@
 "tdr-geocodes",
 "census-geocodes-2026-10"
 ],
-"built_at": "2026-12-08T02:55:03Z",
+"built_at": "2026-12-08T07:07:29Z",
 "fy": 2025,
 "meta": {"cy":2025,"baseline":2022,"start":"2025-01-01","end":"2025-12-31","released":"2026-11-12","modified":"2026-10-19","prior":{"cy":2024,"baseline":2015},"ccns":4787,"hacrpFy":2026,"hvbpFy":2026,"methods_version":1},
 "measures": [
@@ -122,7 +122,7 @@
 {"st":"WY","m":[{"sir":0.348,"lo":0.088,"hi":0.946,"fn":[]},{"sir":0.742,"lo":0.362,"hi":1.361,"fn":[]},{"sir":1.209,"lo":0.59,"hi":2.219,"fn":[]},{"sir":null,"lo":null,"hi":null,"fn":[5]},{"sir":0.401,"lo":0.067,"hi":1.323,"fn":[]},{"sir":0.983,"lo":0.692,"hi":1.359,"fn":[]}]}
 ],
 "hacrpLink": {"cut":718,"drivers":{"PSI90":168,"CLABSI":93,"CAUTI":130,"SSI":99,"CDI":143,"MRSA":85}},
-"example": {"ccn":"450723","steps":[840,156,149,18,8,1]},
+"example": {"ccn":"450723","steps":[2742,822,150,143,17,7,1]},
 "hospitals": [
 {"ccn":"010001","name":"Southeast Health Medical Center","city":"Dothan","state":"AL","beds":420,"teach":"minor","kind":"acute","m":[{"o":2,"p":8.386,"sir":0.238,"lo":0.04,"hi":0.788,"exp":10078,"call":"better","fn":[],"prior":{"sir":0.53,"call":"same","o":5}},{"o":5,"p":15.111,"sir":0.331,"lo":0.121,"hi":0.733,"exp":18947,"call":"better","fn":[],"prior":{"sir":0.086,"call":"better","o":2}},{"o":4,"p":7.023,"sir":0.57,"lo":0.181,"hi":1.374,"exp":231,"call":"same","fn":[],"prior":{"sir":0.457,"call":"same","o":3}},{"o":1,"p":0.84,"sir":null,"lo":null,"hi":null,"exp":90,"call":null,"fn":[13],"prior":{"sir":null,"call":null,"o":1}},{"o":6,"p":9.126,"sir":0.657,"lo":0.266,"hi":1.367,"exp":119096,"call":"same","fn":[],"prior":{"sir":0.183,"call":"better","o":2}},{"o":29,"p":29.022,"sir":0.999,"lo":0.682,"hi":1.416,"exp":114538,"call":"same","fn":[],"prior":{"sir":0.382,"call":"better","o":26}}],"hac":{"c":[-0.043,-0.03645,-0.16875,0.005633,0.037033,-0.132817],"total":-0.3384,"cut":"no"},"vbp":{"s":[5,8,4,7,3],"sum":27,"sep1":4,"n":6}},
 {"ccn":"010005","name":"Marshall Medical Centers","city":"Boaz","state":"AL","beds":240,"teach":"none","kind":"acute","m":[{"o":3,"p":2.355,"sir":1.274,"lo":0.324,"hi":3.467,"exp":5149,"call":"same","fn":[],"prior":{"sir":0.728,"call":"same","o":2}},{"o":3,"p":3.186,"sir":0.942,"lo":0.24,"hi":2.563,"exp":6209,"call":"same","fn":[],"prior":{"sir":1.003,"call":"same","o":3}},{"o":2,"p":1.416,"sir":1.412,"lo":0.237,"hi":4.666,"exp":82,"call":"same","fn":[],"prior":{"sir":0.436,"call":"same","o":1}},{"o":1,"p":0.366,"sir":null,"lo":null,"hi":null,"exp":38,"call":null,"fn":[13],"prior":{"sir":null,"call":null,"o":0}},{"o":2,"p":1.12,"sir":1.786,"lo":0.299,"hi":5.9,"exp":38019,"call":"same","fn":[],"prior":{"sir":1.59,"call":"same","o":2}},{"o":2,"p":3.916,"sir":0.511,"lo":0.086,"hi":1.687,"exp":36470,"call":"same","fn":[],"prior":{"sir":0.53,"call":"same","o":5}}],"hac":{"c":[-0.016217,0.086483,0.229783,-0.195633,0.13125,0.37085],"total":0.6065,"cut":"yes"},"vbp":{"s":[6,0,7,0,0],"sum":13,"sep1":6,"n":6}},

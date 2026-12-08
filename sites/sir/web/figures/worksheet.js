@@ -18,7 +18,10 @@ const sirMatches = (r) => r.sir === null || r.pred === null || sirText(r.obs / r
 
 const line = (n, words) => html`<span class="ws__line">${fill('wsLine1', { n: String(n) })}</span>${words}`;
 
+// Field C: the payment programs. A Maryland hospital HACRP scores is paid under the state's own system, as the hub's
+// section and the every-hospital table say; one in neither program has no payment effect.
 function programsField(h, meta) {
+  if (h.maryland) return formField({ no: 'C', label: t('wsPrograms'), value: t('everyMaryland'), note: t('wsProgramsMarylandNote') });
   if (!h.inHacrp && !h.inHvbp) return formField({ no: 'C', label: t('wsPrograms'), value: t('wsProgramsNone'), note: t('wsProgramsNoneNote') });
   const names = programNames(h).join(' · ');
   return formField({ no: 'C', label: t('wsPrograms'), value: names, note: fill('wsProgramsNote', { baseline: String(meta.baseline), hacrp: String(HACRP_FIRST_NEW), hvbp: String(HVBP_FIRST_NEW) }) });

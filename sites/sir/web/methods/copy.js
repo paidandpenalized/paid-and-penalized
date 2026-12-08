@@ -364,6 +364,7 @@ export const COPY = {
   },
   exListCap: { text: 'Hospitals left after each step', claim: null },
   exStart: { text: 'Hospitals with a result', claim: null },
+  exStepState: { text: 'Outside {state}, where no page on this site picks a hospital for the reader', claim: null },
   exStep1: { text: "A mid-size hospital: a bed count inside the rule's range", claim: null },
   exStep2: { text: 'A ratio on all six measures', claim: null },
   exStep3: { text: 'In both HACRP and HVBP', claim: null },

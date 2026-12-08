@@ -56,16 +56,19 @@ function groupsOf(hospitals, mode) {
 const members = (hospitals, h, mode) => (mode === 'all' ? hospitals : groupsOf(hospitals, mode).get(peerKey(h, mode)) ?? []);
 const sirsOf = (list, id) => list.map((o) => o.m[id]?.sir).filter((v) => v !== null && v !== undefined).sort((a, b) => a - b);
 
+// A group with no hospital rated on the measure has no median (null): its strip says so and draws no median line, and the
+// tables (and their CSVs) leave it out.
 function row(hospitals, h, mode, id, label, name = label) {
   const values = sirsOf(members(hospitals, h, mode), id);
   const med = median(values);
   const at = h.m[id]?.sir ?? null;
   return {
     label, name, values, median: med, at,
-    sub: fill('peersSub', { n: count(values.length), v: sirText(med, 2) }),
-    medianTip: fill('peersMedian', { group: label, v: sirText(med, 2) }),
+    sub: med === null ? t('peersSubNone') : fill('peersSub', { n: count(values.length), v: sirText(med, 2) }),
+    medianTip: med === null ? null : fill('peersMedian', { group: label, v: sirText(med, 2) }),
   };
 }
+const tableRows = (rows) => rows.filter((r) => r.median !== null);
 
 const labels = { one: fill('peersOne', { one: ONE }), ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3], format: (v) => (v === PEER_MAX ? `${v}+` : sirText(v, 1)), mark: (r) => sirText(r.at, 2), per: (k) => fill('peersPer', { n: count(k) }) };
 
@@ -80,18 +83,22 @@ const peersDrawing = (rows, width) => peerStrips({ rows, max: PEER_MAX, step: PE
 export function fourFigure(hospitals, h, { n, source }) {
   const rows = fourGroups(hospitals, h);
   const sir = h.m[LEAD]?.sir ?? null;
-  const above = rows.filter((r) => sir !== null && sir > r.median).length;
+  const above = rows.filter((r) => sir !== null && r.median !== null && sir > r.median).length;
+  // No C. diff ratio: no comparison to state (as peersWords' peers1None).
+  const takeaway = sir === null
+    ? fill('fig10TakeawayNone', { name: h.name })
+    : fill('fig10Takeaway', { name: h.name, sir: sirText(sir, 2), k: above === rows.length ? t('groupsAllIts') : fill('groupsSomeIts', { k: count(above), n: count(rows.length) }) });
   return {
     rows, above,
     fig: figure({
       n,
-      takeaway: fill('fig10Takeaway', { name: h.name, sir: sir === null ? '–' : sirText(sir, 2), k: above === rows.length ? t('groupsAllIts') : fill('groupsSomeIts', { k: count(above), n: count(rows.length) }) }),
+      takeaway,
       chart: imagePair({ svg: peersDrawing(rows, WIDTH), svgWide: peersDrawing(rows, SIDE) }, t('fig10Alt')),
       note: fill('peersNote', { max: sirText(PEER_MAX, 0) }),
       source,
       table: {
         columns: [{ name: t('peersGroup'), numeric: false }, { name: t('everyHospital'), numeric: true }, { name: t('colSir'), numeric: true }],
-        rows: rows.map((r) => [r.label, num(count(r.values.length), r.values.length), num(sirText(r.median, 3), r.median)]),
+        rows: tableRows(rows).map((r) => [r.label, num(count(r.values.length), r.values.length), num(sirText(r.median, 3), r.median)]),
       },
       csvName: 'peer-groups-cdiff',
     }),
@@ -116,7 +123,7 @@ export function sixFigure(hospitals, h, { n, source }) {
       source,
       table: {
         columns: [{ name: t('peersGroup'), numeric: false }, { name: t('wsMeasure'), numeric: false }, { name: t('everyHospital'), numeric: true }, { name: t('colSir'), numeric: true }],
-        rows: variants.flatMap((v) => v.rows.map((r) => [v.group, r.label, num(count(r.values.length), r.values.length), num(sirText(r.median, 3), r.median)])),
+        rows: variants.flatMap((v) => tableRows(v.rows).map((r) => [v.group, r.label, num(count(r.values.length), r.values.length), num(sirText(r.median, 3), r.median)])),
       },
       csvName: 'peer-group-six-measures',
     }),

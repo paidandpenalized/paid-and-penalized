@@ -175,18 +175,19 @@ class States(unittest.TestCase):
                 sir.us(bad)
 
 
-def example_row(ccn, beds=300, cdiff_p=10.0, call24="better", call="same", cdiff_sir=1.2):
+def example_row(ccn, state="TX", beds=300, cdiff_p=10.0, call24="better", call="same", cdiff_sir=1.2):
     m = [{"sir": 0.5, "p": 5.0, "call": c, "prior": {"call": "same"}} for c in ("better", "worse", "same", "same", "same")]
     m.append({"sir": cdiff_sir, "p": cdiff_p, "call": call, "prior": call24 and {"call": call24}})
-    return {"ccn": ccn, "beds": beds, "m": m, "hac": {}, "vbp": {}}
+    return {"ccn": ccn, "state": state, "beds": beds, "m": m, "hac": {}, "vbp": {}}
 
 
 class Example(unittest.TestCase):
     def test_the_lowest_passing_ccn_and_the_count_after_each_step(self):
         rows = [example_row("990003"), example_row("990002"), example_row("990001", beds=401),
                 example_row("990004", cdiff_p=7.9), example_row("990005", cdiff_sir=1.0),
-                example_row("990006", call24=None)]  # no CY2024 row
-        self.assertEqual(sir.example(rows), {"ccn": "990002", "steps": [5, 5, 5, 5, 4, 2]})
+                example_row("990006", call24=None),  # no CY2024 row
+                example_row("990000", state=sir.SKIP_STATE)]  # passes every other step
+        self.assertEqual(sir.example(rows), {"ccn": "990002", "steps": [6, 5, 5, 5, 5, 4, 2]})
 
     def test_no_hospital_passing_stops_the_build(self):
         with self.assertRaises(ValueError):

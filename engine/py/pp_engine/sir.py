@@ -315,8 +315,14 @@ def hacrp_link(hacrp_rows):
     return {"cut": len(cut), "drivers": drivers}
 
 
-# The example hospital's rule, in order: each step keeps the hospitals that pass it.
+# The state the example is never drawn from: the family's rule for any hospital a page picks for the reader, the same as
+# web/skip-state.js DEFAULT_SKIP_STATE (a test holds the two equal).
+SKIP_STATE = "VA"
+
+# The example hospital's rule, in order: each step keeps the hospitals that pass it. The first drops SKIP_STATE's
+# hospitals, as every page that picks a hospital for the reader does.
 EXAMPLE_RULE = (
+    ("outside SKIP_STATE", lambda r: r["state"] != SKIP_STATE),
     ("200 to 400 beds", lambda r: r["beds"] is not None and 200 <= r["beds"] <= 400),
     ("a numeric SIR on all six measures", lambda r: all(c["sir"] is not None for c in r["m"])),
     ("in HACRP and in HVBP", lambda r: r["hac"] is not None and r["vbp"] is not None),
@@ -330,7 +336,8 @@ EXAMPLE_RULE = (
 
 
 def example(rows):
-    """The example hospital: the lowest CCN passing every step of EXAMPLE_RULE, and how many pass each step."""
+    """The example hospital: the lowest CCN passing every step of EXAMPLE_RULE (the first: not in SKIP_STATE, mirroring
+    web/skip-state.js DEFAULT_SKIP_STATE), and how many pass each step."""
     left, steps = rows, []
     for _, test in EXAMPLE_RULE:
         left = [r for r in left if test(r)]

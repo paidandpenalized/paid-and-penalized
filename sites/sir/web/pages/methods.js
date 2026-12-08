@@ -9,11 +9,13 @@
 // the program page's view (view.js programView), the manifest's entries for the SIR file's pins (data.js loadSources) or a
 // named constant; the words are methods/copy.js's, each sentence that states a rule followed by its sources (methods/cites.js).
 import { BED_BAND_EDGES } from '../../../../engine/js/peers.js';
+import { STATE_NAMES } from '../../../../engine/js/states.js';
 import { docSections, printout, sentenceOf } from '../../../../web/render/components.js';
 import { count, decimal, isoDate, listText, numberWord, pct, placeText, shortIsoDate } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { externalLink, page } from '../../../../web/render/layout.js';
 import { SITE } from '../../../../web/site.js';
+import { DEFAULT_SKIP_STATE } from '../../../../web/skip-state.js';
 import {
   CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_NOT_INFECTION, HACRP_PSI, HERO_CLIP, HVBP_DATA, HVBP_FIRST_NEW,
   HVBP_MAX_POINTS, LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS, MEASURES, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, WITHIN, calendarRow, iso,
@@ -277,7 +279,7 @@ ${para(['moOutHere', {
 function exampleSection(view) {
   const { meta, example: ex, exampleSteps: steps, totals } = view;
   const e = ex.m[LEAD];
-  const labels = ['exStep1', 'exStep2', 'exStep3', 'exStep4', 'exStep5', ['exStep6', { prior: S(meta.prior), cy: S(meta.cy), one: ONE }]];
+  const labels = [['exStepState', { state: STATE_NAMES[DEFAULT_SKIP_STATE] }], 'exStep1', 'exStep2', 'exStep3', 'exStep4', 'exStep5', ['exStep6', { prior: S(meta.prior), cy: S(meta.cy), one: ONE }]];
   if (labels.length !== steps.length) throw new RangeError(`SIR Methods: the example rule has ${steps.length} steps, the page words ${labels.length}`);
   const item = (text, n, cls = '') => html`<li class="sirm-steps__i${cls}"><span class="sirm-steps__k">${text}</span><span class="sirm-steps__n">${count(n)}</span></li>`;
   return {

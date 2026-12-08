@@ -20,7 +20,7 @@ import { count, decimal, numberWord, pct, signed } from '../../web/render/format
 import { html } from '../../web/render/html.js';
 import { programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
-import { HACRP_CUT, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData, programsOf } from '../../web/sir/rules.js';
+import { HACRP_CUT, HACRP_IDS, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData, programsOf } from '../../web/sir/rules.js';
 import { callShort, measureName, reasonText } from '../../web/sir/words.js';
 import { arrow } from '../parts.js';
 import { COPY } from './infections-copy.js';
@@ -57,7 +57,7 @@ const num = (x, text) => (x === null ? DASH : text);
  * The section for a hospital (h: the hub's, or an outside one; its ccn, and inHacrp for whether the HACRP site has its
  * page, as record.js pageOf reads it), or '' when the infections file has no result for it.
  * @param {{ccn: string, inHacrp?: boolean}} h
- * @param {{meta: object, hacrpMeasures: string[], hospitals: Map<string, object>}|null} sir loadHub().sir (null: none)
+ * @param {{meta: object, hospitals: Map<string, object>}|null} sir loadHub().sir (null: none)
  */
 export function infectionsBand(h, sir) {
   const row = sir?.hospitals.get(h.ccn);
@@ -86,7 +86,7 @@ export function infectionsBand(h, sir) {
   const L = [t('colObs'), t('colPred'), `${t('colOver')}*`, t('colSir'), t('colCall'), fill('cardPrior', priorYear), fill('cardHac', { fy: hacYears.fy })];
   const td = (i, body) => html`<td data-l="${L[i]}">${body}</td>`;
   const hacCell = (m) => {
-    const c = hac.c[sir.hacrpMeasures.indexOf(m.hacrp)];
+    const c = hac.c[HACRP_IDS.indexOf(m.hacrp)];
     const value = c === null ? t('noScore') : signed(c, 4);
     if (m.id === 'ssiHyst') return html`<td data-l="${L[6]}" class="hi-n">${value}<small>${fill('ssiSame', { measure: measureName('ssiColon') })}</small></td>`;
     return m.id === 'ssiColon' ? html`<td data-l="${L[6]}" rowspan="2">${value}<small>${t('ssi')}</small></td>` : td(6, value);
@@ -119,7 +119,7 @@ export function infectionsBand(h, sir) {
     ? html`<p class="hh__why">${fill('hac', {
       ...hacYears,
       score: hac.total === null ? t('hacNoScore') : fill('hacScore', { total: decimal(hac.total, 4) }),
-      cut: hac.cut === 'na' || maryland ? t('hacMaryland') : hac.cut === 'yes' ? fill('hacCut', { pct: pct(HACRP_CUT, 0) }) : t('hacNoCut'),
+      cut: maryland ? t('hacMaryland') : hac.cut === 'na' ? t('hacNa') : hac.cut === 'yes' ? fill('hacCut', { pct: pct(HACRP_CUT, 0) }) : t('hacNoCut'),
     })}</p>`
     : '';
 

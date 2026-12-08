@@ -9,7 +9,7 @@ import { count, decimal, pct, signed } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { hospitalPathOf, programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
-import { CALENDAR, HACRP_CUT, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData } from '../../web/sir/rules.js';
+import { CALENDAR, HACRP_CUT, HACRP_IDS, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData } from '../../web/sir/rules.js';
 import { callShort, measureName, reasonText } from '../../web/sir/words.js';
 import { hubModel } from '../data.js';
 import { COPY } from '../hospital/infections-copy.js';
@@ -182,7 +182,7 @@ test('every column head names its data year; the HACRP share is HACRP\'s year, s
   // phone's card's alone (hidden where the colon's cell spans it), with the same value.
   const trs = rowsOf(b);
   MEASURES.forEach((m, i) => {
-    const c = row.hac.c[SIR.hacrpMeasures.indexOf(m.hacrp)];
+    const c = row.hac.c[HACRP_IDS.indexOf(m.hacrp)];
     const cell = trs[i].match(new RegExp(`<td data-l="${literal(esc(HAC_LABEL))}"([^>]*)>([^<]*)`));
     assert.equal(cell[2], c === null ? t('noScore') : signed(c, 4));
     assert.equal(cell[1] === ' class="hi-n"', m.id === 'ssiHyst', 'only the hysterectomy row\'s cell is narrow-only');
@@ -203,6 +203,11 @@ test('HVBP and HACRP lines: the infection points as the program page counts them
   assert.ok(textOf(b).includes(`in the highest quarter, so cut ${pct(HACRP_CUT, 0)}`), 'the cut in words');
   const notCut = band(pick((r) => r.hac && r.hac.cut === 'no' && r.state !== 'MD', 'a hospital HACRP did not cut'));
   assert.ok(notCut.includes(`· ${t('hacNoCut')}.`));
+  // CMS's N/A outside Maryland (none in today's file): a neutral line, not Maryland's.
+  const inHacrp = pick((r) => r.hac && r.state !== 'MD', 'a HACRP hospital outside Maryland');
+  const na = { ...inHacrp, hac: { ...inHacrp.hac, cut: 'na' } };
+  const naBand = String(infectionsBand({ ccn: na.ccn }, { ...SIR, hospitals: new Map([[na.ccn, na]]) }));
+  assert.ok(naBand.includes(`· ${t('hacNa')}.`) && !naBand.includes(esc(t('hacMaryland'))), 'N/A outside Maryland');
   const noVbp = band(pick((r) => r.hac && !r.vbp, 'a HACRP hospital outside HVBP'));
   assert.ok(!noVbp.includes(HVBP_START), 'no HVBP line outside its file');
 });
