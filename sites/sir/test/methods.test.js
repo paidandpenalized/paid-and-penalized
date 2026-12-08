@@ -11,7 +11,7 @@ import { ASSETS, testAssets } from '../../../pipeline/test/helpers.js';
 import { BED_BAND_EDGES } from '../../../engine/js/peers.js';
 import { count, decimal, isoDate, pct, placeText, shortIsoDate } from '../../../web/render/format.js';
 import {
-  CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_PSI, HERO_CLIP, HVBP_MAX_POINTS, MAP_OVER, MAP_UNDER, MEASURES, PEER_MAX, SAFETY_WEIGHT, TPS_MAX,
+  CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_PSI, HERO_CLIP, HVBP_MAX_POINTS, MAP_OVER, MAP_UNDER, MEASURES, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, iso,
 } from '../web/constants.js';
 import { COPY as SITE_COPY } from '../web/copy.js';
 import { loadAtlas, loadSir, loadSources } from '../web/data.js';
@@ -111,7 +111,7 @@ test('every Methods number is from data or a constant', () => {
     pct(SAFETY_WEIGHT, 0), count(HVBP_MAX_POINTS), count(weight), count(TPS_MAX), count(ex.vbp.sum), count(ex.vbp.n),
     decimal((ex.vbp.sum / (HVBP_MAX_POINTS * ex.vbp.n)) * weight, 1), decimal(hvbp.most, 1), decimal(hvbp.median, 1), count(hvbp.points.length), hvbp.fy,
     ...CALENDAR.flatMap((r) => [r.fy, r.release, r.data.baseline, ...sec(r.data), ...(r.pay ? sec(r.pay) : []), ...(r.baselinePeriod ? sec(r.baselinePeriod) : [])]),
-    ...CALENDAR.filter((r) => r.pay).flatMap((r) => [r.pay.start, r.pay.end].map(([y, m, d]) => shortIsoDate(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`))),
+    ...CALENDAR.filter((r) => r.pay).flatMap((r) => [r.pay.start, r.pay.end].map((date) => shortIsoDate(iso(date)))),
     ...Object.values(out.byKind).map(count), count(out.n), count(out.territories), count(out.maryland),
     ...view.exampleSteps.map(count), ex.name, placeText(ex),
   ].filter((x) => x !== null && x !== undefined).map(String);

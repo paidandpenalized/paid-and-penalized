@@ -9,9 +9,11 @@
 import { CCN } from '../../../engine/js/ccn.js';
 import { STATE_NAMES } from '../../../engine/js/states.js';
 import { fetchAsset } from '../../../web/client/fetch-asset.js';
+import { liveStatus } from '../../../web/client/live-status.js';
 import { mountOmnibox } from '../../../web/client/omnibox.js';
 import { once } from '../../../web/client/once.js';
 import { buildIndex, normalize } from '../../../web/client/search.js';
+import { mountSwitch } from '../../../web/client/switch.js';
 import { count } from '../../../web/render/format.js';
 import { html } from '../../../web/render/html.js';
 import { decodeHospitals } from '../web/asset.js';
@@ -26,18 +28,13 @@ const loadHospitals = once(async (src) => decodeHospitals(await fetchAsset(src, 
 const setHtml = (el, safe) => { el.innerHTML = safe.text; };
 
 // ---------- switches ----------
+// Each switch once (the worksheet's box redraws the peers' figures, and with them their switches): its variants are the
+// chart's and the takeaway's and note's spans, wherever they sit on the page.
 function mountSwitches() {
   for (const box of document.querySelectorAll('[data-switch]:not([data-bound])')) {
     box.dataset.bound = '';
     const name = box.dataset.switch;
-    const buttons = box.querySelector('.sir-switch');
-    buttons.hidden = false;
-    buttons.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-key]');
-      if (!btn) return;
-      for (const b of buttons.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
-      for (const v of document.querySelectorAll(`[data-switch-of="${name}"]`)) v.hidden = v.dataset.key !== btn.dataset.key;
-    });
+    mountSwitch({ box, controls: box.querySelector('.sir-switch'), attr: 'key', panels: () => document.querySelectorAll(`[data-switch-of="${name}"]`) });
   }
 }
 
@@ -99,6 +96,16 @@ function mountWorksheet() {
 }
 
 // ---------- every hospital ----------
+// The table's hospitals load when the reader reaches for them (the filter, a sort, "Show more") or the table nears the
+// screen; the build wrote the first page of rows, so nothing is redrawn until the reader changes it. Each hospital's
+// words to match and its "worse" count are worked out once; the list is sorted once per sort and filtered per keystroke.
+const NEAR = '600px 0px';
+const haystack = (h) => normalize(`${h.name} ${h.city} ${h.state} ${STATE_NAMES[h.state] ?? ''} ${h.ccn}`).split(' ');
+const ORDER = {
+  name: (a, b) => byName(a.h, b.h),
+  worse: (a, b) => a.worse - b.worse || byName(a.h, b.h),
+};
+
 function mountEvery() {
   const box = document.querySelector('[data-every]');
   if (!box?.dataset.src) return;
@@ -108,54 +115,59 @@ function mountEvery() {
   const more = box.querySelector('[data-every-more]');
   const cap = box.querySelector('[data-every-cap]');
   const sorts = box.querySelectorAll('button[data-sort]');
-  let list = [];
+  const say = liveStatus(status);
   let shown = PAGE_ROWS;
   let sort = 'name';
   let dir = 1;
-  const order = {
-    name: byName,
-    worse: (a, b) => worseCount(a) - worseCount(b) || byName(a, b),
-  };
+  let sorted = null; // every hospital in the current order; null until the next draw after a sort
   let announce = null; // the sort just made, said once in the status after the redraw
-  const draw = (all) => {
+  const ready = once(() => loadHospitals(box.dataset.src).then((all) => all.map((h) => ({ h, hay: haystack(h), worse: worseCount(h) }))));
+  const draw = (items, typing = false) => {
+    sorted ??= [...items].sort((a, b) => dir * ORDER[sort](a, b));
     const q = normalize(input.value);
-    const words = q ? q.split(' ') : [];
-    const match = words.length ? all.filter((h) => {
-      const hay = normalize(`${h.name} ${h.city} ${h.state} ${STATE_NAMES[h.state] ?? ''} ${h.ccn}`).split(' ');
-      return words.every((w) => hay.some((x) => x.startsWith(w)));
-    }) : all;
-    list = [...match].sort((a, b) => dir * order[sort](a, b));
+    const terms = q ? q.split(' ') : [];
+    const list = terms.length ? sorted.filter(({ hay }) => terms.every((w) => hay.some((x) => x.startsWith(w)))) : sorted;
     const k = Math.min(shown, list.length);
-    setHtml(rows, html`${list.slice(0, k).map(rowHtml)}`);
-    const worse = list.filter((h) => worseCount(h) > 0).length;
+    setHtml(rows, html`${list.slice(0, k).map(({ h }) => rowHtml(h))}`);
+    const worse = list.filter((it) => it.worse > 0).length;
     cap.textContent = q ? fill('fig15TakeawayFiltered', { n: count(list.length), q: input.value.trim(), worse: count(worse) }) : fill('fig15Takeaway', { n: count(list.length), worse: count(worse) });
     const shownWords = list.length ? fill('everyShown', { k: count(k), n: count(list.length) }) : fill('everyNoMatch', { q: input.value.trim() });
-    status.textContent = announce ? `${announce} ${shownWords}` : shownWords;
+    say(announce ? `${announce} ${shownWords}` : shownWords, typing);
     announce = null;
     more.hidden = k >= list.length;
   };
+  const update = (typing) => ready().then((items) => draw(items, typing), () => { say(t('searchFailed')); });
   input.closest('.every__filter').hidden = false;
   for (const b of sorts) {
     b.hidden = false;
     b.previousElementSibling.hidden = true; // the plain head words, now inside the button
   }
-  loadHospitals(box.dataset.src).then((all) => {
-    input.addEventListener('input', () => { shown = PAGE_ROWS; draw(all); });
-    more.addEventListener('click', () => { shown += PAGE_ROWS; draw(all); });
-    for (const b of sorts) {
-      b.addEventListener('click', () => {
-        dir = sort === b.dataset.sort ? -dir : 1;
-        sort = b.dataset.sort;
-        for (const o of sorts) {
-          if (o === b) o.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
-          else o.closest('th').removeAttribute('aria-sort');
-        }
-        announce = fill(dir > 0 ? 'everySortedUp' : 'everySortedDown', { col: b.textContent });
-        draw(all);
-      });
-    }
-    draw(all);
-  }, () => { status.textContent = t('searchFailed'); });
+  // "Show more", as the first draw would have left it: the build wrote the first page of every row.
+  more.hidden = rows.rows.length >= Number(box.dataset.n);
+  input.addEventListener('focus', () => { ready().catch(() => {}); });
+  input.addEventListener('input', () => { shown = PAGE_ROWS; update(true); });
+  more.addEventListener('click', () => { shown += PAGE_ROWS; update(false); });
+  for (const b of sorts) {
+    b.addEventListener('click', () => {
+      dir = sort === b.dataset.sort ? -dir : 1;
+      sort = b.dataset.sort;
+      sorted = null;
+      for (const o of sorts) {
+        if (o === b) o.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+        else o.closest('th').removeAttribute('aria-sort');
+      }
+      announce = fill(dir > 0 ? 'everySortedUp' : 'everySortedDown', { col: b.textContent });
+      update(false);
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      ready().catch(() => {});
+    }, { rootMargin: NEAR });
+    near.observe(box);
+  }
 }
 
 mountSwitches();

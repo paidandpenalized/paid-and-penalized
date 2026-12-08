@@ -192,9 +192,11 @@ export function exampleRule(hospitals) {
 // What the shell shows on every page, as numbers (the shell formats them): the fiscal year, how many hospitals have an
 // estimate, the day the estimates were built (YYYY-MM-DD, from `builtAt`), and each program's figure for the tabs and
 // the footer: Readmissions' and hospital-acquired conditions' dollars and cut hospitals, the value-based purchasing
-// bonuses moved and the program's net, the work-requirement scenario's range (medicaid: loadHub's) and the hospitals on
-// CMS's TEAM list (team: loadHub's; TEAM is a payment model, never in the family's dollar estimates) and the hospitals with an
-// infection result (sir: loadHub's; measures, not a payment).
+// bonuses moved and the program's net, the work-requirement scenario's range (medicaid: loadHub's), and a count of
+// hospitals for the two programs live here with no dollar figure: those on CMS's TEAM list (team: loadHub's; a payment
+// model, never in the family's dollar estimates) and those with an infection result (sir: loadHub's; measures, not a
+// payment). A count is { count, rest, sub, values }: rest, the footer's copy key (web/copy.js) for what the count is, said
+// after it; sub, the home page's card's line under it (hub/home/copy.js); values, the words both fill in.
 export function shellFacts({ facts, builtAt, fy, medicaid, team, sir }) {
   const changed = builtOn(builtAt);
   if (!changed) throw new RangeError(`hub: built_at is not a UTC timestamp in whole seconds: ${JSON.stringify(builtAt)}`);
@@ -207,10 +209,10 @@ export function shellFacts({ facts, builtAt, fy, medicaid, team, sir }) {
       hacrp: { dollars: facts.hacSum, cutN: facts.hacCut },
       hvbp: { moved: facts.vbpBonus, net: facts.vbpNet },
       // The infection results: how many hospitals have a ratio on at least one measure, in the file's calendar year.
-      infections: { results: sir.national.hospitals, cy: sir.meta.cy },
+      infections: { count: sir.national.hospitals, rest: 'footSirRest', sub: 'dirMeasuresSub', values: { cy: String(sir.meta.cy) } },
+      team: { count: team.listed, rest: 'footTeamRest', sub: 'dirModelSub', values: {} },
       // A scenario, not an estimate of the year's pay: the national Medicaid revenue lost in each case, in the base
       // year's dollars (loadHub's medicaid).
-      team: { listed: team.listed },
       'work-requirement': { scenario: { year: medicaid.fy, lost: { low: medicaid.national.low.lost, middle: medicaid.national.middle.lost, high: medicaid.national.high.lost } } },
     },
   };

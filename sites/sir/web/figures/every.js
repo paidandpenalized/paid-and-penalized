@@ -1,8 +1,9 @@
 // Part 6, "Every hospital": a filter box and a table of every hospital with a result, one row each: its name (a link to its
 // page's infections section) and place, CMS's six ratings as a glyph, its "worse than national" count of the measures CMS
 // rated, and its payment programs ("No payment effect" for one outside both). No total across measures (CMS never adds
-// one infection type to another). The build writes the first page of rows; the page's script filters and sorts the rest
-// from the hospitals asset. The table is the figure's own; its CSV link downloads every row.
+// one infection type to another). The build writes the first page of rows and the count of all (data-n); the page's
+// script filters and sorts the rest from the hospitals asset. The table is the figure's own; its CSV link downloads every row.
+import { compareText } from '../../../../web/client/format.js';
 import { COPY as SHARED } from '../../../../web/copy.js';
 import { count } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
@@ -16,7 +17,7 @@ export const PAGE_ROWS = 25;
 
 // A hospital's ratings as the six-box glyph: one box per measure in CMS's order, its shape by CMS's call; its words (the
 // glyph's accessible name) list each measure and its call.
-export const glyph = (h) => {
+const glyph = (h) => {
   const words = MEASURE_IDS.map((id) => fill('glyphItem', { measure: measureShort(id), call: h.m[id]?.sir === null || !h.m[id] ? t('noResult') : callShort(h.m[id].call).toLowerCase() })).join(', ');
   return html`<span class="glyph" role="img" aria-label="${words}">${MEASURE_IDS.map((id) => {
     const r = h.m[id];
@@ -26,17 +27,16 @@ export const glyph = (h) => {
 };
 
 // A hospital's payment tag: the programs whose FY payments its infections reach, else why none.
-export const programsTag = (h) => {
+const programsTag = (h) => {
   if (h.maryland) return html`<span class="tag tag--none">${t('everyMaryland')}</span>`;
   const names = [h.inHacrp ? 'HACRP' : null, h.inHvbp ? 'HVBP' : null].filter(Boolean);
   return names.length ? html`<span class="tag">${names.join(' · ')}</span>` : html`<span class="tag tag--none">${t('everyNoEffect')}</span>`;
 };
 
-// Names in one collation (numbers in names compare as numbers), ties by CCN; shared with the page's script.
-const COLLATOR = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
-export const byName = (a, b) => COLLATOR.compare(a.name, b.name) || (a.ccn < b.ccn ? -1 : 1);
+// Names in the family's collation (numbers in names compare as numbers), ties by CCN; shared with the page's script.
+export const byName = (a, b) => compareText(a.name, b.name) || (a.ccn < b.ccn ? -1 : 1);
 
-export const rated = (h) => MEASURE_IDS.filter((id) => h.m[id] && h.m[id].sir !== null).length;
+const rated = (h) => MEASURE_IDS.filter((id) => h.m[id] && h.m[id].sir !== null).length;
 export const worseCount = (h) => MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse').length;
 
 export const rowHtml = (h) => html`<tr data-ccn="${h.ccn}"><th scope="row"><a href="${hospitalHref(h.ccn)}">${h.name}</a> <span class="every__place">${h.city}, ${h.state}</span></th><td>${glyph(h)}</td><td class="num" data-value="${String(worseCount(h))}">${fill('everyOf', { k: count(worseCount(h)), n: count(rated(h)) })}</td><td>${programsTag(h)}</td></tr>`;
@@ -52,7 +52,7 @@ export function everyPart(view, { n, hospitalsUrl, csvUrl }) {
   const list = [...view.hospitals].sort(byName);
   const worse = list.filter((h) => worseCount(h) > 0).length;
   return html`<p class="part__intro">${t('everyIntro')}</p>
-<div class="every" data-every${hospitalsUrl ? html` data-src="${hospitalsUrl}"` : ''}>
+<div class="every" data-every data-n="${String(list.length)}"${hospitalsUrl ? html` data-src="${hospitalsUrl}"` : ''}>
 <div class="every__filter omni" hidden><label class="omni__field" for="every-q"><span class="omni__label cap">${t('everyFilter')}<span class="vh"> ${t('everyFilterRest')}</span></span><input id="every-q" type="search" data-every-q autocomplete="off" spellcheck="false" placeholder="${t('everyFilterPlaceholder')}"></label></div>
 <figure class="fig" id="figure-${n}">
 <figcaption class="fig__cap" id="figure-${n}-cap"><span class="fig__n">${SHARED.figure} ${String(n)}.</span> <span data-every-cap>${fill('fig15Takeaway', { n: count(list.length), worse: count(worse) })}</span></figcaption>

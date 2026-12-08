@@ -1,7 +1,7 @@
 // A figure with variants a reader switches between (the six measures, the peer groups): one figure (one number, one
 // table holding every variant's values), its chart every variant drawn at build time, the first shown and the rest
-// hidden, with a row of buttons the page's script unhides and wires (client/switch.js). Its takeaway and note carry a
-// span per variant, switched with it. Without a script the first variant shows.
+// hidden, with a row of buttons the page's script unhides and wires (client/program.js, with web/client/switch.js). Its
+// takeaway and note carry a span per variant, switched with it. Without a script the first variant shows.
 //   name      the switch's name (data-switch), unique on the page; the chart, takeaway and note share it
 //   label     the buttons' group name for screen readers
 //   variants  [{ key, label, image }], image the variant's drawing (Safe: figure.js imagePair or imageOf)

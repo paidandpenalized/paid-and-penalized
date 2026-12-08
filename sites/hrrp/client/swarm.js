@@ -7,7 +7,7 @@ import { fetchAsset } from '../../../web/client/fetch-asset.js';
 import { mountCharts } from '../../../web/client/figure.js';
 import { once } from '../../../web/client/once.js';
 import { t } from '../web/program/copy.js';
-import { mountSwitch } from './switch.js';
+import { mountSwitch } from '../../../web/client/switch.js';
 
 // The caption's words are the text after the figure number's span; each panel keeps its takeaway in data-takeaway.
 function setTakeaway(figure, text) {

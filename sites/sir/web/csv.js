@@ -5,7 +5,7 @@ import { MEASURE_IDS } from './constants.js';
 
 const NUMERIC = new Set(['reported', 'predicted', 'sir', 'ci_lower', 'ci_upper', 'exposure', 'over_prediction']);
 // The columns; the two program columns name the fiscal year of the files they come from.
-export const columnsOf = ({ hacrpFy, hvbpFy }) => ['ccn', 'name', 'city', 'state', 'measure', 'reported', 'predicted', 'sir', 'ci_lower', 'ci_upper', 'exposure', 'cms_call', 'footnotes', 'over_prediction', `in_hacrp_fy${hacrpFy}`, `in_hvbp_fy${hvbpFy}`]
+const columnsOf = ({ hacrpFy, hvbpFy }) => ['ccn', 'name', 'city', 'state', 'measure', 'reported', 'predicted', 'sir', 'ci_lower', 'ci_upper', 'exposure', 'cms_call', 'footnotes', 'over_prediction', `in_hacrp_fy${hacrpFy}`, `in_hvbp_fy${hvbpFy}`]
   .map((name) => ({ name, numeric: NUMERIC.has(name) }));
 
 const cell = (v) => (v === null || v === undefined ? '' : String(v));

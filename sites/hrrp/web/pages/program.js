@@ -4,7 +4,7 @@
 // figures are drawn. The search box under the deck (hidden until client/program.js mounts it) reads the hospitals
 // asset; the suggestions below it work without the script.
 import { COPY as SHARED } from '../../../../web/copy.js';
-import { fillAround, fillCopy, stamp } from '../../../../web/render/components.js';
+import { fillAround, fillCopy, recordCard, stamp } from '../../../../web/render/components.js';
 import { html } from '../../../../web/render/html.js';
 import { page } from '../../../../web/render/layout.js';
 import { searchForm } from '../../../../web/render/shell.js';
@@ -19,7 +19,7 @@ import { researchPart } from '../figures/research.js';
 import { PROGRAM_PATH } from '../links.js';
 import { fill, t } from '../program/copy.js';
 import { estimateTag } from '../estimate-tag.js';
-import { SECTIONS, labelOf, recordCard, shellOf } from './parts.js';
+import { SECTIONS, labelOf, shellOf } from './parts.js';
 
 // The line under the hints while these pages show a newer CMS file (next) than the family's estimates in the footer and on
 // the front page (fy, the shell's), both numbers: '' once they agree.
@@ -46,7 +46,7 @@ ${yearSplit(view.fy, familyFy)}
 </div>
 </div>
 <div class="prog__card stack">
-${recordCard(card)}
+${recordCard(card, { tag: estimateTag })}
 ${stamp({ label: card.stamp })}
 </div>
 </header>`;

@@ -10,7 +10,7 @@ import { scaleLinear } from 'd3-scale';
 import { html } from '../../../../web/render/html.js';
 import { STATE_NAMES } from '../../../../engine/js/states.js';
 import { axis } from '../../../../web/charts/axis.js';
-import { dotsPath } from '../../../../web/charts/dots.js';
+import { dotsPath, unitHistogram } from '../../../../web/charts/dots.js';
 import { US_MAP_CODES, usPaths } from '../../../../web/charts/geo.js';
 import { frame, hatchDefs, hatchFill, mark, r2, text, triangle } from '../../../../web/charts/svg.js';
 
@@ -19,8 +19,8 @@ import { frame, hatchDefs, hatchFill, mark, r2, text, triangle } from '../../../
 //   under    the edges of the steps under 1.0, ascending: a value takes step k, the number of edges at or under it (step 0
 //            is the plainest paper, the lowest SIRs; the step just under 1.0 is the faintest tint)
 //   over     the edges of the steps at or over 1.0, ascending from 1 (step 1 is the lightest red)
-export const underStep = (v, under) => under.filter((e) => v >= e).length;
-export const overStep = (v, over) => Math.max(1, over.filter((e) => v >= e).length);
+const underStep = (v, under) => under.filter((e) => v >= e).length;
+const overStep = (v, over) => Math.max(1, over.filter((e) => v >= e).length);
 
 export function sirMap({ id, shapes, states, under, over, width }) {
   const { height, paths } = usPaths(shapes, width);
@@ -60,11 +60,8 @@ export function peerStrips({ rows, max, step, labels, width }) {
     for (const v of row.values) counts[Math.min(bins - 1, Math.floor(Math.min(v, max) / step))] += 1;
     const tallest = Math.max(...counts.map((c) => Math.ceil(c / cols)));
     const per = Math.max(1, Math.ceil((tallest * pitch) / stripH));
-    const pts = [];
-    counts.forEach((c, b) => {
-      const k = Math.ceil(c / per);
-      for (let j = 0; j < k; j++) pts.push([x(b * step) + ((j % cols) + 0.5) * pitch + (binW - cols * pitch) / 2, base - (Math.floor(j / cols) + 0.5) * pitch]);
-    });
+    const dots = counts.flatMap((c, bin) => Array.from({ length: Math.ceil(c / per) }, () => ({ bin })));
+    const pts = unitHistogram(dots, { x0: (b) => x(b * step), binW, cols, base, pitch });
     const med = r2(x(Math.min(row.median, max)));
     const ax = x(Math.min(row.at ?? 0, max));
     const right = ax > width - 60;

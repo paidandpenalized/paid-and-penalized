@@ -99,20 +99,17 @@ export const searchForm = ({ id, src, label, find, findRest, placeholder, hero =
 export const scenarioTag = (year) => html`<span class="scen-tag">${fill('scenarioTag', { year: String(year) })}</span>`;
 
 // Each listed program's figure in the footer, from the shell's facts: the estimated dollars (said to a screen reader as
-// an estimate for the fiscal year), or for value-based purchasing the bonuses it moves, or for TEAM the hospitals on CMS's
-// list (listed), or for a scenario its national
+// an estimate for the fiscal year), or for value-based purchasing the bonuses it moves, or for a program counted in
+// hospitals (TEAM's list, the infection results) that count, with what it is (its copy key `rest`, filled from `values`)
+// as its title and hidden words, or for a scenario its national
 // range of Medicaid revenue lost, low to high, and the word "scenario", on the row's one line like the others (Dalton's
 // review 11-11: no tag box here, the one place a scenario number goes without it); what it is in full, in its dollars'
 // base year, is its title and, for a screen reader, hidden words after it.
-function figureOf({ dollars, moved, scenario, listed, results, cy }, estimated) {
-  if (results !== undefined) {
-    const figure = fill('footHospitals', { n: count(results) });
-    const rest = fill('footSirRest', { cy: String(cy) });
+function figureOf({ dollars, moved, scenario, count: n, rest: restKey, values }, estimated) {
+  if (n !== undefined) {
+    const figure = fill('footHospitals', { n: count(n) });
+    const rest = fill(restKey, values);
     return html`<span class="ft__v" title="${figure} ${rest}">${figure}<span class="vh"> ${rest}</span></span>`;
-  }
-  if (listed !== undefined) {
-    const figure = fill('footHospitals', { n: count(listed) });
-    return html`<span class="ft__v" title="${figure} ${COPY.footTeamRest}">${figure}<span class="vh"> ${COPY.footTeamRest}</span></span>`;
   }
   if (scenario) {
     const full = fill('footScenarioFull', { year: String(scenario.year) });

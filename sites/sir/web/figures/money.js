@@ -10,13 +10,12 @@ import { WIDTH } from '../../../../web/charts/svg.js';
 import { count, decimal, isoDate, pct } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { calendar } from '../charts/calendar.js';
-import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE } from '../constants.js';
+import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE, iso } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { HACRP_PATH } from '../links.js';
 import { sub } from '../pages/parts.js';
 
 const SIDE = 600;
-const iso = ([y, m, d]) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const HACRP_NAMES = Object.fromEntries(HACRP_IDS.map((id) => [id, id === HACRP_NOT_INFECTION ? fill('hacrpPsi', { n: HACRP_PSI }) : t(`hacrp${id}`)]));
 const byKey = (key, fy) => CALENDAR.find((r) => r.key === key && (fy === undefined || r.fy === fy));
 

@@ -238,10 +238,10 @@ test('shellFacts: numbers for the footer and the tabs, and the day the estimates
       hvbp: { moved: facts.vbpBonus, net: facts.vbpNet },
       // The scenario's national Medicaid revenue lost, each case, in its base year's dollars (the file's fy).
       'work-requirement': { scenario: { year: hub.medicaid.fy, lost: { low: hub.medicaid.national.low.lost, middle: hub.medicaid.national.middle.lost, high: hub.medicaid.national.high.lost } } },
-      // TEAM: the hospitals on CMS's list, never a dollar figure.
-      team: { listed: hub.team.listed },
+      // TEAM: the hospitals on CMS's list, never a dollar figure, with the footer's and the home card's words for it.
+      team: { count: hub.team.listed, rest: 'footTeamRest', sub: 'dirModelSub', values: {} },
       // Infections: the hospitals with a result, and the file's calendar year; never a dollar figure.
-      infections: { results: hub.sir.national.hospitals, cy: hub.sir.meta.cy },
+      infections: { count: hub.sir.national.hospitals, rest: 'footSirRest', sub: 'dirMeasuresSub', values: { cy: String(hub.sir.meta.cy) } },
     },
   });
   const { lost } = shell.programs['work-requirement'].scenario;

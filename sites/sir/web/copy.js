@@ -244,7 +244,6 @@ export const COPY = {
   mSsiHystLong: { text: 'Surgical site infection after abdominal hysterectomy', claim: 'SIR-09' },
   mMrsaLong: { text: 'MRSA bloodstream infection', claim: 'SIR-09' },
   mCdiffLong: { text: 'Clostridioides difficile infection', claim: 'SIR-09' },
-  hospitalsN: { text: '{n} hospitals', claim: null },
 
   // ---------- Part 2: what changed ----------
   changeIntro: {
@@ -378,8 +377,6 @@ export const COPY = {
   fig12Alt: { text: 'A calendar of each Care Compare release and HACRP and HVBP program year: the infection data it uses, on which baseline, and the fiscal year whose payments it changes.', claim: null },
   fig12Shade: { text: 'CY{cy}', claim: null },
   fig12ShadeSub: { text: 'both yardsticks', claim: null },
-  fig12Old: { text: 'Infection data, {old} baseline', claim: null },
-  fig12New: { text: 'Infection data, {baseline} baseline', claim: null },
   fig12Pay: { text: 'Fiscal year whose payments change', claim: null },
   calCcFall: { text: 'Care Compare · fall {y} release', claim: null },
   calHacrpFy: { text: 'HACRP FY{y}', claim: null },
@@ -412,8 +409,6 @@ export const COPY = {
   fig14Tip: { text: '{n} hospitals earned {a} to {b} points', claim: null },
   fig14Note: { text: "Assumes every domain is scored; a hospital missing a domain has its weights rescaled. FY{fy} scores CY{y} infections on the {old} baseline.", claim: ['SIR-25', 'SIR-47'] },
   fig14MedianNote: { text: 'The dark column holds the median, {v}.', claim: null },
-  fig14Median: { text: 'median {v}', claim: null },
-  fig14Most: { text: 'most possible: {v}', claim: null },
 
   // ---------- Part 6: every hospital ----------
   everyIntro: { text: "Search every hospital with a result and filter by state. Each opens its page, where its infections sit beside its other programs.", claim: null },
@@ -434,7 +429,6 @@ export const COPY = {
   everyMore: { text: 'Show {n} more', claim: null },
   everyShown: { text: 'Showing {k} of {n}', claim: null },
   everyNoMatch: { text: 'No hospital with a result matches "{q}".', claim: null },
-  glyphAlt: { text: '{list}', claim: null },
   glyphItem: { text: '{measure} {call}', claim: null },
 
   // Sources.

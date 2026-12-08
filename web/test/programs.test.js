@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { COPY } from '../copy.js';
 import { LINE_PERCENTILE } from '../../engine/js/hacrp/history.js';
 import { HAC_CUT_PCT, HAC_TOP_SHARE, HRRP_CAP_PCT, HRRP_WINDOW_DAYS, IQR_REDUCTION_SHARE, PI_REDUCTION_SHARE, TEAM_SURGERIES, VBP_WITHHOLD_PCT, programDek, rulePercent } from '../programs.js';
-import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, programById, programOf, siteOf } from '../site.js';
+import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, programById, programOf, siteOf, siteOfProgram } from '../site.js';
 
 const IDS = ['hrrp', 'hacrp', 'hvbp', 'wage-index', 'dsh', 'ime', 'iqr', 'pi', 'team', 'work-requirement'];
 
@@ -48,7 +48,8 @@ test('the registry\'s groups: listed (full tabs and the footer\'s figures), unli
 
 test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps only the program sites built in this repo', () => {
   assert.deepEqual(Object.keys(SITE.sites), ['hacrp', 'hrrp', 'work-requirement', 'team', 'sir']);
-  // The infections site's id (sir) is not its registry id (infections); the two meet at the folder.
+  // The infections site's id (sir) is not its registry id (infections): the registry names it (`site`).
+  assert.equal(siteOfProgram(programById('infections')), SITE.sites.sir);
   assert.equal(SITE.sites.sir.path, programById('infections').path);
   assert.equal(SITE.sites.sir.released, false, 'the infections site is not released yet: not indexed, not in the sitemap');
   assert.equal(SITE.sites.team.released, true, 'the TEAM site is released (2026-11-19): indexed, in the sitemap');
@@ -65,13 +66,13 @@ test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps
 
 test('the registry\'s stage and SITE.sites agree: every live program has a site here at its folder, and no program still to come has one; every site is a live program', () => {
   for (const p of SITE.programs) {
-    // A site is found by its folder: its id (sir) need not be the registry's (infections).
-    const site = Object.values(SITE.sites).find((q) => q.path === p.path) ?? null;
+    // Its site by the registry's `site` (sir for infections), else its own id.
+    const site = siteOfProgram(p);
     if (p.stage === 'soon') assert.equal(site, null, `${p.id}: a program still to come has no entry in SITE.sites`);
     else assert.equal(site?.path, p.path, `${p.id}: a ${p.stage} program has a site at its folder`);
   }
-  for (const p of PLACEHOLDER_PROGRAMS) assert.ok(!Object.values(SITE.sites).some((q) => q.path === p.path), p.id);
-  for (const { path } of Object.values(SITE.sites)) assert.notEqual(SITE.programs.find((p) => p.path === path)?.stage, 'soon', `the site at ${path} is a live program`);
+  for (const p of PLACEHOLDER_PROGRAMS) assert.equal(siteOfProgram(p), null, p.id);
+  for (const [id, site] of Object.entries(SITE.sites)) assert.equal(SITE.programs.filter((p) => siteOfProgram(p) === site && p.stage !== 'soon').length, 1, `SITE.sites.${id} is one live program's site`);
 });
 
 test('programOf names the program whose folder holds the path, or null for the family\'s own pages', () => {

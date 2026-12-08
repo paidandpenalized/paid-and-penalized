@@ -111,7 +111,7 @@ function callsFigure(view, n) {
 }
 
 // ---------- Figure: the example's six intervals ----------
-export function forestRows(h) {
+function forestRows(h) {
   return MEASURE_IDS.map((id) => {
     const r = h.m[id];
     const has = r && r.sir !== null;
@@ -124,7 +124,7 @@ export function forestRows(h) {
   });
 }
 
-export const FOREST_MAX = 4;
+const FOREST_MAX = 4;
 export function forestFigure(h, { n, meta }) {
   const rows = forestRows(h);
   const over = MEASURE_IDS.filter((id) => h.m[id]?.sir !== null && h.m[id]?.obs > h.m[id]?.pred).length;

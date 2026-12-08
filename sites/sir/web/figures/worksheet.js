@@ -15,7 +15,7 @@ import { callLong, measureName, overText, predText, sirText, unitWord } from '..
 const ONE = sirText(1, 1);
 // CMS publishes the SIR to three decimals: reported ÷ predicted matches it when the two agree at that rounding.
 const SIR_DP = 3;
-export const sirMatches = (r) => r.sir === null || r.pred === null || sirText(r.obs / r.pred, SIR_DP) === sirText(r.sir, SIR_DP);
+const sirMatches = (r) => r.sir === null || r.pred === null || sirText(r.obs / r.pred, SIR_DP) === sirText(r.sir, SIR_DP);
 
 const line = (n, words) => html`<span class="ws__line">${fill('wsLine1', { n: String(n) })}</span>${words}`;
 

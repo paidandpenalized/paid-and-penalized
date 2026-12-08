@@ -205,7 +205,7 @@ test('a payment model live here outside the estimates (TEAM): a card under its g
   assert.ok(block, 'the TEAM card sits in a model block of its own');
   const card = element(block, '<article class="pc pc--model"', 'article');
   assert.ok(section.indexOf('<p class="grp cap"><span>Episode payment</span></p>') < section.indexOf(block));
-  assert.ok(card.includes(`<p class="pc__big">${count(assets.shell.programs.team.listed)} hospitals</p>`));
+  assert.ok(card.includes(`<p class="pc__big">${count(assets.shell.programs.team.count)} hospitals</p>`));
   assert.ok(words(card).includes(programDek('team')));
   assert.match(card, /<a class="go" href="\/team\/"/);
   assert.doesNotMatch(card, /est-tag|histogram|<figure/, 'no estimate and no histogram');
@@ -218,7 +218,7 @@ test('the infection measures (SIR), live here outside the estimates: a card unde
   assert.ok(block, 'the infections card sits in a model block of its own');
   const card = element(block, '<article class="pc pc--model"', 'article');
   assert.ok(section.indexOf('<p class="grp cap"><span>Measures, not payments</span></p>') < section.indexOf(block), 'its group heading comes before it');
-  const { results, cy } = assets.shell.programs.infections;
+  const { count: results, values: { cy } } = assets.shell.programs.infections;
   assert.ok(card.includes(`<p class="pc__big">${count(results)} hospitals</p>`));
   assert.ok(words(card).includes(`With an infection result for CY${cy}.`), 'the file\'s calendar year');
   assert.ok(words(card).includes(programDek('infections')));

@@ -16,7 +16,7 @@ import { externalLink, page } from '../../../../web/render/layout.js';
 import { SITE } from '../../../../web/site.js';
 import {
   CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_NOT_INFECTION, HACRP_PSI, HERO_CLIP, HVBP_DATA, HVBP_FIRST_NEW,
-  HVBP_MAX_POINTS, LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS, MEASURES, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, WITHIN,
+  HVBP_MAX_POINTS, LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS, MEASURES, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, WITHIN, iso,
 } from '../constants.js';
 import { COPY as SITE_COPY } from '../copy.js';
 import { groupName } from '../figures/peers.js';
@@ -39,7 +39,6 @@ const CODE = Object.freeze({ emitter: 'pipeline/py/pp_pipeline/emit_sir.py', eng
 const codeHref = (path) => `${SITE.repo}/${path.endsWith('/') ? 'tree' : 'blob'}/main/${path}`;
 const codeLink = (path) => externalLink(codeHref(path), html`<code>${path}</code>`);
 // A calendar date as the constants write it ([year, month, day]) in ISO form.
-const iso = ([y, m, d]) => `${y}-${S(m).padStart(2, '0')}-${S(d).padStart(2, '0')}`;
 
 // ---------- citations ----------
 

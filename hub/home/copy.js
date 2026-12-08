@@ -160,14 +160,14 @@ export const COPY = typesetCopy({
   dirScenarioSub: 'Medicaid revenue hospitals could lose a year, low case to high',
   dirOpenScenario: 'Open the scenario',
   dirOpenScenarioLabel: 'Open the scenario, {name}',
-  // A payment model with a page here but outside the dollar estimates (TEAM): a card under its group's heading with the
-  // hospitals on CMS's list for it, as the footer gives them, and the way to its page.
-  dirModelBig: '{n} hospitals',
+  // A program with a page here outside the dollar estimates, counted in hospitals (below.js countCard): a card under its
+  // group's heading with the count, as the footer gives it, and its line under it (the shell's facts name which).
+  dirCountBig: '{n} hospitals',
+  // TEAM, a payment model: the hospitals on CMS's list for it.
   dirModelSub: "On CMS's list. Its dollar figures on this site are scenarios, never part of these estimates.",
   // CMS's infection results (web/site.js group `measures`): what programs score, not a payment; the card counts the hospitals
   // with a result.
   dirMeasures: 'Measures, not payments',
-  dirMeasuresBig: '{n} hospitals',
   dirMeasuresSub: 'With an infection result for CY{cy}. Two penalty programs score these ratios; they move no money on their own.',
   // A program whose page here is under construction: its card's link (to the placeholder page) says so.
   dirBuilding: '{ab}: under construction',

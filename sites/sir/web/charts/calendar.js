@@ -7,6 +7,7 @@
 //   shade    optional [start, end]: a span to shade behind every row, with its caption (labels.shade)
 //   labels   { year: (y, short) -> text, shade, shadeSub }
 import { html } from '../../../../web/render/html.js';
+import { day, yearAxis } from '../../../../web/charts/periods.js';
 import { frame, hatchDefs, hatchFill, isNarrow, mark, r2, text } from '../../../../web/charts/svg.js';
 import { wrapText } from '../../../../web/charts/text.js';
 
@@ -14,7 +15,6 @@ const ROW = 26;
 const BAR = 9;
 const PAY = 5;
 const TOP = 36;
-const day = ([y, m, d]) => Date.UTC(y, m - 1, d) / 86400000;
 
 export function calendar({ id, rows, newBaseline, shade = null, labels, width }) {
   const narrow = isNarrow(width);
@@ -38,8 +38,7 @@ export function calendar({ id, rows, newBaseline, shade = null, labels, width })
   const height = base + 24;
   const years = Array.from({ length: y1 - y0 }, (_, i) => y0 + i);
   const short = narrow || x(day([y0 + 1, 1, 1])) - x(lo) < 36;
-  const grid = years.map((yr) => html`<line class="chart-grid" x1="${r2(x(day([yr, 1, 1])))}" x2="${r2(x(day([yr, 1, 1])))}" y1="${TOP - 6}" y2="${r2(base)}"/>`);
-  const ticks = years.map((yr) => text({ x: (x(day([yr, 1, 1])) + x(day([yr + 1, 1, 1]))) / 2, y: base + 16, cls: 'chart-axis__label', body: labels.year(yr, short) }));
+  const { grid, labels: ticks } = yearAxis({ x, lines: years, labeled: years, top: TOP - 6, base, y: base + 16, cls: 'chart-axis__label', format: (yr) => labels.year(yr, short) });
   const shadeBox = shade ? html`<rect class="sir-cal__shade" x="${r2(x(day(shade[0])))}" y="${TOP - 6}" width="${r2(x(day(shade[1]) + 1) - x(day(shade[0])))}" height="${r2(base - TOP + 6)}"/>
 ${text({ x: (x(day(shade[0])) + x(day(shade[1]) + 1)) / 2, y: 12, cls: 'chart-cap', body: labels.shade })}
 ${labels.shadeSub ? text({ x: (x(day(shade[0])) + x(day(shade[1]) + 1)) / 2, y: 24, cls: 'chart-note', body: labels.shadeSub }) : ''}` : '';

@@ -1,6 +1,6 @@
 // The infections pages' method constants: the six measures in CMS's order, the two baselines, which data year and baseline
-// each release and program year uses (the calendar), and the drawing constants a figure's words name. Every date and year
-// here is a rule from a CMS or CDC source; its claim id (sites/sir/CLAIMS.md) is beside it.
+// each release and program year uses (the calendar, and `iso`, how its dates print), and the drawing constants a figure's
+// words name. Every date and year here is a rule from a CMS or CDC source; its claim id (sites/sir/CLAIMS.md) is beside it.
 
 // The site's claim-id prefix (sites/sir/CLAIMS.md), the method constants the copy gate checks, and each one's claim.
 export const CLAIM_PREFIX = 'SIR';
@@ -56,6 +56,9 @@ export const RULE_YEARS = Object.freeze([2026, 2027]);
 
 // HVBP's infection measure scores: each 0 to 10 points (the greater of achievement and improvement). SIR-18.
 export const HVBP_MAX_POINTS = 10;
+
+// A calendar date [year, month, day] as YYYY-MM-DD.
+export const iso = ([y, m, d]) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 // The calendar (Figure: which year, which baseline): each release or program year, the infection data it uses, on which
 // baseline, and the fiscal year whose payments it changes. Dates are [year, month, day]. Each row's claim is beside it.

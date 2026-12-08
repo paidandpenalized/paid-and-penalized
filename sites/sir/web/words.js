@@ -1,17 +1,16 @@
 // How the infections pages write their values: a measure's name, CMS's call, CMS's reason for no ratio, and the numbers
 // (counts, predicted counts, ratios, over prediction). Shared by the build and the page's script.
-import { count, decimal, pct, signed } from '../../../web/render/format.js';
+import { capitalize, count, decimal, pct, signed } from '../../../web/render/format.js';
 import { FOOTNOTES, MEASURES, MIN_PREDICTED } from './constants.js';
-import { fill, t } from './copy.js';
+import { t } from './copy.js';
 
-const cap = (id) => id[0].toUpperCase() + id.slice(1);
 // A measure's short name (CLABSI, SSI colon, C. diff), its shortest (SSI hyst), and CMS's long name.
-export const measureName = (id) => t(`m${cap(id)}`);
+export const measureName = (id) => t(`m${capitalize(id)}`);
 export const measureShort = (id) => (id === 'ssiHyst' ? t('mSsiHystShort') : measureName(id));
-export const measureLong = (id) => t(`m${cap(id)}Long`);
-export const measureOf = (id) => MEASURES.find((m) => m.id === id);
+export const measureLong = (id) => t(`m${capitalize(id)}Long`);
+const measureOf = (id) => MEASURES.find((m) => m.id === id);
 // The exposure a measure's reported rate and worksheet line are per (central-line days, …).
-export const unitWord = (id) => t(`unit${cap(measureOf(id).unit)}`);
+export const unitWord = (id) => t(`unit${capitalize(measureOf(id).unit)}`);
 
 // CMS's call in words: short (the grid's heads), long (a sentence's), or "no CMS call".
 const CALL_KEY = { better: 'Better', same: 'Same', worse: 'Worse' };
@@ -35,4 +34,3 @@ export const predText = (x) => decimal(x, 1);
 export const sirText = (x, dp = 3) => decimal(x, dp);
 export const overText = (x) => signed(x, 1);
 export const shareText = (x) => pct(x, 0);
-export const ratioPair = (obs, pred) => fill('fig1Mark2', { obs: count(obs), pred: predText(pred) });

@@ -15,7 +15,7 @@ import { measureName, measureShort, sirText } from '../words.js';
 import { switchChart, switchText } from './switch.js';
 
 const SIDE = 600;
-export const MODES = Object.freeze(['state', 'size', 'teach']);
+const MODES = Object.freeze(['state', 'size', 'teach']);
 const ONE = sirText(1, 1);
 
 // A group's name as a sentence says it ("Texas hospitals", "hospitals with 100 to 299 beds", "all hospitals"); groupLabel: as a row's label.
@@ -32,10 +32,29 @@ export function groupName(mode, key) {
   return t(`groupTeach${key[0].toUpperCase()}${key.slice(1)}`);
 }
 
-// The hospitals in h's group under mode ('all' for every hospital), and the SIRs on measure id among them.
-export const groupLabel = (mode, key) => capitalize(groupName(mode, key));
+const groupLabel = (mode, key) => capitalize(groupName(mode, key));
 
-const members = (hospitals, h, mode) => (mode === 'all' ? hospitals : hospitals.filter((o) => peerKey(o, mode) !== null && peerKey(o, mode) === peerKey(h, mode)));
+// Each list's peer groups, worked out once per mode (by peerKey; a hospital with no key is in no group) and kept while the
+// list lives, so a group's measures, and the worksheet box's redraws, share one member list.
+const GROUPS = new WeakMap();
+function groupsOf(hospitals, mode) {
+  let byMode = GROUPS.get(hospitals);
+  if (!byMode) GROUPS.set(hospitals, (byMode = new Map()));
+  let groups = byMode.get(mode);
+  if (!groups) {
+    groups = new Map();
+    for (const o of hospitals) {
+      const key = peerKey(o, mode);
+      if (key === null) continue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(o);
+    }
+    byMode.set(mode, groups);
+  }
+  return groups;
+}
+// The hospitals in h's group under mode ('all' for every hospital), and the SIRs on measure id among them.
+const members = (hospitals, h, mode) => (mode === 'all' ? hospitals : groupsOf(hospitals, mode).get(peerKey(h, mode)) ?? []);
 const sirsOf = (list, id) => list.map((o) => o.m[id]?.sir).filter((v) => v !== null && v !== undefined).sort((a, b) => a - b);
 
 function row(hospitals, h, mode, id, label, name = label) {
@@ -52,12 +71,12 @@ function row(hospitals, h, mode, id, label, name = label) {
 const labels = { one: fill('peersOne', { one: ONE }), ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3], format: (v) => (v === PEER_MAX ? `${v}+` : sirText(v, 1)), mark: (r) => sirText(r.at, 2), per: (k) => fill('peersPer', { n: count(k) }) };
 
 // The four-group rows of measure id for h, and the six-measure rows of h's group under each mode.
-export function fourGroups(hospitals, h, id = LEAD) {
+function fourGroups(hospitals, h, id = LEAD) {
   return [...MODES, 'all'].filter((mode) => mode === 'all' || peerKey(h, mode) !== null).map((mode) => row(hospitals, h, mode, id, groupLabel(mode, mode === 'all' ? null : peerKey(h, mode)), groupName(mode, mode === 'all' ? null : peerKey(h, mode))));
 }
-export const sixMeasures = (hospitals, h, mode) => MEASURE_IDS.map((id) => row(hospitals, h, mode, id, measureShort(id)));
+const sixMeasures = (hospitals, h, mode) => MEASURE_IDS.map((id) => row(hospitals, h, mode, id, measureShort(id)));
 
-export const peersDrawing = (rows, width) => peerStrips({ rows, max: PEER_MAX, step: PEER_STEP, labels, width });
+const peersDrawing = (rows, width) => peerStrips({ rows, max: PEER_MAX, step: PEER_STEP, labels, width });
 
 export function fourFigure(hospitals, h, { n, source }) {
   const rows = fourGroups(hospitals, h);

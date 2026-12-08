@@ -7,5 +7,5 @@ export const METHODS_PATH = `${PROGRAM_PATH}methods/`;
 // The HACRP site, which keeps the 2015-baseline history (CY2017 to CY2024) and the score's full arithmetic.
 export const HACRP_PATH = programById('hacrp').path;
 // A hospital's page across the programs, at its infections section.
-export const SECTION_ID = 'infections';
+const SECTION_ID = 'infections';
 export const hospitalHref = (ccn) => `${hospitalPathOf('hub', ccn)}#${SECTION_ID}`;

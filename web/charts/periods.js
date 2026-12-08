@@ -18,7 +18,14 @@ const TOP = 8;
 const AXIS = 22;
 
 // Days since 1 January 1970 (UTC), as a number on the axis.
-const day = ([y, m, d]) => Date.UTC(y, m - 1, d) / 86400000;
+export const day = ([y, m, d]) => Date.UTC(y, m - 1, d) / 86400000;
+
+// A calendar axis's years: a gridline at the start of each year in `lines` (from top to base), and a label at the middle
+// of each year in `labeled` (at y, in class cls, its words format(year)). x: a day (day()) to its x in the drawing.
+export const yearAxis = ({ x, lines, labeled, top, base, y, cls, format }) => ({
+  grid: lines.map((yr) => html`<line class="chart-grid" x1="${r2(x(day([yr, 1, 1])))}" x2="${r2(x(day([yr, 1, 1])))}" y1="${top}" y2="${r2(base)}"/>`),
+  labels: labeled.map((yr) => text({ x: (x(day([yr, 1, 1])) + x(day([yr + 1, 1, 1]))) / 2, y, cls, body: format(yr) })),
+});
 
 // The least width of a year, in drawing units, that holds a four-digit label with room either side.
 const SHORT_BELOW = 36;
@@ -40,10 +47,11 @@ export function periodsChart({ rows, kinds, width, grid: gridAt = () => true, la
   const years = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i);
   const every = everyN ?? (isNarrow(width) ? 2 : 1);
   const short = isNarrow(width) || x(day([y0 + 1, 1, 1])) - x(lo) < SHORT_BELOW;
-  const grid = years.filter(gridAt).map((yr) => html`<line class="chart-grid" x1="${r2(x(day([yr, 1, 1])))}" x2="${r2(x(day([yr, 1, 1])))}" y1="${TOP - 4}" y2="${r2(base)}"/>`);
-  const labeled = years.slice(0, -1);
-  const tickLabels = labeled.filter((_, i) => (labelEnd ? labeled.length - 1 - i : i) % every === 0)
-    .map((yr) => text({ x: (x(day([yr, 1, 1])) + x(day([yr + 1, 1, 1]))) / 2, y: base + 15, cls: 'chart-tick', body: format(yr, short) }));
+  const whole = years.slice(0, -1);
+  const { grid, labels: tickLabels } = yearAxis({
+    x, lines: years.filter(gridAt), labeled: whole.filter((_, i) => (labelEnd ? whole.length - 1 - i : i) % every === 0),
+    top: TOP - 4, base, y: base + 15, cls: 'chart-tick', format: (yr) => format(yr, short),
+  });
   const body = rows.map((r, i) => {
     const mid = TOP + i * ROW + ROW / 2;
     const bars = r.spans.map((s) => {

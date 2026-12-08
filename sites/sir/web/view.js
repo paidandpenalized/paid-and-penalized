@@ -1,5 +1,6 @@
 // The infections program page's view: everything the page draws, derived from the emitted SIR file (schemas/sir.schema.json)
 // in one place, so the figures stay drawing code. Pure: the file and the atlas in, the view out.
+import { median } from '../../../engine/js/stats.js';
 import { stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
 import { withReason } from './asset.js';
@@ -14,7 +15,7 @@ const KINDS = { acute: 'acute', critical_access: 'cah', va: 'va', dod: 'dod' };
 const gridOf = (rows) => Object.fromEntries(CALLS.map((a, i) => [a, Object.fromEntries(CALLS.map((b, j) => [b, rows[i][j]]))]));
 
 // A hospital row of the file as the page's hospital object.
-export function hospitalOf(row) {
+function hospitalOf(row) {
   const m = Object.fromEntries(MEASURE_IDS.map((id, i) => {
     const e = row.m[i];
     return [id, e ? withReason({ obs: e.o, pred: e.p, sir: e.sir, lo: e.lo, hi: e.hi, exp: e.exp, call: e.call, fn: e.fn, prior: e.prior ? { sir: e.prior.sir, call: e.prior.call, obs: e.prior.o } : null }) : null];
@@ -100,10 +101,9 @@ export function programView(file, { atlas }) {
   // measures scored (five infection measures and SEP-1).
   const tps = (v) => (v.sum / (HVBP_MAX_POINTS * v.n)) * SAFETY_WEIGHT * TPS_MAX;
   const points = hospitals.filter((h) => h.vbp && h.vbp.n > 0 && h.vbp.sum !== null).map((h) => tps(h.vbp)).sort((a, b) => a - b);
-  const mid = points.length / 2;
   const hvbp = {
     fy: file.meta.hvbpFy, dataYear: HVBP_DATA.cy, points,
-    median: points.length % 2 ? points[Math.floor(mid)] : (points[mid - 1] + points[mid]) / 2,
+    median: median(points),
     most: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections + 1 }),
   };
 

@@ -25,13 +25,12 @@
 .prog__summary > .field { flex: 1 1 210px; }
 .prog__summary > .form__title { flex-basis: 100%; }
 .prog__card .stamp { justify-self: end; max-width: calc(100% - 6px); margin: 4px 6px 0 0; font-size: clamp(0.9rem, 4.5cqi, 1.55rem); text-wrap: balance; }
-.field__tag { color: var(--ink-2); font: 600 var(--fs-xs)/1.4 var(--font-type); }
 
 /* The hero's rule across the page under the top, with its caption and note. */
-.sir-hero { display: grid; gap: 8px; margin-top: 36px; }
+.sir-hero { display: grid; gap: 8px; margin: 36px 0 0; }
 .sir-hero .chart { max-width: none; }
 .sir-hero__cap { color: var(--ink-2); }
-.sir-hero__note { max-width: 62ch; color: var(--ink-2); font: 400 var(--fs-xs)/1.5 var(--font-type); }
+.sir-hero__note { max-width: 62ch; color: var(--ink-2); font: 400 var(--fs-xs)/1.5 var(--font-body); }
 .sir-hero__tear { fill: none; stroke: var(--paper); stroke-width: 2.5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 
 /* ---------- Parts and steps ---------- */
@@ -84,17 +83,17 @@
   .page--prog .fig > .fig__table[open] > summary { margin-left: auto; }
 }
 .page--prog .fig__cap { max-width: 56rem; font-size: 1rem; line-height: 1.4; text-wrap: pretty; }
-.page--prog .fig__note { max-width: 100ch; font-size: var(--fs-note); line-height: 1.45; }
+.page--prog .fig__note { max-width: 80ch; font-size: var(--fs-note); line-height: 1.45; }
 .page--prog .fig__source { color: var(--ink-2); font: 400 var(--fs-xs)/1.45 var(--font-type); }
 .page--prog .fig .chart { max-width: none; }
-.sir-fig .chart { max-width: calc(var(--vb) * 1px); }
 
 /* A figure's switch (measures, groups): a row of buttons a script unhides; each variant drawn at build time, one shown. */
 .sir-switch { margin-bottom: 10px; }
-.sir-switch .btn { padding: 6px 7px; font-size: 0.6875rem; letter-spacing: 0.01em; }
+.sir-switch .btn { padding: 6px 7px; font-size: var(--fs-xs); letter-spacing: 0.01em; }
 .sir-switch[hidden], .sir-v[hidden] { display: none; }
 
 /* ---------- the chart marks this site adds (colors are the family's tokens) ---------- */
+/* One set of marks for CMS's ratings everywhere: worse, the penalty ink; no different, a mid gray; better, a ring. */
 .sir-col { fill: var(--neutral); }
 .sir-band { fill: var(--ink); fill-opacity: 0.06; }
 .sir-better { fill: var(--paper); stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
@@ -103,16 +102,15 @@
 .sir-on-dark { fill: var(--on-mark); }
 .sir-dots--ring { stroke: var(--ink); stroke-opacity: 0.7; }
 .sir-dots--hole { stroke: var(--paper); }
-.sir-ci { stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.sir-ci--pen { stroke: var(--pen); }
-.sir-pt { fill: var(--ink); }
+.sir-ci { stroke: var(--ink-2); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.sir-pt { fill: var(--neutral); }
 .sir-pt--pen { fill: var(--pen); }
 .sir-pt--ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.sir-pt--sm { fill: var(--ink); }
+.sir-pt--sm { fill: var(--ink-2); }
 .sir-stem { stroke: var(--line); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .sir-stem--pen { stroke: var(--pen); }
 .sir-grid__cell { fill: var(--paper); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.sir-sq--same { fill: var(--ink-3); }
+.sir-sq--same { fill: var(--neutral); }
 .sir-sq--pen { fill: var(--pen); }
 .sir-sq--other { fill: var(--paper-2); stroke: var(--ink-3); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .sir-break__wall { stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -120,15 +118,18 @@
 .sir-cal__shade { fill: var(--ink); fill-opacity: 0.05; }
 .sir-cal__new { fill: var(--ink); }
 .sir-cal__old { color: var(--ink-2); stroke: var(--ink-3); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-/* The map: under 1.0 near-paper, outlined, lighter the closer to 1.0; over 1.0 the penalty ramp's light steps. */
+/* The map: under 1.0 outlined, paper for the lowest ratios, then two light grays toward 1.0 (darker never means better);
+   over 1.0 the penalty ramp's light steps. */
 .sir-map__under, .sir-map__none { stroke: var(--ink-3); stroke-width: 0.75px; vector-effect: non-scaling-stroke; }
-.sir-map__under-0 { fill: var(--paper-2); }
-.sir-map__under-1, .sir-map__under-2 { fill: var(--paper); }
+.sir-map__under-0 { fill: var(--paper); }
+.sir-map__under-1 { fill: var(--paper-2); }
+.sir-map__under-2 { fill: var(--neutral); fill-opacity: 0.45; }
 .sir-map__over { stroke: var(--paper); stroke-width: 0.75px; vector-effect: non-scaling-stroke; }
 .sir-map__over-1 { fill: var(--pen-seq-1); }
 .sir-map__over-2 { fill: var(--pen-seq-3); }
 .sir-map__none { color: var(--ink-3); }
-.sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
+.sir-map__firm { stroke: var(--ink-3); stroke-width: 0.75px; }
+.usmap[data-firm="on"] .sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
 .usmap[data-firm="on"] .chart-mark:not([data-firm="yes"]) path { fill-opacity: 0.25; stroke-opacity: 0.4; }
 .usmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .usmap .chart { max-width: none; }
@@ -141,10 +142,11 @@
 .usmap__chip { display: inline-block; flex: none; width: 14px; height: 14px; }
 
 @media (forced-colors: active) {
-  .sir-col, .sir-same, .sir-sq--same, .sir-cal__new, .sir-pt, .sir-pt--sm { fill: GrayText; }
-  .sir-pt--pen, .sir-sq--pen, .sir-map__over-1, .sir-map__over-2 { fill: CanvasText; }
-  .sir-better, .sir-pt--ring, .sir-sq--other, .sir-grid__cell, .sir-map__under-0, .sir-map__under-1, .sir-map__under-2 { fill: Canvas; stroke: CanvasText; }
-  .sir-ci, .sir-ci--pen, .sir-stem, .sir-stem--pen, .sir-break__wall, .sir-dots--ring, .sir-map__under, .sir-map__firm { stroke: CanvasText; }
+  .sir-col, .sir-same, .sir-cal__new, .sir-map__under-2 { fill: GrayText; }
+  .sir-sq--pen, .sir-map__over-1, .sir-map__over-2 { fill: CanvasText; }
+  .sir-better, .sir-sq--other, .sir-grid__cell { fill: Canvas; stroke: CanvasText; }
+  .sir-map__under-0, .sir-map__under-1, .sir-map__under-2 { stroke: CanvasText; }
+  .sir-stem, .sir-stem--pen, .sir-break__wall, .sir-dots--ring, .sir-map__under { stroke: CanvasText; }
   .sir-hero__tear, .sir-dots--hole { stroke: Canvas; }
   .sir-on-same, .sir-on-dark { fill: Canvas; }
 }
@@ -181,14 +183,15 @@
 .tag { display: inline-block; padding: 1px 6px; border: 1px solid var(--ink-2); font: 600 0.6875rem/1.4 var(--font-type); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .tag--none { border-style: dashed; color: var(--ink-2); }
 
-/* The six-box glyph: one box per measure in CMS's order. Worse: a filled penalty box with a cross; better: a ring with a dot; no
-   different: an empty box; no result: a dashed, smaller box. Each shape differs, so the glyph reads without color. */
+/* The six-box glyph: one box per measure in CMS's order. Worse: a filled penalty box with a cross; better: a box with a ring;
+   no different: a gray box; no result: a dashed, smaller box. Each shape differs, so the glyph reads without color. */
 .glyph { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); vertical-align: middle; }
 .glyph__b { position: relative; display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--ink); background: var(--paper); }
 .glyph__b--worse { border-color: var(--pen); background: var(--pen); }
 .glyph__b--worse::before, .glyph__b--worse::after { content: ""; position: absolute; left: 50%; top: 1px; bottom: 1px; width: 1.5px; margin-left: -0.75px; background: var(--on-mark); transform: rotate(45deg); }
 .glyph__b--worse::after { transform: rotate(-45deg); }
-.glyph__b--better::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--ink); }
+.glyph__b--better::before { content: ""; position: absolute; inset: 2px; border: 1.5px solid var(--ink); border-radius: 50%; background: none; }
+.glyph__b--same { background: var(--neutral); border-color: var(--neutral); }
 .glyph__b--none { border: 1px dashed var(--ink-3); transform: scale(0.8); }
 .glyph__key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font: 400 var(--fs-xs)/1.4 var(--font-type); }
 .glyph__key li { display: inline-flex; align-items: center; gap: 6px; }
@@ -196,20 +199,17 @@
   .glyph__b { border-color: CanvasText; background: Canvas; }
   .glyph__b--worse { background: CanvasText; }
   .glyph__b--worse::before, .glyph__b--worse::after { background: Canvas; }
-  .glyph__b--better::before { background: CanvasText; }
+  .glyph__b--same { background: GrayText; }
   .glyph__b--none { border-color: GrayText; }
 }
 .every__filter { max-width: 640px; }
 .every__filter[hidden], .every__sort[hidden] { display: none; }
-.every__sort { margin-left: 4px; min-width: var(--target-min); min-height: var(--target-min); border: 0; background: none; color: var(--ink-2); cursor: pointer; }
-.sir-hero { margin: 36px 0 0; }
 .sir-line { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .sir-switch { display: flex; flex-wrap: wrap; }
 .sir-switch .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .usmap .check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target-min); font-size: var(--fs-sm); }
 .usmap .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--pen); }
 .ws td:last-child, .ws th:last-child { text-align: left; }
-.every thead th { font-family: var(--font-body); }
 @media (forced-colors: active) { .sir-line { stroke: CanvasText; } .sir-switch .btn[aria-pressed="true"] { background: Highlight; color: HighlightText; } }
 .seg { display: inline-flex; flex-wrap: wrap; padding: 0 var(--rule) var(--rule) 0; }
 .btn { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 7px 12px; border: var(--rule) solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: 600 var(--fs-sm)/1.1 var(--font-body); letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
@@ -302,10 +302,8 @@
 
 /* ---------- from the modern-web-guidance audit ---------- */
 .part__title, .hstep__title, .hsub__title { text-wrap: balance; }
-.page--prog .fig__note { max-width: 80ch; }
-.sir-switch .btn { font-size: var(--fs-xs); }
 /* The sortable heads: the button looks like the head's words; the arrow follows aria-sort. */
-.every__sort { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: none; cursor: pointer; min-height: var(--target-min); }
+.every__sort { min-width: var(--target-min); min-height: var(--target-min); margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: none; cursor: pointer; }
 .every__sort::after { content: "\2195"; content: "\2195" / ""; margin-left: 6px; color: var(--ink-3); }
 th[aria-sort="ascending"] .every__sort::after { content: "\2191"; content: "\2191" / ""; color: var(--ink); }
 th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\2193" / ""; color: var(--ink); }
@@ -315,6 +313,8 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
   .sir-cal__old { stroke: CanvasText; }
   .sir-map__none { fill: GrayText; }
   .sir-map__over { stroke: Canvas; }
+  /* A state whose interval clears 1.0 keeps its gray outline, heavier when the toggle is on. */
+  .sir-map__firm { stroke: var(--ink-3); }
 }
 .page--prog .fig__table > summary { min-height: var(--target-min); display: inline-flex; align-items: center; }
 .ws__scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -326,29 +326,13 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
 @media (min-width: 980px) { .picpair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- critic round 1 ---------- */
-/* One set of marks for CMS's ratings everywhere: worse, the penalty ink; no different, a mid gray; better, a ring. */
-.sir-pt { fill: var(--neutral); }
-.sir-pt--pen { fill: var(--pen); }
-.sir-pt--sm { fill: var(--ink-2); }
-.sir-ci { stroke: var(--ink-2); }
-.glyph__b--better::before { inset: 2px; border: 1.5px solid var(--ink); background: none; }
-.glyph__b--same { background: var(--neutral); border-color: var(--neutral); }
-/* The map's steps under 1.0: paper for the lowest ratios, then two light grays toward 1.0 (darker never means better). */
-.sir-map__under-0 { fill: var(--paper); }
-.sir-map__under-1 { fill: var(--paper-2); }
-.sir-map__under-2 { fill: var(--neutral); fill-opacity: 0.45; }
-.sir-map__firm { stroke: var(--ink-3); stroke-width: 0.75px; }
-.usmap[data-firm="on"] .sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
-/* The hero's under side and the grid's unchanged ratings in a lighter gray, so the red side leads. */
+/* The hero's under side in a lighter gray, so the red side leads. */
 .sir-hero .chart-rule__ink { fill: var(--neutral); }
-.sir-sq--same { fill: var(--neutral); }
 .sir-strip-dot { stroke: var(--ink-2); stroke-opacity: 0.7; }
-.sir-hero__note { font-family: var(--font-body); }
 .page--prog .fig__table > summary::before { content: "\25B8"; content: "\25B8" / ""; margin-right: 6px; }
 .page--prog .fig__table[open] > summary::before { content: "\25BE"; content: "\25BE" / ""; }
-@media (forced-colors: active) { .glyph__b--same { background: GrayText; } .sir-map__under-2 { fill: GrayText; } }
-/* Phones: Worksheet I as one card per measure (each value with its line's label), the every-hospital table without its
-   programs column (each hospital's page has it), and place words that wrap. */
+/* Phones: Worksheet I as one card per measure (each value with its line's label), and the every-hospital table's place
+   words wrap. */
 @media (max-width: 559px) {
   .ws table, .ws thead, .ws tbody, .ws tr, .ws th, .ws td { display: block; min-width: 0; }
   .ws table { min-width: 0; }
@@ -358,7 +342,6 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
   .ws tbody td { padding: 0; border: 0; text-align: left; white-space: normal; }
   .ws tbody td::before { content: attr(data-label); display: block; color: var(--ink-2); font: 600 var(--fs-xs)/1.3 var(--font-body); }
   .ws tbody td.ws__why { grid-column: 1 / -1; }
-  .every th:nth-child(4), .every td:nth-child(4) { display: none; }
   .every__place { white-space: normal; display: block; }
 }
 
@@ -370,7 +353,4 @@ rect.usmap__chip--hatch { fill: var(--paper); stroke: var(--ink-3); } .usmap__ch
   .every tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .every tbody th { flex-basis: 100%; padding: 0; border: 0; }
   .every tbody td { padding: 0; border: 0; }
-  .every th:nth-child(4), .every td:nth-child(4) { display: block; }
 }
-
-.sir-pt--ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; }

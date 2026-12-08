@@ -4,7 +4,7 @@
 // figures. The search boxes and the switches are wired by client/program.js; without it the page shows whole.
 import { counter, imagePair } from '../../../../web/charts/figure.js';
 import { WIDTH } from '../../../../web/charts/svg.js';
-import { fillAround, stamp } from '../../../../web/render/components.js';
+import { fillAround, recordCard, stamp } from '../../../../web/render/components.js';
 import { count, shortIsoDate, signed } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { page } from '../../../../web/render/layout.js';
@@ -21,7 +21,7 @@ import { moneyPart } from '../figures/money.js';
 import { peersPart } from '../figures/peers.js';
 import { statesPart } from '../figures/states.js';
 import { overText, predText } from '../words.js';
-import { SECTIONS, part, recordCard, shellOf } from './parts.js';
+import { SECTIONS, labelOf, part, shellOf } from './parts.js';
 
 const HERO_WIDE = 1120;
 
@@ -97,18 +97,19 @@ function hero(view) {
 export function programPage({ view, robots, assets, hospitalsUrl = null, csvUrl = null }) {
   const figure = counter();
   const source = sourceHospital(view.meta);
-  const bodies = {
-    counts: countsPart(view, { figure, hospitalsUrl }),
-    change: changePart(view, { figure }),
-    states: statesPart(view, { figure }),
-    peers: peersPart(view, { figure, source }),
-    money: moneyPart(view, { figure }),
-    every: everyPart(view, { n: figure(), hospitalsUrl, csvUrl }),
+  // Each Part's blocks, and its heading where it is not its menu label.
+  const parts = {
+    counts: { body: countsPart(view, { figure, hospitalsUrl }) },
+    change: { body: changePart(view, { figure }) },
+    states: { body: statesPart(view, { figure }) },
+    peers: { body: peersPart(view, { figure, source }) },
+    money: { title: t('titleMoney'), body: moneyPart(view, { figure }) },
+    every: { body: everyPart(view, { n: figure(), hospitalsUrl, csvUrl }) },
   };
   const body = html`<article class="wrap page page--prog prog" data-example="${view.example.ccn}">
 ${top(view, { hospitalsUrl })}
 ${hero(view)}
-${SECTIONS.map((id, i) => part({ id, n: i + 1, body: bodies[id], cy: view.meta.cy }))}
+${SECTIONS.map((id, i) => part({ id, n: i + 1, title: parts[id].title ?? labelOf(id, view.meta.cy), body: parts[id].body }))}
 </article>`;
   return page({
     title: `${fill('pageTitle', { baseline: String(view.meta.baseline), cy: String(view.meta.cy) })} · ${SITE.name}`,

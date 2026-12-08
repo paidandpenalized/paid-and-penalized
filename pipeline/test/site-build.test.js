@@ -259,8 +259,8 @@ test('build writes the hub\'s asset once and hands every site the shell\'s facts
     assert.equal(shell.hospitals, asset.rows.filter((row) => row[asset.cols.indexOf('status')] === 'e').length);
     assert.match(shell.changed, /^\d{4}-\d{2}-\d{2}$/);
     assert.deepEqual(Object.keys(shell.programs).sort(), ['hacrp', 'hrrp', 'hvbp', 'infections', 'team', 'work-requirement']); // a set: the key order carries no meaning
-    assert.ok(Number.isInteger(shell.programs.infections.results) && shell.programs.infections.results > 0 && Number.isInteger(shell.programs.infections.cy), 'infections: the hospitals with a result and the file\'s year');
-    assert.ok(Number.isInteger(shell.programs.team.listed) && shell.programs.team.listed > 0, 'TEAM: the hospitals on CMS\'s list');
+    assert.ok(Number.isInteger(shell.programs.infections.count) && shell.programs.infections.count > 0 && /^\d{4}$/.test(shell.programs.infections.values.cy), 'infections: the hospitals with a result and the file\'s year');
+    assert.ok(Number.isInteger(shell.programs.team.count) && shell.programs.team.count > 0, 'TEAM: the hospitals on CMS\'s list');
     assert.ok(shell.programs.hrrp.dollars < 0 && shell.programs.hrrp.cutN > 0);
     assert.ok(shell.programs.hacrp.dollars < 0 && shell.programs.hacrp.cutN > 0);
     assert.ok(shell.programs.hvbp.moved > 0 && Number.isInteger(shell.programs.hvbp.net));
