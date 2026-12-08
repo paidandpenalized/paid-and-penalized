@@ -32,8 +32,8 @@ export const SITE = {
     // hub is released, whether or not the site is (it was listed before TEAM's own release).
     team: { path: '/team/', released: true, title: 'Surgical episodes', subtitle: 'TEAM', manyFiles: true, onHub: true },
     // CMS's hospital infection results (standardized infection ratios), not a payment program: the measures two programs
-    // score. Unreleased (noindex, out of the sitemap) until its launch. onHub: its section is on the hub's hospital pages.
-    sir: { path: '/infections/', released: false, title: 'Hospital infections', subtitle: 'SIR', onHub: true },
+    // score. Released (indexed, in the sitemap). onHub: its section is on the hub's hospital pages.
+    sir: { path: '/infections/', released: true, title: 'Hospital infections', subtitle: 'SIR', onHub: true },
   },
   // Every program, live and under consideration, in the order the shell's tabs and the home page's directory show them.
   // Separate from `sites` (the sites built in this repo): a program here may have no site.

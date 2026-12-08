@@ -51,7 +51,7 @@ test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps
   // The infections site's id (sir) is not its registry id (infections): the registry names it (`site`).
   assert.equal(siteOfProgram(programById('infections')), SITE.sites.sir);
   assert.equal(SITE.sites.sir.path, programById('infections').path);
-  assert.equal(SITE.sites.sir.released, false, 'the infections site is not released yet: not indexed, not in the sitemap');
+  assert.equal(SITE.sites.sir.released, true, 'the infections site is released (2026-12-08): indexed, in the sitemap');
   assert.equal(SITE.sites.team.released, true, 'the TEAM site is released (2026-11-19): indexed, in the sitemap');
   assert.equal(SITE.sites['work-requirement'].path, programById('work-requirement').path);
   assert.equal(SITE.sites['work-requirement'].released, true, 'the work-requirement site is released (2026-11-17): indexed, in the sitemap');
