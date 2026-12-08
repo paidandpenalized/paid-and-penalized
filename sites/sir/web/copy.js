@@ -120,6 +120,7 @@ export const COPY = {
   fig1Mark2: { text: '{obs} reported, {pred} predicted', claim: null },
   fig1Note: { text: 'Each dot is nudged by up to half an infection up or down so equal counts don’t stack into one dot. Faint dots: no different; red: worse than national; rings: better.', claim: null },
 
+  step1Aside: { text: '{k} hospitals reported more than twice the C. diff infections predicted for them; CMS called {w} of them worse than national. The rest had too few infections for CMS to be sure.', claim: null },
   step2Title: { text: 'Most hospitals over the line are one or two infections over', claim: null },
   step2Text: { text: 'Subtract predicted from reported and the ratio becomes a count anyone can picture. On every measure, a hospital over its prediction is typically one or two infections over.', claim: null },
   step2Band: { text: 'The gray band is within one infection either way, where {lo} ({loM}) to {hi} ({hiM}) of hospitals sit.', claim: null },
@@ -255,6 +256,7 @@ export const COPY = {
   fig5Total: { text: 'Total', claim: null },
   fig5Tip: { text: '{n} hospitals: {from} in CY{prior}, {to} in CY{cy}', claim: null },
   fig5Note: { text: 'Same hospitals, a result in both years. Rows: the CY{prior} rating; columns: the CY{cy} rating; a square’s area is its count. Gray: same CMS rating both years; red: dropped from better.', claim: null },
+  gridAside: { text: 'Across the six measures, {n} hospital ratings dropped from better to no different or worse; {m} of them were C. diff’s.', claim: null },
   sameTitle: { text: 'Only C. diff moved this much', claim: null },
   sameText: {
     text: 'In an ordinary year about four in five hospitals keep their rating: from CY{ctlFrom} to CY{ctlTo}, on one baseline, {cdiffThen} of C. diff ratings stayed the same. Across the baseline change, five measures kept roughly the same share. C. diff kept {cdiffNow}, because its new model cut predicted infections by more than half.',
@@ -307,6 +309,9 @@ export const COPY = {
     claim: null,
   },
   forestRest: { text: 'The chart shows the highest and lowest; the full list, with every interval, is in the figure’s table.', claim: null },
+  forestAside: { text: 'Over {one} on {measure}: {list}. None of their intervals clears {one}.', claim: null },
+  forestAsideFirm: { text: 'Over {one} on {measure}: {list}; {firm} clear it.', claim: null },
+  forestAsideNone: { text: 'No state is over {one} on {measure}.', claim: null },
   fig9Takeaway: { text: 'The highest and lowest {measure} SIRs, with {state}, the example hospital’s state.', claim: null },
   fig9Alt: { text: 'The states with the highest and lowest {measure} SIRs, each with its interval, against {one}.', claim: null },
   fig9One: { text: '{one} = {baseline} national level', claim: null },
@@ -320,6 +325,7 @@ export const COPY = {
   peers1Title: { text: 'One measure, four groups', claim: null },
   peers1Text: { text: "{name}'s C. diff SIR, {sir}, against each group it belongs to: {groups}.", claim: null },
   peers1Above: { text: 'It sits above the median of {k} of the {n}.', claim: null },
+  peersAside: { text: 'Groups: {list}. A small group spreads widely by chance; compare with care.', claim: null },
   peers2Title: { text: 'Six measures, one group', claim: null },
   peers2Text: { text: 'Among {group}, the example is under the median on {under} and over it on {over}.', claim: null },
   peers2Switch: { text: 'Switch the group above to see the same six rows among hospitals its size or teaching status.', claim: null },

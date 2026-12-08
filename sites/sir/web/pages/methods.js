@@ -345,7 +345,7 @@ ${docSections({ contents: t('contentsHeading'), sections })}
     robots,
     body,
     assets,
-    scripts: [],
+    scripts: [assets.js.figure],
     ...shellOf({ current: 'methods', cy: view.meta.cy }),
   });
 }

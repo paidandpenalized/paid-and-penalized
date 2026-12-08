@@ -16,6 +16,7 @@ import { groupLabel } from '../../sites/hacrp/web/groups.js';
 import { loadHrrp } from '../../sites/hrrp/web/data.js';
 import { DICTIONARY_PAGE as HRRP_DICTIONARY_PAGE, KINDS as HRRP_KINDS, METHODS_PATH as HRRP_METHODS_PATH, PROGRAM_PATH as HRRP_PROGRAM_PATH, hospitalPath as hrrpHospitalPath } from '../../sites/hrrp/web/links.js';
 import { buildPlaces } from '../../sites/hrrp/web/places.js';
+import { METHODS_PATH as SIR_METHODS_PATH, PROGRAM_PATH as SIR_PROGRAM_PATH } from '../../sites/sir/web/links.js';
 import { METHODS_PATH as WR_METHODS_PATH, PROGRAM_PATH as WR_PROGRAM_PATH } from '../../sites/work-requirement/web/links.js';
 import { METHODS_PATH as TEAM_METHODS_PATH, PROGRAM_PATH as TEAM_PROGRAM_PATH } from '../../sites/team/web/links.js';
 import { nearestTo, pointOf } from '../../web/charts/geo.js';
@@ -169,7 +170,7 @@ export function peerChartSamples() {
 // (hospitalSample), the first region, division, state and metro page in dist/, the four sample hospitals' pages across the
 // programs (hubHospitalSample), the Readmissions program page, its three sample hospitals' pages (hrrpHospitalSample), its
 // first place of each kind (hrrpPlaceSamples) and its Methods page and its data dictionary, the work requirement's
-// program page and its Methods page, and
+// program page and its Methods page, the infections program page and its Methods page, and
 // a path no page has (the not-found page, served with status 404). name is the page's
 // name in a test's title: its type, and a policy page's path; never a hospital's name or address. Needs dist/ and the
 // emitted data, whichever site the browser visits.
@@ -198,6 +199,8 @@ export function samplePages() {
     page('wr-methods', WR_METHODS_PATH),
     page('team-program', TEAM_PROGRAM_PATH),
     page('team-methods', TEAM_METHODS_PATH),
+    page('sir-program', SIR_PROGRAM_PATH),
+    page('sir-methods', SIR_METHODS_PATH),
     page('not-found', '/no-page-has-this-address/'),
   ];
 }

@@ -318,3 +318,5 @@ th[aria-sort="descending"] .every__sort::after { content: "\2193"; content: "\21
   .sir-map__none { fill: GrayText; }
   .sir-map__over { stroke: Canvas; }
 }
+.page--prog .fig__table > summary { min-height: var(--target-min); display: inline-flex; align-items: center; }
+.ws__scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

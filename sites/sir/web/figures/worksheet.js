@@ -45,7 +45,7 @@ ${formField({ no: 'A', label: t('wsHospital'), value: html`<a href="${hospitalHr
 ${formField({ no: 'B', label: t('wsWindow'), value: `${shortIsoDate(meta.window.start)} – ${shortIsoDate(meta.window.end)}`, note: t('wsWindowNote') })}
 ${programsField(h, meta)}
 </div>
-<div class="ws__scroll"><table>
+<div class="ws__scroll" role="region" aria-label="${fill('wsTitle', { cy: String(meta.cy) })}" tabindex="0"><table>
 <thead><tr><th scope="col">${t('wsMeasure')}</th><th scope="col">${line(1, t('wsExposure'))}</th><th scope="col">${line(2, t('wsReported'))}</th><th scope="col">${line(3, t('wsPredicted'))}</th><th scope="col">${line(4, fill('wsSir', { a: '2', b: '3' }))}</th><th scope="col">${line(5, fill('wsInterval', { ci: `${CI_LEVEL}%` }))}</th><th scope="col">${line(6, fill('wsOver', { a: '2', b: '3' }))}</th><th scope="col">${t('wsCall')}</th></tr></thead>
 <tbody>${body}</tbody>
 </table></div>

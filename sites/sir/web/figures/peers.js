@@ -119,7 +119,8 @@ export function peersPart(view, { figure: nextFigure, source }) {
 <div data-peers>
 ${sub({
     id: 'peers-four', heading: t('peers1Title'),
-    text: html`<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: count(four.above), n: count(four.rows.length) })}</p>`,
+    text: html`<p>${fill('peers1Text', { name: h.name, sir: sirText(h.m[LEAD].sir, 2), groups: listText(four.rows.map((r) => r.name)) })} ${fill('peers1Above', { k: count(four.above), n: count(four.rows.length) })}</p>
+<p class="hstep__aside">${fill('peersAside', { list: four.rows.map((r) => `${r.name} ${count(r.values.length)}`).join(', ') })}</p>`,
     fig: html`<div data-peers-four data-figure-n="${String(fourN)}">${four.fig}</div>`,
   })}
 ${sub({

@@ -99,7 +99,7 @@ export function forest({ rows, max, labels, width }) {
   const narrow = width < 400;
   const left = narrow ? 68 : 100;
   const right = narrow ? 64 : 92;
-  const rowH = narrow ? 30 : 36;
+  const rowH = narrow ? 28 : rows.length > 10 ? 29 : 36;
   const top = 26;
   const x = scaleLinear().domain([0, max]).range([left, width - right]).clamp(true);
   const height = top + rows.length * rowH + 26;

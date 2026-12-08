@@ -125,7 +125,8 @@ export function changePart(view, { figure: nextFigure }) {
 ${sub({
     id: 'change-grid', heading: t('gridTitle'),
     text: html`<p>${fill('gridText', { better: count(CALLS.reduce((s, b) => s + g.better[b], 0)), prior: String(meta.prior), lost: count(lost(g)), cy: String(meta.cy), toSame: count(g.better.same), toWorse: count(g.better.worse) })}</p>
-<p>${t('gridCategory')}</p>`,
+<p>${t('gridCategory')}</p>
+<p class="hstep__aside">${fill('gridAside', { n: count(MEASURE_IDS.reduce((s, id) => s + lost(view.break[id].grid), 0)), m: count(lost(g)) })}</p>`,
     fig: f5,
   })}
 ${sub({

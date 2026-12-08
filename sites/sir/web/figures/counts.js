@@ -169,6 +169,7 @@ ${callouts(view)}
 ${step({
     n: 1, id: 'step-1', heading: t('step1Title'),
     text: html`<p>${t('step1Text')}</p>
+<p class="hstep__aside">${fill('step1Aside', { k: count(view.byId[LEAD].points.filter((q) => q.obs > 2 * q.pred).length), w: count(view.byId[LEAD].points.filter((q) => q.obs > 2 * q.pred && q.call === 'worse').length) })}</p>
 <p>${fill('step1Line', { a: count(EXAMPLE_PAIR.pred), b: count(EXAMPLE_PAIR.obs), ratio: sirText(EXAMPLE_PAIR.obs / EXAMPLE_PAIR.pred, 1) })}</p>`,
     fig: f1,
   })}

@@ -24,7 +24,7 @@ export function callGrid({ grid, labels, pen, width }) {
   const left = narrow ? 92 : 124;
   const right = narrow ? 44 : 64;
   const top = 46;
-  const cell = Math.min((width - left - right) / 3, 132);
+  const cell = Math.min((width - left - right) / 3, 108);
   const height = top + cell * 3 + 34;
   const max = Math.max(...CALLS.flatMap((a) => CALLS.map((b) => grid[a][b])), 1);
   const side = (n) => (n ? Math.max(Math.sqrt(n / max) * (cell - 12), 3) : 0);

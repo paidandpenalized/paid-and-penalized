@@ -45,8 +45,8 @@ export function peerStrips({ rows, max, step, labels, width }) {
   const left = 6;
   const right = 10;
   const pitch = narrow ? 3.2 : 4;
-  const stripH = narrow ? 46 : 56;
-  const rowH = stripH + 40;
+  const stripH = narrow ? 40 : 44;
+  const rowH = stripH + 34;
   const top = 18;
   const x = scaleLinear().domain([0, max]).range([left, width - right]);
   const bins = Math.round(max / step);

@@ -19,7 +19,7 @@ const ONE = sirText(1, 1);
 const MAP_WIDE = 1180;
 const SIDE = 600;
 // The forest's rows: this many highest and lowest states (the example's state is added when it is not among them).
-const ENDS = 7;
+const ENDS = 6;
 const order = [LEAD, ...MEASURE_IDS.filter((id) => id !== LEAD)];
 const firm = (s) => s.sir !== null && s.lo !== null && s.hi !== null && (s.lo > 1 || s.hi < 1);
 
@@ -105,6 +105,15 @@ function forestFigure(view, n) {
   });
 }
 
+// The states over 1.0 on the lead measure, named, and how many of them CMS's interval separates from 1.0.
+function overStates(view) {
+  const over = view.states[LEAD].filter((r) => r.sir !== null && r.sir >= 1 && US_MAP_CODES.includes(r.code)).sort((a, b) => b.sir - a.sir);
+  if (!over.length) return fill('forestAsideNone', { one: ONE, measure: measureName(LEAD) });
+  const list = over.map((r) => `${STATE_NAMES[r.code]} (${sirText(r.sir, 2)})`).join(', ');
+  const k = over.filter(firm).length;
+  return k ? fill('forestAsideFirm', { one: ONE, measure: measureName(LEAD), list, firm: count(k) }) : fill('forestAside', { one: ONE, measure: measureName(LEAD), list });
+}
+
 export function statesPart(view, { figure: nextFigure }) {
   const { meta } = view;
   const f8 = mapFigure(view, nextFigure());
@@ -114,7 +123,8 @@ export function statesPart(view, { figure: nextFigure }) {
 ${sub({
     id: 'states-differ', heading: fill('forestTitle', { one: ONE }),
     text: html`<p>${fill('forestText', { one: ONE })}</p>
-<p>${t('forestRest')}</p>`,
+<p>${t('forestRest')}</p>
+<p class="hstep__aside">${overStates(view)}</p>`,
     fig: f9,
   })}`;
 }
