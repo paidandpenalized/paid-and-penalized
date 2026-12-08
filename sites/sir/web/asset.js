@@ -2,10 +2,9 @@
 // script fetches on first use (the search boxes, the worksheet's box, the peers redraw and the every-hospital table).
 // encodeHospitals and decodeHospital are the two ends, so the browser rebuilds exactly the hospital objects the build drew
 // the page from ({ ccn, name, city, state, beds, teach, kind, inHacrp, inHvbp, maryland, m: { [measure]: entry } }).
-import { MEASURE_IDS } from './constants.js';
+import { CALLS, MEASURE_IDS } from './constants.js';
 import { reasonText } from './words.js';
 
-const CALLS = ['better', 'same', 'worse'];
 const ASSET_VERSION = 1;
 
 // A measure entry as a row: [obs, pred, sir, lo, hi, exposure, call index or null, footnote codes]; null for no entry.

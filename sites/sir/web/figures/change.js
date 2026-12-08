@@ -7,13 +7,12 @@ import { WIDTH } from '../../../../web/charts/svg.js';
 import { count, decimal } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { breakLines, callGrid, sameShare } from '../charts/break.js';
-import { LEAD, MEASURE_IDS, MEASURES } from '../constants.js';
+import { CALLS, LEAD, MEASURE_IDS, MEASURES } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { sub } from '../pages/parts.js';
 import { callLong, callShort, measureName, measureShort, shareText, sirText, unitWord } from '../words.js';
 import { switchChart, switchText } from './switch.js';
 
-const CALLS = ['better', 'same', 'worse'];
 const WIDE = 600;
 const order = [LEAD, ...MEASURE_IDS.filter((id) => id !== LEAD)];
 const lost = (g) => g.better.same + g.better.worse;

@@ -1,7 +1,7 @@
 // The infection measures' rules the infections program page (sites/sir) and the infections section on a hospital's page
-// across the programs (hub/hospital/infections.js) both use: the six measures in CMS's order, the two baselines, CMS's
-// footnotes, which data year and baseline each release and program year uses (the calendar), and the HACRP and HVBP
-// scales. Every date and year here is a rule from a CMS or CDC source; its claim id (sites/sir/CLAIMS.md) is beside it.
+// across the programs (hub/hospital/infections.js) both use: the six measures in CMS's order, CMS's calls, the two
+// baselines, CMS's footnotes, a hospital's payment programs, which data year and baseline each release and program year
+// uses (the calendar), and the HACRP and HVBP scales. Every date and year here is a rule from a CMS or CDC source; its claim id (sites/sir/CLAIMS.md) is beside it.
 // The site's constants (sites/sir/web/constants.js) re-export these and name them for the copy gate.
 
 // The six measures, in CMS's order (HAI_1 to HAI_6), each with the measure CMS's HACRP and HVBP files score it under
@@ -18,6 +18,9 @@ export const MEASURES = Object.freeze([
 ]);
 export const MEASURE_IDS = Object.freeze(MEASURES.map((m) => m.id));
 
+// CMS's calls ("Compared to National"), in order: the emitted file's words for them and the order its grids follow.
+export const CALLS = Object.freeze(['better', 'same', 'worse']);
+
 // HACRP's measures in its file's order (sites/hacrp), and the one that is not an infection.
 export const HACRP_IDS = Object.freeze(['PSI90', 'CLABSI', 'CAUTI', 'SSI', 'CDI', 'MRSA']);
 export const HACRP_NOT_INFECTION = 'PSI90';
@@ -33,6 +36,11 @@ export const FOOTNOTES = Object.freeze({ shortPeriod: 3, notAvailable: 5, noLowe
 
 // Maryland's hospitals: scored by HACRP but paid under the state's own system, so its cut doesn't apply. SIR-35.
 export const MARYLAND = 'MD';
+// A row of the emitted file's hospitals as its payment programs: in HACRP (a HACRP entry, outside Maryland), in HVBP (an
+// HVBP entry), or Maryland's (a HACRP entry, the state's own system). A hospital none of the three is outside both programs.
+export const programsOf = ({ state, hac, vbp }) => ({
+  inHacrp: hac !== null && state !== MARYLAND, inHvbp: vbp !== null, maryland: hac !== null && state === MARYLAND,
+});
 
 // HACRP: the cut (a share of a hospital's IPPS payments) for the quarter with the highest Total HAC Scores. SIR-15.
 export const HACRP_CUT = 0.01;
@@ -71,9 +79,11 @@ export const CALENDAR = Object.freeze([
   { group: 'hvbp', key: 'hvbpFyLast', fy: 2028, data: { ...CY(2026), baseline: OLD_BASELINE }, pay: FY(2028), claim: 'SIR-47' },
   { group: 'hvbp', key: 'hvbpFyFirst', fy: 2029, data: { ...CY(2027), baseline: NEW_BASELINE }, pay: FY(2029), baselinePeriod: CY(2025), claim: 'SIR-27' },
 ]);
+// A calendar row by its key.
+export const calendarRow = (key) => CALENDAR.find((r) => r.key === key);
 // The first program years on the new baseline (from the calendar).
-export const HACRP_FIRST_NEW = CALENDAR.find((r) => r.key === 'hacrpFyFirst').fy;
-export const HVBP_FIRST_NEW = CALENDAR.find((r) => r.key === 'hvbpFyFirst').fy;
+export const HACRP_FIRST_NEW = calendarRow('hacrpFyFirst').fy;
+export const HVBP_FIRST_NEW = calendarRow('hvbpFyFirst').fy;
 // A HACRP program year's infection data, from its calendar row: the calendar years it scores ([first, last]) and their
 // baseline. Throws for a year the calendar lacks.
 export function hacrpYear(fy) {

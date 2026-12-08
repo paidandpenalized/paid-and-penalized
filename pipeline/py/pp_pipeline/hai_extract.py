@@ -180,21 +180,23 @@ def source_csv(source_bytes, source):
     return raw
 
 
-def derive(source_bytes, source, year):
+def derive(source_bytes, source, year, extractor=extract):
     """(extract bytes, raw encoding) from the source file's bytes and the manifest's derivedFrom record; checks the
-    file first."""
+    file first. `extractor` makes the extract's text (this module's, or its companion's)."""
     text, encoding = decode(source_csv(source_bytes, source))
-    return extract(text, year).encode("utf-8"), encoding
+    return extractor(text, year).encode("utf-8"), encoding
 
 
-def main(source_path, pin_id):
-    found = PIN_ID_PATTERN.fullmatch(pin_id)
+def main(source_path, pin_id, pattern=PIN_ID_PATTERN, like="hai-cy2024", deriver=derive):
+    """Derive and write the pin `pin_id` (matching `pattern`, a pin id like `like`) with `deriver`: this extract's, or
+    its companion's (hai_detail_extract.main)."""
+    found = pattern.fullmatch(pin_id)
     if not found:
-        print(f"{pin_id!r} is not a pin id like hai-cy2024")
+        print(f"{pin_id!r} is not a pin id like {like}")
         return 2
     entry = manifest_entry(pin_id)
     try:
-        out, encoding = derive(Path(source_path).read_bytes(), entry["derivedFrom"], int(found.group(1)))
+        out, encoding = deriver(Path(source_path).read_bytes(), entry["derivedFrom"], int(found.group(1)))
     except (ValueError, KeyError, zipfile.BadZipFile) as err:
         print(f"{source_path}: {err}")
         return 1

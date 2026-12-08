@@ -10,24 +10,19 @@ import { WIDTH } from '../../../../web/charts/svg.js';
 import { count, decimal, isoDate, numberWord, pct } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { calendar } from '../charts/calendar.js';
-import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_DATA, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE, iso } from '../constants.js';
+import { CALENDAR, HACRP_CUT, HACRP_PSI, TPS_MAX, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_DATA, HVBP_FIRST_NEW, HVBP_MAX_POINTS, NEW_BASELINE, OLD_BASELINE, calendarRow, iso } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { HACRP_PATH } from '../links.js';
 import { sub } from '../pages/parts.js';
+import { calendarLabel } from '../words.js';
 
 const SIDE = 600;
 const HACRP_NAMES = Object.fromEntries(HACRP_IDS.map((id) => [id, id === HACRP_NOT_INFECTION ? fill('hacrpPsi', { n: HACRP_PSI }) : t(`hacrp${id}`)]));
-const byKey = (key, fy) => CALENDAR.find((r) => r.key === key && (fy === undefined || r.fy === fy));
-
-function rowLabel(r) {
-  const key = `cal${r.key[0].toUpperCase()}${r.key.slice(1)}`;
-  return fill(key, { y: String(r.release ?? r.fy), ...(key.endsWith('Last') ? { old: String(OLD_BASELINE) } : {}), ...(key.endsWith('First') ? { baseline: String(NEW_BASELINE) } : {}) });
-}
 
 function calendarFigure(view, n) {
   const { meta } = view;
   const rows = CALENDAR.map((r) => {
-    const label = rowLabel(r);
+    const label = calendarLabel(r);
     const tip = r.baselinePeriod
       ? fill('calTipBaseline', { row: label, a: isoDate(iso(r.baselinePeriod.start)), b: isoDate(iso(r.baselinePeriod.end)), c: isoDate(iso(r.data.start)), d: isoDate(iso(r.data.end)), base: String(r.data.baseline) })
       : fill('calTipData', { row: label, a: isoDate(iso(r.data.start)), b: isoDate(iso(r.data.end)), base: String(r.data.baseline) });
@@ -40,8 +35,8 @@ function calendarFigure(view, n) {
   const cy = [[meta.cy, 1, 1], [meta.cy, 12, 31]];
   const labels = { year: (y, short) => (short ? `’${String(y).slice(2)}` : String(y)), shade: fill('fig12Shade', { cy: String(meta.cy) }), shadeSub: t('fig12ShadeSub') };
   const draw = (width) => calendar({ id: width < 400 ? 'cal-n' : 'cal-w', rows, newBaseline: NEW_BASELINE, shade: cy, labels, width });
-  const h28 = byKey('hacrpFyFirst');
-  const v29 = byKey('hvbpFyFirst');
+  const h28 = calendarRow('hacrpFyFirst');
+  const v29 = calendarRow('hvbpFyFirst');
   return figure({
     n,
     takeaway: fill('fig12Takeaway', { hacrpNew: String(h28.fy), hacrpStart: isoDate(iso(h28.pay.start)), hvbpNew: String(v29.fy), hvbpStart: isoDate(iso(v29.pay.start)) }),
@@ -112,7 +107,7 @@ export function moneyPart(view, { figure: nextFigure }) {
   const f12 = calendarFigure(view, nextFigure());
   const f13 = driversFigure(view, nextFigure());
   const f14 = hvbpFigure(view, nextFigure());
-  const old = (key) => byKey(key).fy;
+  const old = (key) => calendarRow(key).fy;
   return html`<p class="part__intro">${fill('moneyIntro', { hacrp: t('hacrpName') })}</p>
 ${sub({
     id: 'money-calendar', heading: t('calTitle'),

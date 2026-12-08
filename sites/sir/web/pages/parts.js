@@ -3,6 +3,7 @@
 // and words beside its figure, stacked on a phone) and a subsection's frame (a slab subhead and words beside a figure).
 import { COPY as SHARED } from '../../../../web/copy.js';
 import { lastCall } from '../../../../web/render/components.js';
+import { capitalize } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { searchForm } from '../../../../web/render/shell.js';
 import { fill, t } from '../copy.js';
@@ -10,7 +11,7 @@ import { METHODS_PATH, PROGRAM_PATH } from '../links.js';
 
 // The program page's Parts the section menu links to, by id, in page order; then Methods.
 export const SECTIONS = Object.freeze(['counts', 'change', 'states', 'peers', 'money', 'every']);
-const key = (id) => `nav${id[0].toUpperCase()}${id.slice(1)}`;
+const key = (id) => `nav${capitalize(id)}`;
 export const labelOf = (id, cy) => (id === 'change' ? fill(key(id), { cy: String(cy) }) : t(key(id)));
 
 // The bar's search box (the family's combobox over the site's hospitals asset, client/search.js).
@@ -40,13 +41,11 @@ ${intro && html`<p class="part__intro">${intro}</p>
 `}${body}
 </section>`;
 
-// A step of Part 1: its numeral, heading and words beside its figure (stacked on a phone). below: a block that runs the
-// page's width under both (the worksheet).
-export const step = ({ n, id, heading, text, fig = '', below = '' }) => html`<section class="hstep" id="${id}" aria-labelledby="${id}-h">
+// A step's or subsection's frame: its head and words beside its figure (stacked on a phone), and a block (below) that runs
+// the page's width under both.
+const frame = ({ cls, id, head, text, fig, below }) => html`<section class="${cls}" id="${id}" aria-labelledby="${id}-h">
 <div class="hstep__text">
-<p class="hstep__n" aria-hidden="true">${String(n)}</p>
-<p class="vh">${fill('stepLabel', { n: String(n) })}</p>
-<h3 class="hstep__title" id="${id}-h">${heading}</h3>
+${head}
 ${text}
 </div>
 ${fig && html`<div class="hstep__fig">
@@ -57,16 +56,16 @@ ${below}
 </div>
 `}</section>`;
 
+// A step of Part 1: its numeral, heading and words beside its figure. below: the worksheet.
+export const step = ({ n, id, heading, text, fig = '', below = '' }) => frame({
+  cls: 'hstep', id, text, fig, below,
+  head: html`<p class="hstep__n" aria-hidden="true">${String(n)}</p>
+<p class="vh">${fill('stepLabel', { n: String(n) })}</p>
+<h3 class="hstep__title" id="${id}-h">${heading}</h3>`,
+});
+
 // A subsection of Parts 2 to 5: a slab subhead and words, beside its figure, on the step's grid.
-export const sub = ({ id, heading, text, fig = '', below = '' }) => html`<section class="hstep hstep--sub" id="${id}" aria-labelledby="${id}-h">
-<div class="hstep__text">
-<h3 class="hsub__title" id="${id}-h">${heading}</h3>
-${text}
-</div>
-${fig && html`<div class="hstep__fig">
-${fig}
-</div>
-`}${below && html`<div class="hstep__below">
-${below}
-</div>
-`}</section>`;
+export const sub = ({ id, heading, text, fig = '', below = '' }) => frame({
+  cls: 'hstep hstep--sub', id, text, fig, below,
+  head: html`<h3 class="hsub__title" id="${id}-h">${heading}</h3>`,
+});

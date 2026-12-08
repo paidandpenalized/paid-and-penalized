@@ -16,7 +16,7 @@ import { externalLink, page } from '../../../../web/render/layout.js';
 import { SITE } from '../../../../web/site.js';
 import {
   CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_NOT_INFECTION, HACRP_PSI, HERO_CLIP, HVBP_DATA, HVBP_FIRST_NEW,
-  HVBP_MAX_POINTS, LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS, MEASURES, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, WITHIN, iso,
+  HVBP_MAX_POINTS, LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS, MEASURES, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, WITHIN, calendarRow, iso,
 } from '../constants.js';
 import { COPY as SITE_COPY } from '../copy.js';
 import { groupName } from '../figures/peers.js';
@@ -24,11 +24,11 @@ import { METHODS_PATH } from '../links.js';
 import { CLAIM_SOURCE, HASH_NAME, SOURCES } from '../methods/cites.js';
 import { COPY, fill, t } from '../methods/copy.js';
 import { endBinCount, outsideCounts, pinDate, pinHref, ratingCounts, reasonRows, sirCheck, sourceGroups, stateCounts } from '../methods/facts.js';
-import { callLong, countText, measureLong, measureName, predText, shareText, sirText, unitWord } from '../words.js';
+import { tpsPoints } from '../view.js';
+import { ONE, calendarLabel, callLong, countText, measureLong, measureName, predText, shareText, sirText, unitWord } from '../words.js';
 import { SECTIONS, shellOf } from './parts.js';
 
 const sentence = sentenceOf(fill);
-const ONE = sirText(1, 1);
 const S = String;
 // The Part number of a program page section (parts.js SECTIONS), as the page labels it.
 const partOf = (id) => S(SECTIONS.indexOf(id) + 1);
@@ -236,18 +236,13 @@ ${para(['plDark', { one: ONE }])}`,
 
 function moneySection(view) {
   const { meta, hacrp, hvbp, example: ex, totals } = view;
-  const row = (key) => CALENDAR.find((r) => r.key === key);
-  const [h26, h27, h28, v28, v29] = ['hacrpFy', 'hacrpFyLast', 'hacrpFyFirst', 'hvbpFyLast', 'hvbpFyFirst'].map(row);
+  const [h26, h27, h28, v28, v29] = ['hacrpFy', 'hacrpFyLast', 'hacrpFyFirst', 'hvbpFyLast', 'hvbpFyFirst'].map(calendarRow);
   const yearsOf = (d) => (d.start[0] === d.end[0] ? fill('moCalYear', { a: S(d.start[0]) }) : fill('moCalYears', { a: S(d.start[0]), b: S(d.end[0]) }));
-  const label = (r) => {
-    const key = `cal${r.key[0].toUpperCase()}${r.key.slice(1)}`;
-    return fill(key, { y: S(r.release ?? r.fy), ...(key.endsWith('Last') ? { old: S(OLD_BASELINE) } : {}), ...(key.endsWith('First') ? { baseline: S(NEW_BASELINE) } : {}) });
-  };
   const src = (id) => html`${externalLink(SOURCES[CLAIM_SOURCE[id]].href, SOURCES[CLAIM_SOURCE[id]].label)}`;
   // The example's infection points as score points, worked: its points ÷ (points a measure can earn × measures scored) × weight.
   const v = ex.vbp;
   const weight = SAFETY_WEIGHT * TPS_MAX;
-  const tps = (v.sum / (HVBP_MAX_POINTS * v.n)) * weight;
+  const tps = tpsPoints(v);
   const spoken = `${count(v.sum)} ÷ (${count(HVBP_MAX_POINTS)} × ${count(v.n)}) × ${count(weight)} = ${decimal(tps, 1)}`;
   const out = outsideCounts(view);
   return {
@@ -267,7 +262,7 @@ ${para(['moCalReach', { cy: S(meta.cy), hacrp: S(HACRP_FIRST_NEW), hvbp: S(HVBP_
 ${table({
     id: 'cal-table', cls: 'sirm__cal', caption: t('moCalCap'),
     cols: [{ text: t('moCalRow') }, { text: t('moCalData') }, { text: t('moCalBase'), num: true }, { text: t('moCalPay') }, { text: t('moCalSource') }],
-    rows: CALENDAR.map((r) => [label(r), yearsOf(r.data), S(r.data.baseline), r.pay ? `${shortIsoDate(iso(r.pay.start))} – ${shortIsoDate(iso(r.pay.end))}` : t('moCalNone'), src(r.claim)]),
+    rows: CALENDAR.map((r) => [calendarLabel(r), yearsOf(r.data), S(r.data.baseline), r.pay ? `${shortIsoDate(iso(r.pay.start))} – ${shortIsoDate(iso(r.pay.end))}` : t('moCalNone'), src(r.claim)]),
   })}
 <h3 class="sirm__sub">${t('moOutHead')}</h3>
 ${para(['moOutRule'])}

@@ -3,13 +3,12 @@
 import { median } from '../../../engine/js/stats.js';
 import { stateShapes } from '../../../web/charts/geo.js';
 import { isoDate, shortIsoDate } from '../../../web/render/format.js';
-import { MARYLAND, hacrpYear, hvbpData } from '../../../web/sir/rules.js';
+import { hacrpYear, hvbpData, programsOf } from '../../../web/sir/rules.js';
 import { withReason } from './asset.js';
-import { EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS, SAFETY_WEIGHT, TPS_MAX } from './constants.js';
+import { CALLS, EXCESS_REACH, HACRP_IDS, HVBP_DATA, HVBP_MAX_POINTS, LEAD, MEASURES, MEASURE_IDS, RULE_YEARS, SAFETY_WEIGHT, TPS_MAX } from './constants.js';
 import { fill } from './copy.js';
 import { countText } from './words.js';
 
-const CALLS = ['better', 'same', 'worse'];
 const KINDS = { acute: 'acute', critical_access: 'cah', va: 'va', dod: 'dod' };
 const gridOf = (rows) => Object.fromEntries(CALLS.map((a, i) => [a, Object.fromEntries(CALLS.map((b, j) => [b, rows[i][j]]))]));
 
@@ -21,7 +20,7 @@ function hospitalOf(row) {
   }));
   return {
     ccn: row.ccn, name: row.name, city: row.city ?? '', state: row.state, beds: row.beds, teach: row.teach, kind: KINDS[row.kind] ?? row.kind,
-    maryland: row.state === MARYLAND && row.hac !== null, inHacrp: row.hac !== null && row.state !== MARYLAND, inHvbp: row.vbp !== null, hac: row.hac, vbp: row.vbp, m,
+    ...programsOf(row), hac: row.hac, vbp: row.vbp, m,
   };
 }
 
@@ -38,6 +37,10 @@ function binRange(j) {
 
 // A year's reported rate, per `per` units of the measure's exposure (the file's is per 1,000).
 const FILE_PER = 1000;
+
+// HVBP: a hospital's infection points ({ sum, n }: its points and how many Safety measures CMS scored) as total performance
+// score points: over the Safety domain's possible points (ten for each measure scored), times the domain's weight.
+export const tpsPoints = (v) => (v.sum / (HVBP_MAX_POINTS * v.n)) * (SAFETY_WEIGHT * TPS_MAX);
 
 export function programView(file, { atlas }) {
   const hospitals = file.hospitals.map(hospitalOf);
@@ -97,18 +100,16 @@ export function programView(file, { atlas }) {
   const states = Object.fromEntries(MEASURE_IDS.map((id, i) => [id, file.states.map((s) => ({ code: s.st, sir: s.m[i].sir, lo: s.m[i].lo, hi: s.m[i].hi, fn: s.m[i].fn }))]));
 
   const hacrp = { fy: file.meta.hacrpFy, cut: file.hacrpLink.cut, drivers: Object.fromEntries(HACRP_IDS.map((id) => [id, file.hacrpLink.drivers[id]])), dataYears: hacrpYear(file.meta.hacrpFy).years };
-  // HVBP: each hospital's infection points as total performance score points: its infection measure points over the Safety
-  // domain's possible points (ten for each measure CMS scored), times the domain's weight. "Most" assumes all six Safety
+  // HVBP: each hospital's infection points as total performance score points (tpsPoints). "Most" assumes all six Safety
   // measures scored (five infection measures and SEP-1); "mostAlone" is the most for a hospital scored on infection
   // measures alone (no SEP-1 score), every one at the top: the whole domain's weight. Assumes every domain is scored (a
   // hospital missing one has its weights rescaled), so the figure's aggregate, not any one hospital's score.
-  const tps = (v) => (v.sum / (HVBP_MAX_POINTS * v.n)) * SAFETY_WEIGHT * TPS_MAX;
-  const points = hospitals.filter((h) => h.vbp && h.vbp.n > 0 && h.vbp.sum !== null).map((h) => tps(h.vbp)).sort((a, b) => a - b);
+  const points = hospitals.filter((h) => h.vbp && h.vbp.n > 0 && h.vbp.sum !== null).map((h) => tpsPoints(h.vbp)).sort((a, b) => a - b);
   const hvbp = {
     fy: file.meta.hvbpFy, dataYear: hvbpData(file.meta.hvbpFy).cy, points,
     median: median(points),
-    most: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections + 1 }),
-    mostAlone: tps({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections }),
+    most: tpsPoints({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections + 1 }),
+    mostAlone: tpsPoints({ sum: HVBP_MAX_POINTS * HVBP_DATA.infections, n: HVBP_DATA.infections }),
   };
 
   return {

@@ -163,7 +163,7 @@ def hacrp_entry(row):
 
 
 def points(text, what):
-    if text == "Not Available":
+    if text == NOT_AVAILABLE:
         return None
     m = POINTS.fullmatch(text)
     if not m or int(m.group(1)) > 10:

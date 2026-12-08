@@ -24,7 +24,7 @@ import { fillCopy, pill, stamp } from '../../web/render/components.js';
 import { count, dollars, factor, money, moneyRange, placeText } from '../../web/render/format.js';
 import { html } from '../../web/render/html.js';
 import { SITE, hospitalPathOf, programById } from '../../web/site.js';
-import { arrow, estimateTag, hubPage } from '../parts.js';
+import { estimateTag, hubPage } from '../parts.js';
 import { COPY } from './copy.js';
 import { infectionsBand } from './infections.js';
 import { medicaidBand } from './medicaid.js';

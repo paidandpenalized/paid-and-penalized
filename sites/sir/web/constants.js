@@ -9,8 +9,8 @@ export const METHOD_CONSTANTS = Object.freeze({ OLD_BASELINE: 'number', NEW_BASE
 // The rules the hub's infections section shares (the measures, baselines, footnotes, HACRP and HVBP scales and the
 // calendar) live in web/sir/rules.js; the site's pages read them from here.
 export {
-  CALENDAR, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_DATA, HVBP_FIRST_NEW, HVBP_MAX_POINTS,
-  MEASURES, MEASURE_IDS, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, SAFETY_WEIGHT, TPS_MAX, iso,
+  CALENDAR, CALLS, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_IDS, HACRP_NOT_INFECTION, HVBP_DATA, HVBP_FIRST_NEW, HVBP_MAX_POINTS,
+  MEASURES, MEASURE_IDS, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, SAFETY_WEIGHT, TPS_MAX, calendarRow, iso,
 } from '../../../web/sir/rules.js';
 // The measure the page leads with: the one the baseline change moved most, and the one with the most hospitals.
 export const LEAD = 'cdiff';

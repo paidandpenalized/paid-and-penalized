@@ -10,7 +10,7 @@ import { html } from '../../../../web/render/html.js';
 import { MEASURE_IDS } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { hospitalHref } from '../links.js';
-import { callShort, measureShort } from '../words.js';
+import { callLong, callShort, measureShort, programNames, sourceHospital } from '../words.js';
 
 // How many rows the page shows before "Show more".
 export const PAGE_ROWS = 25;
@@ -29,7 +29,7 @@ const glyph = (h) => {
 // A hospital's payment tag: the programs whose FY payments its infections reach, else why none.
 const programsTag = (h) => {
   if (h.maryland) return html`<span class="tag tag--none">${t('everyMaryland')}</span>`;
-  const names = [h.inHacrp ? 'HACRP' : null, h.inHvbp ? 'HVBP' : null].filter(Boolean);
+  const names = programNames(h);
   return names.length ? html`<span class="tag">${names.join(' · ')}</span>` : html`<span class="tag tag--none">${t('everyNoEffect')}</span>`;
 };
 
@@ -41,7 +41,7 @@ export const worseCount = (h) => MEASURE_IDS.filter((id) => h.m[id]?.call === 'w
 
 export const rowHtml = (h) => html`<tr data-ccn="${h.ccn}"><th scope="row"><a href="${hospitalHref(h.ccn)}">${h.name}</a> <span class="every__place">${h.city}, ${h.state}</span></th><td>${glyph(h)}</td><td class="num" data-value="${String(worseCount(h))}">${fill('everyOf', { k: count(worseCount(h)), n: count(rated(h)) })}</td><td>${programsTag(h)}</td></tr>`;
 
-const key = () => html`<ul class="glyph__key" role="list"><li><b>${t('everyBoxes')}</b> ${MEASURE_IDS.map(measureShort).join(', ')}</li>${['worse', 'same', 'better', 'none'].map((c) => html`<li><span class="glyph__b glyph__b--${c}" aria-hidden="true"></span>${c === 'none' ? t('noResult') : t(`call${c === 'same' ? 'Same' : c === 'worse' ? 'Worse' : 'Better'}Long`)}</li>`)}</ul>`;
+const key = () => html`<ul class="glyph__key" role="list"><li><b>${t('everyBoxes')}</b> ${MEASURE_IDS.map(measureShort).join(', ')}</li>${['worse', 'same', 'better', 'none'].map((c) => html`<li><span class="glyph__b glyph__b--${c}" aria-hidden="true"></span>${c === 'none' ? t('noResult') : callLong(c)}</li>`)}</ul>`;
 
 // A column head the script can sort by: its words, and a button (hidden without the script) that sorts.
 // The button holds the column's name (aria-sort on the head carries the state; CSS draws the arrow from it); without the
@@ -64,7 +64,7 @@ export function everyPart(view, { n, hospitalsUrl, csvUrl }) {
 <p><button type="button" class="btn every__more" data-every-more hidden>${fill('everyMore', { n: count(PAGE_ROWS) })}</button></p>
 ${key()}
 <p class="small muted">${t('everyPage')}</p>
-<p class="source fig__source">${fill('srcHospital', { cy: String(view.meta.cy), date: view.meta.releasedText, baseline: String(view.meta.baseline) })}</p>
+<p class="source fig__source">${sourceHospital(view.meta)}</p>
 </figure>
 ${csvUrl ? html`<p><a href="${csvUrl}" download>${t('close')}</a></p>` : ''}
 </div>`;

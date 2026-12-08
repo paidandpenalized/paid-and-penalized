@@ -15,12 +15,12 @@ import { HERO_CLIP, LEAD } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { HACRP_PATH, PROGRAM_PATH } from '../links.js';
 import { changePart } from '../figures/change.js';
-import { countsPart, sourceHospital } from '../figures/counts.js';
+import { countsPart } from '../figures/counts.js';
 import { everyPart } from '../figures/every.js';
 import { moneyPart } from '../figures/money.js';
 import { peersPart } from '../figures/peers.js';
 import { statesPart } from '../figures/states.js';
-import { overText, predText } from '../words.js';
+import { overText, sourceHospital } from '../words.js';
 import { SECTIONS, labelOf, part, shellOf } from './parts.js';
 
 const HERO_WIDE = 1120;

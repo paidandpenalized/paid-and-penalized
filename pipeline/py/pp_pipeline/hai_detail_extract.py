@@ -24,12 +24,10 @@ import collections
 import csv
 import io
 import re
-import zipfile
-from pathlib import Path
 
 from pp_engine.sir import CALLS, footnote_codes
-from pp_pipeline.files import manifest_entry, write_derived_pin
-from pp_pipeline.hai_extract import MEASURES, decode, read_rows, source_csv
+from pp_pipeline import hai_extract
+from pp_pipeline.hai_extract import MEASURES, read_rows
 
 PIN_ID_PATTERN = re.compile(r"hai-detail-cy(\d{4})")
 RAW = ("lower", "upper", "exposure")  # the fields kept as their row's Score
@@ -107,20 +105,9 @@ def lost_footnotes(raw_text):
 
 def derive(source_bytes, source, year):
     """(extract bytes, raw encoding) from the source file's bytes and the manifest's derivedFrom record; checks the
-    file first."""
-    text, encoding = decode(source_csv(source_bytes, source))
-    return extract(text, year).encode("utf-8"), encoding
+    file first (hai_extract.derive, with this extract)."""
+    return hai_extract.derive(source_bytes, source, year, extract)
 
 
 def main(source_path, pin_id):
-    found = PIN_ID_PATTERN.fullmatch(pin_id)
-    if not found:
-        print(f"{pin_id!r} is not a pin id like hai-detail-cy2024")
-        return 2
-    entry = manifest_entry(pin_id)
-    try:
-        out, encoding = derive(Path(source_path).read_bytes(), entry["derivedFrom"], int(found.group(1)))
-    except (ValueError, KeyError, zipfile.BadZipFile) as err:
-        print(f"{source_path}: {err}")
-        return 1
-    return write_derived_pin(entry, out, note=f" (raw text: {encoding})")
+    return hai_extract.main(source_path, pin_id, PIN_ID_PATTERN, "hai-detail-cy2024", derive)

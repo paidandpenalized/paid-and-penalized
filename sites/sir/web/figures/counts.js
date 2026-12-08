@@ -8,16 +8,14 @@ import { html } from '../../../../web/render/html.js';
 import { searchForm } from '../../../../web/render/shell.js';
 import { callBars, excessRows, forest } from '../charts/rows.js';
 import { scatter } from '../charts/scatter.js';
-import { CI_LEVEL, EXAMPLE_PAIR, EXCESS_REACH, LEAD, MEASURE_IDS, MOSTLY_SAME, WITHIN } from '../constants.js';
+import { CALLS, CI_LEVEL, EXAMPLE_PAIR, EXCESS_REACH, LEAD, MEASURE_IDS, MOSTLY_SAME, WITHIN } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { step } from '../pages/parts.js';
-import { callLong, callShort, countText, measureName, measureShort, overText, predText, shareText, sirText } from '../words.js';
+import { ONE, callLong, callShort, measureName, measureShort, overText, predText, shareText, sirText, sourceHospital } from '../words.js';
+import { worseCount } from './every.js';
 import { worksheet } from './worksheet.js';
 
-const ONE = sirText(1, 1);
 const CI = `${CI_LEVEL}%`;
-
-export const sourceHospital = (meta) => fill('srcHospital', { cy: String(meta.cy), date: meta.releasedText, baseline: String(meta.baseline) });
 
 // ---------- the callouts ----------
 function callouts(view) {
@@ -92,7 +90,7 @@ function excessFigure(view, n) {
 function callsFigure(view, n) {
   const rows = view.measures.map((m) => ({
     label: measureShort(m.id), sub: count(m.n), better: m.better, same: m.same, worse: m.worse, n: m.n,
-    tips: Object.fromEntries(['better', 'same', 'worse'].map((k) => [k, fill('fig3Tip', { measure: measureName(m.id), n: count(m[k]), call: callLong(k).toLowerCase(), pct: shareText(m[k] / m.n) })])),
+    tips: Object.fromEntries(CALLS.map((k) => [k, fill('fig3Tip', { measure: measureName(m.id), n: count(m[k]), call: callLong(k).toLowerCase(), pct: shareText(m[k] / m.n) })])),
   }));
   const all = view.measures.reduce((s, m) => ({ n: s.n + m.n, better: s.better + m.better, worse: s.worse + m.worse }), { n: 0, better: 0, worse: 0 });
   const draw = (width) => callBars({ rows, labels: { better: callShort('better'), same: callShort('same'), worse: callShort('worse'), pct: shareText, betterSmall: (v) => fill('fig3BetterSmall', { v }) }, width });
@@ -128,7 +126,7 @@ const FOREST_MAX = 4;
 export function forestFigure(h, { n, meta }) {
   const rows = forestRows(h);
   const over = MEASURE_IDS.filter((id) => h.m[id]?.sir !== null && h.m[id]?.obs > h.m[id]?.pred).length;
-  const worse = MEASURE_IDS.filter((id) => h.m[id]?.call === 'worse').length;
+  const worse = worseCount(h);
   const draw = (width) => forest({ rows, max: FOREST_MAX, labels: { one: fill('fig4One', { one: ONE }), ticks: [0, 1, 2, 3, 4], format: (v) => (v === FOREST_MAX ? `${v}+` : String(v)) }, width });
   return figure({
     n,

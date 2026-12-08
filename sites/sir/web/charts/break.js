@@ -9,8 +9,8 @@ import { scaleLinear } from 'd3-scale';
 import { html } from '../../../../web/render/html.js';
 import { axis } from '../../../../web/charts/axis.js';
 import { frame, lineD, mark, r2, text } from '../../../../web/charts/svg.js';
+import { CALLS } from '../../../../web/sir/rules.js';
 
-const CALLS = ['better', 'same', 'worse'];
 // The last index in list where ok holds, or -1 (Array#findLastIndex is newer than the bundles' ES2020 target).
 const lastIndex = (list, ok) => list.reduce((last, x, i) => (ok(x) ? i : last), -1);
 

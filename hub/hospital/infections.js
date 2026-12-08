@@ -20,7 +20,7 @@ import { count, decimal, numberWord, pct, signed } from '../../web/render/format
 import { html } from '../../web/render/html.js';
 import { programById } from '../../web/site.js';
 import { COPY as SIR_COPY } from '../../web/sir/copy.js';
-import { HACRP_CUT, HVBP_MAX_POINTS, MARYLAND, MEASURES, hacrpYear, hvbpData } from '../../web/sir/rules.js';
+import { HACRP_CUT, HVBP_MAX_POINTS, MEASURES, hacrpYear, hvbpData, programsOf } from '../../web/sir/rules.js';
 import { callShort, measureName, reasonText } from '../../web/sir/words.js';
 import { arrow } from '../parts.js';
 import { COPY } from './infections-copy.js';
@@ -66,8 +66,8 @@ export function infectionsBand(h, sir) {
   const cy = String(meta.cy);
   const baseline = String(meta.baseline);
   const { hac, vbp } = row;
-  const outside = !hac && !vbp;
-  const maryland = !outside && row.state === MARYLAND;
+  const { inHacrp, inHvbp, maryland } = programsOf(row);
+  const outside = !inHacrp && !inHvbp && !maryland;
   const cells = row.m;
 
   // The payment line, for a hospital outside both programs or in Maryland; one in the programs has its programs' lines

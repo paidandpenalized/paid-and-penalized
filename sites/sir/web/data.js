@@ -1,7 +1,7 @@
 // What the infections pages read at build time: the newest emitted SIR file (data/emitted/sir/, written by `run.py emit`),
 // the manifest's entries for its pins (Methods lists them), and the pinned us-atlas topology (the map). File reads live here;
 // the pages stay pure.
-import { REPO_ROOT, newestYearFolder, readJson, readManifest, readPinned } from '../../../pipeline/files.js';
+import { REPO_ROOT, newestYear, readJson, readManifest, readPinned, sirPath } from '../../../pipeline/files.js';
 import { ATLAS_ID } from '../../../web/charts/geo.js';
 
 let loaded = null;
@@ -9,7 +9,7 @@ let atlas = null;
 
 // The SIR file, read once per build (its shape: schemas/sir.schema.json).
 export function loadSir() {
-  loaded ??= readJson(`${REPO_ROOT}data/emitted/sir/${newestYearFolder('data/emitted/sir')}/sir.json`);
+  loaded ??= readJson(REPO_ROOT + sirPath(newestYear('data/emitted/sir')));
   return loaded;
 }
 

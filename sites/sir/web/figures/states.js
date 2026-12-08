@@ -12,10 +12,9 @@ import { sirMap } from '../charts/places.js';
 import { LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { sub } from '../pages/parts.js';
-import { measureName, measureShort, sirText } from '../words.js';
+import { ONE, measureName, measureShort, sirText } from '../words.js';
 import { switchChart, switchText } from './switch.js';
 
-const ONE = sirText(1, 1);
 const MAP_WIDE = 1180;
 const SIDE = 600;
 // The forest's rows: this many highest and lowest states (the example's state is added when it is not among them).

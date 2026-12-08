@@ -11,12 +11,11 @@ import { html } from '../../../../web/render/html.js';
 import { peerStrips } from '../charts/places.js';
 import { LEAD, MEASURE_IDS, PEER_MAX, PEER_STEP } from '../constants.js';
 import { fill, t } from '../copy.js';
-import { measureName, measureShort, sirText } from '../words.js';
+import { ONE, measureShort, sirText } from '../words.js';
 import { switchChart, switchText } from './switch.js';
 
 const SIDE = 600;
 const MODES = Object.freeze(['state', 'size', 'teach']);
-const ONE = sirText(1, 1);
 
 // A group's name as a sentence says it ("Texas hospitals", "hospitals with 100 to 299 beds", "all hospitals"); groupLabel: as a row's label.
 export function groupName(mode, key) {
@@ -29,7 +28,7 @@ export function groupName(mode, key) {
     const band = lo === null ? fill('groupBedsUnder', { n: count(hi) }) : hi === null ? fill('groupBedsOver', { n: count(lo) }) : fill('groupBedsRange', { a: count(lo), b: count(hi - 1) });
     return fill('groupBeds', { band });
   }
-  return t(`groupTeach${key[0].toUpperCase()}${key.slice(1)}`);
+  return t(`groupTeach${capitalize(key)}`);
 }
 
 const groupLabel = (mode, key) => capitalize(groupName(mode, key));
@@ -105,7 +104,7 @@ export function sixFigure(hospitals, h, { n, source }) {
     const rows = sixMeasures(hospitals, h, mode);
     const over = rows.filter((r) => r.at !== null && r.at > r.median).length;
     const valued = rows.filter((r) => r.at !== null).length;
-    return { key: mode, label: t(`group${mode[0].toUpperCase()}${mode.slice(1)}`), rows, over, valued, group: groupName(mode, peerKey(h, mode)), image: imagePair({ svg: peersDrawing(rows, WIDTH), svgWide: peersDrawing(rows, SIDE) }, t('fig11Alt')) };
+    return { key: mode, label: t(`group${capitalize(mode)}`), rows, over, valued, group: groupName(mode, peerKey(h, mode)), image: imagePair({ svg: peersDrawing(rows, WIDTH), svgWide: peersDrawing(rows, SIDE) }, t('fig11Alt')) };
   });
   return {
     variants,

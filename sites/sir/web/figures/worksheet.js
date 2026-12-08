@@ -10,9 +10,8 @@ import { html } from '../../../../web/render/html.js';
 import { CI_LEVEL, HACRP_FIRST_NEW, HVBP_FIRST_NEW, MEASURE_IDS } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { hospitalHref } from '../links.js';
-import { callLong, measureName, overText, predText, sirText, unitWord } from '../words.js';
+import { ONE, callLong, measureName, overText, programNames, sirText, unitWord } from '../words.js';
 
-const ONE = sirText(1, 1);
 // CMS publishes the SIR to three decimals: reported ÷ predicted matches it when the two agree at that rounding.
 const SIR_DP = 3;
 const sirMatches = (r) => r.sir === null || r.pred === null || sirText(r.obs / r.pred, SIR_DP) === sirText(r.sir, SIR_DP);
@@ -21,7 +20,7 @@ const line = (n, words) => html`<span class="ws__line">${fill('wsLine1', { n: St
 
 function programsField(h, meta) {
   if (!h.inHacrp && !h.inHvbp) return formField({ no: 'C', label: t('wsPrograms'), value: t('wsProgramsNone'), note: t('wsProgramsNoneNote') });
-  const names = [h.inHacrp ? 'HACRP' : null, h.inHvbp ? 'HVBP' : null].filter(Boolean).join(' · ');
+  const names = programNames(h).join(' · ');
   return formField({ no: 'C', label: t('wsPrograms'), value: names, note: fill('wsProgramsNote', { baseline: String(meta.baseline), hacrp: String(HACRP_FIRST_NEW), hvbp: String(HVBP_FIRST_NEW) }) });
 }
 
