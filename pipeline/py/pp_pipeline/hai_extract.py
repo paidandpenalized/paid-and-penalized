@@ -78,10 +78,10 @@ def _parse_date(text, what):
     raise ValueError(f"HAI file: {what} {text!r} is not a MM/DD/YYYY or YYYY-MM-DD date")
 
 
-def _column_indexes(header):
+def _column_indexes(header, header_variants=HEADER_VARIANTS):
     names = [re.sub(r"\s+", " ", h.strip()).lower() for h in header]
     found = {}
-    for role, variants in HEADER_VARIANTS.items():
+    for role, variants in header_variants.items():
         hits = [i for i, name in enumerate(names) if name in variants]
         if not hits:
             raise ValueError(f"HAI file: no {role} column (expected one of {', '.join(variants)}); header is {header}")
@@ -145,20 +145,25 @@ def extract(raw_text, year=None):
     return out.getvalue()
 
 
-def derive(source_bytes, source, year):
-    """(extract bytes, raw encoding) from the source file's bytes and the manifest's derivedFrom record; checks the
-    file first. With a `member`, the source is a zip holding the CSV; without one, it is the CSV."""
+def source_csv(source_bytes, source):
+    """The raw CSV's bytes from the source file's bytes and the manifest's derivedFrom record; checks the file first.
+    With a `member`, the source is a zip holding the CSV; without one, it is the CSV."""
     if (len(source_bytes), hashlib.sha256(source_bytes).hexdigest()) != (source["bytes"], source["sha256"]):
         raise ValueError(f"not the file the manifest names ({source['file']}, {source['sha256']})")
-    if "member" in source:
-        with zipfile.ZipFile(io.BytesIO(source_bytes)) as zf:
-            raw = zf.read(source["member"])  # zipfile checks the member's CRC-32 as it reads
-        if "memberSha256" in source and (len(raw), hashlib.sha256(raw).hexdigest()) != (source["memberBytes"],
-                                                                                       source["memberSha256"]):
-            raise ValueError(f"{source['member']} in {source['file']} is not the file the manifest names")
-    else:
-        raw = source_bytes
-    text, encoding = decode(raw)
+    if "member" not in source:
+        return source_bytes
+    with zipfile.ZipFile(io.BytesIO(source_bytes)) as zf:
+        raw = zf.read(source["member"])  # zipfile checks the member's CRC-32 as it reads
+    if "memberSha256" in source and (len(raw), hashlib.sha256(raw).hexdigest()) != (source["memberBytes"],
+                                                                                   source["memberSha256"]):
+        raise ValueError(f"{source['member']} in {source['file']} is not the file the manifest names")
+    return raw
+
+
+def derive(source_bytes, source, year):
+    """(extract bytes, raw encoding) from the source file's bytes and the manifest's derivedFrom record; checks the
+    file first."""
+    text, encoding = decode(source_csv(source_bytes, source))
     return extract(text, year).encode("utf-8"), encoding
 
 

@@ -693,6 +693,203 @@
     "retrieved": "2026-11-13"
   },
   {
+    "id": "hai-detail-cy2017",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2017: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2017/hai_detail_cy2017.csv",
+    "bytes": 2821635,
+    "sha256": "b0bf892b31b5efac4f4f7bd712c01378dcfcfe170217e9272f62c2d55bbf5bc3",
+    "derivedFrom": {
+      "file": "hos_revised_flatfiles_archive_10_2018.zip",
+      "bytes": 14889985,
+      "sha256": "a9c6cc3c6dc77851a64c7d69c9d30b76dad235ea54c706c7cdc549fded4fa6de",
+      "member": "Healthcare Associated Infections - Hospital.csv",
+      "downloadUrl": "https://web.archive.org/web/20210512143310id_/https://data.cms.gov/provider-data/sites/default/files/archive/Hospitals/2018/hos_revised_flatfiles_archive_10_2018.zip",
+      "originalUrl": "https://data.cms.gov/provider-data/sites/default/files/archive/Hospitals/2018/hos_revised_flatfiles_archive_10_2018.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2018",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2018: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2018/hai_detail_cy2018.csv",
+    "bytes": 1665907,
+    "sha256": "7de1e141d964819b8b28ebf2c5c3b42e133f0cf51c81dcf52331a1ca4f661082",
+    "derivedFrom": {
+      "file": "hospitals_2019-10-31.zip",
+      "bytes": 17056453,
+      "sha256": "9118772dc7e95068cb6508c7a685cc282e15393bcc3e2214d6761828c65b628d",
+      "member": "Healthcare Associated Infections - Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2019-10-31.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2019",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2019: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2019/hai_detail_cy2019.csv",
+    "bytes": 1727526,
+    "sha256": "5dcb3c23ce3268bfce09c38912ae3a9799385ebbb308cd9a1838280db402f49b",
+    "derivedFrom": {
+      "file": "hospitals_2021-04-28.zip",
+      "bytes": 14625171,
+      "sha256": "1aedd054556e45eb56d8de3e59c5fdc4aa0f96b8780356bb55fbf684edde3fd8",
+      "member": "Healthcare_Associated_Infections-Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2021-04-28.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2021",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2021: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2021/hai_detail_cy2021.csv",
+    "bytes": 1700540,
+    "sha256": "28540a23a5fb3a8388fa8df7aeeca9390b46259db0cfd26d1b6917d5aea7e00c",
+    "derivedFrom": {
+      "file": "hospitals_2022-10-06.zip",
+      "bytes": 14753205,
+      "sha256": "cd258649ad9b0ae9928321a891a6060c85fe90b87f6e7be5b2ad9d81e0359038",
+      "member": "hospitals_10_2022/Healthcare_Associated_Infections-Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2022-10-06.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2022",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2022: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2022/hai_detail_cy2022.csv",
+    "bytes": 1691471,
+    "sha256": "dfe1cb27d37d876c4773b87386e3ffc0424042a8673ba5acc5b4713577927c5c",
+    "derivedFrom": {
+      "file": "hospitals_2023-11-06.zip",
+      "bytes": 16527213,
+      "sha256": "2a39f58397aeed70bb4281e85b57f41aa84322c9c6eb0c760c2d8d5e62e4534f",
+      "member": "hospitals_11_2023/Healthcare_Associated_Infections-Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2023-11-06.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2023",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2023: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2023/hai_detail_cy2023.csv",
+    "bytes": 1672270,
+    "sha256": "638028eab275c717df8ae3e1aaf1d468381f70a18178f13dcaae821b04af86aa",
+    "derivedFrom": {
+      "file": "hospitals_2024-10-30.zip",
+      "bytes": 15146617,
+      "sha256": "c0bb9ca111aeec16b9220da52b1aa5b33582284ecfd9cf29f1c3c39f1250ae8b",
+      "member": "Healthcare_Associated_Infections-Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2024-10-30.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2024",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2024: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2024/hai_detail_cy2024.csv",
+    "bytes": 1679144,
+    "sha256": "84c7bbd034f4317d47a5512d778409e1dff16bbf8d125a8cff9975f5582ef108",
+    "derivedFrom": {
+      "file": "hospitals_2025-11-26.zip",
+      "bytes": 15810924,
+      "sha256": "f3d447ccb50d2ba189c19bbb0d84f72031452bb36ca03b51df9e0d8924b52e72",
+      "member": "Healthcare_Associated_Infections-Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2025-11-26.zip"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/archived-data/hospitals",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-detail-cy2025",
+    "title": "Care Compare healthcare-associated infection results, calendar year 2025: per-hospital 95% interval, exposure (device days, procedures or patient days), CMS's comparison to the national benchmark and footnote for the six HAI measures",
+    "path": "hai-detail-cy2025/hai_detail_cy2025.csv",
+    "bytes": 1693122,
+    "sha256": "ca6161da64314e9a7a315e2ef75e5727ce3e6c77a5908c516872d40f3d277616",
+    "derivedFrom": {
+      "file": "hospitals_2026-11-12.zip",
+      "bytes": 22683505,
+      "sha256": "0377210ee87186f4d9fc8113a79173d88d87bc77158e994251374f9f8ea5349f",
+      "member": "77hc-ibv8_2026-10-19_Healthcare_Associated_Infections-Hospital.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2026-11-12.zip",
+      "memberBytes": 38533341,
+      "memberSha256": "586b831541f567106c438c7f72cb312786282a55fe8a98559e8d990fa8144001"
+    },
+    "derivedBy": "pipeline/py/pp_pipeline/hai_detail_extract.py",
+    "landingPage": "https://data.cms.gov/provider-data/dataset/77hc-ibv8",
+    "pdcModified": "2026-10-19",
+    "pdcReleased": "2026-11-12",
+    "note": "Staged: the interval, exposure, comparison and footnote the page on hospital infections reads beside the SIR extract of the same year, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hai-state-cy2025",
+    "title": "CMS state healthcare-associated infection SIRs and confidence limits, calendar year 2025: six HAI measures",
+    "path": "hai-state-cy2025/Healthcare_Associated_Infections-State.csv",
+    "bytes": 101387,
+    "sha256": "97433a18652a22e2b7390880b8f732f5e9c1ba8fcfb9fb2259bf69bced017cd2",
+    "memberOf": {
+      "file": "hospitals_2026-11-12.zip",
+      "bytes": 22683505,
+      "sha256": "0377210ee87186f4d9fc8113a79173d88d87bc77158e994251374f9f8ea5349f",
+      "member": "k2ze-bqvw_2026-10-19_Healthcare_Associated_Infections-State.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2026-11-12.zip"
+    },
+    "landingPage": "https://data.cms.gov/provider-data/dataset/k2ze-bqvw",
+    "pdcModified": "2026-10-19",
+    "pdcReleased": "2026-11-12",
+    "note": "Staged: CMS's state SIRs for the page on hospital infections, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
+    "id": "hvbp-safety-fy2026",
+    "title": "Hospital Value-Based Purchasing Program, FY2026 Safety domain: per-hospital infection measure points",
+    "path": "hvbp-safety-fy2026/hvbp_safety.csv",
+    "bytes": 1414888,
+    "sha256": "acbdef525848cb588e96f4a17b14dc32ce44ed8913b5129dba3599837df7f6f8",
+    "memberOf": {
+      "file": "hospitals_2026-11-12.zip",
+      "bytes": 22683505,
+      "sha256": "0377210ee87186f4d9fc8113a79173d88d87bc77158e994251374f9f8ea5349f",
+      "member": "dgmq-aat3_2026-04-28_hvbp_safety.csv",
+      "downloadUrl": "https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2026-11-12.zip"
+    },
+    "landingPage": "https://data.cms.gov/provider-data/dataset/dgmq-aat3",
+    "pdcModified": "2026-04-28",
+    "pdcReleased": "2026-11-12",
+    "note": "Staged: each hospital's infection measure points in the FY2026 Safety domain, for the page on hospital infections, pinned ahead of use; nothing built from the pins reads it yet.",
+    "staged": true,
+    "retrieved": "2026-12-07"
+  },
+  {
     "id": "psi90-fy2027",
     "title": "CMS Medicare PSI-90 and component measures, six-digit estimates, discharges 07/01/2023 to 06/30/2025",
     "path": "psi90-fy2027/CMS_PSI_6_decimal_file.csv",

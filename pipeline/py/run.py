@@ -6,7 +6,7 @@ the dollar estimates, the HCRIS layer, the Medicaid scenarios, then the TEAM fil
 against hospitals' cost reports; see pp_pipeline/backtest_dollars.py), `extract-pos <raw POS csv>`,
 `derive-team <raw directory> --retrieved <date> [--repin]` (the TEAM source pins; see pp_pipeline/team/derive.py),
 `derive-cjr <workbook> --retrieved <date> --last-modified <date> [--repin]` (CMS's CJR reconciliation results, the TEAM
-calculator band's evidence; see pp_pipeline/team/cjr.py), `extract-hai <zip or csv> <pin id>` (see pp_pipeline/hai_extract.py), `extract-hcris <HCRIS zip>` (see
+calculator band's evidence; see pp_pipeline/team/cjr.py), `extract-hai <zip or csv> <pin id>` (see pp_pipeline/hai_extract.py), `extract-hai-detail <zip or csv> <pin id>` (the companion pins: interval, exposure, CMS's call and footnote; see pp_pipeline/hai_detail_extract.py), `extract-hcris <HCRIS zip>` (see
 pp_pipeline/hcris_extract.py), `medicaid build` (the Medicaid work-requirement scenarios; see
 pp_pipeline/emit_medicaid.py), `medicaid conformance` (the JS port's cases; see pp_pipeline/medicaid/conformance.py),
 `hcris <command> ...` (the HCRIS layer: pin, emit, downloads, puf-check, puf-sample, archive-plan; see
@@ -82,6 +82,9 @@ def main(argv):
     if command == "extract-hai" and len(args) == 2:
         from pp_pipeline import hai_extract
         return hai_extract.main(args[0], args[1])
+    if command == "extract-hai-detail" and len(args) == 2:
+        from pp_pipeline import hai_detail_extract
+        return hai_detail_extract.main(args[0], args[1])
     print(__doc__.strip(), file=sys.stderr)
     return 2
 
