@@ -583,7 +583,7 @@ test('the as-of strip is a list of facts, each a term and its value from their o
   const fy = String(DATA.fy);
   assert.deepEqual(rows.map(([dt]) => dt), ['Fiscal year', 'PSI 90 period', 'Infection measures period', 'Newest results at last update', 'Provider Data Catalog release']);
   assert.equal(rows[0][1], fy);
-  assert.equal(rows[3][1], `FY${fy}; FY${DATA.fy + 1} expected early ${DATA.fy + 1}`);
+  assert.equal(rows[3][1], `FY${fy}`);
   assert.equal(rows[4][1], cmsText(isoDateOf(DATA.source.pdcReleased)));
   assert.match(list, /<dd><span class="nw">[^<]+<\/span> to <span class="nw">[^<]+<\/span><\/dd>/, 'each period date whole');
 });
