@@ -124,7 +124,7 @@ ${ySir.ticks(4).map((v) => html`<line class="chart-grid" x1="${r2(breakX + 14)}"
 <line class="sir-break__wall" x1="${breakX}" x2="${breakX}" y1="${mid - 4}" y2="${mid + panelH}"/>
 <path class="sir-line" d="${oldLine}"/>
 ${years.map((r, i) => (r.sir === null ? '' : dot(xOf(i), ySir(r.sir), r, 'sir', 'sir-pt sir-pt--sm')))}
-${[years.findIndex((r) => r.sir !== null), lastIndex(years, (r) => r.sir !== null && r.baseline === old), lastIndex(years, (r) => r.sir !== null)].filter((i, k, all) => i >= 0 && all.indexOf(i) === k).map((i) => text({ x: xOf(i), y: ySir(years[i].sir) - 9, cls: 'chart-value', body: labels.sirFmt2(years[i].sir) }))}
+${[years.findIndex((r) => r.sir !== null), lastIndex(years, (r) => r.sir !== null && r.baseline === old), lastIndex(years, (r) => r.sir !== null)].filter((i, k, all) => i >= 0 && all.indexOf(i) === k).map((i) => (years[i].baseline === nu ? text({ x: xOf(i) - 8, y: ySir(years[i].sir) + 4, anchor: 'end', cls: 'chart-value', body: labels.sirFmt2(years[i].sir) }) : text({ x: xOf(i), y: ySir(years[i].sir) - 9, cls: 'chart-value', body: labels.sirFmt2(years[i].sir) })))}
 ${[years.findIndex((r) => r.rate !== null), lastIndex(years, (r) => r.rate !== null)].map((i) => text({ x: xr(i), y: yRate(years[i].rate) - 9, cls: 'chart-value', body: labels.rateFmt(years[i].rate) }))}
 ${years.map((r, i) => text({ x: xOf(i), y: height - 8, cls: 'chart-axis__label', body: labels.year(r.year) }))}`,
   });

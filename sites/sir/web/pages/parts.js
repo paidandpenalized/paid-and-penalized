@@ -35,7 +35,7 @@ export const shellOf = ({ current = null, searchUrl = null, cy }) => shellParts(
 export const part = ({ id, n, cy, intro = '', body }) => html`<section class="part" id="${id}" aria-labelledby="${id}-h">
 <div class="part__head">
 <p class="part__tag">${fill('partTag', { n: String(n) })}</p>
-<h2 class="part__title" id="${id}-h">${labelOf(id, cy)}</h2>
+<h2 class="part__title" id="${id}-h">${id === 'money' ? t('titleMoney') : labelOf(id, cy)}</h2>
 </div>
 ${intro && html`<p class="part__intro">${intro}</p>
 `}${body}

@@ -35,7 +35,7 @@ function card(view) {
       { label: t('cardReported'), value: count(totals.obs), note: t('cardReportedNote') },
       { label: t('cardPredicted'), value: count(Math.round(totals.pred)), note: fill('cardPredictedNote', { baseline: String(meta.baseline) }) },
       { label: t('cardWorse'), value: count(totals.worseCalls), note: fill('cardWorseNote', { n: count(totals.worseHospitals) }) },
-      { label: t('cardExcess'), value: predText(lead.medianExcess), note: t('cardExcessNote') },
+      { label: t('cardExcess'), value: overText(lead.medianExcess), note: t('cardExcessNote') },
       { label: t('cardBetter'), value: count(totals.betterCalls), note: fill('cardBetterNote', { n: count(totals.betterHospitals) }) },
       { label: t('cardWindow'), value: `${shortIsoDate(meta.window.start)} – ${shortIsoDate(meta.window.end)}`, note: null },
       { label: t('cardBaseline'), value: String(meta.baseline), note: fill('cardBaselineNote', { first: String(meta.historyYears[0]), last: String(meta.historyYears[1]), old: String(meta.old) }) },

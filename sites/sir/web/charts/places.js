@@ -71,13 +71,14 @@ export function peerStrips({ rows, max, step, labels, width }) {
     const at = row.at === null ? '' : html`${triangle(ax, base + 4, 'chart-this')}${text({ x: right ? ax - 9 : ax + 9, y: base + 14, anchor: right ? 'end' : 'start', cls: 'chart-label', body: labels.mark(row) })}`;
     return html`<g>${text({ x: left, y: narrow ? y0 - 16 : y0 - 4, anchor: 'start', cls: 'chart-label', body: row.label })}${text({ x: narrow ? left : width - right, y: narrow ? y0 - 3 : y0 - 4, anchor: narrow ? 'start' : 'end', cls: 'chart-note', body: per > 1 ? `${row.sub} · ${labels.per(per)}` : row.sub })}
 <rect class="sir-strip" x="${left}" y="${r2(y0)}" width="${width - left - right}" height="${stripH}"/>
+<line class="chart-ref" x1="${r2(x(1))}" x2="${r2(x(1))}" y1="${r2(y0)}" y2="${r2(base)}"/>
 ${dotsPath(pts, 'sir-strip-dot', pitch - 0.6)}
 ${mark({ tip: row.medianTip, value: row.median, hit: { x: med - 4, y: y0, width: 8, height: stripH }, body: html`<line class="chart-median" x1="${med}" x2="${med}" y1="${r2(y0 - 2)}" y2="${r2(base + 2)}"/>` })}
 ${at}</g>`;
   });
   const one = r2(x(1));
   return frame({
-    kind: 'sir-peers', width, height, body: html`<line class="chart-ref" x1="${one}" x2="${one}" y1="${top}" y2="${top + rows.length * rowH}"/>
+    kind: 'sir-peers', width, height, body: html`
 ${text({ x: one, y: 10, cls: 'chart-cap', body: labels.one })}
 ${body}
 <g transform="translate(0 ${top + rows.length * rowH})">${axis({ scale: x, ticks: labels.ticks, format: labels.format })}</g>`,

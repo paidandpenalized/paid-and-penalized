@@ -127,7 +127,7 @@
 .sir-map__over { stroke: var(--paper); stroke-width: 0.75px; vector-effect: non-scaling-stroke; }
 .sir-map__over-1 { fill: var(--pen-seq-1); }
 .sir-map__over-2 { fill: var(--pen-seq-3); }
-.sir-map__none { color: var(--ink-3); fill: var(--paper); }
+.sir-map__none { color: var(--ink-3); }
 .sir-map__firm { stroke: var(--ink); stroke-width: 2px; }
 .usmap[data-firm="on"] .chart-mark:not([data-firm="yes"]) path { fill-opacity: 0.25; stroke-opacity: 0.4; }
 .usmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -372,3 +372,5 @@ rect.usmap__chip--hatch { fill: var(--paper); stroke: var(--ink-3); } .usmap__ch
   .every tbody td { padding: 0; border: 0; }
   .every th:nth-child(4), .every td:nth-child(4) { display: block; }
 }
+
+.sir-pt--ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; }

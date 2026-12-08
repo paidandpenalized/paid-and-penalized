@@ -33,7 +33,7 @@ export function scatter({ points, max, ticks, at = null, labels, width }) {
   const gx = ticks.map((t) => html`<line class="chart-grid" x1="${r2(x(t))}" x2="${r2(x(t))}" y1="${M.top}" y2="${M.top + side}"/><line class="chart-grid" x1="${M.left}" x2="${M.left + side}" y1="${r2(y(t))}" y2="${r2(y(t))}"/>`);
   // The diagonal: SIR 1.0, as many reported as predicted, drawn as a dashed reference with its name along it.
   const diag = html`<line class="chart-ref" x1="${M.left}" y1="${M.top + side}" x2="${lineEnd}" y2="${r2(y(max))}"/>`;
-  const lineAt = max * 0.55;
+  const lineAt = max * 0.4;
   const angle = -45;
   const mark = at ? (() => {
     const mx = x(at.pred);
