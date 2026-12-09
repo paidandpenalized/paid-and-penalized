@@ -333,12 +333,12 @@
 .wsr__table .strong { font-weight: 700; }
 .wsr__note { max-width: none; margin: 0; padding: 8px 10px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.45; }
 .wsr__totals { max-width: none; list-style: none; margin: 0; padding: 0; border-top: var(--rule) solid var(--ink); }
-/* An amount and its estimate tag stay together beside the label; when the label would get under 6em (a larger default
-   font on a phone), the amount drops under it, flush right. */
+/* The amount sits beside its label; when the label would get under 6em (a larger default font on a phone), the amount
+   drops under it, flush right, and wraps at its spaces if still too wide (a ratio and "differs by", an amount and its tag). */
 .wsr__totals li { max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 8px 10px; border-bottom: 1px solid var(--line); font: 400 var(--fs-sm)/1.35 var(--font-type); }
 .wsr__totals li:last-child { border-bottom: 0; }
 .wsr__totals li > span { flex: 1 1 0; min-width: 6em; }
-.wsr__totals b { margin-left: auto; white-space: nowrap; }
+.wsr__totals b { margin-left: auto; max-width: 100%; text-align: right; }
 .wsr__check { background: var(--paper-2); }
 
 /* Part 2's largest-penalties table: one line a row, the glyph at its drawing's size, as the explorer's rows have it. On a phone the

@@ -572,8 +572,15 @@ for (const scheme of SCHEMES) {
         await t.test(id, async () => {
           await showStep(page, id);
           // Held: audit's scroll to the top would otherwise make the story fade this step out while axe reads it.
+          // Watched from before the audit, so a step turned off at the top and back on by the restoring scroll still counts.
+          await page.evaluate((id) => {
+            const stage = document.querySelector(`#${id} > .wr-step__stage`);
+            window.__stepOff = !stage?.hasAttribute('data-on');
+            window.__stepWatch = new MutationObserver(() => { if (!stage.hasAttribute('data-on')) window.__stepOff = true; });
+            if (stage) window.__stepWatch.observe(stage, { attributes: true, attributeFilter: ['data-on'] });
+          }, id);
           await audit(page, `the program page, step ${id}`, { hold: true });
-          assert.ok(await page.evaluate((id) => document.querySelector(`#${id} > .wr-step__stage`)?.hasAttribute('data-on') === true, id), `step ${id} stayed the one shown while axe ran`);
+          assert.equal(await page.evaluate(() => { window.__stepWatch.disconnect(); return window.__stepOff; }), false, `step ${id} stayed the one shown while axe ran`);
         });
       }
       await assertQuiet(seen, `axe at ${AXE_WIDTHS[0]} px`);

@@ -165,8 +165,8 @@ const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 //                    failed, each hop of a redirect included; it rejects after timeoutMs (SETTLE_TIMEOUT_MS), naming
 //                    the requests still in flight. The live site's analytics reports (ANALYTICS_REPORT_PATH, which the
 //                    beacon posts as a page is left or hidden, and which may never be reported finished once it is gone)
-//                    are not waited for, nor is one the leaving cut short a failure; one answered 400 or above is still
-//                    an error
+//                    are not waited for, nor is one that fails a failure (leaving the page cuts them short, worded
+//                    differently by each engine); one answered 400 or above is still an error
 // A visit to a page that fetches nothing after its load does not wait for the network (visit), so a request can still
 // be in flight when the checks begin (the browser's request for the site's icon, a lazy image); closing the tab would
 // abort it, and an aborted request is not reported, so it would never be judged. Await settled before reading the

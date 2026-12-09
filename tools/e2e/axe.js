@@ -118,7 +118,8 @@ const describeViolations = (violations) => violations
 // covers at that moment as too small (target-size), so which link failed would depend on where the test left the scroll.
 // Scrolling changes nothing else axe judges: it checks every element on the page, in view or not. hold: the page's own
 // scroll listeners don't hear that scroll, so a page whose state follows the scroll (a scrolling story: the step shown, a
-// figure faded in) keeps the state the caller scrolled it to while axe reads it; the caller's scroll comes back after.
+// figure faded in) keeps the state the caller scrolled it to while axe reads it; the caller's scroll comes back after. It holds scroll
+// listeners only: an IntersectionObserver still sees the jump.
 export async function audit(page, what, { hold = false } = {}) {
   const at = await page.evaluate((hold) => {
     if (hold) {
