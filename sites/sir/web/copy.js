@@ -105,7 +105,7 @@ export const COPY = {
   whoTitle: { text: 'Who reports', claim: null },
   whoText: {
     text: "{n} of the {file} hospitals in CMS's file have at least one ratio: {acute} acute care, {cah} critical access, {va} VA and {dod} military hospitals. The rest had fewer than one infection predicted, or no result, on every measure. Leaving aside the Maryland hospitals paid under the state's own system, {out} hospitals with a ratio are in neither Medicare's hospital-acquired conditions penalty nor value-based purchasing (critical access, VA, military and territory hospitals), so their results move no Medicare payment. This page tags them \"No payment effect\".",
-    claim: ['SIR-06', 'SIR-14', 'SIR-35', 'SIR-36', 'SIR-49'],
+    claim: ['SIR-06', 'SIR-14', 'SIR-35', 'SIR-36', 'SIR-49', 'SIR-53'],
   },
 
   step1Title: { text: 'An SIR is reported over predicted', claim: null },
