@@ -7,7 +7,7 @@ import { availableParallelism } from 'node:os';
 import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import * as playwright from 'playwright';
-import { isAnalyticsBeacon } from '../../pipeline/site/headers.js';
+import { ANALYTICS_REPORT_PATH, isAnalyticsBeacon } from '../../pipeline/site/headers.js';
 import { e2eConcurrency } from './concurrency.js';
 import { SITE } from '../../web/site.js';
 import { ENGINES, startSite } from './site.js';
@@ -163,7 +163,9 @@ const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 //   settled          ({ timeoutMs }) resolves once the page has rendered twice (a load the page starts only then, as
 //                    WebKit does a lazy image in view, is under way) and every request it has made has finished or
 //                    failed, each hop of a redirect included; it rejects after timeoutMs (SETTLE_TIMEOUT_MS), naming
-//                    the requests still in flight
+//                    the requests still in flight. The live site's analytics reports (ANALYTICS_REPORT_PATH, which the
+//                    beacon posts as a page is left or hidden, and which may never be reported finished once it is gone)
+//                    are not waited for; one that fails or is answered 400 or above is still an error
 // A visit to a page that fetches nothing after its load does not wait for the network (visit), so a request can still
 // be in flight when the checks begin (the browser's request for the site's icon, a lazy image); closing the tab would
 // abort it, and an aborted request is not reported, so it would never be judged. Await settled before reading the
@@ -213,9 +215,9 @@ async function watch(page, base) {
       redirected.delete(from);
       inFlight.delete(from);
     }
-    inFlight.add(request);
-    if (request.isNavigationRequest()) documents.add(request.url());
     const url = new URL(request.url());
+    if (!(url.origin === siteOrigin && url.pathname === ANALYTICS_REPORT_PATH)) inFlight.add(request);
+    if (request.isNavigationRequest()) documents.add(request.url());
     const foreign = /^(?:https?|wss?):$/.test(url.protocol) && url.origin !== siteOrigin;
     if (foreign && !(isAnalyticsBeacon(url) && request.resourceType() === 'script')) foreignRequests.push(request.url());
   });

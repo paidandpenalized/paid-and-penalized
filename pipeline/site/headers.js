@@ -14,6 +14,8 @@ const WEEK = `public, max-age=${7 * DAY}`;
 // the beacon reports to the site's own /cdn-cgi/rum (Cloudflare's Web Analytics FAQ; connect-src 'self'). It counts
 // page views and sets no cookies (the privacy page says so).
 export const ANALYTICS_ORIGIN = 'https://static.cloudflareinsights.com';
+// Where the beacon sends its reports, on the site's own origin.
+export const ANALYTICS_REPORT_PATH = '/cdn-cgi/rum';
 
 // Whether a URL (a URL object or an absolute address) is the beacon script: /beacon.min.js on ANALYTICS_ORIGIN, or a
 // versioned copy under it. Anything that does not parse as an absolute URL is not.
