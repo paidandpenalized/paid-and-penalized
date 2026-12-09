@@ -546,7 +546,7 @@ const STYLESHEETS = (() => {
 // declaration's pattern, the plain declaration a match needs just before it].
 const FALLBACKS = [
   ['"safe" alignment', /([\w-]+):\s*safe\s+([\w-]+)\s*;/g, (m) => `${m[1]}: ${m[2]};`],
-  ['generated content with alternative text ("x" / "")', /content:\s*("(?:[^"\\]|\\.)*")\s*\/\s*"(?:[^"\\]|\\.)*"\s*;/g, (m) => `content: ${m[1]};`],
+  ['generated content with alternative text ("x" / "")', /content:\s*([^;{}]+?)\s*\/\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*[;}]/g, (m) => `content: ${m[1]};`],
 ];
 for (const [what, pattern, plain] of FALLBACKS) {
   test(`every ${what} in the stylesheets has its plain form just before it, for a browser that does not know it`, () => {

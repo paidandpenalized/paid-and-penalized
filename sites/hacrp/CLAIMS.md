@@ -29,7 +29,7 @@ A claim marked `unverified` may not be used in copy.
 | HACRP-18 | The hospitals CMS scores are subsection (d) hospitals: general acute care hospitals paid under Medicare's inpatient prospective payment system, with Maryland's included. | https://qualitynet.cms.gov/files/6890d895ab2b357912aca798?filename=FY-2026-HACRP-FAQ.pdf | "all subsection (d) hospitals (that is, general acute care hospitals paid under IPPS, as well as Maryland hospitals)" | 2026-12-08 |
 | HACRP-19 | CMS calculates every hospital's Total HAC Score by one set of steps: measure results, winsorized z-scores, the equal-weight average, then the line. | https://qualitynet.cms.gov/files/6890d895ab2b357912aca798?filename=FY-2026-HACRP-FAQ.pdf | "CMS follows these steps to calculate Total HAC Scores and the worst-performing quartile" | 2026-10-20 |
 | HACRP-20 | CDC predicts each hospital's infections from national data for a baseline year, 2015 for this year's SIRs, adjusted for factors that predict infections at that hospital. | https://www.cdc.gov/nhsn/pdfs/ps-analysis-resources/nhsn-sir-guide.pdf | "calculated based on the 2015 national HAI aggregate data and is adjusted for each facility using variables found to be significant predictors" | 2026-10-22 |
-| HACRP-21 | CDC's 2022 SIR baseline first affects the HAC Reduction Program in fiscal year 2028; until then the program's scores keep the 2015 baseline. | https://www.govinfo.gov/content/pkg/FR-2025-08-04/html/2025-14681.htm | "We anticipate that the new 2022 standard population data will affect the HAC Reduction Program beginning with the FY 2028 program year" | 2026-12-08 |
+| HACRP-21 | CDC's 2022 SIR baseline first affects the HAC Reduction Program in fiscal year 2028; until then the program's scores keep the 2015 baseline. | https://qualitynet.cms.gov/files/6a836e9e019f383520030540?filename=FY-2027-HACRP-FAQ.pdf | "The 2022 baseline data will affect the HAC Reduction Program beginning with the FY 2028 program year" | 2026-12-08 |
 | HACRP-22 | Maryland sets what its hospitals are paid, by Medicare as well as other payers; its authority over Medicare's hospital rates runs until January 1, 2028. | https://www.cms.gov/priorities/innovation/files/ahead-fin-specs-ffs-hgb-md-add-v3-2.pdf | "Because of MD’s existing global budget policies and Medicare rate-setting authority (until January 1, 2028)" | 2026-10-22 |
 | HACRP-23 | CMS cuts the hospitals above the 75th percentile of the Total HAC Scores of hospitals outside Maryland: Maryland's scores are left out of the distribution that sets the line. | https://qualitynet.cms.gov/files/6890d895ab2b357912aca798?filename=FY-2026-HACRP-FAQ.pdf | "CMS calculates the 75th percentile across all non-Maryland subsection (d) hospitals (that is, general acute care hospitals paid under IPPS) with Total HAC Scores." | 2026-10-22 |
 | HACRP-24 | The cut applies to every traditional Medicare (fee-for-service) inpatient discharge in the fiscal year, which runs from October 1 of the year before through September 30. | https://qualitynet.cms.gov/files/6890d895ab2b357912aca798?filename=FY-2026-HACRP-FAQ.pdf | "applies to all Medicare FFS Part A discharges in the corresponding FY (October 1 of the prior year through September 30 of the program year)" | 2026-10-22 |
@@ -114,8 +114,8 @@ A claim marked `unverified` may not be used in copy.
   reduction methodology, the FY2027 fact sheet and the FY2027 key dates). Those addresses now serve the Readmissions
   program's own documents, so each row now cites where the same rule is on CMS's HAC Reduction Program pages:
   CMS's FY2026 HACRP FAQ on QualityNet (HACRP-03, question 30; HACRP-15 and HACRP-16, the note to Figure 1 under
-  question 3; HACRP-18, the footnote to question 25), QualityNet's HACRP methodology page (HACRP-04), the FY2027 FAQ
-  (HACRP-12, question 54) and the FY2026 IPPS final rule (HACRP-21, 90 FR 36964). Each quotation was checked word for
+  question 3; HACRP-18, the footnote to question 25), QualityNet's HACRP methodology page (HACRP-04) and the FY2027 FAQ
+  (HACRP-12, question 54; HACRP-21, question 22). Each quotation was checked word for
   word against its new source; every claim's wording held, and no page copy changed.
 - **HACRP-05** cites CMS's FY2026 HACRP FAQ on QualityNet (question 33); so does HACRP-19. QualityNet is a JavaScript application: an
   HTTP client without a browser receives the application shell for every address, so this source was read in a
@@ -145,9 +145,10 @@ A claim marked `unverified` may not be used in copy.
   calculated by dividing the number of observed infections by the number of predicted infections." Its Table 1 (the
   SSI model for abdominal hysterectomy) lists the patient's age, diabetes, ASA score and BMI among the predictors; the
   device-associated models adjust by location type (the guide's example: "CLABSIs in a Medical ICU").
-- **HACRP-21** cites the FY 2026 IPPS/LTCH PPS final rule (90 FR 36964), which also says "currently, the 2015
-  standard population is used to calculate the HAI measures in the HAC Reduction Program". CMS's FY2027 FAQ (question
-  22) says the same and points to that rule's pages 36963–36965. The FY2026 program's HAI period, 1/1/23 to 12/31/24
+- **HACRP-21** cites CMS's FY2027 FAQ (question 22), which points to the FY 2026 IPPS/LTCH PPS final rule, pages
+  36963–36965. The rule itself words the FY2028 start as expected ("We anticipate that the new 2022 standard
+  population data will affect the HAC Reduction Program beginning with the FY 2028 program year", 90 FR 36964) and
+  says "currently, the 2015 standard population is used to calculate the HAI measures in the HAC Reduction Program". The FY2026 program's HAI period, 1/1/23 to 12/31/24
   (the FY2026 FAQ's Table 1, question 7), is inside the 2015-baseline years. Re-checked 2026-11-13: CDC's move is done (Care Compare's calendar year 2025
   results are on the 2022 baseline, HACRP-48), and nothing CMS has published since moves the program's switch from
   FY2028.
@@ -383,7 +384,7 @@ A claim marked `unverified` may not be used in copy.
     sum of lines 1.01, 1.02, 1.03, 1.04 and line 4", the DRG payment lines, and its line 11 (the DSH payment) is
     "(line 10 times the sum of lines 1.01, 1.02 1.03, and 1.04) times 25 percent".
 
-## Link check (2026-10-22; extended 2026-10-23 and 2026-11-13)
+## Link check (2026-10-22; extended 2026-10-23, 2026-11-13 and 2026-12-08)
 
 Each URL the HACRP site links to (`sites/hacrp/web/links.js`), each dataset landing page in
 `data/pinned/manifest.json` and each source above, fetched with redirects followed. The Federal Register addresses redirect to the same document's
@@ -414,9 +415,9 @@ browser.
 | https://www.cdc.gov/nhsn/pdfs/ps-analysis-resources/nhsn-sir-guide.pdf | 403 to a plain HTTP client; the page loaded in a browser-like fetch | browser-like fetch |
 | https://www.cdc.gov/surgical-site-infections/about/index.html | 403 to a plain HTTP client; the page loaded in a browser-like fetch | browser-like fetch |
 | https://www.cdc.gov/uti/about/cauti-basics.html | 403 to a plain HTTP client; the page loaded in a browser-like fetch | browser-like fetch |
-| https://www.cms.gov/files/document/hospital-readmissions-reduction-program-fiscal-year-2027-fact-sheet.pdf | 200 | direct |
-| https://www.cms.gov/files/document/hospital-readmissions-reduction-program-fiscal-year-2027-key-dates.pdf | 200 | direct |
-| https://www.cms.gov/files/document/hospital-readmissions-reduction-program-payment-reduction-methodology.pdf | 200 | direct |
+| https://www.cms.gov/files/document/hospital-readmissions-reduction-program-fiscal-year-2027-fact-sheet.pdf | 200, but on 2026-12-08 the address serves the Readmissions program's document; no longer cited | direct |
+| https://www.cms.gov/files/document/hospital-readmissions-reduction-program-fiscal-year-2027-key-dates.pdf | 200, but on 2026-12-08 the address serves the Readmissions program's document; no longer cited | direct |
+| https://www.cms.gov/files/document/hospital-readmissions-reduction-program-payment-reduction-methodology.pdf | 200, but on 2026-12-08 the address serves the Readmissions program's document; no longer cited | direct |
 | https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-acquired-condition-reduction-program-hacrp | 200 | direct |
 | https://www.cms.gov/newsroom/fact-sheets/fiscal-year-fy-2016-results-cms-hospital-acquired-conditions-hac-reduction-program | 200 | direct |
 | https://www.cms.gov/priorities/innovation/ahead/faqs | 200 | direct |

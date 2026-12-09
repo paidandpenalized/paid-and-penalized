@@ -165,7 +165,8 @@ const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 //                    failed, each hop of a redirect included; it rejects after timeoutMs (SETTLE_TIMEOUT_MS), naming
 //                    the requests still in flight. The live site's analytics reports (ANALYTICS_REPORT_PATH, which the
 //                    beacon posts as a page is left or hidden, and which may never be reported finished once it is gone)
-//                    are not waited for; one that fails or is answered 400 or above is still an error
+//                    are not waited for, nor is one the leaving cut short a failure; one answered 400 or above is still
+//                    an error
 // A visit to a page that fetches nothing after its load does not wait for the network (visit), so a request can still
 // be in flight when the checks begin (the browser's request for the site's icon, a lazy image); closing the tab would
 // abort it, and an aborted request is not reported, so it would never be judged. Await settled before reading the
@@ -176,6 +177,11 @@ async function watch(page, base) {
   const cspViolations = [];
   const foreignRequests = [];
   const documents = new Set();
+  // The live site's analytics report (ANALYTICS_REPORT_PATH), which the beacon posts as a page is left or hidden.
+  const isReport = (request) => {
+    const url = new URL(request.url());
+    return url.origin === siteOrigin && url.pathname === ANALYTICS_REPORT_PATH;
+  };
   const inFlight = new Set();
   // Requests answered with a redirect: each stays in flight until the browser reports its next hop (a request
   // redirectedFrom it), since it finishes before that hop starts and the page would go idle between the two.
@@ -192,7 +198,7 @@ async function watch(page, base) {
   page.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
   page.on('requestfailed', (request) => {
     const why = request.failure()?.errorText;
-    if (!ABORTED.test(why ?? '')) errors.push(`request failed: ${request.url()} (${why})`);
+    if (!ABORTED.test(why ?? '') && !isReport(request)) errors.push(`request failed: ${request.url()} (${why})`);
     redirected.delete(request);
     ended(request);
   });
@@ -216,8 +222,7 @@ async function watch(page, base) {
       inFlight.delete(from);
     }
     const url = new URL(request.url());
-    const analyticsReport = url.origin === siteOrigin && url.pathname === ANALYTICS_REPORT_PATH;
-    if (!analyticsReport) inFlight.add(request);
+    if (!isReport(request)) inFlight.add(request);
     if (request.isNavigationRequest()) documents.add(request.url());
     const foreign = /^(?:https?|wss?):$/.test(url.protocol) && url.origin !== siteOrigin;
     if (foreign && !(isAnalyticsBeacon(url) && request.resourceType() === 'script')) foreignRequests.push(request.url());

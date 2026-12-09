@@ -573,7 +573,7 @@ for (const scheme of SCHEMES) {
           await showStep(page, id);
           // Held: audit's scroll to the top would otherwise make the story fade this step out while axe reads it.
           await audit(page, `the program page, step ${id}`, { hold: true });
-          assert.ok(await page.evaluate((id) => document.querySelector(`#${id} > .wr-step__stage`).hasAttribute('data-on'), id), `step ${id} stayed the one shown while axe ran`);
+          assert.ok(await page.evaluate((id) => document.querySelector(`#${id} > .wr-step__stage`)?.hasAttribute('data-on') === true, id), `step ${id} stayed the one shown while axe ran`);
         });
       }
       await assertQuiet(seen, `axe at ${AXE_WIDTHS[0]} px`);

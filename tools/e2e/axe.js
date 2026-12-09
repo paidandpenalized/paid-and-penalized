@@ -129,16 +129,17 @@ export async function audit(page, what, { hold = false } = {}) {
     window.scrollTo(0, 0);
     return y;
   }, hold);
-  await settle(page);
   let results;
   try {
+    await settle(page);
     results = await runAxe(page);
   } finally {
+    // A page that is gone has nothing to restore; its own error is the one to report.
     if (hold) {
       await page.evaluate((y) => {
         window.scrollTo({ top: y, behavior: 'instant' });
         window.removeEventListener('scroll', window.__auditHold, { capture: true });
-      }, at);
+      }, at).catch(() => {});
     }
   }
   const { violations, passes, contrastPassed, unjudgedDrawnOver } = results;
