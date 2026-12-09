@@ -1,5 +1,5 @@
-// A chart axis: a 1px hairline, short ticks and IBM Plex Mono tick labels (web/styles/charts.css). Drawn at the
-// origin along the scale's range; the caller places it with a transform.
+// A chart axis: a 1px hairline and short ticks (web/styles/charts.css) and IBM Plex Mono tick labels (charts-map.css).
+// Drawn at the origin along the scale's range; the caller places it with a transform.
 //   orient  'bottom' (labels under the line), 'top' (labels above it, leaving room for a ▲ under the line) or 'left'
 //   ticks   a count, or the tick values
 //   format  value -> text; by default the scale's own tick format (d3-format, which writes a true minus)
@@ -12,7 +12,7 @@ import { html } from '../render/html.js';
 import { r2 } from './svg.js';
 
 const TICK = 4;
-// A staggered axis's second row of labels, this far past the first (charts.css: the labels' 11px type).
+// A staggered axis's second row of labels, this far past the first (charts-map.css: the labels' 11px type).
 export const STAGGER_ROW = 12;
 
 export function axis({ scale, orient = 'bottom', ticks = 5, format, grid = 0, labelY = null, noTick = () => false, stagger = false }) {

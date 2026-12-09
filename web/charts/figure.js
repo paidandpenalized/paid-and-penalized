@@ -9,7 +9,7 @@
 //   capTag       optional: a tag (Safe markup, e.g. the scenario tag) set after the takeaway, the figure's one tag for
 //                what all its numbers are
 //   svg          a chart from this kit (Safe, starting <svg), drawn about phone wide
-//   svgWide      optional: the same chart drawn on a wider viewBox for screens 560px and up (charts.css shows one
+//   svgWide      optional: the same chart drawn on a wider viewBox for screens 560px and up (charts-map.css shows one
 //                of the two), so its text keeps its size instead of growing with the chart
 //   chart        in place of svg: a chart that is not a kit SVG (Safe HTML, e.g. the what-if's live bars, which
 //                name their own parts); alt is then not used, and its marks carry no data-value to check

@@ -11,7 +11,7 @@ import { loadTeam } from '../../sites/team/web/data.js';
 import { METHODS_PATH, PROGRAM_PATH } from '../../sites/team/web/links.js';
 import { SETTLE_MS } from '../../web/client/live-status.js';
 import { hospitalPathOf } from '../../web/site.js';
-import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, eventually, settle, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, eventually, forceColors, settle, useBrowser, useContext, withPage } from './lib.js';
 
 const shared = useBrowser();
 
@@ -109,13 +109,9 @@ const marksIn = (page, asks) => page.evaluate((asks) => {
 
 describe('the TEAM pages in a contrast theme (forced colors)', () => {
   const tabs = useContext(shared, { width: 1280, height: 900 });
-  const forced = async (page) => {
-    await page.emulateMedia({ forcedColors: 'active' });
-    return page.evaluate(() => matchMedia('(forced-colors: active)').matches);
-  };
 
   it('the program page: the payoff line and its band, the map\'s outline and labels, the result box, the chosen track, "your number"', (t) => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
-    if (!(await forced(page))) return t.skip(`${ENGINE} does not emulate forced colors`);
+    if (!(await forceColors(page))) return t.skip(`${ENGINE} does not put the page in forced colors`);
     await page.locator('#tc-n-LEJR').fill('120');
     await page.locator('#tc-n-LEJR').press('Tab');
     await settle(page);
@@ -143,7 +139,7 @@ describe('the TEAM pages in a contrast theme (forced colors)', () => {
   }));
 
   it('a participant\'s hub page: the ruler\'s range, its limits and its hatched walls', (t) => withPage(tabs, { path: HUB_PATH, watched: true }, async (page, { seen }) => {
-    if (!(await forced(page))) return t.skip(`${ENGINE} does not emulate forced colors`);
+    if (!(await forceColors(page))) return t.skip(`${ENGINE} does not put the page in forced colors`);
     await page.locator('[data-team]').scrollIntoViewIfNeeded();
     await settle(page);
     const s = await marksIn(page, [

@@ -47,8 +47,8 @@
 /* The ring sits inside the button: the table's scroll box clips anything drawn past the cell. */
 .fig__sort:focus-visible { outline-offset: -3px; }
 /* Arrows, not triangles: the ▲ means "this hospital" in every chart. */
-th[aria-sort="ascending"] .fig__sort::after { content: " \2191" / ""; color: var(--ink-2); }
-th[aria-sort="descending"] .fig__sort::after { content: " \2193" / ""; color: var(--ink-2); }
+th[aria-sort="ascending"] .fig__sort::after { content: " \2191"; content: " \2191" / ""; color: var(--ink-2); }
+th[aria-sort="descending"] .fig__sort::after { content: " \2193"; content: " \2193" / ""; color: var(--ink-2); }
 
 /* ---------- the SVG ---------- */
 .chart-axis__line, .chart-axis__tick { stroke: var(--ink-3); stroke-width: 1px; vector-effect: non-scaling-stroke; }

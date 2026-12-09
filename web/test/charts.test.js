@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { scaleLinear } from 'd3-scale';
 import { parseCsv } from '../../engine/js/csv.js';
 import { mulberry32 } from '../../engine/js/test/prng.js';
@@ -531,20 +531,35 @@ test('scoreRule: a cut count too long for the room right of the line wraps there
   assert.equal(height(long) - height(short), (lines.length - 1) * 12);
 });
 
-test('every "safe" alignment in the stylesheets has the plain one just before it, for a browser that does not know safe', () => {
-  const files = ['charts.css', 'components.css', 'pages.css', 'shell.css', 'whatif.css', 'base.css'].map((f) => new URL(`../styles/${f}`, import.meta.url));
-  files.push(new URL('../../hub/styles.css', import.meta.url), new URL('../../sites/hacrp/web/styles.css', import.meta.url));
-  let seen = 0;
-  for (const file of files) {
-    const css = readFileSync(file, 'utf8');
-    for (const m of css.matchAll(/([\w-]+):\s*safe\s+([\w-]+)\s*;/g)) {
-      seen += 1;
-      const before = css.slice(0, m.index).trimEnd();
-      assert.ok(before.endsWith(`${m[1]}: ${m[2]};`), `${file.pathname.split('/').slice(-2).join('/')}: "${m[0]}" has no "${m[1]}: ${m[2]};" before it`);
+// Every shared stylesheet, the hub's and each site's own, read once from their folders so a new sheet is checked too.
+const STYLESHEETS = (() => {
+  const shared = new URL('../styles/', import.meta.url);
+  const sites = new URL('../../sites/', import.meta.url);
+  return [
+    ...readdirSync(shared).filter((f) => f.endsWith('.css')).map((f) => new URL(f, shared)),
+    new URL('../../hub/styles.css', import.meta.url),
+    ...readdirSync(sites).map((s) => new URL(`${s}/web/styles.css`, sites)).filter((u) => existsSync(u)),
+  ].map((file) => ({ name: file.pathname.split('/').slice(-2).join('/'), css: readFileSync(file, 'utf8') }));
+})();
+
+// Declarations an older browser drops whole, each of which must follow the plain form it falls back to: [what, the
+// declaration's pattern, the plain declaration a match needs just before it].
+const FALLBACKS = [
+  ['"safe" alignment', /([\w-]+):\s*safe\s+([\w-]+)\s*;/g, (m) => `${m[1]}: ${m[2]};`],
+  ['generated content with alternative text ("x" / "")', /content:\s*([^;{}]+?)\s*\/\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*[;}]/g, (m) => `content: ${m[1]};`],
+];
+for (const [what, pattern, plain] of FALLBACKS) {
+  test(`every ${what} in the stylesheets has its plain form just before it, for a browser that does not know it`, () => {
+    let seen = 0;
+    for (const { name, css } of STYLESHEETS) {
+      for (const m of css.matchAll(pattern)) {
+        seen += 1;
+        assert.ok(css.slice(0, m.index).trimEnd().endsWith(plain(m)), `${name}: "${m[0]}" has no "${plain(m)}" before it`);
+      }
     }
-  }
-  assert.ok(seen > 0, 'the stylesheets hold a safe alignment to check');
-});
+    assert.ok(seen > 0, `the stylesheets hold a ${what} to check`);
+  });
+}
 
 test('scoreRule: with no hospital past the line, the cut caption stays on one line and the rule keeps its place', () => {
   const scores = [-0.2, -0.1, 0.1, 0.3];

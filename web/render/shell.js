@@ -66,9 +66,10 @@ const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav 
 // hospital's page, its CCN.
 //   path      the page's path
 //   program   the current program's id (SITE.programs), or null on the family's own pages
-//   hospital  { ccn, name, net: number|null, inHrrp, inHub?, inHacrp? } or null; inHub false (a hospital the dollar file
-//             lacks): it has no hub or HACRP page, so the chip's name, All programs and the HACRP tab link to none; inHacrp
-//             (default: inHub) false with inHub true (an outside hospital: the hub has a page for it): no HACRP page only
+//   hospital  { ccn, name, net: number|null, inHrrp, inHub?, inHacrp? } or null; inHub false (a hospital the newest
+//             hospital master lacks): it has no hub or HACRP page, so the chip's name, All programs and the HACRP tab link
+//             to none; inHacrp (default: inHub) false with inHub true (a hospital the dollar file lacks, which the hub
+//             still writes a page for): no HACRP page only (web/site.js hospitalPathOf)
 //   sections  [{ id, label, href }] or null; current: a section id or null
 //   chipNet   false on a page whose numbers are of another kind than the family's Medicare estimates (the work
 //             requirement's Medicaid scenario): the chip names the hospital only, so its net never sits beside them

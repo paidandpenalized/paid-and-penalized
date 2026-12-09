@@ -7,7 +7,7 @@ import { availableParallelism } from 'node:os';
 import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import * as playwright from 'playwright';
-import { isAnalyticsBeacon } from '../../pipeline/site/headers.js';
+import { ANALYTICS_REPORT_PATH, isAnalyticsBeacon } from '../../pipeline/site/headers.js';
 import { e2eConcurrency } from './concurrency.js';
 import { SITE } from '../../web/site.js';
 import { ENGINES, startSite } from './site.js';
@@ -163,7 +163,10 @@ const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 //   settled          ({ timeoutMs }) resolves once the page has rendered twice (a load the page starts only then, as
 //                    WebKit does a lazy image in view, is under way) and every request it has made has finished or
 //                    failed, each hop of a redirect included; it rejects after timeoutMs (SETTLE_TIMEOUT_MS), naming
-//                    the requests still in flight
+//                    the requests still in flight. The live site's analytics reports (ANALYTICS_REPORT_PATH, which the
+//                    beacon posts as a page is left or hidden, and which may never be reported finished once it is gone)
+//                    are not waited for, nor is one that fails a failure (leaving the page cuts them short, worded
+//                    differently by each engine); one answered 400 or above is still an error
 // A visit to a page that fetches nothing after its load does not wait for the network (visit), so a request can still
 // be in flight when the checks begin (the browser's request for the site's icon, a lazy image); closing the tab would
 // abort it, and an aborted request is not reported, so it would never be judged. Await settled before reading the
@@ -174,6 +177,11 @@ async function watch(page, base) {
   const cspViolations = [];
   const foreignRequests = [];
   const documents = new Set();
+  // The live site's analytics report (ANALYTICS_REPORT_PATH), which the beacon posts as a page is left or hidden.
+  const isReport = (request) => {
+    const url = new URL(request.url());
+    return url.origin === siteOrigin && url.pathname === ANALYTICS_REPORT_PATH;
+  };
   const inFlight = new Set();
   // Requests answered with a redirect: each stays in flight until the browser reports its next hop (a request
   // redirectedFrom it), since it finishes before that hop starts and the page would go idle between the two.
@@ -190,7 +198,7 @@ async function watch(page, base) {
   page.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
   page.on('requestfailed', (request) => {
     const why = request.failure()?.errorText;
-    if (!ABORTED.test(why ?? '')) errors.push(`request failed: ${request.url()} (${why})`);
+    if (!ABORTED.test(why ?? '') && !isReport(request)) errors.push(`request failed: ${request.url()} (${why})`);
     redirected.delete(request);
     ended(request);
   });
@@ -213,9 +221,9 @@ async function watch(page, base) {
       redirected.delete(from);
       inFlight.delete(from);
     }
-    inFlight.add(request);
-    if (request.isNavigationRequest()) documents.add(request.url());
     const url = new URL(request.url());
+    if (!isReport(request)) inFlight.add(request);
+    if (request.isNavigationRequest()) documents.add(request.url());
     const foreign = /^(?:https?|wss?):$/.test(url.protocol) && url.origin !== siteOrigin;
     if (foreign && !(isAnalyticsBeacon(url) && request.resourceType() === 'script')) foreignRequests.push(request.url());
   });
@@ -242,6 +250,20 @@ export async function assertQuiet(seen, what) {
   assert.deepEqual(seen.errors, [], `${what}: console and page errors`);
   assert.deepEqual(seen.cspViolations, [], `${what}: CSP violations`);
   assert.deepEqual(seen.foreignRequests, [], `${what}: requests to another origin`);
+}
+
+// Puts the tab in forced colors (a Windows contrast theme) and returns whether the engine does so: it matches the media
+// query and paints the page in the system's colors (an author's background gives way to Canvas). WebKit only matches the
+// query: no Safari has a forced-colors mode, and its system colors stay its everyday ones (GrayText a 25%-opaque black).
+export async function forceColors(page) {
+  await page.emulateMedia({ forcedColors: 'active' });
+  return page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('div'));
+    probe.style.backgroundColor = 'rgb(1, 2, 3)';
+    const painted = getComputedStyle(probe).backgroundColor !== 'rgb(1, 2, 3)';
+    probe.remove();
+    return matchMedia('(forced-colors: active)').matches && painted;
+  });
 }
 
 // Asserts the page does not scroll sideways (its content is no wider than the window). The failure names the first few

@@ -23,6 +23,7 @@ import { loadHub } from '../../hub/data.js';
 import { loadMedicaid } from '../../sites/work-requirement/web/data.js';
 import { METHODS_PATH, PROGRAM_PATH } from '../../sites/work-requirement/web/links.js';
 import { hospitalRows } from '../../sites/work-requirement/web/program/strips.js';
+import { ANALYTICS_ORIGIN } from '../../pipeline/site/headers.js';
 import { AXE_WIDTHS, audit, grainWorst, openFolds } from './axe.js';
 import { CONCURRENCY, ENGINE, SCHEMES, assertNoSideways, assertQuiet, eventually, fetchesOf, settle, useBrowser, useContext, withPage } from './lib.js';
 
@@ -366,11 +367,13 @@ describe('the random pick never draws a Virginia hospital', () => {
   const DRAWS = [...intoVirginia, ...Array.from({ length: STRIDE }, (_, j) => (j + 0.5) / STRIDE)];
   // Below the story's width: the steps stack, so the card and its button sit in the page's flow.
   const tabs = useContext(shared, { width: 800 });
-  before(() => tabs.context.addInitScript((first) => {
+  // Only the page's own scripts are fed: on the live site Cloudflare's analytics beacon (ANALYTICS_ORIGIN) draws too, so a
+  // call with the beacon on its stack gets the browser's own draw.
+  before(() => tabs.context.addInitScript(({ first, beacon }) => {
     const own = Math.random;
     window.__draws = [first];
-    Math.random = () => (window.__draws.length ? window.__draws.shift() : own());
-  }, intoVirginia[0]));
+    Math.random = () => (window.__draws.length && !(new Error().stack ?? '').includes(beacon) ? window.__draws.shift() : own());
+  }, { first: intoVirginia[0], beacon: new URL(ANALYTICS_ORIGIN).host }));
 
   it(`the default and ${DRAWS.length} picks of "Show another at random", each the pool's, none in Virginia`, (t) => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
     await ready(page);
@@ -568,7 +571,16 @@ for (const scheme of SCHEMES) {
       for (const id of STEPS) {
         await t.test(id, async () => {
           await showStep(page, id);
-          await audit(page, `the program page, step ${id}`);
+          // Held: audit's scroll to the top would otherwise make the story fade this step out while axe reads it.
+          // Watched from before the audit, so a step turned off at the top and back on by the restoring scroll still counts.
+          await page.evaluate((id) => {
+            const stage = document.querySelector(`#${id} > .wr-step__stage`);
+            window.__stepOff = !stage?.hasAttribute('data-on');
+            window.__stepWatch = new MutationObserver(() => { if (!stage.hasAttribute('data-on')) window.__stepOff = true; });
+            if (stage) window.__stepWatch.observe(stage, { attributes: true, attributeFilter: ['data-on'] });
+          }, id);
+          await audit(page, `the program page, step ${id}`, { hold: true });
+          assert.equal(await page.evaluate(() => { window.__stepWatch.disconnect(); return window.__stepOff; }), false, `step ${id} stayed the one shown while axe ran`);
         });
       }
       await assertQuiet(seen, `axe at ${AXE_WIDTHS[0]} px`);

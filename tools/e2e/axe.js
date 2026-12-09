@@ -116,11 +116,34 @@ const describeViolations = (violations) => violations
 // Runs axe and requires that it ran, judged some text, left none unjudged for something drawn behind or over it, and found
 // nothing. It runs from the top of the page: axe counts a link that a sticky bar (the header, a hospital page's peer row)
 // covers at that moment as too small (target-size), so which link failed would depend on where the test left the scroll.
-// Scrolling changes nothing else axe judges: it checks every element on the page, in view or not.
-export async function audit(page, what) {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await settle(page);
-  const { violations, passes, contrastPassed, unjudgedDrawnOver } = await runAxe(page);
+// Scrolling changes nothing else axe judges: it checks every element on the page, in view or not. hold: the page's own
+// scroll listeners don't hear that scroll, so a page whose state follows the scroll (a scrolling story: the step shown, a
+// figure faded in) keeps the state the caller scrolled it to while axe reads it; the caller's scroll comes back after. It holds scroll
+// listeners only: an IntersectionObserver still sees the jump.
+export async function audit(page, what, { hold = false } = {}) {
+  const at = await page.evaluate((hold) => {
+    if (hold) {
+      window.__auditHold = (e) => e.stopImmediatePropagation();
+      window.addEventListener('scroll', window.__auditHold, { capture: true });
+    }
+    const y = window.scrollY;
+    window.scrollTo(0, 0);
+    return y;
+  }, hold);
+  let results;
+  try {
+    await settle(page);
+    results = await runAxe(page);
+  } finally {
+    // A page that is gone has nothing to restore; its own error is the one to report.
+    if (hold) {
+      await page.evaluate((y) => {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        window.removeEventListener('scroll', window.__auditHold, { capture: true });
+      }, at).catch(() => {});
+    }
+  }
+  const { violations, passes, contrastPassed, unjudgedDrawnOver } = results;
   assert.ok(passes > 20, `${what}: axe passed only ${passes} rules: did it run?`);
   assert.ok(contrastPassed > 0, `${what}: axe judged the contrast of no text`);
   assert.equal(unjudgedDrawnOver.length, 0, `${what}: axe could not judge the contrast of ${unjudgedDrawnOver.length} elements behind or over an image, gradient or pseudo-element (flatten should have removed it), among them ${unjudgedDrawnOver.slice(0, 6).join(', ')}`);

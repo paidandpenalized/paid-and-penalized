@@ -109,7 +109,7 @@ for (const width of [320, 390, 1280]) {
           return r.bottom > 0 && r.top < window.innerHeight;
         }).length);
         assert.ok(shown >= 2, `two steps' words on screen (${shown})`);
-        await audit(page, `the story mid-scroll at ${width} px, ${scheme}`);
+        await audit(page, `the story mid-scroll at ${width} px, ${scheme}`, { hold: true });
       }));
     }
 

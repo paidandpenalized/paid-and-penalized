@@ -1,14 +1,14 @@
 // SVG pieces every chart in the kit shares: the frame, a data mark with its tooltip and hit area, the 45° hatch,
 // bar shapes (rounded at the data end, square at the baseline) and the ▲ that marks "this hospital". Build time only;
-// colors come from classes in web/styles/charts.css, never from here.
+// colors come from classes in web/styles/charts-map.css and charts.css, never from here.
 import { cmsText } from '../render/format.js';
 import { html } from '../render/html.js';
 import { relativeD } from './pathd.js';
 
 // Charts are drawn narrower than a phone (300 units across a 288px column at 320 and 343px at 375), so their 12-unit
-// labels and 11-unit ticks read at about 11.5px and up on any phone (charts.css caps the drawn width at about 22rem).
+// labels and 11-unit ticks read at about 11.5px and up on any phone (charts-map.css caps the drawn width at about 22rem).
 export const WIDTH = 300;
-// The labels' and the notes' type sizes (charts.css: .chart's 12px, its notes' 11px), for a chart that measures its words
+// The labels' and the notes' type sizes (charts-map.css: .chart's 12px; charts.css: its notes' 11px), for a chart that measures its words
 // (text.js).
 export const LABEL_PX = 12;
 export const NOTE_PX = 11;

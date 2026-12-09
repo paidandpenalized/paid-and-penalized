@@ -1,7 +1,7 @@
 // Build-time maps from us-atlas TopoJSON (its `states` object): one state's outline with a point on it (a page's
 // locator map) and the US choropleth, each state filled by a step of the pen ramp (a figure's chart, like the tile
 // map it replaces). d3-geo projects and draws them here, at build time, as inline SVG: no map code ships to browsers.
-// Colors come from classes in web/styles/charts.css, never from here.
+// Colors come from classes in web/styles/charts-map.css and charts.css, never from here.
 import { geoAlbersUsa, geoBounds, geoCentroid, geoCircle, geoConicEqualArea, geoDistance, geoPath, geoStream } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import { escapeHtml, html, Safe } from '../render/html.js';
@@ -324,7 +324,7 @@ function ringsOf(projection, f) {
 //   context  [{ point, cls }]: other places for reference, each a plain small circle of its class (not a mark: no
 //            tooltip, no number), under the pins, drawn only where it falls inside the frame
 //   label    the image's accessible name
-//   variant  'narrow' or 'wide' when a figure carries two drawings (charts.css shows one by the screen's width)
+//   variant  'narrow' or 'wide' when a figure carries two drawings (charts-map.css shows one by the screen's width)
 //   aids     the reading aids, or null (the default, and HACRP's and HRRP's maps) for none. Given, the pins that would
 //            cover one another or the place's mark are spread apart (pin-layout.js spreadPins), each moved one tied to its
 //            place by a hairline from a small dot there; its fields (each optional, AIDS has the defaults):
@@ -449,7 +449,7 @@ export function usPoints({ shapes, points, sizes, width }) {
 // holds more than one state) or 'points' (a metro). points [{ point, cls, tip, href }]; label: the image's name.
 // dense: { [cls]: diameter } to draw the dots as one path per class instead (a region's thousand hospitals), with no
 // tooltips. ownCounties: county ids (FIPS) shaded as the place's own (a metro's). variant: 'narrow' or 'wide' when a
-// figure carries both drawings (charts.css shows one).
+// figure carries both drawings (charts-map.css shows one).
 const PLACE_PAD = 14;
 export function placeMap({ shapes, counties = [], codes, fit = 'states', points, label, width, aspect = 0.68, dense = null, ownCounties = null, variant = null }) {
   if (typeof label !== 'string' || !label) throw new TypeError('placeMap: label is required');
