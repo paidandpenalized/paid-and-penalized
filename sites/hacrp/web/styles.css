@@ -716,6 +716,10 @@
 .receipt__sum div { display: flex; justify-content: space-between; gap: 12px; }
 .receipt__sum dt { text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--fs-xs); }
 .receipt__sum dd { margin: 0; font-weight: 700; }
+/* The tape's table scrolls in its own frame (components.css .printout__scroll) only with a larger default font on a phone
+   (under 18em), where its five columns cannot fit; otherwise the frame is inert (web/client/figure.js gives it a tab stop
+   only while it scrolls). */
+@media not all and (max-width: 18em) { .receipt .printout__scroll { position: static; overflow-x: visible; } }
 /* On a phone the self-check tape fits the screen (its card is a stack, so its column may shrink below the tape's own
    width): the tape's table takes smaller type, side padding and gaps, so no figure touches the next. */
 @media (max-width: 400px) {
@@ -813,6 +817,12 @@
 .order__brace--base { width: calc(var(--base) * 100%); border: 2px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0; }
 .order__brace--all { border: 2px solid var(--pen); border-top: 0; border-radius: 0 0 6px 6px; color: var(--pen-ink); background: var(--pen-tint); }
 @media (max-width: 600px) { .order__brace--base { width: auto; } }
+/* A larger default font on a phone (under 18em): the base and the rest stack, each wider than its share of the bar. */
+@media (max-width: 18em) {
+  .order__bar { grid-template-columns: minmax(0, 1fr); }
+  .order__rest { border-left: 0; border-top: var(--rule) solid var(--ink); }
+  .takes__tag { white-space: normal; }
+}
 /* The assumptions: Thirty Day Readmissions' two columns. */
 .assume th[scope="row"] { font-weight: 400; font-family: var(--font-body); width: 55%; }
 .assume td { font-family: var(--font-body); color: var(--ink-2); }

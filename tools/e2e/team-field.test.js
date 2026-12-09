@@ -11,7 +11,7 @@ import { loadTeam } from '../../sites/team/web/data.js';
 import { METHODS_PATH, PROGRAM_PATH } from '../../sites/team/web/links.js';
 import { SETTLE_MS } from '../../web/client/live-status.js';
 import { hospitalPathOf } from '../../web/site.js';
-import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, eventually, forceColors, settle, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, eventually, forceColors, settle, useBrowser, useContext, withPage } from './lib.js';
 
 const shared = useBrowser();
 
@@ -154,13 +154,6 @@ describe('the TEAM pages in a contrast theme (forced colors)', () => {
 
 // ---------- a larger default font ----------
 
-// The browser's own default font size (Chrome's Settings > Appearance > Font size), set before the page loads.
-const fontSize = (px) => async (page) => {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Page.enable');
-  await cdp.send('Page.setFontSizes', { fontSizes: { standard: px } });
-};
-
 // Read in the page: every element that cuts its own content off (overflow hidden or clip, a box's value included) and
 // every block whose words run past its own box, each by tag and class. Not counted: a 1px box (words kept for screen
 // readers only), text the page truncates on purpose with an ellipsis (the followed hospital's chip: its whole name is
@@ -216,7 +209,7 @@ for (const [px, width] of SCALES) {
     for (const [what, path] of SCALED) {
       it(`${what}: nothing clipped or run past its box, no sideways scroll${path === PROGRAM_PATH ? '; the calculator usable' : ''}`, (t) => {
         if (ENGINE !== 'chromium') return t.skip(CHROMIUM_ONLY);
-        return withPage(tabs, { path, watched: true, prepare: fontSize(px) }, async (page, { seen }) => {
+        return withPage(tabs, { path, watched: true, prepare: defaultFontSize(px) }, async (page, { seen }) => {
           assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
           const s = await clipping(page);
           assert.deepEqual(s.clipped, [], `${what}: clipped`);

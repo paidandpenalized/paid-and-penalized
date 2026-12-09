@@ -36,7 +36,8 @@ body {
 }
 main { flex: 1 0 auto; }
 h1, h2, h3, h4 { margin: 0; text-wrap: balance; line-height: 1.12; }
-h1 { font: 400 clamp(2rem, 6vw, var(--fs-2xl))/1.05 var(--font-display); letter-spacing: 0.005em; }
+/* The floor gives way to a tenth of the screen, so a long word fits with a larger default font on a phone. */
+h1 { font: 400 clamp(min(2rem, 10vw), 6vw, var(--fs-2xl))/1.05 var(--font-display); letter-spacing: 0.005em; }
 h2 { font: 400 var(--fs-xl)/1.1 var(--font-display); letter-spacing: 0.005em; }
 h3 { font: 700 var(--fs-lg)/1.2 var(--font-body); }
 p { margin: 0; }
