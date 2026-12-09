@@ -245,6 +245,28 @@ describe('the tab row on a desktop', { concurrency: CONCURRENCY }, () => {
       });
     }
   });
+
+  // Every tab shows its program's name alone, so all of them fit at 1280 px on every kind of page: the front page, each
+  // listed program's page, a hospital's page and a listed program's placeholder. The abbreviation stays in each link's
+  // accessible name and its title.
+  it('shows each program by name alone, fits on every kind of page, and keeps the abbreviation in the accessible name', async () => {
+    const placeholder = LISTED_PROGRAMS.find((p) => p.stage === 'soon').path;
+    const paths = ['/', ...LISTED_PROGRAMS.map((p) => p.path), HOSPITAL, placeholder];
+    for (const path of [...new Set(paths)]) {
+      await withPage(tabs, { path }, async (page) => {
+        const row = await page.evaluate(() => { const r = document.querySelector('.tabs__scroll'); return { scroll: r.scrollWidth, client: r.clientWidth }; });
+        assert.ok(row.scroll <= row.client, `${path}: the tab row fits (${row.scroll} > ${row.client})`);
+        const nav = page.getByRole('navigation', { name: 'Programs' });
+        for (const p of LISTED_PROGRAMS) {
+          // Chrome puts a space before the hidden span ("Readmissions , HRRP").
+          const link = nav.getByRole('link', { name: new RegExp(`^${p.name} ?, ${p.ab}$`) });
+          assert.equal(await link.count(), 1, `${path}: ${p.id}'s tab is named with its abbreviation`);
+          assert.equal(await link.evaluate((a) => [...a.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('')), p.name, `${path}: ${p.id}'s tab shows the name alone`);
+          assert.equal(await link.getAttribute('title'), `${p.name}, ${p.ab}`, `${path}: ${p.id}'s tab titles its abbreviation`);
+        }
+      });
+    }
+  });
 });
 
 describe('the followed hospital', { concurrency: CONCURRENCY }, () => {

@@ -10,6 +10,7 @@ import { endedBy } from '../../web/render/closed.js';
 import { escapeHtml, html } from '../../web/render/html.js';
 import { SITE, hospitalPathOf } from '../../web/site.js';
 import { hubModel } from '../data.js';
+import { COPY as BANDS } from '../hospital/bands-copy.js';
 import { COPY } from '../hospital/copy.js';
 import { fillOutside } from '../hospital/outside-copy.js';
 import { outsideDescription } from '../hospital/outside.js';
@@ -108,7 +109,7 @@ test('outside page: the Medicaid band shows with the outside dek where the scena
   const page = mainOf(render(drawn));
   assert.ok(page.includes('data-medicaid'), 'the band');
   assert.ok(page.includes(esc(fillOutside('wbNoteOutside'))), 'with the outside dek');
-  assert.ok(!page.includes(esc(COPY.wbNoteAlone)), 'not the default dek');
+  assert.ok(!page.includes(esc(BANDS.wbNoteAlone)), 'not the default dek');
   assert.ok(page.includes(`href="${wrHref(drawn)}"`), 'and the work-requirement link');
   assert.equal(occurrences(page, `href="${wrHref(drawn)}"`), 1, 'the link once, in the band: not again in the program pages');
   const hero = page.indexOf('class="wrap hh__hero"');
@@ -117,7 +118,7 @@ test('outside page: the Medicaid band shows with the outside dek where the scena
   // A row with no loss to draw keeps the reason's dek: "could" would not hold where the requirement can't reach it.
   const reason = pick((x) => x.group === 'critical_access' && wrRow(x)?.reason, 'a critical access hospital whose row gives a reason');
   const rpage = mainOf(render(reason));
-  assert.ok(rpage.includes('data-medicaid') && rpage.includes(esc(COPY.wbNoteReasonAlone)), 'the reason\'s dek');
+  assert.ok(rpage.includes('data-medicaid') && rpage.includes(esc(BANDS.wbNoteReasonAlone)), 'the reason\'s dek');
   assert.ok(!rpage.includes(esc(fillOutside('wbNoteOutside'))), 'not the outside dek');
 
   const psych = pick((x) => x.group === 'psychiatric' && !wrRow(x), 'a psychiatric hospital with no scenario row');
@@ -198,12 +199,12 @@ test('outside page: a listed hospital with a Medicaid row keeps the band\'s defa
   const main = mainOf(render(h));
   assert.ok(main.includes('data-medicaid'), 'the band');
   assert.ok(!main.includes(esc(fillOutside('wbNoteOutside'))), 'not the outside dek');
-  assert.ok(main.includes(esc(wrRow(h).reason ? COPY.wbNoteReasonAlone : COPY.wbNoteAlone)), 'the default dek');
+  assert.ok(main.includes(esc(wrRow(h).reason ? BANDS.wbNoteReasonAlone : BANDS.wbNoteAlone)), 'the default dek');
   // Today's listed hospitals' rows give reasons, which keep the reason's dek anyway; the same hospital with a loss to draw,
   // marked listed, shows the guard itself.
   const drawn = pick((x) => !x.listed && wrRow(x)?.shares, 'an unlisted outside hospital with a loss to draw');
   const asListed = mainOf(render({ ...drawn, listed: true }));
-  assert.ok(asListed.includes(esc(COPY.wbNoteAlone)) && !asListed.includes(esc(fillOutside('wbNoteOutside'))), 'a listed hospital with a loss to draw: the default dek');
+  assert.ok(asListed.includes(esc(BANDS.wbNoteAlone)) && !asListed.includes(esc(fillOutside('wbNoteOutside'))), 'a listed hospital with a loss to draw: the default dek');
   for (const x of OUTSIDE.filter((y) => wrRow(y))) {
     const shows = mainOf(render(x)).includes(esc(fillOutside('wbNoteOutside')));
     assert.ok(shows === (!x.listed && !wrRow(x).reason), 'the outside dek exactly on an unlisted hospital with a loss to draw');

@@ -28,13 +28,20 @@ export function writeFileMkdir(path, text) {
   writeFileSync(path, text);
 }
 
-// The newest fy<YYYY> folder under a repo directory (e.g. data/emitted/hacrp), as a number.
-export function newestYear(dir) {
+// Year folders: fy<YYYY> (fiscal) or cy<YYYY> (calendar, a site whose data are by calendar year).
+export const isYearFolder = (name) => /^(fy|cy)\d{4}$/.test(name);
+
+// The newest year folder under a repo directory (e.g. data/emitted/hacrp), by name. A site uses one kind (the emitted
+// layout test holds each file's fy to its folder).
+export function newestYearFolder(dir) {
   if (!existsSync(REPO_ROOT + dir)) throw new RangeError(`no folder ${dir}`);
-  const years = readdirSync(REPO_ROOT + dir).map((f) => /^fy(\d{4})$/.exec(f)?.[1]).filter(Boolean).map(Number);
-  if (!years.length) throw new RangeError(`no fy<YYYY> folder under ${dir}`);
-  return Math.max(...years);
+  const folders = readdirSync(REPO_ROOT + dir).filter(isYearFolder);
+  if (!folders.length) throw new RangeError(`no year folder under ${dir}`);
+  return folders.reduce((a, b) => (Number(b.slice(2)) > Number(a.slice(2)) ? b : a));
 }
+
+// The newest year folder's year, as a number.
+export const newestYear = (dir) => Number(newestYearFolder(dir).slice(2));
 
 // The hospital master for a fiscal year, repo-relative (written by `run.py emit`; see pp_engine/master.py).
 export const masterPath = (fy) => `data/emitted/hospital/fy${fy}/hospital_master.json`;
@@ -48,6 +55,8 @@ export const dollarsPath = (fy) => `data/emitted/dollars/fy${fy}/dollars.json`;
 export const medicaidPath = (fy) => `data/emitted/medicaid/fy${fy}/medicaid.json`;
 // TEAM's emitted file for a fiscal year (written by `run.py emit`; pipeline/py/pp_pipeline/team).
 export const teamPath = (fy) => `data/emitted/team/fy${fy}/team.json`;
+// The hospital-infections file for a calendar year (written by `run.py emit`; pipeline/py/pp_pipeline/emit_sir.py).
+export const sirPath = (cy) => `data/emitted/sir/cy${cy}/sir.json`;
 
 export function readManifest() {
   return readJson(PINNED_DIR + 'manifest.json');

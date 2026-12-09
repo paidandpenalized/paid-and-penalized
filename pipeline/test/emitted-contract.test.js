@@ -8,26 +8,37 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { validate } from '../../engine/js/schema.js';
 import { hasMethodsVersion, latestMethodsVersion, METHODS_LOG } from '../methods-log.js';
-import { REPO_ROOT, loadSchemas, readJson, repoFiles } from '../files.js';
+import { REPO_ROOT, loadSchemas, newestYearFolder, readJson, repoFiles } from '../files.js';
 
 const EMITTED_DIR = REPO_ROOT + 'data/emitted/';
 const schemas = loadSchemas();
 const log = readFileSync(REPO_ROOT + METHODS_LOG, 'utf8');
-// Emitted files live at <site>/fy<YYYY>/<name>.json; anything else under data/emitted/ fails the layout test.
+// Emitted files live at <site>/fy<YYYY>/<name>.json, or <site>/cy<YYYY>/<name>.json for a site whose data are by calendar
+// year; anything else under data/emitted/ fails the layout test.
 // Files git would commit (tracked, plus fresh untracked emits); gitignored files such as .DS_Store are skipped.
 const all = repoFiles('data/emitted/', { untracked: true }).map((p) => p.slice('data/emitted/'.length));
 const files = all
-  .map((p) => /^([a-z0-9-]+)\/fy(\d{4})\/[^/]+\.json$/.exec(p))
+  .map((p) => /^([a-z0-9-]+)\/(fy|cy)(\d{4})\/[^/]+\.json$/.exec(p))
   .filter(Boolean)
-  .map(([path, site, fy]) => ({ path, site, fy: Number(fy), data: readJson(EMITTED_DIR + path) }));
+  .map(([path, site, kind, fy]) => ({ path, site, kind, fy: Number(fy), data: readJson(EMITTED_DIR + path) }));
 const newestYear = {};
 for (const { site, fy } of files) newestYear[site] = Math.max(newestYear[site] ?? 0, fy);
 
-test('every file under data/emitted/ sits at <site>/fy<YYYY>/<name>.json', () => {
+test('every file under data/emitted/ sits at <site>/fy<YYYY>/<name>.json or <site>/cy<YYYY>/<name>.json', () => {
   assert.deepEqual(all.filter((p) => !files.some((f) => f.path === p)), []);
 });
 
 test('there is emitted data to check', () => assert.ok(files.length > 0));
+
+// newestYearFolder names the folder the newest files sit in, fy<YYYY> or cy<YYYY> (a calendar-year site).
+test('each site\'s newest year folder holds its newest files', () => {
+  for (const site of Object.keys(newestYear)) {
+    const folder = newestYearFolder(`data/emitted/${site}`);
+    assert.ok(files.some((f) => f.site === site && f.path.startsWith(`${site}/${folder}/`)), site);
+    assert.equal(Number(folder.slice(2)), newestYear[site]);
+  }
+  assert.ok(Object.keys(newestYear).some((site) => newestYearFolder(`data/emitted/${site}`).startsWith('cy')), 'a calendar-year site is covered');
+});
 
 // A symlink (or submodule) under data/emitted/ would let readers see a file the change gate never checks.
 test('every tracked path under data/emitted/ is a regular file, not a symlink or submodule', () => {
@@ -39,8 +50,9 @@ test('every tracked path under data/emitted/ is a regular file, not a symlink or
   assert.deepEqual(entries.filter(({ mode }) => mode !== '100644' && mode !== '100755'), []);
 });
 
-for (const { path, site, fy, data } of files) {
-  test(`${path}: its fy field matches its folder`, () => assert.equal(data.fy, fy));
+for (const { path, site, kind, fy, data } of files) {
+  // A fy<YYYY> folder's file carries that fiscal year in its envelope `fy`; a cy<YYYY> folder's, that calendar year.
+  test(`${path}: its fy field is its ${kind === 'cy' ? 'calendar' : 'fiscal'} year folder's`, () => assert.equal(data.fy, fy));
   test(`${path}: passes ${site}.schema.json`, () => {
     const schema = schemas[`${site}.schema.json`];
     assert.ok(schema, `no schemas/${site}.schema.json`);

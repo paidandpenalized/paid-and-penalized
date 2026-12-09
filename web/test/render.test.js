@@ -132,7 +132,7 @@ test('page: one header without an h1, one main, the body, canonical, skip link, 
 
 // ---------- the shell: the family bar, the program tabs, the section menu, the short footer (render/shell.js) ----------
 // The tabs' links, in order: [href, its words (tags dropped), aria-current or null, the class].
-const tabsOf = (out) => [...headerOf(out).matchAll(/<a class="(tab[^"]*)" href="([^"]*)"(?: title="[^"]*")?( aria-current="page")?>([\s\S]*?)<\/a>/g)]
+const tabsOf = (out) => [...headerOf(out).matchAll(/<a class="(tab[^"]*)" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>([\s\S]*?)<\/a>/g)]
   .map(([, cls, href, current, inner]) => [href, inner.replace(/<[^>]+>/g, ''), current ? 'page' : null, cls]);
 // An invented hospital the shell follows (no real name or CCN).
 const FOLLOWED = { ccn: '990001', name: 'Exampleton <General> & Sons', net: -58430, inHrrp: true };
@@ -182,14 +182,14 @@ test('shell: the program tabs are All programs and the programs with dollar esti
   const hub = tabsOf(page({ ...PAGE, path: '/' }));
   assert.deepEqual(hub, [
     ['/', 'All programs', 'page', 'tab'],
-    ...LISTED_PROGRAMS.map((p) => [p.path, `${p.name} ${p.ab}`, null, 'tab']),
+    ...LISTED_PROGRAMS.map((p) => [p.path, `${p.name}, ${p.ab}`, null, 'tab']),
   ]);
-  assert.deepEqual(LISTED_PROGRAMS.map((p) => p.id), ['hrrp', 'hacrp', 'hvbp', 'team', 'work-requirement']);
+  assert.deepEqual(LISTED_PROGRAMS.map((p) => p.id), ['hrrp', 'hacrp', 'hvbp', 'infections', 'team', 'work-requirement']);
   const header = headerOf(page(PAGE));
   assert.ok(header.includes('<nav class="wrap tabs" aria-label="Programs"><div class="tabs__scroll">'));
-  assert.ok(header.includes('<a class="tab" href="/hrrp/"><span>Readmissions</span> <span class="tab__ab">HRRP</span></a>'));
-  assert.ok(header.includes('<a class="tab" href="/hvbp/"><span>Value-based purchasing</span> <span class="tab__ab">HVBP</span></a><a class="tab" href="/team/"><span>Surgical episodes</span> <span class="tab__ab">TEAM</span></a><a class="tab" href="/work-requirement/">'), 'the programs with estimates, TEAM, then the scenario');
-  assert.ok(header.includes('<a class="tab" href="/work-requirement/"><span>Work requirement</span> <span class="tab__ab">Medicaid</span></a></div></nav>'), 'the row ends at the scenario, the last listed program');
+  assert.ok(header.includes('<a class="tab" href="/hrrp/" title="Readmissions, HRRP">Readmissions<span class="vh">, HRRP</span></a>'));
+  assert.ok(header.includes('<a class="tab" href="/hvbp/" title="Value-based purchasing, HVBP">Value-based purchasing<span class="vh">, HVBP</span></a><a class="tab" href="/infections/" title="Infections, SIR">Infections<span class="vh">, SIR</span></a><a class="tab" href="/team/" title="Surgical episodes, TEAM">Surgical episodes<span class="vh">, TEAM</span></a><a class="tab" href="/work-requirement/"'), 'the programs with estimates, infections, TEAM, then the scenario');
+  assert.ok(header.includes('<a class="tab" href="/work-requirement/" title="Work requirement, Medicaid">Work requirement<span class="vh">, Medicaid</span></a></div></nav>'), 'the row ends at the scenario, the last listed program');
   // The programs under consideration have no tab, and the row no gap or label before where they were.
   for (const p of UNLISTED_PROGRAMS) assert.ok(!header.includes(`href="${p.path}"`), `${p.id}: no tab`);
   assert.doesNotMatch(header, /tab--soon|tabs__gap/);
@@ -306,15 +306,18 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   // Every program's row is the same shape: a plain item, the name and its code, then one figure; the only scenario
   // markup is that one row's title and hidden words.
   const items = /<ul class="ft__list" role="list">([\s\S]*?)<\/ul>/.exec(foot)[1].match(/<li[^>]*>[\s\S]*?<\/li>/g);
-  assert.equal(items.length, 5);
+  assert.equal(items.length, 6);
   // TEAM's figure: the hospitals on CMS's list, never a dollar figure; what it is in full is its title and hidden words.
   const teamRest = "on CMS\u2019s TEAM list; its dollar figures on this site are scenarios, never part of the family\u2019s estimates.";
   assert.ok(foot.includes(`<li><a href="/team/">Surgical episodes\u00a0<span class="ft__ab">TEAM</span></a> <span class="ft__v" title="3 hospitals ${teamRest}">3 hospitals<span class="vh"> ${teamRest}</span></span></li>`), 'TEAM\'s count and its full meaning');
+  // Infections' figure likewise: the hospitals with a result, never a dollar figure, and the file's calendar year.
+  const sirRest = 'with an infection result for CY2025; measures, not a payment.';
+  assert.ok(foot.includes(`<li><a href="/infections/">Infections\u00a0<span class="ft__ab">SIR</span></a> <span class="ft__v" title="4 hospitals ${sirRest}">4 hospitals<span class="vh"> ${sirRest}</span></span></li>`), 'infections\' count, its year and its full meaning');
   // A screen reader hears the row once through: "hospitals" said once, never twice.
   const teamItem = items.find((item) => item.includes('href="/team/"'));
   assert.equal((textOf(teamItem).match(/hospitals/gi) ?? []).length, 1, 'TEAM\'s row says "hospitals" once');
   for (const item of items) assert.match(item, /^<li><a href="[^"]+">[^<]+\u00a0<span class="ft__ab">[^<]+<\/span><\/a> <span class="ft__v"( title="[^"]+")?>(<span class="vh">[^<]+<\/span>)?[^<]+(<span class="vh">[^<]+<\/span>)?<\/span><\/li>$/);
-  assert.equal(items.filter((item) => item.includes(' title=')).length, 2, 'two rows with a title: the scenario\'s and TEAM\'s');
+  assert.equal(items.filter((item) => item.includes(' title=')).length, 3, 'three rows with a title: the scenario\'s, TEAM\'s and infections\'');
   assert.doesNotMatch(foot, /ft__scen|scen-tag|could be lost/, 'no tag box and no old wording');
   const considered = /<p class="ft__soon">([\s\S]*?)<\/p>/.exec(foot)[1];
   assert.ok(considered.startsWith('Under consideration: '));

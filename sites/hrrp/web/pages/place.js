@@ -4,6 +4,7 @@
 // Then its figures (the map, the size of the cuts, which conditions drive the penalties, the peer groups, the average cut over time).
 // Then the places inside it as a table and the area's hospitals as a table, each with its CSV.
 import { counter } from '../../../../web/charts/figure.js';
+import { recordCard } from '../../../../web/render/components.js';
 import { html } from '../../../../web/render/html.js';
 import { page } from '../../../../web/render/layout.js';
 import { SITE } from '../../../../web/site.js';
@@ -12,7 +13,7 @@ import { hospitalsSection, kidsTable } from '../figures/place-table.js';
 import { PROGRAM_PATH } from '../links.js';
 import { t } from '../place/copy.js';
 import { estimateTag } from '../estimate-tag.js';
-import { breadcrumb, recordCard, shellOf } from './parts.js';
+import { breadcrumb, shellOf } from './parts.js';
 import { HALF, RAIL } from '../figures/layout.js';
 
 // A figure under its title; a figure the place cannot draw (it is '') leaves no title and takes no number. side: its words beside
@@ -58,7 +59,7 @@ ${breadcrumb(view.crumbs, view.name)}
 <p class="place__deck">${deck.lead}${deck.average}${deck.total}${deck.totalValue}${estimateTag}${deck.totalNote}${deck.totalEnd}</p>
 </div>
 <div class="place__card stack">
-${recordCard(view.card)}
+${recordCard(view.card, { tag: estimateTag })}
 </div>
 </header>
 ${figuresOf(view, shared)}

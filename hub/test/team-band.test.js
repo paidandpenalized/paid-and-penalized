@@ -15,7 +15,7 @@ import { textOf } from '../../pipeline/site/html.js';
 import { count, money, shortIsoDate } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { loadHub } from '../data.js';
-import { COPY } from '../hospital/copy.js';
+import { COPY } from '../hospital/bands-copy.js';
 import { teamBand } from '../hospital/team.js';
 
 const HUB = loadHub();

@@ -310,7 +310,7 @@ export const COPY = {
   asofHaiLabel: { text: 'Infection measures period', claim: null },
   asofHai: { text: '{start} to {end}', claim: null },
   asofLatestLabel: { text: 'Newest results at last update', claim: null },
-  asofLatest: { text: 'FY{fy}; FY{next} expected early {next}', claim: 'HACRP-12' },
+  asofLatest: { text: 'FY{fy}', claim: 'HACRP-12' },
   asofReleasedLabel: { text: 'Provider Data Catalog release', claim: null },
   asofReleased: { text: '{date}', claim: null },
   // A hospital page's record: where its Type field's facts come from (shown with the field).

@@ -583,7 +583,7 @@ test('the as-of strip is a list of facts, each a term and its value from their o
   const fy = String(DATA.fy);
   assert.deepEqual(rows.map(([dt]) => dt), ['Fiscal year', 'PSI 90 period', 'Infection measures period', 'Newest results at last update', 'Provider Data Catalog release']);
   assert.equal(rows[0][1], fy);
-  assert.equal(rows[3][1], `FY${fy}; FY${DATA.fy + 1} expected early ${DATA.fy + 1}`);
+  assert.equal(rows[3][1], `FY${fy}`);
   assert.equal(rows[4][1], cmsText(isoDateOf(DATA.source.pdcReleased)));
   assert.match(list, /<dd><span class="nw">[^<]+<\/span> to <span class="nw">[^<]+<\/span><\/dd>/, 'each period date whole');
 });
@@ -604,7 +604,7 @@ test("a hospital page's foot sets the facts (the data's release among them), dat
 test("the HACRP header: the program's tab current, its section menu to the program page's sections (each id on the page) and Methods", () => {
   const program = renderProgram(HISTORY_ARGS);
   const header = headerOf(program);
-  assert.ok(header.includes('<a class="tab" href="/hacrp/" aria-current="page"><span>Hospital-acquired conditions</span> <span class="tab__ab">HACRP</span></a>'));
+  assert.ok(header.includes('<a class="tab" href="/hacrp/" aria-current="page" title="Hospital-acquired conditions, HACRP">Hospital-acquired conditions<span class="vh">, HACRP</span></a>'));
   assert.equal(header.match(/aria-current="page"/g).length, 1, 'one current tab');
   const targets = [...header.matchAll(/<a href="([^"]+)" data-nav="(\w+)"/g)].map((m) => [m[2], m[1]]);
   assert.deepEqual(targets.map(([id]) => id), ['how', 'fy', 'money', 'map', 'history', 'methods']);
@@ -629,7 +629,7 @@ test("the HACRP header: the program's tab current, its section menu to the progr
 
 // A pinned hospital's page as the build renders it, with its dollar row and its master record (generate.js).
 const pinnedPage = (h) => hospitalPage({ ...PAGE_CTX, view: hospitalView({ hospital: h, model: DATA.model, estimate: DATA.estimate, footnotes: DATA.footnotes, master: DATA.master.get(h.ccn), fy: DATA.fy, periods: DATA.periods, boundaryText: DATA.boundaryText }), master: DATA.master.get(h.ccn), money: hospitalMoney(DATA.dollars.byCcn.get(h.ccn)), source: DATA.source, robots: null, assets: ASSETS, searchUrl: SEARCH_URL });
-const tabLinks = (header) => [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"(?: title="[^"]*")?( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
+const tabLinks = (header) => [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>/g)].map((m) => [m[1], Boolean(m[2])]);
 
 test('a hospital page follows its hospital: the chip names it with the dollar row\'s signed net and links its page across the programs, its tab current, All programs that page, Readmissions its page for the hospital, the other tabs at their folders', () => {
   const h = pick((x) => x.paymentReduction === 'Yes' && DATA.dollars.byCcn.get(x.ccn).status === 'estimated' && DATA.master.get(x.ccn).programs.hrrp?.inProgram, 'an estimated hospital CMS cut, in Readmissions');

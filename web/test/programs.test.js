@@ -3,16 +3,17 @@ import assert from 'node:assert/strict';
 import { COPY } from '../copy.js';
 import { LINE_PERCENTILE } from '../../engine/js/hacrp/history.js';
 import { HAC_CUT_PCT, HAC_TOP_SHARE, HRRP_CAP_PCT, HRRP_WINDOW_DAYS, IQR_REDUCTION_SHARE, PI_REDUCTION_SHARE, TEAM_SURGERIES, VBP_WITHHOLD_PCT, programDek, rulePercent } from '../programs.js';
-import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, programById, programOf, siteOf } from '../site.js';
+import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, programById, programOf, siteOf, siteOfProgram } from '../site.js';
 
 const IDS = ['hrrp', 'hacrp', 'hvbp', 'wage-index', 'dsh', 'ime', 'iqr', 'pi', 'team', 'work-requirement'];
 
-test('the registry lists the nine programs and the one scenario in order, each with its names (CMS\'s or the statute\'s, exactly, in `long`), folder, stage, group, whether the hub has its data and whether it is a scenario', () => {
+test('the registry lists the ten programs and the one scenario in order, each with its names (CMS\'s or the statute\'s, exactly, in `long`), folder, stage, group, whether the hub has its data and whether it is a scenario', () => {
   const row = (p) => [p.id, p.name, p.ab, p.long, p.path, p.stage, p.group, p.inData, p.scenario === true];
   assert.deepEqual(SITE.programs.map(row), [
     ['hrrp', 'Readmissions', 'HRRP', 'Hospital Readmissions Reduction Program', '/hrrp/', 'live', 'quality', true, false],
     ['hacrp', 'Hospital-acquired conditions', 'HACRP', 'Hospital-Acquired Condition Reduction Program', '/hacrp/', 'live', 'quality', true, false],
     ['hvbp', 'Value-based purchasing', 'HVBP', 'Hospital Value-Based Purchasing Program', '/hvbp/', 'soon', 'quality', true, false],
+    ['infections', 'Infections', 'SIR', 'Healthcare-associated infection measures (standardized infection ratios)', '/infections/', 'live', 'measures', false, false],
     ['wage-index', 'Local wages', 'Wage index', 'Hospital Wage Index', '/wage-index/', 'soon', 'price', false, false],
     ['dsh', 'Low-income patients', 'DSH + UC', 'Medicare Disproportionate Share Hospital and Uncompensated Care Payments', '/dsh/', 'soon', 'price', false, false],
     ['ime', 'Teaching', 'IME', 'Indirect Medical Education Adjustment', '/ime/', 'soon', 'price', false, false],
@@ -32,7 +33,7 @@ test('every program\'s path is a lowercase folder ending in "/", and no two prog
 
 test('the registry\'s groups: listed (full tabs and the footer\'s figures), unlisted (dashed), and those with a placeholder (still to come)', () => {
   const ids = (list) => list.map((p) => p.id);
-  assert.deepEqual(ids(LISTED_PROGRAMS), ['hrrp', 'hacrp', 'hvbp', 'team', 'work-requirement']);
+  assert.deepEqual(ids(LISTED_PROGRAMS), ['hrrp', 'hacrp', 'hvbp', 'infections', 'team', 'work-requirement']);
   // A scenario (no payment, a page of its own here) is listed: a tab and a footer figure, never a slip or a placeholder.
   for (const p of SITE.programs.filter((q) => q.scenario)) {
     assert.ok(LISTED_PROGRAMS.includes(p), p.id);
@@ -46,7 +47,11 @@ test('the registry\'s groups: listed (full tabs and the footer\'s figures), unli
 });
 
 test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps only the program sites built in this repo', () => {
-  assert.deepEqual(Object.keys(SITE.sites), ['hacrp', 'hrrp', 'work-requirement', 'team']);
+  assert.deepEqual(Object.keys(SITE.sites), ['hacrp', 'hrrp', 'work-requirement', 'team', 'sir']);
+  // The infections site's id (sir) is not its registry id (infections): the registry names it (`site`).
+  assert.equal(siteOfProgram(programById('infections')), SITE.sites.sir);
+  assert.equal(SITE.sites.sir.path, programById('infections').path);
+  assert.equal(SITE.sites.sir.released, true, 'the infections site is released (2026-12-08): indexed, in the sitemap');
   assert.equal(SITE.sites.team.released, true, 'the TEAM site is released (2026-11-19): indexed, in the sitemap');
   assert.equal(SITE.sites['work-requirement'].path, programById('work-requirement').path);
   assert.equal(SITE.sites['work-requirement'].released, true, 'the work-requirement site is released (2026-11-17): indexed, in the sitemap');
@@ -61,12 +66,13 @@ test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps
 
 test('the registry\'s stage and SITE.sites agree: every live program has a site here at its folder, and no program still to come has one; every site is a live program', () => {
   for (const p of SITE.programs) {
-    const site = Object.hasOwn(SITE.sites, p.id) ? SITE.sites[p.id] : null;
+    // Its site by the registry's `site` (sir for infections), else its own id.
+    const site = siteOfProgram(p);
     if (p.stage === 'soon') assert.equal(site, null, `${p.id}: a program still to come has no entry in SITE.sites`);
     else assert.equal(site?.path, p.path, `${p.id}: a ${p.stage} program has a site at its folder`);
   }
-  for (const p of PLACEHOLDER_PROGRAMS) assert.ok(!Object.hasOwn(SITE.sites, p.id), p.id);
-  for (const id of Object.keys(SITE.sites)) assert.notEqual(programById(id)?.stage, 'soon', `SITE.sites.${id} is a live program`);
+  for (const p of PLACEHOLDER_PROGRAMS) assert.equal(siteOfProgram(p), null, p.id);
+  for (const [id, site] of Object.entries(SITE.sites)) assert.equal(SITE.programs.filter((p) => siteOfProgram(p) === site && p.stage !== 'soon').length, 1, `SITE.sites.${id} is one live program's site`);
 });
 
 test('programOf names the program whose folder holds the path, or null for the family\'s own pages', () => {

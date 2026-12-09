@@ -88,7 +88,7 @@ test('the program page: one h1, the TEAM tab current, the section menu (seven Pa
   assert.equal(program.match(/<h1[ >]/g).length, 1);
   assert.equal(words(/<h1[\s\S]*?<\/h1>/.exec(program)[0]), 'TEAM, hospital by hospital');
   const header = headerOf(program);
-  assert.match(header, /<a class="tab" href="\/team\/" aria-current="page">/);
+  assert.match(header, /<a class="tab" href="\/team\/" aria-current="page"[ >]/);
   const menu = [...header.matchAll(/<a href="([^"]+)" data-nav="([^"]+)"/g)].map((m) => m[2]);
   assert.deepEqual(menu, [...SECTIONS, 'methods']);
   assert.deepEqual(SECTIONS, ['who', 'change', 'money', 'bar', 'yours', 'do', 'find']);

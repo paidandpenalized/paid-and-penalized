@@ -31,6 +31,9 @@ export const SITE = {
     // onHub: its numbers also appear on the hub's hospital pages (TEAM's band), so /corrections/ lists its dates once the
     // hub is released, whether or not the site is (it was listed before TEAM's own release).
     team: { path: '/team/', released: true, title: 'Surgical episodes', subtitle: 'TEAM', manyFiles: true, onHub: true },
+    // CMS's hospital infection results (standardized infection ratios), not a payment program: the measures two programs
+    // score. Released (indexed, in the sitemap). onHub: its section is on the hub's hospital pages.
+    sir: { path: '/infections/', released: true, title: 'Hospital infections', subtitle: 'SIR', onHub: true },
   },
   // Every program, live and under consideration, in the order the shell's tabs and the home page's directory show them.
   // Separate from `sites` (the sites built in this repo): a program here may have no site.
@@ -40,8 +43,10 @@ export const SITE = {
   //   stage            live (a site here), soon (no page here: not built; the id is internal)
   //   group            what the program does to payment: quality (a cut or bonus for scores), price (an adjustment to
   //                    the rate), reporting (a cut for not reporting), episode (a spending target); a scenario's is
-  //                    scenario
+  //                    scenario; measures: results CMS publishes that programs score (the infection ratios), not a payment of
+  //                    their own
   //   inData           whether the dollar estimates (hub/) include the program
+  //   site             its site's id in `sites` where that differs from the program's own id (left out otherwise; siteOfProgram)
   //   scenario         true for a scenario: a law's possible effect on hospitals, modeled here, not a payment CMS makes
   //                    (left out on every other program). Listed (a tab and a footer figure, its own range), never a
   //                    slip or a placeholder, and never in the dollar estimates.
@@ -49,6 +54,7 @@ export const SITE = {
     { id: 'hrrp', name: 'Readmissions', ab: 'HRRP', long: 'Hospital Readmissions Reduction Program', path: '/hrrp/', stage: 'live', group: 'quality', inData: true },
     { id: 'hacrp', name: 'Hospital-acquired conditions', ab: 'HACRP', long: 'Hospital-Acquired Condition Reduction Program', path: '/hacrp/', stage: 'live', group: 'quality', inData: true },
     { id: 'hvbp', name: 'Value-based purchasing', ab: 'HVBP', long: 'Hospital Value-Based Purchasing Program', path: '/hvbp/', stage: 'soon', group: 'quality', inData: true },
+    { id: 'infections', name: 'Infections', ab: 'SIR', long: 'Healthcare-associated infection measures (standardized infection ratios)', path: '/infections/', stage: 'live', group: 'measures', inData: false, site: 'sir' },
     { id: 'wage-index', name: 'Local wages', ab: 'Wage index', long: 'Hospital Wage Index', path: '/wage-index/', stage: 'soon', group: 'price', inData: false },
     { id: 'dsh', name: 'Low-income patients', ab: 'DSH + UC', long: 'Medicare Disproportionate Share Hospital and Uncompensated Care Payments', path: '/dsh/', stage: 'soon', group: 'price', inData: false },
     { id: 'ime', name: 'Teaching', ab: 'IME', long: 'Indirect Medical Education Adjustment', path: '/ime/', stage: 'soon', group: 'price', inData: false },
@@ -62,6 +68,9 @@ export const SITE = {
 // The site a page belongs to, by its path: the entry in SITE.sites whose path starts the page's, or null for the
 // family's own pages (the hub).
 export const siteOf = (path) => Object.values(SITE.sites).find((site) => path.startsWith(site.path)) ?? null;
+
+// A program's site here (its entry in SITE.sites: `site`, else the program's own id), or null for a program with none.
+export const siteOfProgram = (p) => (Object.hasOwn(SITE.sites, p.site ?? p.id) ? SITE.sites[p.site ?? p.id] : null);
 
 // Care Compare, Medicare's hospital finder, and a hospital's page on it by its CCN (each site's record card links to it),
 // with the "/" Care Compare's own address ends in (without it, Care Compare answers with a redirect to it).

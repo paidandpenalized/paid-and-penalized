@@ -31,7 +31,7 @@ import { calcRow, hospOf } from '../../web/team/calc-data.js';
 import { flagsNote } from '../../web/team/copy.js';
 import { openingOf } from '../../web/team/opening.js';
 import { arrow } from '../parts.js';
-import { COPY } from './copy.js';
+import { COPY } from './bands-copy.js';
 
 const fill = (key, values) => fillCopy(COPY, key, values);
 

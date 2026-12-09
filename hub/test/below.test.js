@@ -201,14 +201,33 @@ test('the directory and the footer agree on every program: listed means a card, 
 
 test('a payment model live here outside the estimates (TEAM): a card under its group with the footer\'s count, its dek and the way to its page', () => {
   const section = element(out, '<section class="bsec" id="programs"', 'section');
-  const block = element(section, '<div class="dir dir--model"', 'div');
+  const block = elements(section, '<div class="dir dir--model"', 'div').find((b) => b.includes('href="/team/"'));
+  assert.ok(block, 'the TEAM card sits in a model block of its own');
   const card = element(block, '<article class="pc pc--model"', 'article');
   assert.ok(section.indexOf('<p class="grp cap"><span>Episode payment</span></p>') < section.indexOf(block));
-  assert.ok(card.includes(`<p class="pc__big">${count(assets.shell.programs.team.listed)} hospitals</p>`));
+  assert.ok(card.includes(`<p class="pc__big">${count(assets.shell.programs.team.count)} hospitals</p>`));
   assert.ok(words(card).includes(programDek('team')));
   assert.match(card, /<a class="go" href="\/team\/"/);
   assert.doesNotMatch(card, /est-tag|histogram|<figure/, 'no estimate and no histogram');
   assert.throws(() => directory({ programs: SITE.programs, figures: { ...assets.shell.programs, team: undefined }, facts, fy, hospitals }), /team/);
+});
+
+test('the infection measures (SIR), live here outside the estimates: a card under "Measures, not payments" with the hospitals that have a result, the file\'s year, its dek and the way to its page', () => {
+  const section = element(out, '<section class="bsec" id="programs"', 'section');
+  const block = elements(section, '<div class="dir dir--model"', 'div').find((b) => b.includes('href="/infections/"'));
+  assert.ok(block, 'the infections card sits in a model block of its own');
+  const card = element(block, '<article class="pc pc--model"', 'article');
+  assert.ok(section.indexOf('<p class="grp cap"><span>Measures, not payments</span></p>') < section.indexOf(block), 'its group heading comes before it');
+  const { count: results, values: { cy } } = assets.shell.programs.infections;
+  assert.ok(card.includes(`<p class="pc__big">${count(results)} hospitals</p>`));
+  assert.ok(words(card).includes(`With an infection result for CY${cy}.`), 'the file\'s calendar year');
+  assert.ok(words(card).includes(programDek('infections')));
+  assert.match(card, /<a class="go" href="\/infections\/"/);
+  assert.doesNotMatch(card, /est-tag|histogram|<figure/, 'no estimate and no histogram');
+  assert.ok(!words(card).includes('Its dollar figures on this site are scenarios'), 'not TEAM\'s sub-line');
+  // Registry order: the measures group before the episode-payment one.
+  assert.ok(section.indexOf('Measures, not payments') < section.indexOf('Episode payment'));
+  assert.throws(() => directory({ programs: SITE.programs, figures: { ...assets.shell.programs, infections: undefined }, facts, fy, hospitals }), /infections/);
 });
 
 test('the scenarios, not payments: under their own sub-head, a card per scenario with its name, statutory name, dek, national range of revenue lost with its tag, and the way to its page; never a slip', () => {
