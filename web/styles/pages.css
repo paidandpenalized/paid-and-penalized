@@ -61,9 +61,9 @@
 .share { padding-top: 10px; border-top: 1px solid var(--line); }
 .share__summary { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-h); padding: 6px 14px; border: var(--rule) solid var(--ink); background: var(--paper); font: 600 var(--fs-sm)/1.2 var(--font-body); cursor: pointer; list-style: none; }
 .share__summary::-webkit-details-marker { display: none; }
-.share__summary::after { content: "+" / ""; font: 700 var(--fs-base)/1 var(--font-type); }
+.share__summary::after { content: "+"; content: "+" / ""; font: 700 var(--fs-base)/1 var(--font-type); }
 .share[open] .share__summary { background: var(--ink); color: var(--paper); }
-.share[open] .share__summary::after { content: "\2212" / ""; }
+.share[open] .share__summary::after { content: "\2212"; content: "\2212" / ""; }
 .share__body { display: grid; gap: 8px; margin-top: 10px; padding: 12px 14px; border-left: 4px solid var(--ink); background: var(--paper-2); }
 .share__text { max-width: none; font-size: var(--fs-sm); line-height: 1.5; }
 .share__url { font-family: var(--font-type); color: var(--ink-2); overflow-wrap: anywhere; }

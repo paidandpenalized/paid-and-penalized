@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { scaleLinear } from 'd3-scale';
 import { parseCsv } from '../../engine/js/csv.js';
 import { mulberry32 } from '../../engine/js/test/prng.js';
@@ -531,19 +531,43 @@ test('scoreRule: a cut count too long for the room right of the line wraps there
   assert.equal(height(long) - height(short), (lines.length - 1) * 12);
 });
 
+// Every shared stylesheet, the hub's and each site's own, read from their folders so a new sheet is checked too.
+const STYLESHEETS = (() => {
+  const shared = new URL('../styles/', import.meta.url);
+  const sites = new URL('../../sites/', import.meta.url);
+  return [
+    ...readdirSync(shared).filter((f) => f.endsWith('.css')).map((f) => new URL(f, shared)),
+    new URL('../../hub/styles.css', import.meta.url),
+    ...readdirSync(sites).map((s) => new URL(`${s}/web/styles.css`, sites)).filter((u) => existsSync(u)),
+  ];
+})();
+const sheetName = (file) => file.pathname.split('/').slice(-2).join('/');
+
 test('every "safe" alignment in the stylesheets has the plain one just before it, for a browser that does not know safe', () => {
-  const files = ['charts.css', 'components.css', 'pages.css', 'shell.css', 'whatif.css', 'base.css'].map((f) => new URL(`../styles/${f}`, import.meta.url));
-  files.push(new URL('../../hub/styles.css', import.meta.url), new URL('../../sites/hacrp/web/styles.css', import.meta.url));
   let seen = 0;
-  for (const file of files) {
+  for (const file of STYLESHEETS) {
     const css = readFileSync(file, 'utf8');
     for (const m of css.matchAll(/([\w-]+):\s*safe\s+([\w-]+)\s*;/g)) {
       seen += 1;
       const before = css.slice(0, m.index).trimEnd();
-      assert.ok(before.endsWith(`${m[1]}: ${m[2]};`), `${file.pathname.split('/').slice(-2).join('/')}: "${m[0]}" has no "${m[1]}: ${m[2]};" before it`);
+      assert.ok(before.endsWith(`${m[1]}: ${m[2]};`), `${sheetName(file)}: "${m[0]}" has no "${m[1]}: ${m[2]};" before it`);
     }
   }
   assert.ok(seen > 0, 'the stylesheets hold a safe alignment to check');
+});
+
+test('every generated content with alternative text ("x" / "") has the plain "x" just before it, for a browser that does not know the alt-text form', () => {
+  // A browser without CSS's alternative text for content drops the whole declaration, and the mark with it.
+  let seen = 0;
+  for (const file of STYLESHEETS) {
+    const css = readFileSync(file, 'utf8');
+    for (const m of css.matchAll(/content:\s*("(?:[^"\\]|\\.)*")\s*\/\s*"(?:[^"\\]|\\.)*"\s*;/g)) {
+      seen += 1;
+      const before = css.slice(0, m.index).trimEnd();
+      assert.ok(before.endsWith(`content: ${m[1]};`), `${sheetName(file)}: "${m[0]}" has no "content: ${m[1]};" before it`);
+    }
+  }
+  assert.ok(seen > 0, 'the stylesheets hold a content with alternative text to check');
 });
 
 test('scoreRule: with no hospital past the line, the cut caption stays on one line and the rule keeps its place', () => {
