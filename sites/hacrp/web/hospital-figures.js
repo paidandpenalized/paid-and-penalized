@@ -306,6 +306,6 @@ export function nearbyBlock({ view, nat, shapes, counties = [], n, source }) {
       rows: near.map((h) => [`${h.name}, ${placeText(h)}`, num(milesCell(h.miles), toUnit(h.miles, 1)), h.totalText, decisionWord(h.decision)]),
     },
   });
-  return { table, fig, keys: fig ? keysHint(n, t('figRangeKeys')) : '', count: near.length };
+  return { table, fig, keys: fig ? keysHint(n, t('figNearbyKeys')) : '', count: near.length };
 }
 

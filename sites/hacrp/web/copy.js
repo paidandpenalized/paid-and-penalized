@@ -403,8 +403,6 @@ export const COPY = {
   },
   figSideAbove: { text: 'above', claim: null },
   figSideBelow: { text: 'at or below', claim: null },
-  // Said as the chart's description once it takes focus.
-  figRangeKeys: { text: 'Arrow keys step through the measures.', claim: null },
   figRangeThis: { text: 'This hospital', claim: null },
   figRangeMedian: { text: 'National median', claim: null },
   // The figure's hatch: values past CMS's floor or cap, which score the same as that end.
@@ -596,6 +594,8 @@ export const COPY = {
   figNearbyAll: { text: 'CMS cut all {k} nearest hospitals; the closest is {distance} away.', claim: null },
   figPeersSame: { text: '{position}; the share cut is {share} in every group.', claim: null },
   figNearbyAlt: { text: 'Map of the area around this hospital, with its nearest scored hospitals numbered as in the table.', claim: null },
+  // Said as the map's description once it takes focus: the arrow keys step through its numbered pins.
+  figNearbyKeys: { text: 'Arrow keys step through the hospitals on the map.', claim: null },
   nearbyCut: { text: 'cut', claim: null },
   nearbyNotCut: { text: 'not cut', claim: null },
   nearbyNA: { text: 'not subject', claim: null },
