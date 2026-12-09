@@ -216,7 +216,8 @@ async function watch(page, base) {
       inFlight.delete(from);
     }
     const url = new URL(request.url());
-    if (!(url.origin === siteOrigin && url.pathname === ANALYTICS_REPORT_PATH)) inFlight.add(request);
+    const analyticsReport = url.origin === siteOrigin && url.pathname === ANALYTICS_REPORT_PATH;
+    if (!analyticsReport) inFlight.add(request);
     if (request.isNavigationRequest()) documents.add(request.url());
     const foreign = /^(?:https?|wss?):$/.test(url.protocol) && url.origin !== siteOrigin;
     if (foreign && !(isAnalyticsBeacon(url) && request.resourceType() === 'script')) foreignRequests.push(request.url());
@@ -244,6 +245,20 @@ export async function assertQuiet(seen, what) {
   assert.deepEqual(seen.errors, [], `${what}: console and page errors`);
   assert.deepEqual(seen.cspViolations, [], `${what}: CSP violations`);
   assert.deepEqual(seen.foreignRequests, [], `${what}: requests to another origin`);
+}
+
+// Puts the tab in forced colors (a Windows contrast theme) and returns whether the engine does so: it matches the media
+// query and paints the page in the system's colors (an author's background gives way to Canvas). WebKit only matches the
+// query: no Safari has a forced-colors mode, and its system colors stay its everyday ones (GrayText a 25%-opaque black).
+export async function forceColors(page) {
+  await page.emulateMedia({ forcedColors: 'active' });
+  return page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('div'));
+    probe.style.backgroundColor = 'rgb(1, 2, 3)';
+    const painted = getComputedStyle(probe).backgroundColor !== 'rgb(1, 2, 3)';
+    probe.remove();
+    return matchMedia('(forced-colors: active)').matches && painted;
+  });
 }
 
 // Asserts the page does not scroll sideways (its content is no wider than the window). The failure names the first few

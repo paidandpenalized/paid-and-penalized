@@ -18,7 +18,7 @@ import { METHODS_PATH, PROGRAM_PATH, hospitalHref } from '../../sites/sir/web/li
 import { normalize } from '../../web/client/search.js';
 import { DIST_DIR } from '../../pipeline/files.js';
 import { audit } from './axe.js';
-import { CONCURRENCY, SCHEMES, assertNoSideways, assertQuiet, eventually, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, SCHEMES, assertNoSideways, assertQuiet, eventually, forceColors, useBrowser, useContext, withPage } from './lib.js';
 
 const shared = useBrowser();
 
@@ -131,8 +131,8 @@ describe('dark mode and forced colors: no invisible marks', { concurrency: CONCU
     for (const p of m.pressed) assert.ok(!clear(p.bg) && p.bg !== m.ground, `pressed button: background ${p.bg} against the page ${m.ground}`);
   }));
 
-  it('forced colors: the same marks are painted, and none is the canvas', () => withPage(tabs, { path: PROGRAM_PATH }, async (page) => {
-    await page.emulateMedia({ forcedColors: 'active' });
+  it('forced colors: the same marks are painted, and none is the canvas', (t) => withPage(tabs, { path: PROGRAM_PATH }, async (page) => {
+    if (!(await forceColors(page))) return t.skip(`${ENGINE} does not put the page in forced colors`);
     await page.locator('.sir-switch').first().waitFor({ state: 'visible' });
     const m = await marks(page);
     assert.ok(m.ink.length && m.pen.length, 'both hero silhouettes are drawn');

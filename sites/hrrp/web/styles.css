@@ -55,9 +55,9 @@
 @media (min-width: 960px) { .prog__top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
 .prog__intro { display: grid; gap: 14px; align-content: start; container-type: inline-size; }
 .prog__kicker { color: var(--pen-ink); }
+/* The floor gives way to 13% of the column, so the longest word fits with a larger default font on a phone. */
 .prog__title { font: 400 clamp(min(2.2rem, 13cqi), 11.5cqi, 5.5rem)/0.95 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
-/* The floor is 2.2rem unless that is more than 13% of the column: with a larger default font on a phone the title's
-   longest word still fits. Two lines, as the old site set it: "Thirty Day" in ink, the program's name in the penalty's ink. */
+/* Two lines, as the old site set it: "Thirty Day" in ink, the program's name in the penalty's ink. */
 .prog__title > span { display: block; }
 .prog__title-pen { color: var(--pen); }
 .prog__find { display: grid; gap: 10px; align-content: start; }
@@ -333,9 +333,8 @@
 .wsr__table .strong { font-weight: 700; }
 .wsr__note { max-width: none; margin: 0; padding: 8px 10px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.45; }
 .wsr__totals { max-width: none; list-style: none; margin: 0; padding: 0; border-top: var(--rule) solid var(--ink); }
-/* A total keeps its amount and its estimate tag on one line (the b's nowrap). Beside its label while both fit; with a
-   larger default font on a phone the label takes the line and the amount drops under it, flush right, rather than
-   pushing the page sideways: the label wraps onto a line of its own once it would get under 6em. */
+/* An amount and its estimate tag stay together beside the label; when the label would get under 6em (a larger default
+   font on a phone), the amount drops under it, flush right. */
 .wsr__totals li { max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 8px 10px; border-bottom: 1px solid var(--line); font: 400 var(--fs-sm)/1.35 var(--font-type); }
 .wsr__totals li:last-child { border-bottom: 0; }
 .wsr__totals li > span { flex: 1 1 0; min-width: 6em; }
@@ -546,8 +545,7 @@
   .rul__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
   .rul__num { justify-items: start; text-align: left; align-self: start; font-size: var(--fs-xs); }
 }
-/* A larger default font on a phone (the window under 18em): the five numbers take three columns, two rows, so a dollar
-   amount keeps its width; the heads follow the same grid. */
+/* A larger default font on a phone (under 18em): the five numbers, and their heads, in three columns. */
 @media (max-width: 18em) { .rul__head, .rul__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (forced-colors: active) { .rul__row:nth-child(even) { background: transparent; } .rul__gap { color: LinkText; } }
 

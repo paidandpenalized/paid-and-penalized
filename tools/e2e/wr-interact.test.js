@@ -355,9 +355,7 @@ describe('the work-requirement page\'s controls', { concurrency: CONCURRENCY }, 
 // the page; change both together.
 // The page's Math.random is fed draws chosen in advance (window.__draws, then the browser's own once they run out), so
 // each pick is known: the page opens on POOL[floor(d * POOL.length)], and "Show another at random" draws from the pool
-// without the hospital shown. Only the page's own scripts are fed: on the live site Cloudflare's analytics beacon
-// (ANALYTICS_ORIGIN) draws too, as it loads and as the address changes, and a call with the beacon anywhere on its stack
-// gets the browser's own draw, so it never takes one meant for the picker. The draws are those that would land on a Virginia hospital were the pool to keep them
+// without the hospital shown. The draws are those that would land on a Virginia hospital were the pool to keep them
 // (every fourth of DRAWN's Virginia run, and its last), then a stride across [0, 1): if the page drew from DRAWN, each of
 // the first would pick a Virginia hospital.
 describe('the random pick never draws a Virginia hospital', () => {
@@ -369,6 +367,8 @@ describe('the random pick never draws a Virginia hospital', () => {
   const DRAWS = [...intoVirginia, ...Array.from({ length: STRIDE }, (_, j) => (j + 0.5) / STRIDE)];
   // Below the story's width: the steps stack, so the card and its button sit in the page's flow.
   const tabs = useContext(shared, { width: 800 });
+  // Only the page's own scripts are fed: on the live site Cloudflare's analytics beacon (ANALYTICS_ORIGIN) draws too, so a
+  // call with the beacon on its stack gets the browser's own draw.
   before(() => tabs.context.addInitScript(({ first, beacon }) => {
     const own = Math.random;
     window.__draws = [first];
@@ -571,18 +571,9 @@ for (const scheme of SCHEMES) {
       for (const id of STEPS) {
         await t.test(id, async () => {
           await showStep(page, id);
-          // audit scrolls to the page's top first, which would make the story show its first step and fade this one out
-          // while axe reads it: the story does not hear the scroll while axe runs, so the step stays the one shown.
-          await page.evaluate(() => {
-            window.__holdStory = (e) => e.stopImmediatePropagation();
-            window.addEventListener('scroll', window.__holdStory, { capture: true });
-          });
-          try {
-            await audit(page, `the program page, step ${id}`);
-            assert.ok(await page.evaluate((id) => document.querySelector(`#${id} > .wr-step__stage`).hasAttribute('data-on'), id), `step ${id} stayed the one shown while axe ran`);
-          } finally {
-            await page.evaluate(() => window.removeEventListener('scroll', window.__holdStory, { capture: true }));
-          }
+          // Held: audit's scroll to the top would otherwise make the story fade this step out while axe reads it.
+          await audit(page, `the program page, step ${id}`, { hold: true });
+          assert.ok(await page.evaluate((id) => document.querySelector(`#${id} > .wr-step__stage`).hasAttribute('data-on'), id), `step ${id} stayed the one shown while axe ran`);
         });
       }
       await assertQuiet(seen, `axe at ${AXE_WIDTHS[0]} px`);

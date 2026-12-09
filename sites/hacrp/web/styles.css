@@ -223,10 +223,8 @@
 /* The worksheet: the sum in the hospital's own numbers, each term over its short name. */
 .ws { padding: 14px 12px 12px; border: var(--rule) solid var(--pen); background: var(--paper); }
 .ws__line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 6px; max-width: none; font: 400 var(--fs-md)/1.2 var(--font-type); font-variant-numeric: tabular-nums; }
-.ws__term { display: grid; justify-items: center; gap: 2px; }
-/* A term's label stays on one line while the term fits its line of the sum; a term wider than the whole line (a long
-   label with a larger default font on a phone) wraps its label rather than pushing the page sideways. */
-.ws__term { max-width: 100%; }
+.ws__term { display: grid; justify-items: center; gap: 2px; max-width: 100%; }
+/* A label wraps only when its term is wider than the whole line (a larger default font on a phone). */
 .ws__k { color: var(--ink-2); font: 600 0.625rem/1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; }
 .ws__op, .ws__paren { color: var(--ink-2); }
 .ws__paren { font-size: 1.4em; line-height: 0.9; }
