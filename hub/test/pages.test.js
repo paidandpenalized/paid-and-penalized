@@ -133,7 +133,8 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
       assert.equal(text.match(/<h1[\s>]/g)?.length, 1);
     }
 
-    assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://paidandpenalized.org/sitemap.xml\n');
+    assert.equal(read('robots.txt'), 'User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nSitemap: https://paidandpenalized.org/sitemap.xml\n');
+    assert.ok(existsSync(join(dir, 'llms.txt')), 'llms.txt is written');
     const sitemap = read('sitemap.xml');
     assert.match(sitemap, /<loc>https:\/\/paidandpenalized\.org\/hacrp\/<\/loc>/);
     assert.match(sitemap, /<loc>https:\/\/paidandpenalized\.org\/hacrp\/hospital\/990001\/<\/loc>/);

@@ -2,6 +2,7 @@
 // program page, one page for each hospital in the file, each place's page and Methods (last).
 // Before it writes anything it checks that the formula (engine/js/hrrp/formula.js) gives CMS's payment adjustment factor
 // for every hospital.
+import { fiscalYearInterval } from '../../../web/ai-access.js';
 import { MIN_DISCHARGES, contrib } from '../../../engine/js/hrrp/formula.js';
 import { KIT_STYLES } from '../../../pipeline/site/assets.js';
 import { cmsNamed } from '../../../pipeline/master.js';
@@ -58,11 +59,32 @@ export function generateHrrp(ctx, { data = loadHrrp(), released = SITE.sites.hrr
   // box, Worksheet R's box, the explorer (filtered in the browser, so its rows are never in the page) and the place pages' hospitals
   // tables, which carry their first page and read the rest from it near the table. It is fetched once on a page.
   const placeRowsUrl = ctx.asset('hrrp-place-rows', 'json', JSON.stringify(placeRowsAsset(hospitals, meta, area.edition.conditions, placeRows)));
-  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view: program, robots, assets, hospitalsUrl: placeRowsUrl, worksheetUrl, swarmUrl, rowsUrl: placeRowsUrl }) });
+  // What /llms.txt and the program page's JSON-LD say about the site's data: the files by name, and the per-area files (one
+  // for each region, division, state and metro area, and for the area a hospital page compares with) by two patterns.
+  const { fy } = meta;
+  const pin = data.pinsUsed.find((e) => e.id === `hrrp-supplemental-fy${fy}`);
+  if (!pin) throw new RangeError(`HRRP: no pinned supplemental data file for FY${fy} to name as the source`);
+  const dir = `/data/hrrp/fy${fy}/`;
+  const dataset = {
+    id: 'hrrp', released, name: program.heading, description: program.description, path: PROGRAM_PATH, methodsPath: METHODS_PATH, dictionaryPath: DICTIONARY_PAGE,
+    source: { title: pin.title, url: pin.landingPage ?? pin.downloadUrl }, coverage: { label: program.edition, iso: fiscalYearInterval(fy) },
+    downloads: [
+      { path: csvPath(fy, hospitalsCsvName(fy)), title: `Every hospital, ${program.edition} (CSV)`, note: "CMS's excess readmission ratios, payment adjustment factor and the hospital's peer group" },
+      { path: program.map.csvHref, title: 'States (CSV)', note: 'each state\'s hospitals, cuts and estimated dollars' },
+      { path: program.picture.csvHref, title: 'Largest penalties (CSV)', note: 'the hospitals with the largest cuts' },
+      { path: dictionaryPath(fy), title: 'Data dictionary (Markdown)', note: 'what each column means' },
+    ],
+    dataDir: dir,
+    patterns: [
+      { regex: new RegExp(`^${dir}hrrp-fy${fy}-place-.+\\.csv$`), text: `${dir}hrrp-fy${fy}-place-<region|division|state|metro>-<key>-<hospitals|states|divisions|metros>.csv`, note: 'one file for each region, division, state and metro area page' },
+      { regex: new RegExp(`^${dir}hrrp-fy${fy}-(?:metro|state)-.+\\.csv$`), text: `${dir}hrrp-fy${fy}-<metro-<cbsa>|state-<usps>>-hospitals.csv`, note: 'the hospitals a hospital page compares with, by metro area or state' },
+    ],
+  };
+  ctx.dataset(dataset);
+  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view: program, robots, assets, dataset, hospitalsUrl: placeRowsUrl, worksheetUrl, swarmUrl, rowsUrl: placeRowsUrl }) });
   ctx.emit({ path: program.picture.csvHref, noindex: robots !== null, text: hospitalCsv(program.picture.largest.map((r) => r.h)) });
   ctx.emit({ path: program.map.csvHref, noindex: robots !== null, text: placeCsv(statesCsvRows(program.map.pages)) });
   // The full hospitals file and its dictionary: files, then the dictionary as a page.
-  const { fy } = meta;
   const csvHref = csvPath(fy, hospitalsCsvName(fy));
   const dictionaryFilled = dictionaryText(data.dictionary, { edition: program.edition, fy, minCases: MIN_DISCHARGES });
   ctx.emit({ path: csvHref, noindex: robots !== null, text: hospitalCsv(hospitals) });

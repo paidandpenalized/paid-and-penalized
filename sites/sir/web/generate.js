@@ -12,6 +12,7 @@ import { loadAtlas, loadSir, loadSources } from './data.js';
 import { METHODS_PATH, PROGRAM_PATH } from './links.js';
 import { methodsPage } from './pages/methods.js';
 import { programPage } from './pages/program.js';
+import { programDescription, programTitle } from './pages/program.js';
 import { programView } from './view.js';
 
 // ctx: the build's context (pipeline/site/context.js); sir, atlas: data.js's loads (tests pass their own); released: whether
@@ -23,8 +24,20 @@ export function generateSir(ctx, { sir = loadSir(), atlas = loadAtlas(), release
   const view = programView(sir, { atlas });
   const hospitalsUrl = ctx.asset('sir-hospitals', 'json', JSON.stringify(encodeHospitals(view.hospitals)));
   const csvUrl = ctx.asset('sir-hospitals', 'csv', hospitalsCsv(view));
-  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view, robots, assets, hospitalsUrl, csvUrl }) });
-  ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ view, sources: loadSources(sir), robots, assets, searchUrl: hospitalsUrl }) });
+  const sources = loadSources(sir);
+  // What /llms.txt and the program page's JSON-LD say about the site's data: CMS's results file for the year, and the CSV of
+  // every hospital (an asset, so a hashed path).
+  const cms = sources.find((e) => e.id === `hai-cy${view.meta.cy}`);
+  if (!cms) throw new RangeError(`Infections: no pinned CMS results file for CY${view.meta.cy} to name as the source`);
+  const dataset = {
+    id: 'sir', released, name: programTitle(view.meta), description: programDescription(view.meta), path: PROGRAM_PATH, methodsPath: METHODS_PATH, dictionaryPath: null,
+    source: { title: cms.title, url: cms.landingPage ?? cms.downloadUrl }, coverage: { label: `CY${view.meta.cy}`, iso: `${view.meta.window.start}/${view.meta.window.end}` },
+    downloads: [{ path: csvUrl, title: `Every hospital, CY${view.meta.cy} (CSV)`, note: 'infections reported and predicted, the ratio and CMS\'s call, for each hospital and measure' }],
+    dataDir: null, patterns: [],
+  };
+  ctx.dataset(dataset);
+  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view, robots, assets, hospitalsUrl, csvUrl, dataset }) });
+  ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ view, sources, robots, assets, searchUrl: hospitalsUrl }) });
   log(`Infections: 2 pages under ${PROGRAM_PATH}, ${count(view.hospitals.length)} hospitals with a result`);
   return { updated: { cmsReleased: view.meta.released, changed: builtOn(sir.built_at) } };
 }

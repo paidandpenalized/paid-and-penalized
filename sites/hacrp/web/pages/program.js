@@ -6,6 +6,7 @@
 // Part 3: the US map, the table of every hospital beside the way down by region, division and state. The foot: the
 // sources beside the data facts, downloads and citation. Every number comes from the emitted data or a method
 // constant.
+import { datasetLd } from '../../../../web/ai-access.js';
 import { fillAround, formField, formTitle, stamp } from '../../../../web/render/components.js';
 import { html } from '../../../../web/render/html.js';
 import { count, isoDate, pct, shortDate, shortIsoDate } from '../../../../web/render/format.js';
@@ -24,6 +25,10 @@ import { asofBar, citation, dataLinks, hospitalTable, partHead, searchBox, shell
 import { moneyPart, moneyPartIntro, summaryMoneyField } from '../money-part.js';
 import { t as mt } from '../money/copy.js';
 import { whatIfSection } from './whatif.js';
+
+// The page's name and description (also the dataset's, in the build's registry and the page's JSON-LD).
+export const programTitle = (fy) => fill('programTitle', { fy: String(fy) });
+export const programDescription = (fy) => fill('programDescription', { fy: String(fy) });
 
 const link = (href, text, note) => html`<li><a href="${href}">${text}</a>${note && html` <span class="muted">${note}</span>`}</li>`;
 
@@ -84,10 +89,10 @@ ${stamp({ label: fill('stampReleased', { date: shortIsoDate(source.pdcReleased) 
 // part is left out without its data. Figures and Part 1's steps are numbered in page order.
 // md: moneyData() (money-data.js), for the summary form's estimate and the Part on the money; null for none, and left out
 // when no cut hospital has an estimate (a test's slice of the file).
-export function programPage({ fy, counts, boundaryText, periods, searchUrl, source, robots, assets, whatif = null, pd = null, exploreUrl = null, tryPlaces = null, places = null, shapes = null, hd = null, rollUrl = null, master = null, md: estimates = null }) {
+export function programPage({ fy, counts, boundaryText, periods, searchUrl, source, robots, assets, dataset = null, whatif = null, pd = null, exploreUrl = null, tryPlaces = null, places = null, shapes = null, hd = null, rollUrl = null, master = null, md: estimates = null }) {
   const { title, subtitle } = SITE.sites.hacrp;
   const fyText = String(fy);
-  const heading = fill('programTitle', { fy: fyText });
+  const heading = programTitle(fy);
   const what = whatif && sandbox(whatif, { fy, boundaryText, source });
   // The page's figures and Part 1's steps, numbered in page order.
   const figureNo = counter();
@@ -155,11 +160,12 @@ ${citation({ fy, title: heading, path: PROGRAM_PATH, source })}
 
   return page({
     title: `${heading} · ${SITE.name}`,
-    description: fill('programDescription', { fy: fyText }),
+    description: programDescription(fy),
     path: PROGRAM_PATH,
     robots,
     body,
     scripts: [assets.js.figure, assets.js.cite, assets.js['hacrp-search'], assets.js['hacrp-program']],
+    jsonLd: dataset ? datasetLd(dataset) : null,
     assets,
     ...shellOf({ fy, current: 'how', searchUrl }),
   });

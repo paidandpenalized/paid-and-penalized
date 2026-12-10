@@ -23,7 +23,7 @@ import { loadHacrp } from '../../sites/hacrp/web/data.js';
 import { CLASSIC_ENTRIES, SHARED_ENTRIES, SITES, build, buildContext, distStats, mergeEntries, summaryLine } from '../site/build.js';
 import { buildEnv, createContext, robotsFor, siteDates } from '../site/context.js';
 import { headersFile, headersFor, parseHeaders } from '../site/headers.js';
-import { addressOf, filesAt, lookup } from '../site/address.js';
+import { addressOf, fileFor, filesAt, lookup } from '../site/address.js';
 import { REDIRECTS, redirectsFile } from '../site/redirects.js';
 import { htmlPages, tags } from '../site/html.js';
 import { pageProgram, pageType } from '../../tools/ci/page-types.js';
@@ -728,3 +728,56 @@ test('the local server serves index.html for directories, 404.html for unknown p
       assert.equal((await get(port, '/nope/')).body, 'not here');
     });
   }));
+
+// AI access: the hub writes /llms.txt and each page that is a dataset or the home carries one JSON-LD block.
+const ldBlocks = (text) => [...text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const DATASET_PAGES = ['/hacrp/', '/hrrp/', '/team/', '/infections/'];
+
+test('the home page has one WebSite JSON-LD block, and each released dataset program page one Dataset block, all valid JSON', async () => {
+  const out = await builtSlice();
+  const home = ldBlocks(readFileSync(join(out, 'index.html'), 'utf8'));
+  assert.deepEqual(home.map((b) => b['@type']), ['WebSite']);
+  assert.equal(home[0].url, SITE.origin + '/');
+  assert.equal(home[0].creator.name, 'Dalton Haslam');
+  for (const path of DATASET_PAGES) {
+    const blocks = ldBlocks(readFileSync(join(out, path, 'index.html'), 'utf8'));
+    assert.deepEqual(blocks.map((b) => b['@type']), ['Dataset'], path);
+    const [d] = blocks;
+    assert.equal(d.url, SITE.origin + path);
+    assert.equal(d.license, SITE.license.content.url);
+    assert.match(d.isBasedOn, /^https:\/\//);
+    assert.ok(d.temporalCoverage && d.name && d.description && d.creator.name === 'Dalton Haslam', path);
+    for (const dl of d.distribution ?? []) {
+      assert.equal(dl['@type'], 'DataDownload');
+      assert.equal(dl.encodingFormat, 'text/csv');
+      assert.ok(existsSync(join(out, fileFor(dl.contentUrl.slice(SITE.origin.length)))), `${dl.contentUrl} is a built file`);
+    }
+  }
+});
+
+test('/llms.txt is written, starts with the site name, and every link in it is a built file', async () => {
+  const out = await builtSlice();
+  const text = readFileSync(join(out, 'llms.txt'), 'utf8');
+  assert.ok(text.startsWith('# Paid & Penalized\n\n> '));
+  assert.match(text, /How to cite: Paid & Penalized, Dalton Haslam, MD, MBA, https:\/\/paidandpenalized\.org\/, data /);
+  const urls = [...text.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+  assert.ok(urls.length > 8);
+  const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+  for (const url of urls) {
+    assert.ok(url.startsWith(SITE.origin + '/'), url);
+    const path = url.slice(SITE.origin.length);
+    assert.ok(existsSync(join(out, fileFor(path))), `${url} maps to a file in dist`);
+    if (path.endsWith('/')) assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${url} is indexable (in the sitemap)`);
+  }
+});
+
+test('every /data/ CSV the build wrote is listed in /llms.txt or matched by a pattern line there; nothing from /data/ is linked that is not built', async () => {
+  const out = await builtSlice();
+  const text = readFileSync(join(out, 'llms.txt'), 'utf8');
+  const csvs = filesUnder(join(out, 'data')).filter((f) => f.endsWith('.csv')).map((f) => '/data/' + f);
+  assert.ok(csvs.length > 3);
+  const listed = csvs.filter((p) => text.includes(SITE.origin + p));
+  assert.ok(listed.length >= 2, 'the main CSVs are linked');
+  assert.ok(csvs.length > listed.length, 'the per-place CSVs are covered by patterns, not listed one by one');
+  assert.match(text, /hrrp-fy\d+-place-/, 'the per-place pattern is documented');
+});
