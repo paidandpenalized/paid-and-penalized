@@ -219,6 +219,12 @@
   .ledger__num { justify-items: start; }
   .ledger__k { display: block; color: var(--ink-2); font: 600 var(--fs-xs)/1.3 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
 }
+/* A larger default font on a phone (under 18em): the three numbers in two columns, so each keeps its width; a column's
+   label keeps to its column. */
+@media (max-width: 18em) {
+  .ledger__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger__k { letter-spacing: 0; overflow-wrap: anywhere; }
+}
 
 /* The worksheet: the sum in the hospital's own numbers, each term over its short name. */
 .ws { padding: 14px 12px 12px; border: var(--rule) solid var(--pen); background: var(--paper); }

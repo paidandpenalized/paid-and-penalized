@@ -498,12 +498,15 @@ details.wr-hits > .wr-hits__h { cursor: pointer; }
 }
 
 /* A larger default font on a phone (under 18em): nothing wider than the page. The scenario switch's three cases share
-   its width, a step smaller; the use slider's row wraps; the state card's worksheet drops each amount under its words, flush right; the
+   its width, a step smaller; the use slider's row, the chain's status line and its links' buttons wrap, the chain kept to one column; the state card's worksheet drops each amount under its words, flush right; the
    hospital's three cases go under each row's head; the cost report's values under their names. */
 @media (max-width: 18em) {
   .wr-switch__opt { flex: 1 1 auto; }
   .wr-switch__opt span { min-width: 0; padding-inline: 6px; font-size: var(--fs-sm); }
   .wr-use__row { flex-wrap: wrap; }
+  .wr-chain__top > * { min-width: 0; overflow-wrap: anywhere; }
+  .wr-chain, .wr-chain__links, .wr-link, .wr-link__head { grid-template-columns: minmax(0, 1fr); }
+  .wr-lines { max-width: 100%; white-space: normal; }
   .wr-stcard__lines, .wr-stcard__lines :is(thead, tbody) { display: block; }
   .wr-stcard__lines tr { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   .wr-stcard__lines tr > * { padding-inline: 6px; }
