@@ -11,8 +11,7 @@ import { hospitalsCsv } from './csv.js';
 import { loadAtlas, loadSir, loadSources } from './data.js';
 import { METHODS_PATH, PROGRAM_PATH } from './links.js';
 import { methodsPage } from './pages/methods.js';
-import { programPage } from './pages/program.js';
-import { programDescription, programTitle } from './pages/program.js';
+import { programDescription, programPage, programTitle } from './pages/program.js';
 import { programView } from './view.js';
 
 // ctx: the build's context (pipeline/site/context.js); sir, atlas: data.js's loads (tests pass their own); released: whether

@@ -780,4 +780,6 @@ test('every /data/ CSV the build wrote is listed in /llms.txt or matched by a pa
   assert.ok(listed.length >= 2, 'the main CSVs are linked');
   assert.ok(csvs.length > listed.length, 'the per-place CSVs are covered by patterns, not listed one by one');
   assert.match(text, /hrrp-fy\d+-place-/, 'the per-place pattern is documented');
+  // The rest are per-area files (place-, metro- or state-), each described by one of the pattern lines.
+  for (const p of csvs.filter((x) => !listed.includes(x))) assert.match(p, /-(?:place|metro|state)-[^/]+\.csv$/, `${p} is a per-area file`);
 });

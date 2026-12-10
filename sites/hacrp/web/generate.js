@@ -29,10 +29,9 @@ import { DICTIONARY_PAGE, PROGRAM_PATH, csvPath, dictionaryPath } from './links.
 import { t as mt } from './methods/copy.js';
 import { dictionaryPage } from './pages/dictionary.js';
 import { hospitalPage } from './pages/hospital.js';
-import { programDescription, programTitle } from './pages/program.js';
+import { programDescription, programPage, programTitle } from './pages/program.js';
 import { methodsPage, METHODS_PATH } from './pages/methods.js';
 import { placePage } from './pages/place.js';
-import { programPage } from './pages/program.js';
 import { exploreAsset, programData } from './program-data.js';
 import { cutDollars, hospitalMoney } from './money.js';
 import { moneyData } from './money-data.js';
