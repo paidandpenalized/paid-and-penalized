@@ -1,7 +1,7 @@
 // The HACRP page generator: checks acceptance A1 on the emitted data (the build fails if it doesn't hold), then
 // emits the program page, one page per hospital, and the dataset CSV with its data dictionary through the build
 // context.
-import { fiscalYearInterval } from '../../../web/ai-access.js';
+import { fiscalYearInterval, placeTemplates } from '../../../web/ai-access.js';
 import { lineScore } from '../../../web/whatif/marks.js';
 import { checkA1 } from '../../../engine/js/hacrp/acceptance.js';
 import { EQUAL_FROM, Z_FROM } from '../../../engine/js/hacrp/eras.js';
@@ -36,6 +36,7 @@ import { exploreAsset, programData } from './program-data.js';
 import { cutDollars, hospitalMoney } from './money.js';
 import { moneyData } from './money-data.js';
 import { KINDS, buildPlaces } from './places.js';
+import { placePath } from './place-paths.js';
 import { HOSPITALS_PATH, hospitalView } from './view.js';
 
 const dp5 = (x) => (x === null ? 'none' : decimal(x, 5));
@@ -117,6 +118,7 @@ export async function generateHacrp(ctx, { released = SITE.sites.hacrp.released,
     source: { title: source.title, url: source.landingPage }, coverage: { label: `FY${fy}`, iso: fiscalYearInterval(fy) },
     downloads: [{ path: csvPath(fy), title: `Every hospital, FY${fy} (CSV)`, note: "CMS's values and scores for each hospital, with the penalty decision" }, { path: dictionaryPath(fy), title: 'Data dictionary (Markdown)', note: 'what each column means' }],
     dataDir: `/data/hacrp/fy${fy}/`, patterns: [],
+    pages: [{ template: `${HOSPITALS_PATH}<ccn>/`, note: "a hospital's page, by its CCN" }, ...placeTemplates(placePath, KINDS, 'HACRP')],
   };
   ctx.dataset(dataset);
   // The pages this site writes, counted as they go (the Methods page, written last, reports the total).

@@ -14,6 +14,8 @@ import { SITE } from './site.js';
 //   downloads    [{ path, title, note }]: the CSVs listed one by one (site paths; a path that is a file the site wrote)
 //   dataDir      the folder its /data/ files are in (null when it writes none there), so /llms.txt can tell its files
 //   patterns     [{ regex, text, note }]: a family of CSVs described by one line (a file in dataDir that matches is covered)
+//   pages        optional [{ template, note }]: a family of pages by one path with <placeholders> ("/hrrp/state/<usps>/"); /llms.txt
+//                shows each with one indexable page of the build as its worked example, and leaves it out when there is none
 const STRINGS = ['id', 'name', 'description', 'path', 'methodsPath'];
 export function checkDataset(d) {
   for (const key of STRINGS) if (typeof d?.[key] !== 'string' || !d[key]) throw new TypeError(`dataset: ${key} must be a non-empty string`);
@@ -22,6 +24,7 @@ export function checkDataset(d) {
   if (!d.coverage?.label || !d.coverage.iso) throw new TypeError(`dataset ${d.id}: coverage needs a label and an ISO interval`);
   if (!Array.isArray(d.downloads) || !d.downloads.every((x) => x.path?.startsWith('/') && x.title)) throw new TypeError(`dataset ${d.id}: downloads need a path and a title`);
   if (!Array.isArray(d.patterns) || !d.patterns.every((x) => x.regex instanceof RegExp && x.text)) throw new TypeError(`dataset ${d.id}: patterns need a regex and a text`);
+  if (d.pages && !(Array.isArray(d.pages) && d.pages.every((x) => /^\/.*<[a-z]+>.*\/$/.test(x.template ?? '') && x.note))) throw new TypeError(`dataset ${d.id}: pages need a template path with a <placeholder> and a note`);
   return d;
 }
 
@@ -57,3 +60,9 @@ export const webSiteLd = (description) => ({
   description,
   creator: creator(),
 });
+
+const PLACE_KEYS = { region: 'region', division: 'division', state: 'usps', metro: 'cbsa' };
+const PLACE_NOTES = { region: 'a Census region', division: 'a Census division', state: 'a state, by its USPS code', metro: 'a metro area, by its CBSA code' };
+// The pages of a site whose place pages are <path><kind>/<key>/ (placePath builds one), for each kind: the pattern with a
+// placeholder for the key, and what the page is. placePath writes the lowercase, encoded key.
+export const placeTemplates = (placePath, kinds, site) => kinds.map((kind) => ({ template: placePath(kind, 'key').replace('key', `<${PLACE_KEYS[kind]}>`), note: `${site}'s page for ${PLACE_NOTES[kind]}` }));

@@ -769,6 +769,15 @@ test('/llms.txt is written, starts with the site name, and every link in it is a
     assert.ok(existsSync(join(out, fileFor(path))), `${url} maps to a file in dist`);
     if (path.endsWith('/')) assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${url} is indexable (in the sitemap)`);
   }
+  // The "Find a hospital or place" section: every pattern has an example, and the example is a built page.
+  const section = text.split('## Find a hospital or place')[1]?.split('\n## ')[0] ?? '';
+  const patterns = section.split('\n').filter((l) => l.startsWith('- '));
+  assert.ok(patterns.length >= 5, 'hospital and place patterns are listed');
+  for (const l of patterns) {
+    const [, example] = /Example: \[(https:\/\/[^\]]+)\]/.exec(l) ?? [];
+    assert.ok(example, `${l} has an example`);
+    assert.ok(existsSync(join(out, fileFor(example.slice(SITE.origin.length)))), `${example} is built`);
+  }
 });
 
 test('every /data/ CSV the build wrote is listed in /llms.txt or matched by a pattern line there; nothing from /data/ is linked that is not built', async () => {

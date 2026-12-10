@@ -3,7 +3,7 @@
 // web/ai-access.js; ctx.dataFiles: every file under /data/) and the family's own settings, so no count or year is typed here.
 // A site that is not released is left out, as the sitemap leaves it out.
 import { COPY as SHARED } from '../web/copy.js';
-import { SITE } from '../web/site.js';
+import { SITE, hospitalFolderOf } from '../web/site.js';
 import { COPY as HOME } from './home/copy.js';
 
 const abs = (path) => SITE.origin + path;
@@ -16,6 +16,14 @@ const order = (d) => { const i = Object.keys(SITE.sites).indexOf(d.id); return i
 function uncovered(d, dataFiles) {
   const listed = new Set(d.downloads.map((x) => x.path));
   return dataFiles.filter((f) => d.dataDir && f.startsWith(d.dataDir) && !listed.has(f) && !d.patterns.some((p) => p.regex.test(f)));
+}
+
+// A family of pages by its pattern, with one worked example: the build's first indexable page that fits the pattern. null when
+// none does (the site is not released, or writes no such page), so a pattern /llms.txt shows always has a page behind it.
+function family(ctx, who, { template, note }) {
+  const fit = new RegExp(`^${template.split(/<[a-z]+>/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]+')}$`);
+  const example = (ctx.indexable ?? []).find((p) => fit.test(p));
+  return example ? `- ${who}: \`${abs(template)}\`: ${note}. Example: [${abs(example)}](${abs(example)})` : null;
 }
 
 export function llmsTxt(ctx) {
@@ -50,6 +58,12 @@ export function llmsTxt(ctx) {
     }
     lines.push('');
   }
+  // Hospitals and places are named by CMS Certification Number (CCN), so an agent can build a page's address without a search.
+  const families = [
+    family(ctx, 'Across the programs', { template: `${hospitalFolderOf('hub')}<ccn>/`, note: "a hospital's page across the programs, by its CCN" }),
+    ...datasets.flatMap((d) => (d.pages ?? []).map((x) => family(ctx, tag(d), x))),
+  ].filter(Boolean);
+  if (families.length) lines.push('## Find a hospital or place', '', 'A CCN is a hospital\'s 6-character CMS Certification Number, written in lowercase in a page\'s address. Each pattern below has one example that exists.', '', ...families, '');
   lines.push(
     '## About the site', '',
     link('Methods', SITE.pages.methods, 'how the estimates are made and checked'),

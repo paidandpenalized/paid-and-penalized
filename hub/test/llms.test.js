@@ -17,7 +17,7 @@ const DS = (id, over = {}) => ({
   patterns: [],
   ...over,
 });
-const ctxOf = (datasets, dataFiles = []) => ({ datasets, dataFiles });
+const ctxOf = (datasets, dataFiles = [], indexable = []) => ({ datasets, dataFiles, indexable });
 
 test('llmsTxt follows the llmstxt.org shape: H1, a > summary, sections of links, a How to cite line, the disclaimer', () => {
   const text = llmsTxt(ctxOf([DS('hrrp')]));
@@ -50,4 +50,15 @@ test('llmsTxt with no datasets (a test build) still has the header, summary and 
   const text = llmsTxt(ctxOf([]));
   assert.ok(text.startsWith('# Paid & Penalized\n\n> '));
   assert.ok(text.includes(`(${SITE.origin}/methods/)`));
+});
+
+test('llmsTxt describes each page family with one example that is an indexable page, and leaves out a family with none', () => {
+  const pages = [{ template: '/hrrp/hospital/<ccn>/', note: 'a hospital' }, { template: '/hrrp/state/<usps>/', note: 'a state' }];
+  const text = llmsTxt(ctxOf([DS('hrrp', { pages })], [], ['/hrrp/hospital/010001/', '/hospital/010001/', '/hrrp/']));
+  assert.match(text, /^## Find a hospital or place$/m);
+  assert.match(text, /6-character CMS Certification Number/);
+  assert.ok(text.includes(`${SITE.origin}/hrrp/hospital/<ccn>/\`: a hospital. Example: [${SITE.origin}/hrrp/hospital/010001/](${SITE.origin}/hrrp/hospital/010001/)`));
+  assert.ok(text.includes(`\`${SITE.origin}/hospital/<ccn>/\``), 'the hub\'s hospital pages');
+  assert.ok(!text.includes('<usps>'), 'no indexable state page: no state line');
+  assert.ok(!llmsTxt(ctxOf([DS('hrrp', { pages })])).includes('Find a hospital or place'), 'nothing indexable: no section');
 });
