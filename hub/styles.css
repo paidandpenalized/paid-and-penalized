@@ -391,7 +391,8 @@
    (.hh__nextbox, further down) closes each slip for a program under consideration. A script fills the worksheet in for
    a found hospital; [hidden] hides the notes and stamps it does not need. */
 .bsec { margin-top: 96px; padding-top: 28px; border-top: 5px double var(--ink); }
-.below h2 { margin: 8px 0 14px; font: 400 clamp(1.75rem, 3.6vw, var(--fs-2xl))/1.02 var(--font-display); }
+/* The floor gives way to 9% of the screen, so "consideration" fits with a larger default font on a phone. */
+.below h2 { margin: 8px 0 14px; font: 400 clamp(min(1.75rem, 9vw), 3.6vw, var(--fs-2xl))/1.02 var(--font-display); }
 .bsec__head, .ests, .dir, .soon { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .bsec__head { align-items: end; }
 .bsec__lede { color: var(--ink-2); font-size: var(--fs-md); }
@@ -1049,10 +1050,11 @@ svg.st { display: block; width: 100%; height: auto; overflow: visible; }
    The masthead (.rd--program, .rd__top, .rd__intro, .rd__kicker, .rd__title, .rd__note, .rd__go, .rd__sum): side by side
    from 960px. */
 .rd--program { padding-top: 28px; }
-.rd__top { display: grid; gap: 28px 48px; }
+.rd__top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; }
 .rd__intro { align-content: start; container-type: inline-size; }
 .rd__kicker, .rd__kicker a { color: var(--pen-ink); }
-.rd__title { font: 400 clamp(2.2rem, 11.5cqi, 5rem)/0.95 var(--font-display); letter-spacing: -0.01em; }
+/* The floor gives way to 13% of the column, so the longest word fits with a larger default font on a phone. */
+.rd__title { font: 400 clamp(min(2.2rem, 13cqi), 11.5cqi, 5rem)/0.95 var(--font-display); letter-spacing: -0.01em; }
 .rd__note { max-width: 46ch; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
 .rd__go a { display: inline-flex; align-items: center; gap: 10px; min-height: var(--target-min); padding: 10px 16px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 700 var(--fs-md)/1.25 var(--font-body); text-decoration: none; }
 .rd__go a:hover, .rd__go a:focus-visible { background: var(--ink); color: var(--paper); }
@@ -1071,4 +1073,18 @@ svg.st { display: block; width: 100%; height: auto; overflow: visible; }
 .cm__stamp .stamp { background: var(--paper); }
 @media (min-width: 960px) {
   .rd__top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+}
+
+/* A larger default font on a phone (under 18em): each program's dollars row puts its label over the track, so the track
+   keeps its width and the figure and its word stay on the page; a placeholder page's waiting band takes a step smaller
+   words, so "construction." fits it, and its stamp, which may take two lines, sits under the card's boxes, not over them. */
+@media (max-width: 18em) {
+  .cm__wait { padding-inline: 8px; }
+  .cm__card { margin-bottom: 0; }
+  .cm__card > .field { padding-bottom: 9px; }
+  .cm__stamp { position: static; flex: 1 0 100%; min-width: 0; padding: 10px 10px 0; }
+  .cm__wait p { font-size: var(--fs-lg); }
+  .hh__sum { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .hh__sl, .hh__out { grid-column: 1 / -1; }
+  .hh__ax { grid-column: 1; }
 }

@@ -2,14 +2,15 @@
 // and 320 px (as tall as the verdict beside it, the whole state's outline behind its fields, the dot well clear of every
 // line of their words and of every rule); at 1280 px, the end of the placeholder pages, a hub hospital page and the Readmissions program and hospital pages (no
 // wide empty band before the footer); and with scripts off, a hospital
-// page that offers no what-if it cannot run and an HACRP record card that shows the state without its dot. Pages are
+// page that offers no what-if it cannot run and an HACRP record card that shows the state without its dot; and every
+// sampled page at 320 px with a larger default font, no sideways scroll. Pages are
 // picked by type (site.js) or by state, never named. Runs against dist/ (make build) or any URL; see site.js.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readNewestEmitted } from '../../sites/hacrp/pipeline/build.js';
 import { programById } from '../../web/site.js';
 import { hospitalPath } from '../ci/page-types.js';
-import { CONCURRENCY, assertNoSideways, assertQuiet, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, useBrowser, useContext, withPage } from './lib.js';
 import { samplePages } from './site.js';
 
 const shared = useBrowser();
@@ -87,6 +88,20 @@ for (const [width, two] of [[1280, true], [390, false], [320, false]]) {
         }
         await assertNoSideways(page, name);
         await assertQuiet(seen, name);
+      }));
+    }
+  });
+}
+
+// A phone with a larger default font: every sampled page at 320 px with a 20 px and a 24 px default font, no sideways
+// scroll (Chromium only: lib.js defaultFontSize).
+for (const px of [20, 24]) {
+  describe(`at 320 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: ENGINE !== 'chromium' && 'a Chromium setting (CDP)' }, () => {
+    const tabs = useContext(shared, { width: 320, height: 800 });
+    for (const { type, path } of PAGES) {
+      it(`${type} (${path}): no sideways scroll`, () => withPage(tabs, { path, prepare: defaultFontSize(px) }, async (page) => {
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
+        await assertNoSideways(page, `${path} at ${px} px`);
       }));
     }
   });

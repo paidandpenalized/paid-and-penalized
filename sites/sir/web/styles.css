@@ -38,7 +38,8 @@
 @media (max-width: 559px) {
   .part { margin-top: 44px; padding-top: 20px; }
   .hstep { margin-top: 28px; padding-top: 18px; }
-  .prog__summary > .field { flex-basis: 140px; }
+  /* In rem, so a larger default font on a phone stacks the boxes rather than squeezing their labels. */
+  .prog__summary > .field { flex-basis: 8.75rem; }
   .prog__card .prog__summary > .field:nth-of-type(n+7) { flex-basis: 100%; }
   .page--prog .fig__note { font-size: var(--fs-xs); }
 }
@@ -186,7 +187,8 @@
 .ws__sum b { font-weight: 700; }
 
 /* ---------- every hospital ---------- */
-.every { display: grid; gap: 16px; margin-top: 28px; }
+/* One column that never outgrows the page: the list's widest row stays in its own scroll frame. */
+.every { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 28px; }
 .every__scroll { overflow-x: auto; }
 .every table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .every th, .every td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }

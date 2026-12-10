@@ -252,6 +252,14 @@ export async function assertQuiet(seen, what) {
   assert.deepEqual(seen.foreignRequests, [], `${what}: requests to another origin`);
 }
 
+// A prepare for withPage: the browser's own default font size (Chrome's Settings > Appearance > Font size), set before
+// the page loads. A Chromium setting (CDP); the other engines have no way to set it from a test.
+export const defaultFontSize = (px) => async (page) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Page.enable');
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: px } });
+};
+
 // Puts the tab in forced colors (a Windows contrast theme) and returns whether the engine does so: it matches the media
 // query and paints the page in the system's colors (an author's background gives way to Canvas). WebKit only matches the
 // query: no Safari has a forced-colors mode, and its system colors stay its everyday ones (GrayText a 25%-opaque black).

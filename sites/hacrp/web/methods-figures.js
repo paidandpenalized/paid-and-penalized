@@ -154,11 +154,11 @@ export function receipt(checks) {
   const lines = checks.map(({ fy, check: c }) => html`<tr><th scope="row">${fyLabel(fy)}</th><td>${c.scored ? count(c.scored) : dash}</td><td>${c.scored ? missText(c.maxError) : dash}</td><td>${c.decided ? count(c.decided) : dash}</td><td class="receipt__ok">${!c.scored && !c.decided ? t('receiptNone') : c.ok ? t('receiptOk') : t('receiptFail')}</td></tr>`);
   const { scored, miss, withheld, decided, wrong } = checkTotals(checks);
   return html`<div class="receipt">
-<p class="receipt__head">${t('receiptHead')}</p>
-<table class="receipt__t">
+<p class="receipt__head" id="receipt-head">${t('receiptHead')}</p>
+<div class="printout__scroll"><table class="receipt__t" aria-labelledby="receipt-head">
 <thead><tr><th scope="col">${t('receiptColFy')}</th><th scope="col">${t('receiptColScores')}</th><th scope="col">${t('receiptColMiss')}</th><th scope="col">${t('receiptColDecisions')}</th><th scope="col"><span class="vh">${t('receiptColOk')}</span></th></tr></thead>
 <tbody>${lines}</tbody>
-</table>
+</table></div>
 <dl class="receipt__sum">
 <div><dt>${t('receiptScores')}</dt><dd>${count(scored)}</dd></div>
 <div><dt>${t('receiptMiss')}</dt><dd>${missText(miss)}</dd></div>

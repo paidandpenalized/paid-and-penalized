@@ -53,7 +53,8 @@
 /* The page's top: the title in about three lines at the column's width, the dek under it, so the ranges under them
    start on the first screen at 1280 by 720. */
 .wr__top { gap: 6px; }
-.wr__top h1 { font-size: clamp(2rem, 6vw, 2.25rem); }
+/* The floor gives way to a tenth of the screen, so "requirement," fits with a larger default font on a phone. */
+.wr__top h1 { font-size: clamp(min(2rem, 10vw), 6vw, 2.25rem); }
 @media (min-width: 900px) {
   .wr__top h1 { font-size: 2.15rem; }
   .wr__top .dek { font-size: var(--fs-sm); line-height: 1.5; }
@@ -494,4 +495,29 @@ details.wr-hits > .wr-hits__h { cursor: pointer; }
   .wr-ws__x { width: var(--control-h); height: var(--control-h); }
   /* The chips stay round-ended at the taller height. */
   .wr-chip { border-radius: calc(var(--control-h) / 2); }
+}
+
+/* A larger default font on a phone (under 18em): nothing wider than the page. The scenario switch's three cases share
+   its width, a step smaller; the use slider's row, the chain's status line and its links' buttons wrap, the chain kept to one column; the state card's worksheet drops each amount under its words, flush right; the
+   hospital's three cases go under each row's head; the cost report's values under their names. */
+@media (max-width: 18em) {
+  .wr-switch__opt { flex: 1 1 auto; }
+  .wr-switch__opt span { min-width: 0; padding-inline: 6px; font-size: var(--fs-sm); }
+  .wr-use__row { flex-wrap: wrap; }
+  .wr-chain__top > * { min-width: 0; overflow-wrap: anywhere; }
+  .wr-chain, .wr-chain__links, .wr-link, .wr-link__head { grid-template-columns: minmax(0, 1fr); }
+  .wr-lines { max-width: 100%; white-space: normal; }
+  .wr-stcard__lines, .wr-stcard__lines :is(thead, tbody) { display: block; }
+  .wr-stcard__lines tr { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .wr-stcard__lines tr > * { padding-inline: 6px; }
+  .wr-stcard__lines tr > :last-child:not(:nth-child(2)) { grid-column: 2; padding-top: 0; }
+  .wr-stcard__lines tr > :nth-child(2):not(:last-child) { border-bottom: 0; }
+  .wr-stcard__lines .wr-wl__n { width: auto; }
+  .wr-rec__t, .wr-rec__t :is(thead, tbody) { display: block; }
+  .wr-rec__t tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wr-rec__t tr > :first-child { grid-column: 1 / -1; }
+  .wr-rec__t thead tr > :first-child { display: none; }
+  .wr-rec__t tbody th { padding-top: 8px; border-bottom: 0; }
+  .wr-rec__dl { grid-template-columns: minmax(0, 1fr); }
+  .wr-rec__dl dd { text-align: left; white-space: normal; }
 }

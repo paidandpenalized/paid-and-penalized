@@ -47,6 +47,9 @@
 /* ---------- the stamp (components.js stamp): the decision, rotated and grain-masked, in the penalty ink or in ink ---------- */
 .stamp { display: inline-block; justify-self: start; max-width: none; padding: 6px 14px 4px; border: 3px solid var(--pen); border-radius: 4px; color: var(--pen); font: 400 var(--fs-lg)/1.05 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; transform: rotate(-3deg); mix-blend-mode: var(--stamp-blend); -webkit-mask-image: var(--stamp-mask); mask-image: var(--stamp-mask); }
 .stamp--ink { border-color: var(--ink); color: var(--ink); }
+/* A larger default font on a phone (under 18em): a stamp takes a size the screen holds and wraps between its words; so does
+   a long name in code (a data dictionary's column). */
+@media (max-width: 18em) { .stamp { max-width: 100%; font-size: min(var(--fs-lg), 7.5vw); } main code { overflow-wrap: anywhere; } }
 /* Forced colors and print: the stamp keeps its words and border, unmasked. */
 @media (forced-colors: active) { .stamp { -webkit-mask-image: none; mask-image: none; border-color: CanvasText; } }
 @media print { .stamp { -webkit-mask-image: none; mask-image: none; mix-blend-mode: normal; } }
