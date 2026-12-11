@@ -765,6 +765,31 @@ test('topbar.js: the section in view is the last whose top has passed the line, 
   assert.equal(sectionInView([-900, -400, -10], 100), 2);
 });
 
+test('topbar.js: pinned is a fixed ancestor, or a sticky one stuck now against the page\'s own scroll; never one inside a box that scrolls', async () => {
+  const { pinnedIn } = await import('../client/topbar.js');
+  const plain = { position: 'static', overflow: 'visible visible', top: 'auto', bottom: 'auto', box: { top: 300, bottom: 400 } };
+  const sticky = (top, boxTop, more = {}) => ({ ...plain, position: 'sticky', top, box: { top: boxTop, bottom: boxTop + 40 }, ...more });
+  const view = 800;
+  assert.equal(pinnedIn([plain, plain], view), false, 'nothing pinned');
+  assert.equal(pinnedIn([plain, { ...plain, position: 'fixed' }], view), true, 'a fixed ancestor');
+  // A hospital page's peer row: sticky under a 100 px bar.
+  assert.equal(pinnedIn([plain, sticky('100px', 100)], view), true, 'stuck at its offset');
+  assert.equal(pinnedIn([plain, sticky('100px', 100.6)], view), true, 'to a pixel');
+  assert.equal(pinnedIn([plain, sticky('100px', 340)], view), false, 'not yet stuck: lower on the page, a scroll moves it');
+  assert.equal(pinnedIn([plain, sticky('100px', 60)], view), false, 'pushed off its offset by the end of its box: moving with the page');
+  // A table's sticky head inside a box that scrolls sticks to that box, not to the window, wherever it sits.
+  assert.equal(pinnedIn([sticky('0px', 0), { ...plain, overflow: 'auto visible' }, plain], view), false, 'a sticky head in a scrolling box');
+  assert.equal(pinnedIn([sticky('0px', 0), { ...plain, overflow: 'visible hidden' }], view), false, 'hidden scrolls too');
+  assert.equal(pinnedIn([sticky('0px', 0), { ...plain, overflow: 'clip clip' }], view), true, 'clip does not');
+  // A box that scrolls below the sticky one does not matter: the sticky one's own scroller is above it.
+  assert.equal(pinnedIn([{ ...plain, overflow: 'auto auto' }, sticky('100px', 100)], view), true);
+  // A column that sticks sideways (top and bottom auto) is never pinned to the window.
+  assert.equal(pinnedIn([{ ...plain, position: 'sticky', box: { top: 0, bottom: 40 } }], view), false);
+  // Stuck at the window's foot (a chart pinned at the bottom).
+  assert.equal(pinnedIn([{ ...plain, position: 'sticky', bottom: '0px', box: { top: 600, bottom: 800 } }], view), true, 'stuck at the foot');
+  assert.equal(pinnedIn([{ ...plain, position: 'sticky', bottom: '0px', box: { top: 300, bottom: 500 } }], view), false, 'not at the foot');
+});
+
 test('topbar.js: a sideways menu scrolls only to bring its marked item whole into view, the item a pad in from its left edge', async () => {
   const { stripScroll } = await import('../client/topbar.js');
   const menu = { scroll: 0, view: 390 };

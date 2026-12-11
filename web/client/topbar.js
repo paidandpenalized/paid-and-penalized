@@ -25,6 +25,23 @@ export function stripScroll(item, menu, pad = 16) {
   return Math.max(0, item.left - pad);
 }
 
+// Whether an element is in something pinned to the window, which no scroll of the page moves: chain, its ancestors from
+// the nearest up, each { position, overflow (its overflow-x and -y, joined), top, bottom (their computed values, 'auto'
+// or px), box: { top, bottom } }; view, the window's height. A fixed ancestor is pinned. A sticky one is when it sticks
+// against the page's own scroll (no ancestor above it is a box that scrolls: a sticky table head in a scrolling box, or a
+// column that sticks sideways, moves with the page) and is stuck now, at its top or bottom offset to a pixel (one that
+// the end of its containing box pushes off that offset is moving with the page).
+export function pinnedIn(chain, view) {
+  let stuck = false;
+  for (const { position, overflow, top, bottom, box } of chain) {
+    if (position === 'fixed') return true;
+    // A box that scrolls: what sticks inside it sticks to it, not to the window.
+    if (/auto|scroll|hidden/.test(overflow)) stuck = false;
+    if (position === 'sticky' && ((top !== 'auto' && Math.abs(box.top - parseFloat(top)) <= 1) || (bottom !== 'auto' && Math.abs(view - parseFloat(bottom) - box.bottom) <= 1))) stuck = true;
+  }
+  return stuck;
+}
+
 if (bar) {
   const root = document.documentElement;
   let height = -1;
@@ -37,12 +54,14 @@ if (bar) {
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
   window.addEventListener('resize', measure, { passive: true });
 
-  // Whether el is inside something pinned (sticky or fixed), which no scroll moves out from under the bar.
+  // Whether el is inside something pinned to the window now (pinnedIn), which no scroll moves out from under the bar.
   const pinned = (el) => {
+    const chain = [];
     for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
-      if (/^(?:sticky|fixed)$/.test(getComputedStyle(up).position)) return true;
+      const s = getComputedStyle(up);
+      chain.push({ position: s.position, overflow: `${s.overflowX} ${s.overflowY}`, top: s.top, bottom: s.bottom, box: up.getBoundingClientRect() });
     }
-    return false;
+    return pinnedIn(chain, window.innerHeight);
   };
 
   // Where a browser leaves a keyboard-focused element is its own call: Chrome keeps it clear of the bar (scroll-padding)
@@ -86,8 +105,9 @@ if (bar) {
       const margin = parseFloat(getComputedStyle(target).scrollMarginBottom) || 0;
       const below = box.bottom + margin - window.innerHeight;
       if (height > 0 && under > 1) window.scrollBy(0, -under);
-      // Never past the bar's edge: a control taller than the room between the two stops there.
-      else if (margin > 0 && below > 1) window.scrollBy(0, Math.min(below, box.top - Math.max(height, 0)));
+      // Never past the edge it clears (the bar's, or what the page pins under it): a control taller than the room between
+      // the two stops there.
+      else if (margin > 0 && below > 1) window.scrollBy(0, Math.min(below, box.top - Math.max(clear, 0)));
     });
   });
 
