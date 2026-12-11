@@ -25,7 +25,7 @@ import { COPY } from '../../web/copy.js';
 import { COPY as NAV } from '../../web/nav-copy.js';
 import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, abBeside, hospitalPathOf, navGroups, navState, programById } from '../../web/site.js';
 import { PROGRAM_PATH } from '../ci/page-types.js';
-import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, eventually, fetchesOf, newPage, settle, useBrowser, useContext, visit, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, eventually, fetchesOf, newPage, popoverOpen, settle, tokenColor, useBrowser, useContext, visit, withPage } from './lib.js';
 import { hospitalSample, hubHospitalSample } from './site.js';
 
 const shared = useBrowser();
@@ -88,7 +88,7 @@ const headerFacts = (page) => page.evaluate(() => {
 });
 
 // Whether the program map is open.
-const mapOpen = (page) => page.evaluate(() => document.getElementById('pmap').matches(':popover-open'));
+const mapOpen = (page) => popoverOpen(page, 'pmap');
 // What the open map shows: the labels over its parts and its links, each { program (data-program, or null), href,
 // height }, as a reader sees them (hidden ones left out); the groups whose part is marked (data-open); and its box
 // against the window.
@@ -370,14 +370,6 @@ const namesIn = async (locator) => [...(await locator.ariaSnapshot()).matchAll(/
 // for one whose page is not built yet.
 const linkName = (p) => [p.name, abBeside(p), navState(p) === 'building' ? NAV.underConstruction : null].filter(Boolean).join(', ');
 
-// The colour a token paints, read from a probe painted with it.
-const tokenColor = (page, token) => page.evaluate((t) => {
-  const probe = document.body.appendChild(document.createElement('div'));
-  probe.style.color = `var(${t})`;
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}, token);
 // The marked part's label colour and rule, and the others' label colours.
 const labelColors = (page) => page.evaluate(() => [...document.querySelectorAll('#pmap section[data-group]')].map((s) => {
   const label = getComputedStyle(s.querySelector(':scope > p'));

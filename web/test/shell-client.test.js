@@ -522,10 +522,10 @@ test('wireFind: Escape closes the row and returns focus to the button, unless th
 function mapParts() {
   const sections = ['penalties', 'measures', 'models'].map((group) => el('section', { dataset: { group } }));
   const inside = el('a');
-  const map = el('div', { contains: (node) => node === inside });
+  const map = el('div', { contains: (node) => node === inside, querySelectorAll: (q) => (q === 'section[data-group]' ? sections : []) });
   const [a, b, menu] = [el('button', { dataset: { group: 'penalties' } }), el('button', { dataset: { group: 'models' } }), el('button')];
   const d = { activeElement: null };
-  wireMap({ map, openers: [a, b, menu], sections, doc: d });
+  wireMap({ map, openers: [a, b, menu], doc: d });
   const open = () => sections.filter((s) => s.hasAttribute('data-open')).map((s) => s.dataset.group);
   return { map, inside, a, b, menu, d, open };
 }

@@ -236,14 +236,14 @@ test('shell: the program map lists each shown group\'s programs under its headin
     assert.deepEqual(ids, g.programs.map((p) => p.id), g.id);
   }
   assert.deepEqual(navGroups().flatMap((g) => g.programs.map((p) => p.id)), ['hrrp', 'hacrp', 'hvbp', 'infections', 'wage-index', 'team', 'work-requirement']);
-  // Every program link: its folder, its data-program, the class; its name then the abbreviation for a screen reader
+  // Every program link: its folder and its data-program; its name then the abbreviation for a screen reader
   // (left out where the name already holds it: "Medicaid Work Requirement", not "…, Medicaid"); a program under
   // construction says so, visibly, inside its link.
-  const programs = mapLinksOf(out).filter(([a]) => a.class === 'pmap__link');
+  const programs = mapLinksOf(out).filter(([a]) => a['data-program'] && a['data-program'] !== 'hub');
   assert.equal(programs.length, 7);
   for (const [attrs, words, inner] of programs) {
     const p = SITE.programs.find((q) => q.id === attrs['data-program']);
-    assert.deepEqual(attrs, { class: 'pmap__link', href: p.path, 'data-program': p.id }, p.id);
+    assert.deepEqual(attrs, { href: p.path, 'data-program': p.id }, p.id);
     const named = p.name.includes(p.ab) ? p.name : `${p.name}, ${p.ab}`;
     if (navState(p) === 'building') {
       assert.equal(words, `${named}, Under construction`, p.id);
@@ -251,8 +251,8 @@ test('shell: the program map lists each shown group\'s programs under its headin
     } else assert.equal(words, named, p.id);
   }
   assert.deepEqual(programs.filter(([, w]) => w.endsWith('Under construction')).map(([a]) => a['data-program']), ['hvbp', 'wage-index']);
-  assert.ok(map.includes('<a class="pmap__link" href="/hrrp/" data-program="hrrp">Readmissions<span class="vh">, HRRP</span></a>'));
-  assert.ok(map.includes('<a class="pmap__link" href="/work-requirement/" data-program="work-requirement">Medicaid Work Requirement</a>'));
+  assert.ok(map.includes('<a href="/hrrp/" data-program="hrrp">Readmissions<span class="vh">, HRRP</span></a>'));
+  assert.ok(map.includes('<a href="/work-requirement/" data-program="work-requirement">Medicaid Work Requirement</a>'));
   // The hidden programs (still under consideration) are in neither the tabs nor the map.
   const header = headerOf(out);
   for (const p of SITE.programs.filter((q) => navState(q) === 'hidden')) assert.ok(!header.includes(`"${p.path}"`) && !header.includes(`"${p.id}"`), `${p.id}: hidden`);
@@ -311,7 +311,7 @@ test('shell: the bar\'s extras are For Physician Advisors and a Tools button ope
 });
 
 test('shell: on the physician-advisor page, its two links (the bar\'s and the map\'s) are the current page, and All Programs is not', () => {
-  const header = headerOf(page({ ...PAGE, path: PHYSICIAN_ADVISORS_PATH, program: null }));
+  const header = headerOf(page({ ...PAGE, path: PHYSICIAN_ADVISORS_PATH, program: null, advisors: true }));
   assert.equal(header.match(new RegExp(`<a href="${PHYSICIAN_ADVISORS_PATH}" aria-current="page">For Physician Advisors</a>`, 'g'))?.length, 2);
   assert.equal(header.match(/aria-current/g).length, 2, 'nothing else is current');
   // Anywhere else neither is.

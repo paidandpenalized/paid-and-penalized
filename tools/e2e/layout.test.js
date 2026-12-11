@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readNewestEmitted } from '../../sites/hacrp/pipeline/build.js';
 import { navGroups, programById } from '../../web/site.js';
 import { PROGRAM_PATH, hospitalPath } from '../ci/page-types.js';
-import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, settle, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, eventually, popoverOpen, settle, useBrowser, useContext, withPage } from './lib.js';
 import { samplePages } from './site.js';
 
 const shared = useBrowser();
@@ -169,7 +169,7 @@ for (const px of FONTS) {
         // Opened from the keyboard (focus, Enter), which every engine's automation delivers; shell.test.js covers the tap.
         await menu.focus();
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => document.getElementById('pmap').matches(':popover-open'));
+        await eventually(() => popoverOpen(page, 'pmap'), `${name}: the map opens`);
         const map = await page.evaluate(() => {
           const el = document.getElementById('pmap');
           const b = el.getBoundingClientRect();

@@ -16,7 +16,7 @@ import { absLogPct, capitalize, count, fractionWord, money, moneyRange, numberWo
 import { html } from '../../web/render/html.js';
 import { externalLink } from '../../web/render/layout.js';
 import { scenarioTag } from '../../web/render/shell.js';
-import { NAV_GROUPS, SITE, abBeside, programById, underConstruction } from '../../web/site.js';
+import { NAV_GROUPS, SITE, abBeside, isListed, navState, programById, underConstruction } from '../../web/site.js';
 import { shareDomain, shareScale, tickText, wholePercents } from '../client/scale.js';
 import { OUTSIDE, worksheetModel } from '../client/story/worksheet.js';
 import { COPY as HOSPITAL_COPY } from '../hospital/copy.js';
@@ -235,21 +235,20 @@ const slip = (p) => html`<a class="slip" href="${p.path}"><abbr class="ab" title
 // first: a card per program the dollar estimates hold (one with no page here is under construction: its card's link
 // says so), per program live here outside them counted in hospitals (TEAM, the infection results) and per scenario;
 // then a slip per program with no figure (stage soon outside the estimates), under construction or under consideration:
-// the same split as the footer's figures and its lines (web/site.js LISTED_PROGRAMS). The heading counts the programs
+// the same split as the footer's figures and its lines (web/site.js isListed). The heading counts the programs
 // live here, those under construction and those under consideration; a scenario is none of them.
 export function directory({ programs, figures = {}, facts, hospitals, fy, hrrpFy = fy }) {
   const fyText = String(fy);
-  for (const p of programs) if (!NAV_GROUPS.some((g) => g.id === p.group)) throw new RangeError(`hub home: the program "${p.id}" is in the group "${p.group}", which the header has no tab for`);
   const live = programs.filter((p) => p.stage === 'live' && !p.scenario).length;
   const building = programs.filter(underConstruction).length;
-  const considered = programs.filter((p) => p.stage === 'soon' && !underConstruction(p)).length;
+  const considered = programs.filter((p) => navState(p) === 'hidden').length;
   // The share axis every histogram shares with the story's charts (hub/client/scale.js), from each program's and the
   // net's percent of pay.
   const domain = shareDomain(hospitals);
   const cardOf = (p) => (p.inData ? card(p, { hospitals, facts, fy: fyText, hrrpFy, domain }) : p.scenario ? scenarioCard(p, figures[p.id]) : countCard(p, figures[p.id]));
   const groups = NAV_GROUPS.map((g) => {
     const members = programs.filter((p) => p.group === g.id);
-    const cards = members.filter((p) => p.inData || p.stage === 'live');
+    const cards = members.filter(isListed);
     const slips = members.filter((p) => !cards.includes(p));
     return { ...g, cards, slips, estimated: cards.some((p) => p.inData) };
   }).filter((g) => g.cards.length || g.slips.length);

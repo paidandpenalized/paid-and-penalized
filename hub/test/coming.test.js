@@ -50,7 +50,7 @@ test('the build writes a placeholder page at each program\'s folder: noindex, on
       // A program under construction is in the program map, current here with its group's tab; one under consideration
       // is in neither, so nothing is current.
       const shown = navState(p) !== 'hidden';
-      if (shown) assert.match(headerOf(text), new RegExp(`<a class="pmap__link" href="${p.path}" data-program="${p.id}" aria-current="page">`), `${p.id}: current in the map`);
+      if (shown) assert.match(headerOf(text), new RegExp(`<a href="${p.path}" data-program="${p.id}" aria-current="page">`), `${p.id}: current in the map`);
       else assert.ok(!headerOf(text).includes(`href="${p.path}"`), `${p.id}: not in the map`);
       assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, shown ? 1 : 0, `${p.id}: its map link, or nothing`);
       assert.equal(headerOf(text).match(new RegExp(`data-group="${p.group}" aria-current="true"`, 'g'))?.length ?? 0, shown ? 1 : 0, `${p.id}: its group tab, or nothing`);
@@ -123,9 +123,8 @@ test('"Want this one?" links to the feedback form prefilled with this page: one 
   }
 });
 
-test('a program in the data with no figure to show, or in a group the header has no tab for, is an error', () => {
+test('a program in the data with no figure to show is an error', () => {
   assert.throws(() => render({ ...OTHERS[0], inData: true }), /no figure/);
-  assert.throws(() => render({ ...OTHERS[0], group: 'other' }), /group/);
   assert.throws(() => render(HVBP, { ...FACTS, vbpBonus: Number.NaN }), RangeError);
 });
 

@@ -32,6 +32,10 @@ test('NAV_GROUPS: the four group tabs in order, labelled', () => {
   assert.ok(Object.isFrozen(NAV_GROUPS));
 });
 
+test('every program is in one of the header\'s groups (NAV_GROUPS): its placeholder\'s kicker and the front page\'s directory name its group by that list', () => {
+  for (const p of SITE.programs) assert.ok(NAV_GROUPS.some((g) => g.id === p.group), `${p.id}: the group "${p.group}" has no tab`);
+});
+
 test('navState: live is linked, building (under construction or next) is linked to its placeholder, hidden is left out', () => {
   const state = Object.fromEntries(SITE.programs.map((p) => [p.id, navState(p)]));
   assert.deepEqual(state, { hrrp: 'live', hacrp: 'live', hvbp: 'building', infections: 'live', 'wage-index': 'building', dsh: 'hidden', ime: 'hidden', iqr: 'hidden', pi: 'hidden', team: 'live', 'work-requirement': 'live' });

@@ -18,8 +18,9 @@ export { DICTIONARY_PAGE, KINDS, METHODS_PATH, PROGRAM_PATH, placePath };
 export const hospitalPath = (ccn) => hospitalHref(HOSPITALS_PATH, ccn);
 
 const POLICY = new Set(Object.values(SITE.pages));
-// The folders of the programs with no page here, each holding a placeholder page (hub/coming.js; type 'coming').
-const PLACEHOLDERS = new Set(PLACEHOLDER_PROGRAMS.map((p) => p.path));
+// The placeholder pages (hub/coming.js; type 'coming'): one at the folder of each program with no page here, and the
+// physician-advisor page, for a section not built.
+const PLACEHOLDERS = new Set([...PLACEHOLDER_PROGRAMS.map((p) => p.path), PHYSICIAN_ADVISORS_PATH]);
 // The one folder name under prefix that path is, or null ('/a/b/' under '/a/' is 'b').
 const folderUnder = (path, prefix) => {
   const name = path.startsWith(prefix) && path.endsWith('/') ? path.slice(prefix.length, -1) : '';
@@ -88,15 +89,13 @@ const programPage = (path) => {
   return null;
 };
 
-// The type of the page at a site path: 'hub', 'policy', 'coming', 'advisors' (the physician-advisor page, a placeholder
-// for a section not built: hub/coming.js advisorsPage), 'program', 'methods', 'dictionary', 'hospital',
+// The type of the page at a site path: 'hub', 'policy', 'coming', 'program', 'methods', 'dictionary', 'hospital',
 // 'place', 'hubHospital' or 'notFound'; null for a path that is none of them.
 export function pageType(path) {
   if (path === '/') return 'hub';
   if (path === NOT_FOUND_ADDRESS) return 'notFound';
   if (POLICY.has(path)) return 'policy';
   if (PLACEHOLDERS.has(path)) return 'coming';
-  if (path === PHYSICIAN_ADVISORS_PATH) return 'advisors';
   const own = programPage(path);
   if (own) return own.type;
   if (isHubHospital(path)) return 'hubHospital';

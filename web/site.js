@@ -36,7 +36,7 @@ export const SITE = {
     sir: { path: '/infections/', released: true, title: 'Infections', subtitle: 'SIR', onHub: true },
   },
   // Every program, live, under construction and under consideration, in the order the header's map, the footer and the
-// home page's directory list them (the map and the directory within each group).
+  // home page's directory list them (the map and the directory within each group).
   // Separate from `sites` (the sites built in this repo): a program here may have no site.
   //   name, ab, long   the tab's name, its short form, and CMS's name for the program (a scenario's: the statute's
   //                    heading for the requirement)
@@ -91,7 +91,10 @@ export const programOf = (path) => SITE.programs.find((program) => path.startsWi
 // front page's cards. Unlisted: the rest, with no figure: the footer's lines under its figures and the front page's
 // slips, each under construction or under consideration (underConstruction). Placeholder: every program with no page
 // here (stage soon), whose folder holds the hub's placeholder page (hub/coming.js). A live program's folder holds its site.
-export const LISTED_PROGRAMS = Object.freeze(SITE.programs.filter((p) => p.stage !== 'soon' || p.inData));
+// isListed: whether a program is listed (live, or not built but in the dollar estimates); the front page's directory
+// gives such a program a card.
+export const isListed = (p) => p.stage !== 'soon' || p.inData;
+export const LISTED_PROGRAMS = Object.freeze(SITE.programs.filter(isListed));
 export const UNLISTED_PROGRAMS = Object.freeze(SITE.programs.filter((p) => !LISTED_PROGRAMS.includes(p)));
 export const PLACEHOLDER_PROGRAMS = Object.freeze(SITE.programs.filter((p) => p.stage === 'soon'));
 // A program under construction: no page here yet, and on its way: the dollar estimates include it (inData: HVBP) or it is

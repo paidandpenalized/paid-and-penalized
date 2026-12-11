@@ -6,7 +6,7 @@
 // drawing and no inline style.
 import { COPY } from '../copy.js';
 import { COPY as NAV } from '../nav-copy.js';
-import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, abBeside, hospitalPathOf, navGroups, navState, programById, programOf, underConstruction } from '../site.js';
+import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, abBeside, hospitalPathOf, navGroups, navState, programOf, underConstruction } from '../site.js';
 import { fillAround, fillCopy, fillCopyKeep } from './components.js';
 import { count, isoDate, money, moneyRange } from './format.js';
 import { html } from './html.js';
@@ -39,16 +39,16 @@ const GROUPS = navGroups();
 // (#pmap) as a native popover, so the map opens and closes with no script. A group's button only shows the map
 // (popovertargetaction "show"): pressed while the map is open it keeps it open, and the shell's script marks its group
 // (web/client/shell.js wireMap); Esc or a click elsewhere closes it. On a program's pages its group's button is
-// current; on the family's own pages (program null) All Programs is, but for the physician-advisor page (its own links
-// are: advisorsLink); on the placeholder page of a program under consideration (hidden) none is.
-function groupTabs({ program, hospital, all }) {
-  const p = program && programById(program);
-  const group = p && navState(p) !== 'hidden' ? p.group : null;
+// current (the group in GROUPS that shows it); on the family's own pages All Programs is (here.all), but for the
+// physician-advisor page (its own links are: advisorsLink); on the placeholder page of a program under consideration
+// (hidden, so in no group) none is. here: the page's place (familyHeader).
+function groupTabs({ program, all }, hospital) {
+  const group = GROUPS.find((g) => g.programs.some((p) => p.id === program))?.id ?? null;
   return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button>`)}</nav>`;
 }
 
-// For Physician Advisors, in the bar and in the map: current on its own page (here, the page's path is it).
-const advisorsLink = (here) => html`<a href="${PHYSICIAN_ADVISORS_PATH}"${currentIf(here)}>${NAV.forPhysicianAdvisors}</a>`;
+// For Physician Advisors, in the bar and in the map: current on its own page (familyHeader's advisors).
+const advisorsLink = (current) => html`<a href="${PHYSICIAN_ADVISORS_PATH}"${currentIf(current)}>${NAV.forPhysicianAdvisors}</a>`;
 
 // The standalone sites under their label (plain text, not a heading: the page's outline starts at its own h1), each
 // opening in a new tab: the bar's Tools list and the map's last part.
@@ -62,9 +62,10 @@ const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE
 // links to the followed hospital's page in it (pageFor), else to its folder; one under construction (navState 'building',
 // its folder holding the placeholder page) says so in a tag. Its accessible name is its name, then its abbreviation,
 // visually hidden, unless the name already holds it (abBeside: "Medicaid Work Requirement", not "…, Medicaid"). The
-// current program (or All Programs, on the family's own pages; For Physician Advisors, on its own) is marked.
-function programMap({ program, hospital, all, advisors }) {
-  const link = (p) => html`<a class="pmap__link" href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${abBeside(p) ? html`<span class="vh">, ${p.ab}</span>` : ''}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
+// current program (or All Programs, on the family's own pages; For Physician Advisors, on its own) is marked. here: the
+// page's place (familyHeader).
+function programMap({ program, all, advisors }, hospital) {
+  const link = (p) => html`<a href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${abBeside(p) ? html`<span class="vh">, ${p.ab}</span>` : ''}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
   return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more">${advisorsLink(advisors)}${standaloneSites()}</section></nav></div>`;
 }
 
@@ -107,17 +108,19 @@ const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav 
 //   sections  [{ id, label, href }] or null; current: a section id or null
 //   chipNet   false on a page whose numbers are of another kind than the family's Medicare estimates (the work
 //             requirement's Medicaid scenario): the chip names the hospital only, so its net never sits beside them
+//   advisors  true on the physician-advisor page: no tab is current, and its own links are
 //   shell     the build's shell facts (assets.shell)
-export function familyHeader({ path, program = null, hospital = null, sections = null, current = null, search = '', chipNet = true, shell }) {
+export function familyHeader({ path, program = null, hospital = null, sections = null, current = null, search = '', chipNet = true, advisors = false, shell }) {
   if (program !== null && !SITE.programs.some((p) => p.id === program)) throw new RangeError(`familyHeader: no program "${program}"`);
   if (sections !== null && (!Array.isArray(sections) || !sections.length)) throw new TypeError('familyHeader: sections must be a non-empty list or null');
   if (current !== null && !sections?.some((s) => s.id === current)) throw new RangeError(`familyHeader: no section "${current}"`);
-  const advisors = path === PHYSICIAN_ADVISORS_PATH;
-  const all = program === null && !advisors;
+  // Where the page is, for the tabs and the map: its program, whether All Programs is current (the family's own pages)
+  // and whether For Physician Advisors is.
+  const here = { program, all: program === null && !advisors, advisors };
   return html`<header class="topbar fam" data-hub-src="${shell.hubUrl}"${hospital ? html` data-hospital="${hospital.ccn}"` : ''}>
 <div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
-${groupTabs({ program, hospital, all })}
-${programMap({ program, hospital, all, advisors })}
+${groupTabs(here, hospital)}
+${programMap(here, hospital)}
 ${sections ? sectionMenu(sections, current) : ''}</header>`;
 }
 
@@ -158,7 +161,7 @@ function figureOf({ dollars, moved, scenario, count: n, rest: restKey, values },
 
 // The footer's lines under its figures, each its words and its programs (a line with none is left out): those with no
 // figure that are under construction, then those under consideration. Static, so worked out once.
-const FOOT_SOON = [[COPY.footBuilding, UNLISTED_PROGRAMS.filter(underConstruction)], [COPY.footConsidered, UNLISTED_PROGRAMS.filter((p) => !underConstruction(p))]]
+const FOOT_SOON = [[COPY.footBuilding, UNLISTED_PROGRAMS.filter(underConstruction)], [COPY.footConsidered, UNLISTED_PROGRAMS.filter((p) => navState(p) === 'hidden')]]
   .filter(([, list]) => list.length);
 
 // One field of the footer's form: its number and label (a heading, so a screen reader can jump to it), then its body.

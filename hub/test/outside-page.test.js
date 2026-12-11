@@ -244,7 +244,7 @@ test('outside page: the program pages leave the work-requirement link to the ban
 
 test('outside page: the header\'s HACRP link opens the program\'s folder (the HACRP site has no page for the hospital)', () => {
   const h = pick((x) => x.group === 'critical_access', 'a critical access hospital');
-  const tab = /<a class="pmap__link" href="([^"]*)" data-program="hacrp"/.exec(headerOf(render(h)));
+  const tab = /<a href="([^"]*)" data-program="hacrp"/.exec(headerOf(render(h)));
   assert.ok(tab, 'the HACRP link in the program map');
   assert.equal(tab[1], SITE.sites.hacrp.path, 'its folder');
 });

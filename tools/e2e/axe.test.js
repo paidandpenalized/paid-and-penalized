@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROGRAM_PATH, METHODS_PATH } from '../ci/page-types.js';
 import { AXE_WIDTHS, audit, grainWorst, runAxe } from './axe.js';
-import { CONCURRENCY, SCHEMES, SEARCH_BOXES, searchIn, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, SCHEMES, SEARCH_BOXES, eventually, popoverOpen, searchIn, useBrowser, useContext, withPage } from './lib.js';
 
 const shared = useBrowser();
 
@@ -90,7 +90,7 @@ for (const scheme of SCHEMES) {
         // pointer.
         await page.locator(width > 640 ? '.groups button[data-group]' : '.fam__menu').first().focus();
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => document.getElementById('pmap').matches(':popover-open'));
+        await eventually(() => popoverOpen(page, 'pmap'), 'the map opens');
         if (width > 640) assert.equal(await page.locator('#pmap section[data-open]').count(), 1, 'a group is marked');
         assert.equal(await page.locator('#pmap a[aria-current="page"]').count(), 1, 'the program is current');
         await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, the program map open`);
@@ -100,7 +100,7 @@ for (const scheme of SCHEMES) {
     it('1280 px, the Tools list', () => withPage(desktop, { path: PROGRAM_PATH, scheme }, async (page) => {
       await page.locator('.fam__extras button[popovertarget="ptools"]').focus();
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => document.getElementById('ptools').matches(':popover-open'));
+      await eventually(() => popoverOpen(page, 'ptools'), 'the Tools list opens');
       await audit(page, `${PROGRAM_PATH} at 1280 px, ${scheme}, the Tools list open`);
     }));
   });

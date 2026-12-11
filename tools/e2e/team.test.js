@@ -9,7 +9,7 @@ import { SHOWN } from '../../sites/team/client/lookup.js';
 import { loadTeam } from '../../sites/team/web/data.js';
 import { PROGRAM_PATH } from '../../sites/team/web/links.js';
 import { audit } from './axe.js';
-import { CONCURRENCY, SCHEMES, TAB_KEYS, assertNoSideways, assertQuiet, eventually, settle, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, SCHEMES, TAB_KEYS, assertNoSideways, assertQuiet, eventually, settle, tokenColor, useBrowser, useContext, withPage } from './lib.js';
 
 const shared = useBrowser();
 // The narrowest a block of words may be when it wraps: about 18 characters of the body face at its smallest size.
@@ -83,7 +83,10 @@ for (const width of [1280, 390]) {
 // phone nothing of that sticks, each calculator box carries its column's name and every row's two results their own,
 // the stamp-framed headline's numerals stand straight and unmasked clear of the scenario tag, numerals and frame in the
 // ink (the range spans a payment and a repayment; red means owes), and Part 7's caption runs the table's width.
-const layout = (page) => page.evaluate(async () => {
+// The page's ink and pen are read off probes set in each token (tokenColor).
+const layout = async (page) => ({ ...(await layoutIn(page)), ink: await tokenColor(page, '--ink'), pen: await tokenColor(page, '--pen') });
+// The rest of layout's facts, read in one pass in the page.
+const layoutIn = (page) => page.evaluate(async () => {
   const box = (el) => el.getBoundingClientRect();
   const shown = (el) => el.checkVisibility();
   const stamp = document.querySelector('.tm-hook .stamp');
@@ -109,18 +112,9 @@ const layout = (page) => page.evaluate(async () => {
     labels: labels.length,
     labelsShown: labels.filter(shown).length,
     outTransform: getComputedStyle(out).transform,
-    // The stamp's numerals and frame against the page's ink and pen (read off probes set in each token).
-    ...(() => {
-      const probe = (token) => {
-        const el = document.createElement('span');
-        el.style.color = `var(${token})`;
-        document.body.append(el);
-        const c = getComputedStyle(el).color;
-        el.remove();
-        return c;
-      };
-      return { outColor: getComputedStyle(out).color, outFrame: getComputedStyle(out, '::before').borderTopColor, ink: probe('--ink'), pen: probe('--pen') };
-    })(),
+    // The stamp's numerals and frame, against the page's ink and pen (layout).
+    outColor: getComputedStyle(out).color,
+    outFrame: getComputedStyle(out, '::before').borderTopColor,
     outMask: getComputedStyle(out).maskImage || getComputedStyle(out).webkitMaskImage,
     clearOfTag: box(out).top - box(tag).bottom,
     captionWidth: Math.round(box(cap).width),

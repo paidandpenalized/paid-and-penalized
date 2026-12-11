@@ -178,8 +178,9 @@ export function wireFind({ header, button, input }) {
 // is one too) comes before the map opens, so the click alone says which opened it, in every engine. Focus: an engine
 // puts it back, on Esc, where it was when the map opened, which is the first group's button when the reader moved on to
 // another; so when focus was inside the map as it closed, it goes to the button pressed last. A click elsewhere has
-// already moved focus out, and keeps it there.
-export function wireMap({ map, openers, sections, doc }) {
+// already moved focus out, and keeps it there. The groups' sections are the map's own.
+export function wireMap({ map, openers, doc }) {
+  const sections = [...map.querySelectorAll('section[data-group]')];
   let last = null;
   let inside = false;
   for (const button of openers) {
@@ -232,9 +233,11 @@ function start() {
   const find = header.querySelector('.fam__find');
   const input = header.querySelector('form#omni [role="combobox"]');
   if (find && input) wireFind({ header, button: find, input });
-  for (const sideways of header.querySelectorAll('.nav')) keepFocusInRow(sideways);
+  // A program's section menu (one per page, or none).
+  const nav = header.querySelector('.nav');
+  if (nav) keepFocusInRow(nav);
   const map = header.querySelector('#pmap');
-  if (map) wireMap({ map, openers: [...header.querySelectorAll('[popovertarget="pmap"]')], sections: [...map.querySelectorAll('section[data-group]')], doc: document });
+  if (map) wireMap({ map, openers: [...header.querySelectorAll('[popovertarget="pmap"]')], doc: document });
   const chip = header.querySelector('[data-chip]');
   if (chip) {
     // The hospital the address follows, now, and again whenever the page writes another into its address (FOLLOW_EVENT:

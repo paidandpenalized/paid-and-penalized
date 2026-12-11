@@ -35,8 +35,8 @@ test('pageType: every page of the site sorts into one type', () => {
   // Every program with no page here has a placeholder at its folder; Readmissions' folder holds its site, not a placeholder.
   for (const { path } of PLACEHOLDER_PROGRAMS) sorted[path] = 'coming';
   assert.equal(sorted['/hvbp/'], 'coming');
-  // The physician-advisor page: a placeholder of its own kind (the section, not a program).
-  sorted[PHYSICIAN_ADVISORS_PATH] = 'advisors';
+  // The physician-advisor page: a placeholder too (the section, not a program).
+  sorted[PHYSICIAN_ADVISORS_PATH] = 'coming';
   assert.equal(sorted['/hrrp/'], 'program');
   for (const [path, type] of Object.entries(sorted)) assert.equal(pageType(path), type, path);
   // The hub's methods page and the program's are different pages.

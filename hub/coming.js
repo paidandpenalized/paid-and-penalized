@@ -60,7 +60,6 @@ ${card.fields.map((field, i) => formField({ no: i + 1, size: 'text', ...field })
 // value (noindex). The kicker: its abbreviation, its group (the header's tab label) and its status.
 export function comingPage({ program, facts, assets, robots }) {
   const group = NAV_GROUPS.find((g) => g.id === program.group);
-  if (!group) throw new RangeError(`hub coming: the program "${program.id}" is in the group "${program.group}", which the header has no tab for`);
   const fy = String(assets.shell.fy);
   const building = underConstruction(program);
   return placeholderPage({
@@ -98,6 +97,6 @@ export function advisorsPage({ assets, robots }) {
       stamp: COPY.stamp,
     },
     ask: sentence('advisorsAsk', { feedback: feedbackLink(PHYSICIAN_ADVISORS_PATH) }),
-    path: PHYSICIAN_ADVISORS_PATH, robots, assets,
+    path: PHYSICIAN_ADVISORS_PATH, robots, assets, advisors: true,
   });
 }

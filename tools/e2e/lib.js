@@ -328,6 +328,18 @@ export const FEEDBACK_LINK = `footer a[href^="${SITE.feedback.url}"]`;
 // Resolves once the page has painted twice: what it changed has been laid out and drawn.
 export const settle = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
+// Whether the popover with this id (the header's program map, pmap, or the bar's Tools list, ptools) is open.
+export const popoverOpen = (page, id) => page.evaluate((i) => document.getElementById(i).matches(':popover-open'), id);
+
+// The colour a token paints, read from a probe painted with it.
+export const tokenColor = (page, token) => page.evaluate((t) => {
+  const probe = document.body.appendChild(document.createElement('div'));
+  probe.style.color = `var(${t})`;
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}, token);
+
 // The program page's two search boxes over one index, by where each sits: the top bar's, and the larger one in the hero.
 export const SEARCH_BOXES = [['the top bar', '.topbar'], ['the hero', 'main']];
 // The search in a container (a SEARCH_BOXES selector): its box and the options it lists.
