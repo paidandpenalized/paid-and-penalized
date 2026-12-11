@@ -23,8 +23,8 @@ export const COPY = /* @__PURE__ */ (() => typesetCopy({
   // The group tabs (and the footer's first field): their name and the first tab.
   programs: 'Programs',
   allPrograms: 'All Programs',
-  // The four group tabs' labels, the program map's and the bar's extras' words: nav-copy.js (render/shell.js alone reads
-  // them, so no page script carries them).
+  // The program map's and the bar's extras' words: nav-copy.js (render/shell.js alone reads them, so no page script
+  // carries them).
   // A program's numbered section menu.
   navLabel: 'Sections',
   // The footer, the back of the form: its four fields, their words, then the signature lines.

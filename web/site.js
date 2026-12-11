@@ -98,8 +98,7 @@ export const PLACEHOLDER_PROGRAMS = Object.freeze(SITE.programs.filter((p) => p.
 export const underConstruction = (p) => p.stage === 'soon' && p.inData;
 
 // The header's four group tabs, in order: each program's `group` id and the tab's label. The labels are written here, as
-// plain literals, so the shell's script (which imports this file) drops the whole list; web/nav-copy.js carries them as
-// COPY.navGroupPenalties and so on.
+// plain literals, so the shell's script (which imports this file) drops the whole list.
 export const NAV_GROUPS = /* @__PURE__ */ Object.freeze([
   { id: 'penalties', label: 'Penalties & Bonuses' },
   { id: 'measures', label: 'Quality Measures' },

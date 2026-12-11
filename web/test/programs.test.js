@@ -27,10 +27,9 @@ test('the registry lists the ten programs and the one scenario in order, each wi
   for (const p of SITE.programs) assert.ok(p.scenario === true || !('scenario' in p), p.id);
 });
 
-test('NAV_GROUPS: the four group tabs in order, labelled from the copy', () => {
+test('NAV_GROUPS: the four group tabs in order, labelled', () => {
   assert.deepEqual(NAV_GROUPS.map((g) => [g.id, g.label]), [['penalties', 'Penalties & Bonuses'], ['measures', 'Quality Measures'], ['payments', 'Payments & Finances'], ['models', 'Models & What-Ifs']]);
   assert.ok(Object.isFrozen(NAV_GROUPS));
-  for (const g of NAV_GROUPS) assert.equal(g.label, NAV[`navGroup${g.id[0].toUpperCase()}${g.id.slice(1)}`]);
 });
 
 test('navState: live is linked, building (under construction or next) is linked to its placeholder, hidden is left out', () => {

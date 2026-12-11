@@ -32,14 +32,17 @@ const currentIf = (yes) => (yes ? html` aria-current="page"` : '');
 // without).
 const allHref = (hospital) => (hospital && pageFor(hospital, 'hub')) || '/';
 
-// The row under the bar: All Programs, then a button per shown group (navGroups), each opening the one program map
+// The groups to show (SITE.programs is static, so they are worked out once, here, not per page).
+const GROUPS = navGroups();
+
+// The row under the bar: All Programs, then a button per shown group (GROUPS), each opening the one program map
 // (#pmap) as a native popover, so the map opens and closes with no script. On a program's pages its group's button is
 // current; on the family's own pages (program null) All Programs is; on the placeholder page of a program under
 // consideration (hidden) none is.
 function groupTabs({ program, hospital }) {
   const p = program && programById(program);
   const group = p && navState(p) !== 'hidden' ? p.group : null;
-  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(program === null)}>${COPY.allPrograms}</a>${navGroups().map((g) => html`<button type="button" class="tab" popovertarget="pmap" data-group="${g.id}"${currentIf(g.id === group)}>${g.label}</button>`)}</nav>`;
+  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(program === null)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" data-group="${g.id}"${currentIf(g.id === group)}>${g.label}</button>`)}</nav>`;
 }
 
 // The standalone sites under their label (plain text, not a heading: the page's outline starts at its own h1), each
@@ -57,7 +60,7 @@ const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE
 // program (or All Programs, on the family's own pages) is marked.
 function programMap({ program, hospital }) {
   const link = (p) => html`<a class="pmap__link" href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${p.name.includes(p.ab) ? '' : html`<span class="vh">, ${p.ab}</span>`}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
-  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(program === null)}>${COPY.allPrograms}</a>${navGroups().map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more"><a href="${PHYSICIAN_ADVISORS_PATH}">${NAV.forPhysicianAdvisors}</a>${standaloneSites()}</section></nav></div>`;
+  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(program === null)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more"><a href="${PHYSICIAN_ADVISORS_PATH}">${NAV.forPhysicianAdvisors}</a>${standaloneSites()}</section></nav></div>`;
 }
 
 // The followed hospital's chip: its name to its own page (plain text for a hospital without one), its estimated net (none
