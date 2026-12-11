@@ -1,4 +1,5 @@
-// The hub's text follows the reader's browser text size: hub/styles.css sizes its type in rem (the --fs-* tokens or rem
+// The hub's text follows the reader's browser text size: hub/styles.css (and the home page's own, hub/home/styles.css)
+// sizes its type in rem (the --fs-* tokens or rem
 // values), never px, so a reader who raises the default size sees every line grow with the body text. The drawings that
 // set their own type (the strips' SVG text, .st__*) are the exception. A box that holds text sets a minimum height, never
 // a fixed one, so larger text is not clipped.
@@ -7,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const css = readFileSync(join(import.meta.dirname, '..', 'styles.css'), 'utf8');
+const css = ['styles.css', 'home/styles.css'].map((f) => readFileSync(join(import.meta.dirname, '..', f), 'utf8')).join('\n');
 // Each rule's selector and declarations, comments dropped (one rule per line in this sheet; a rule in a media block too).
 const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
 const svgText = (sel) => sel.split(',').every((s) => /^(\.st__|svg\.st\b)/.test(s.trim()));

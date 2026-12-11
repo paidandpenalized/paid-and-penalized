@@ -32,6 +32,7 @@ export const arrow = html`<span class="ico ico--arrow" aria-hidden="true"></span
 export const estimateTag = () => estTag({ href: `${SITE.pages.methods}#estimate`, label: COPY.estimateTagLabel, text: COPY.estimateTag });
 
 // A hub page (layout.js page(), with the same arguments): the hub's stylesheet after the shared one (each site's styles are
-// a sheet of their own, by its manifest's id, HUB in pages.js, so the program sites' pages never carry them),
+// a sheet of their own, by its manifest's id, HUB in pages.js, so the program sites' pages never carry them), then
+// sheets, the names of any of the hub's page-only stylesheets the page links (HUB's sheets: the home page's),
 // the family search in the shell's bar, over the search's own index (assets.shell.searchUrl), and its script, before the page's own scripts.
-export const hubPage = ({ assets, scripts = [], ...rest }) => page({ ...rest, sheets: ['hub'], search: hubSearchForm(assets.shell.searchUrl), scripts: [assets.js['hub-search'], ...scripts], assets });
+export const hubPage = ({ assets, scripts = [], sheets = [], ...rest }) => page({ ...rest, sheets: ['hub', ...sheets], search: hubSearchForm(assets.shell.searchUrl), scripts: [assets.js['hub-search'], ...scripts], assets });

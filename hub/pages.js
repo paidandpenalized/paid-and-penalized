@@ -285,5 +285,7 @@ export async function generateHub(ctx, { updated = new Map(), correctionsDir = R
 // toggle, strips and peer table (hub/client/hospital.js; pages with an estimate only). styles: the hub's own pages'
 // styles (each page's rules under its root class), led by the map kit's (web/styles/charts-map.css, the part of the chart
 // kit that the page of a hospital outside the programs draws: the area map and its figure), in a stylesheet of their own
-// (/assets/hub.<hash>.css), which hubPage links after the shared one; the program sites' pages never load it.
-export const HUB = { id: 'hub', entries: { 'hub-search': 'hub/client/search.js', 'hub-home': 'hub/client/home.js', 'hub-hospital': 'hub/client/hospital.js' }, styles: [MAP_KIT_STYLE, 'hub/styles.css'], generate: generateHub };
+// (/assets/hub.<hash>.css), which hubPage links after the shared one; the program sites' pages never load it. sheets: the
+// home page's own rules (hub/home/styles.css), /assets/hub-home.<hash>.css, which the home page alone links after the
+// hub's, so a hospital's page and the hub's other pages never load them.
+export const HUB = { id: 'hub', entries: { 'hub-search': 'hub/client/search.js', 'hub-home': 'hub/client/home.js', 'hub-hospital': 'hub/client/hospital.js' }, styles: [MAP_KIT_STYLE, 'hub/styles.css'], sheets: { 'hub-home': ['hub/home/styles.css'] }, generate: generateHub };

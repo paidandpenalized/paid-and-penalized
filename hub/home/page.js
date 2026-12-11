@@ -191,5 +191,5 @@ ${directory({ programs: SITE.programs, figures: assets.shell.programs, facts, ho
 ${methodsBrief({ h: example, fy, src: hubUrl, bands })}
 ${yourTurn({ feedback: feedbackFor({ path: '/' }) })}
 </div>`;
-  return hubPage({ title: SITE.name, description: COPY.description, path: '/', robots, body, scripts: [assets.js['hub-home']], jsonLd: webSiteLd(COPY.description), assets });
+  return hubPage({ title: SITE.name, description: COPY.description, path: '/', robots, body, scripts: [assets.js['hub-home']], sheets: ['hub-home'], jsonLd: webSiteLd(COPY.description), assets });
 }
