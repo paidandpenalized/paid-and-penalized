@@ -91,8 +91,9 @@ const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav 
 // and beside a followed hospital, so that the link's name there starts with what it shows, then the two words, which
 // the stylesheet shows or keeps for screen readers alone), the tagline, the followed hospital's chip,
 // the bar's extras (For Physician Advisors and the Tools button with its list of standalone sites; on a phone they are
-// in the program map instead), then the phone's search button, the page's search (markup, or '' for none), the theme
-// toggle and the phone's Menu button (which opens the program map). Row two: the group tabs, then the program map they
+// in the program map instead), then the phone's search button and Menu button (which opens the program map; both stay
+// put on the bar's row when the search opens as a row under it), the page's search (markup, or '' for none) and the
+// theme toggle. Row two: the group tabs, then the program map they
 // open (a popover, shown in the top layer). Row three, on a program's pages: its section menu. Markup order is the
 // visual and tab order at every width (an open popover's links follow the button that opened it).
 // The header carries the hub asset's address (the shell's script checks a followed hospital against it) and, on a
@@ -114,7 +115,7 @@ export function familyHeader({ path, program = null, hospital = null, sections =
   const advisors = path === PHYSICIAN_ADVISORS_PATH;
   const all = program === null && !advisors;
   return html`<header class="topbar fam" data-hub-src="${shell.hubUrl}"${hospital ? html` data-hospital="${hospital.ccn}"` : ''}>
-<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button>${search}${themeToggle}<button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button></div></div>
+<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
 ${groupTabs({ program, hospital, all })}
 ${programMap({ program, hospital, all, advisors })}
 ${sections ? sectionMenu(sections, current) : ''}</header>`;

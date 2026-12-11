@@ -152,7 +152,7 @@ const currentOf = (out) => ({
 const FOLLOWED = { ccn: '990001', name: 'Exampleton <General> & Sons', net: -58430, inHrrp: true };
 const SECTIONS = [{ id: 'how', label: 'How it works', href: '/hacrp/#how' }, { id: 'list', label: 'Every <one>', href: '/hacrp/#list' }];
 
-test('shell: one header, the skip link before it; the family bar runs wordmark, tagline, chip, extras, then search, the theme toggle and the phone\'s Menu; then the group tabs and the map', () => {
+test('shell: one header, the skip link before it; the family bar runs wordmark, tagline, chip, extras, then the phone\'s find and Menu buttons, search and the theme toggle; then the group tabs and the map', () => {
   const out = page(PAGE);
   assert.equal(out.match(/<header[ >]/g).length, 1);
   assert.ok(out.indexOf('<a class="skip" href="#main">') < out.indexOf('<header'));
@@ -166,7 +166,8 @@ test('shell: one header, the skip link before it; the family bar runs wordmark, 
   assert.ok(header.includes('<button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden><span class="ico ico--search" aria-hidden="true"></span><span class="vh">Find a hospital or state</span></button>'));
   assert.ok(header.includes('<button type="button" class="theme-toggle" aria-pressed="false" hidden><span class="ico ico--theme" aria-hidden="true"></span><span class="vh">Dark mode</span></button>'));
   const at = (s) => header.indexOf(s);
-  const order = ['class="wordmark"', 'class="fam__tag"', 'class="chip"', 'class="fam__extras"', 'popovertarget="ptools"', 'id="ptools"', 'class="fam__end"', 'class="fam__find"', 'class="theme-toggle"', 'class="fam__menu"', 'class="wrap groups"', 'id="pmap"'].map(at);
+  // The Menu button right after the find button, so both stay on the bar's row when the search opens under it.
+  const order = ['class="wordmark"', 'class="fam__tag"', 'class="chip"', 'class="fam__extras"', 'popovertarget="ptools"', 'id="ptools"', 'class="fam__end"', 'class="fam__find"', 'class="fam__menu"', 'class="theme-toggle"', 'class="wrap groups"', 'id="pmap"'].map(at);
   assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), `bar order ${order}`);
   // The search slot holds the page's own search, between the find button and the toggle.
   const searched = headerOf(page({ ...PAGE, search: html`<form id="s"></form>` }));
@@ -287,7 +288,7 @@ test('shell: the map opens All Programs first and, for the phone, ends with For 
   assert.deepEqual([...more.matchAll(/<li><a href="([^"]+)" target="_blank" rel="noopener">([^<]+)<span class="vh"> \(opens in a new tab\)<\/span><\/a><\/li>/g)].map(([, href, name]) => [name, href]),
     STANDALONE_SITES.map((s) => [s.name, s.url]));
   const header = headerOf(out);
-  assert.match(header, /<div class="fam__end">[\s\S]*<button type="button" class="fam__menu" popovertarget="pmap">Menu<\/button><\/div><\/div>/);
+  assert.match(header, /<div class="fam__end"><button type="button" class="fam__find"[^>]*>[\s\S]*?<\/button><button type="button" class="fam__menu" popovertarget="pmap">Menu<\/button>/);
   assert.equal(header.match(/popovertarget="pmap"/g).length, 1 + NAV_GROUPS.length, 'the Menu button and the group tabs');
 });
 

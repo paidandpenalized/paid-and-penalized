@@ -223,14 +223,15 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   /* The bar's search opens as a row of its own under the bar (.fam--searching, set by the shell's script). Until that
      script shows the find button, a search its own script has shown stands in that row from the start. */
   .fam__end .omni { display: none; }
-  .fam__end:has(> .fam__find[hidden] + .omni:not([hidden])) { flex: 1 1 100%; }
+  .fam__end:has(> .fam__find[hidden] ~ .omni:not([hidden])) { flex: 1 1 100%; }
   /* The bar's end stops being a box of its own, so the find button stays where it was (the toggle does not move) and the
      search drops to a row of its own under the bar. */
   .fam--searching .fam__end { display: contents; }
   .fam--searching .fam__find { margin-left: auto; }
-  /* While the search is open, the Menu button steps aside (it would follow the search's row), back when it closes. */
-  .fam--searching .fam__menu { display: none; }
-  .fam__find[hidden] + .omni:not([hidden]), .fam--searching .fam__end .omni:not([hidden]) { display: block; flex: 1 1 100%; width: auto; min-width: 0; }
+  /* The Menu button follows the find button in the markup, so it keeps its place beside it while the search is open; the
+     bar's end spaces them by the bar's own gap, so neither moves when the end stops being a box. */
+  .fam__end { gap: 10px; }
+  .fam__find[hidden] ~ .omni:not([hidden]), .fam--searching .fam__end .omni:not([hidden]) { display: block; flex: 1 1 100%; width: auto; min-width: 0; }
   .fam--searching .omni__field { min-height: 44px; }
   /* No tab row and no extras in the bar: the Menu button opens the program map as a sheet under the bar, the full width
      of the window, one list (All Programs, each group's programs, then the extras), each line a 44px target. Anchored
