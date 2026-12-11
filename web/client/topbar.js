@@ -37,10 +37,19 @@ if (bar) {
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
   window.addEventListener('resize', measure, { passive: true });
 
+  // Whether el is inside something pinned (sticky or fixed), which no scroll moves out from under the bar.
+  const pinned = (el) => {
+    for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+      if (/^(?:sticky|fixed)$/.test(getComputedStyle(up).position)) return true;
+    }
+    return false;
+  };
+
   // Where a browser leaves a keyboard-focused element is its own call: Chrome keeps it clear of the bar (scroll-padding)
   // unless it is taller than the window, Firefox leaves one that is partly in view where it is, and Safari ignores the
-  // padding. Once the browser has scrolled, bring one that sits under the bar (by more than the pixel a browser's
-  // scrolling rounds to) down to the bar's edge. CSS alone can't: a scroll-margin-top of the bar's height on every
+  // padding. Once the browser has scrolled, bring one that sits under the bar, or under what the page pins below it (a
+  // hospital page's peer row, which the root's scroll padding clears), by more than the pixel a browser's scrolling
+  // rounds to, down to that edge. CSS alone can't: a scroll-margin-top of the bar's height on every
   // focusable element still left elements under it in all three engines (tools/e2e/interact.test.js's walk), and it adds
   // to the padding, so Chrome and Safari then stop a focus a whole bar below the bar's edge. The focus a press of a
   // pointer or a touch gives is the reader's own pick and stays where it is: :focus-visible can't tell, since a text
@@ -70,7 +79,10 @@ if (bar) {
     if (byPress || bar.contains(target) || !target.matches(':focus-visible')) return;
     requestAnimationFrame(() => {
       const box = target.getBoundingClientRect();
-      const under = height - box.top;
+      // The edge to clear: the bar's, or for a focus outside anything pinned, the edge of what the page pins under the bar
+      // too (a hospital page's peer row), which the root's scroll padding clears.
+      const clear = pinned(target) ? height : Math.max(height, parseFloat(getComputedStyle(root).scrollPaddingTop) || 0);
+      const under = clear - box.top;
       const margin = parseFloat(getComputedStyle(target).scrollMarginBottom) || 0;
       const below = box.bottom + margin - window.innerHeight;
       if (height > 0 && under > 1) window.scrollBy(0, -under);
