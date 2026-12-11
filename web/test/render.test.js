@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REPO_ROOT } from '../../pipeline/files.js';
-import { LISTED_PROGRAMS, NAV_GROUPS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, hospitalPathOf, navGroups, navState } from '../site.js';
+import { LISTED_PROGRAMS, NAV_GROUPS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, hospitalPathOf, navGroups, navState, underConstruction } from '../site.js';
 import { cmsText, count, decimal, isoDate, isoMonth, longDate, pct, shown, signed } from '../render/format.js';
 import { fillAround, fillCopy, fillCopyKeep, footnoteLegend, keepSigned, keepWhole, lastCall, pill, typeset } from '../render/components.js';
 import { Safe, escapeHtml, html, jsonScript, raw } from '../render/html.js';
@@ -309,6 +309,14 @@ test('shell: the bar\'s extras are For Physician Advisors and a Tools button ope
   assert.doesNotMatch(wordsOf(header), /\bNews\b/);
 });
 
+test('shell: on the physician-advisor page, its two links (the bar\'s and the map\'s) are the current page, and All Programs is not', () => {
+  const header = headerOf(page({ ...PAGE, path: PHYSICIAN_ADVISORS_PATH, program: null }));
+  assert.equal(header.match(new RegExp(`<a href="${PHYSICIAN_ADVISORS_PATH}" aria-current="page">For Physician Advisors</a>`, 'g'))?.length, 2);
+  assert.equal(header.match(/aria-current/g).length, 2, 'nothing else is current');
+  // Anywhere else neither is.
+  assert.doesNotMatch(headerOf(page(PAGE)), new RegExp(`href="${PHYSICIAN_ADVISORS_PATH}" aria-current`));
+});
+
 test('shell: with a followed hospital, every map link and All Programs open that program\'s page for it, or the program\'s folder when it has none', () => {
   const flags = (h) => ({ inHrrp: h.inHrrp, inHub: h.inHub, inHacrp: h.inHacrp });
   const check = (hospital, path, program) => {
@@ -406,7 +414,8 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   // dollars, is its title and hidden words for a screen reader. Not an estimate for the family's fiscal year, so no
   // "Estimated FY2026" before it, and no tag box (the footer row is the one place a scenario number goes without it).
   const full = 'Medicaid revenue hospitals could lose a year, a scenario in 2023 dollars';
-  assert.ok(foot.includes(`<li><a href="/work-requirement/">Medicaid Work Requirement\u00a0<span class="ft__ab">Medicaid</span></a> <span class="ft__v" title="${full}">$4.0–9.0M scenario<span class="vh">, ${full}</span></span></li>`), 'the scenario\'s range, its word and its full meaning');
+  // Its name already holds its abbreviation (web/site.js abBeside), so none follows it.
+  assert.ok(foot.includes(`<li><a href="/work-requirement/">Medicaid Work Requirement</a> <span class="ft__v" title="${full}">$4.0–9.0M scenario<span class="vh">, ${full}</span></span></li>`), 'the scenario\'s range, its word and its full meaning');
   // Every program's row is the same shape: a plain item, the name and its code, then one figure; the only scenario
   // markup is that one row's title and hidden words.
   const items = /<ul class="ft__list" role="list">([\s\S]*?)<\/ul>/.exec(foot)[1].match(/<li[^>]*>[\s\S]*?<\/li>/g);
@@ -420,16 +429,25 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   // A screen reader hears the row once through: "hospitals" said once, never twice.
   const teamItem = items.find((item) => item.includes('href="/team/"'));
   assert.equal((textOf(teamItem).match(/hospitals/gi) ?? []).length, 1, 'TEAM\'s row says "hospitals" once');
-  for (const item of items) assert.match(item, /^<li><a href="[^"]+">[^<]+\u00a0<span class="ft__ab">[^<]+<\/span><\/a> <span class="ft__v"( title="[^"]+")?>(<span class="vh">[^<]+<\/span>)?[^<]+(<span class="vh">[^<]+<\/span>)?<\/span><\/li>$/);
+  for (const item of items) assert.match(item, /^<li><a href="[^"]+">[^<]+(\u00a0<span class="ft__ab">[^<]+<\/span>)?<\/a> <span class="ft__v"( title="[^"]+")?>(<span class="vh">[^<]+<\/span>)?[^<]+(<span class="vh">[^<]+<\/span>)?<\/span><\/li>$/);
   assert.equal(items.filter((item) => item.includes(' title=')).length, 3, 'three rows with a title: the scenario\'s, TEAM\'s and infections\'');
   assert.doesNotMatch(foot, /ft__scen|scen-tag|could be lost/, 'no tag box and no old wording');
-  const considered = /<p class="ft__soon">([\s\S]*?)<\/p>/.exec(foot)[1];
-  assert.ok(considered.startsWith('Under consideration: '));
-  assert.deepEqual([...considered.matchAll(/<a href="([^"]+)" title="[^"]+">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]),
-    UNLISTED_PROGRAMS.map((p) => [p.path, p.ab]));
+  // The names in field 1 are the registry's, each once (the header's map and the front page's directory use the same).
+  assert.deepEqual([.../<div class="field ft__f ft__progs">[\s\S]*?<\/div>/.exec(foot)[0].matchAll(/<a href="([^"]+)"[^>]*>([^<\u00a0]+)/g)].map((m) => [m[1], m[2]]),
+    [...LISTED_PROGRAMS, ...UNLISTED_PROGRAMS.filter(underConstruction), ...UNLISTED_PROGRAMS.filter((p) => !underConstruction(p))].map((p) => [p.path, p.name]));
+  // Under the figures, the programs with no figure by name: those under construction (Local Wages, the next built), then
+  // those under consideration, each line on its own.
+  const soon = /<p class="ft__soon">[\s\S]*?<\/p>/.exec(foot)[0];
+  const [building, considered] = soon.replace(/^<p class="ft__soon">|<\/p>$/g, '').split('<br>');
+  assert.ok(building.startsWith('Under construction: '), building);
+  assert.ok(considered.startsWith('Under consideration: '), considered);
+  const named = (line) => [...line.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(named(building), [['/wage-index/', 'Local Wages']]);
+  assert.deepEqual(named(considered), UNLISTED_PROGRAMS.filter((p) => !underConstruction(p)).map((p) => [p.path, p.name]));
+  assert.ok(!considered.includes('Local Wages'), 'Local Wages is under construction, never under consideration');
   // Each "·" is held to the program after it (a no-wrap span), so a wrapped line never ends on one.
-  const held = considered.match(/<span class="nw">· <a href="[^"]+" title="[^"]+">[^<]+<\/a><\/span>/g) ?? [];
-  assert.equal(held.length, UNLISTED_PROGRAMS.length - 1);
+  const held = considered.match(/<span class="nw">· <a href="[^"]+">[^<]+<\/a><\/span>/g) ?? [];
+  assert.equal(held.length, named(considered).length - 1);
   assert.ok(!held.reduce((rest, part) => rest.replace(part, ''), considered).includes('·'), 'no separator outside a held pair');
   // 2: the family's pages, Methods first, Terms last.
   const site = [...foot.matchAll(/<li><a href="(\/[a-z]+\/)">([^<]+)<\/a><\/li>/g)].map((m) => m[1]);

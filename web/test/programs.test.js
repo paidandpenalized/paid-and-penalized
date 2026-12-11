@@ -4,7 +4,7 @@ import { COPY } from '../copy.js';
 import { COPY as NAV } from '../nav-copy.js';
 import { LINE_PERCENTILE } from '../../engine/js/hacrp/history.js';
 import { HAC_CUT_PCT, HAC_TOP_SHARE, HRRP_CAP_PCT, HRRP_WINDOW_DAYS, IQR_REDUCTION_SHARE, PI_REDUCTION_SHARE, TEAM_SURGERIES, VBP_WITHHOLD_PCT, programDek, rulePercent } from '../programs.js';
-import { LISTED_PROGRAMS, NAV_GROUPS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, navGroups, navState, programById, programOf, siteOf, siteOfProgram } from '../site.js';
+import { LISTED_PROGRAMS, NAV_GROUPS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, abBeside, hospitalFolderOf, hospitalPathOf, navGroups, navState, programById, programOf, siteOf, siteOfProgram, underConstruction } from '../site.js';
 
 const IDS = ['hrrp', 'hacrp', 'hvbp', 'wage-index', 'dsh', 'ime', 'iqr', 'pi', 'team', 'work-requirement'];
 
@@ -37,6 +37,18 @@ test('navState: live is linked, building (under construction or next) is linked 
   assert.deepEqual(state, { hrrp: 'live', hacrp: 'live', hvbp: 'building', infections: 'live', 'wage-index': 'building', dsh: 'hidden', ime: 'hidden', iqr: 'hidden', pi: 'hidden', team: 'live', 'work-requirement': 'live' });
   assert.equal(programById('wage-index').next, true);
   assert.equal(SITE.programs.filter((p) => 'next' in p).length, 1, 'only Local Wages carries next');
+});
+
+test('underConstruction: the programs with no page here that are on their way, whether or not the dollar estimates hold them (inData says that)', () => {
+  assert.deepEqual(SITE.programs.filter(underConstruction).map((p) => [p.id, p.inData]), [['hvbp', true], ['wage-index', false]]);
+  // The header's map labels exactly these "Under construction".
+  for (const p of SITE.programs) assert.equal(navState(p) === 'building', underConstruction(p), p.id);
+  // A live program is never under construction, whatever its flags.
+  assert.equal(underConstruction({ ...programById('hrrp'), next: true }), false);
+});
+
+test('abBeside: the abbreviation beside a name, or null when the name already holds it', () => {
+  assert.deepEqual(Object.fromEntries(SITE.programs.map((p) => [p.id, abBeside(p)])), { hrrp: 'HRRP', hacrp: 'HACRP', hvbp: 'HVBP', infections: 'SIR', 'wage-index': 'Wage index', dsh: 'DSH + UC', ime: 'IME', iqr: 'IQR', pi: 'PI', team: 'TEAM', 'work-requirement': null });
 });
 
 test('navGroups: only the groups with a shown program, each with its shown programs in registry order', () => {
@@ -76,7 +88,9 @@ test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps
   assert.equal(SITE.sites.team.released, true, 'the TEAM site is released (2026-11-19): indexed, in the sitemap');
   assert.equal(SITE.sites['work-requirement'].path, programById('work-requirement').path);
   assert.equal(SITE.sites['work-requirement'].released, true, 'the work-requirement site is released (2026-11-17): indexed, in the sitemap');
-  assert.equal(SITE.sites['work-requirement'].title, 'Medicaid work requirement', 'the family\'s short name for the site (the page\'s own title is its copy)');
+  // One name per program: each site's short name (feedback form, corrections, not-found page, share card) is its
+  // program's registry name (the page's own title is its copy).
+  for (const p of SITE.programs) if (siteOfProgram(p)) assert.equal(siteOfProgram(p).title, p.name, p.id);
   assert.equal(siteOf('/work-requirement/methods/'), SITE.sites['work-requirement']);
   assert.equal(SITE.sites.hrrp.path, programById('hrrp').path);
   assert.equal(SITE.sites.hacrp.path, programById('hacrp').path);

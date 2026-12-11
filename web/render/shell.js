@@ -6,7 +6,7 @@
 // drawing and no inline style.
 import { COPY } from '../copy.js';
 import { COPY as NAV } from '../nav-copy.js';
-import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, hospitalPathOf, navGroups, navState, programById, programOf } from '../site.js';
+import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, abBeside, hospitalPathOf, navGroups, navState, programById, programOf, underConstruction } from '../site.js';
 import { fillAround, fillCopy, fillCopyKeep } from './components.js';
 import { count, isoDate, money, moneyRange } from './format.js';
 import { html } from './html.js';
@@ -39,13 +39,16 @@ const GROUPS = navGroups();
 // (#pmap) as a native popover, so the map opens and closes with no script. A group's button only shows the map
 // (popovertargetaction "show"): pressed while the map is open it keeps it open, and the shell's script marks its group
 // (web/client/shell.js wireMap); Esc or a click elsewhere closes it. On a program's pages its group's button is
-// current; on the family's own pages (program null) All Programs is; on the placeholder page of a program under
-// consideration (hidden) none is.
-function groupTabs({ program, hospital }) {
+// current; on the family's own pages (program null) All Programs is, but for the physician-advisor page (its own links
+// are: advisorsLink); on the placeholder page of a program under consideration (hidden) none is.
+function groupTabs({ program, hospital, all }) {
   const p = program && programById(program);
   const group = p && navState(p) !== 'hidden' ? p.group : null;
-  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(program === null)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button>`)}</nav>`;
+  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button>`)}</nav>`;
 }
+
+// For Physician Advisors, in the bar and in the map: current on its own page (here, the page's path is it).
+const advisorsLink = (here) => html`<a href="${PHYSICIAN_ADVISORS_PATH}"${currentIf(here)}>${NAV.forPhysicianAdvisors}</a>`;
 
 // The standalone sites under their label (plain text, not a heading: the page's outline starts at its own h1), each
 // opening in a new tab: the bar's Tools list and the map's last part.
@@ -58,11 +61,11 @@ const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE
 // program's id; 'hub' for All Programs), which the shell's script reads to point it at a followed hospital. A program
 // links to the followed hospital's page in it (pageFor), else to its folder; one under construction (navState 'building',
 // its folder holding the placeholder page) says so in a tag. Its accessible name is its name, then its abbreviation,
-// visually hidden, unless the name already holds it ("Medicaid Work Requirement", not "…, Medicaid"). The current
-// program (or All Programs, on the family's own pages) is marked.
-function programMap({ program, hospital }) {
-  const link = (p) => html`<a class="pmap__link" href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${p.name.includes(p.ab) ? '' : html`<span class="vh">, ${p.ab}</span>`}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
-  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(program === null)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more"><a href="${PHYSICIAN_ADVISORS_PATH}">${NAV.forPhysicianAdvisors}</a>${standaloneSites()}</section></nav></div>`;
+// visually hidden, unless the name already holds it (abBeside: "Medicaid Work Requirement", not "…, Medicaid"). The
+// current program (or All Programs, on the family's own pages; For Physician Advisors, on its own) is marked.
+function programMap({ program, hospital, all, advisors }) {
+  const link = (p) => html`<a class="pmap__link" href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${abBeside(p) ? html`<span class="vh">, ${p.ab}</span>` : ''}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
+  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more">${advisorsLink(advisors)}${standaloneSites()}</section></nav></div>`;
 }
 
 // The followed hospital's chip: its name to its own page (plain text for a hospital without one), its estimated net (none
@@ -108,10 +111,12 @@ export function familyHeader({ path, program = null, hospital = null, sections =
   if (program !== null && !SITE.programs.some((p) => p.id === program)) throw new RangeError(`familyHeader: no program "${program}"`);
   if (sections !== null && (!Array.isArray(sections) || !sections.length)) throw new TypeError('familyHeader: sections must be a non-empty list or null');
   if (current !== null && !sections?.some((s) => s.id === current)) throw new RangeError(`familyHeader: no section "${current}"`);
+  const advisors = path === PHYSICIAN_ADVISORS_PATH;
+  const all = program === null && !advisors;
   return html`<header class="topbar fam" data-hub-src="${shell.hubUrl}"${hospital ? html` data-hospital="${hospital.ccn}"` : ''}>
-<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras"><a href="${PHYSICIAN_ADVISORS_PATH}">${NAV.forPhysicianAdvisors}</a><button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button>${search}${themeToggle}<button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button></div></div>
-${groupTabs({ program, hospital })}
-${programMap({ program, hospital })}
+<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button>${search}${themeToggle}<button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button></div></div>
+${groupTabs({ program, hospital, all })}
+${programMap({ program, hospital, all, advisors })}
 ${sections ? sectionMenu(sections, current) : ''}</header>`;
 }
 
@@ -150,14 +155,21 @@ function figureOf({ dollars, moved, scenario, count: n, rest: restKey, values },
   return html`<span class="ft__v"><span class="vh">${estimated} </span>${moved === undefined ? money(dollars) : fill('footMoved', { amount: money(moved) })}</span>`;
 }
 
+// The footer's lines under its figures, each its words and its programs (a line with none is left out): those with no
+// figure that are under construction, then those under consideration. Static, so worked out once.
+const FOOT_SOON = [[COPY.footBuilding, UNLISTED_PROGRAMS.filter(underConstruction)], [COPY.footConsidered, UNLISTED_PROGRAMS.filter((p) => !underConstruction(p))]]
+  .filter(([, list]) => list.length);
+
 // One field of the footer's form: its number and label (a heading, so a screen reader can jump to it), then its body.
 const footField = (no, label, body, cls) => html`<div class="field ft__f ${cls}"><h2 class="field__label"><span class="field__no">${String(no)}</span>${label}</h2>${body}</div>`;
 
 // The footer, the back of the form: one numbered form row, then the signature lines. 1, the programs with their figures
-// and, on a line of their own, the ones under consideration; 2, the family's pages; 3, the family's estimates and their
-// fiscal year (a program's own pages may show a newer one), the hospitals with an estimate and the day the estimates last changed, with the corrections page (which keeps each site's
-// dates); 4, the feedback form. Then the byline and credit, what the data is and is not, the Terms line, the license, the
-// form's number and, on a phone, the theme toggle. feedback: the form's address, prefilled for the page (layout.js
+// (each by its name, then its abbreviation unless the name holds it: abBeside), and under them the rest by name, on a
+// line each: those under construction (on their way: web/site.js underConstruction), then those under consideration; 2,
+// the family's pages; 3, the family's estimates and their fiscal year (a program's own pages may show a newer one), the
+// hospitals with an estimate and the day the estimates last changed, with the corrections page (which keeps each site's
+// dates); 4, the feedback form. Then the byline and credit, what the data is and is not, the Terms line, the license,
+// the form's number and, on a phone, the theme toggle. feedback: the form's address, prefilled for the page (layout.js
 // feedbackFor); shell: the build's facts.
 // No email address and no promise of a reply, a fix or a deletion.
 export function familyFooter({ feedback, shell }) {
@@ -167,13 +179,14 @@ export function familyFooter({ feedback, shell }) {
   const fyText = String(fy);
   // Each figure is an estimate for the fiscal year, said to a screen reader beside it (field 3 says so on screen).
   const estimated = fill('footEstimated', { fy: fyText });
-  // The programs under consideration: each separator stays with the program after it, so no line ends on a "·".
-  const considered = UNLISTED_PROGRAMS.map((p, i) => {
-    const link = html`<a href="${p.path}" title="${p.name}">${p.ab}</a>`;
+  // A line of programs by name after its words: each separator stays with the program after it, so no line ends on a "·".
+  const named = (words, list) => html`${words} ${list.map((p, i) => {
+    const link = html`<a href="${p.path}">${p.name}</a>`;
     return i ? html` <span class="nw">· ${link}</span>` : link;
-  });
-  const listed = html`<ul class="ft__list" role="list">${LISTED_PROGRAMS.map((p) => html`<li><a href="${p.path}">${p.name}\u00a0<span class="ft__ab">${p.ab}</span></a> ${figureOf(programs[p.id], estimated)}</li>`)}</ul>
-<p class="ft__soon">${COPY.footConsidered} ${considered}</p>`;
+  })}`;
+  const ab = (p) => (abBeside(p) ? html`\u00a0<span class="ft__ab">${p.ab}</span>` : '');
+  const listed = html`<ul class="ft__list" role="list">${LISTED_PROGRAMS.map((p) => html`<li><a href="${p.path}">${p.name}${ab(p)}</a> ${figureOf(programs[p.id], estimated)}</li>`)}</ul>
+${FOOT_SOON.length ? html`<p class="ft__soon">${FOOT_SOON.map(([words, list], i) => html`${i ? html`<br>` : ''}${named(words, list)}`)}</p>` : ''}`;
   const site = html`<ul class="ft__links" role="list">${Object.entries(SITE.pages).map(([name, href]) => html`<li><a href="${href}">${name === 'terms' ? COPY.termsLink : COPY[name]}</a></li>`)}</ul>`;
   const asOf = html`<p>${fillAround((marks) => fill('footEstimates', marks), { hospitals: html`<span class="ft__lead">${fill('footHospitals', { n: count(hospitals) })}</span>` })}</p>
 <p class="ft__note">${fillCopyKeep(COPY, 'footChanged', { date: isoDate(changed) }, ['date'])}<br><a href="${SITE.pages.corrections}">${COPY.footDates}</a></p>

@@ -25,17 +25,18 @@ export const SITE = {
     hacrp: { path: '/hacrp/', released: true, title: 'Hospital-Acquired Conditions', subtitle: 'HACRP' },
     hrrp: { path: '/hrrp/', released: true, title: 'Readmissions', subtitle: 'HRRP' },
     // A scenario, not a CMS payment program (the program's `scenario` below).
-    'work-requirement': { path: '/work-requirement/', released: true, title: 'Medicaid work requirement', subtitle: 'Scenario' },
+    'work-requirement': { path: '/work-requirement/', released: true, title: 'Medicaid Work Requirement', subtitle: 'Scenario' },
     // A payment model, not a penalty program; released (indexed, in the sitemap).
     // manyFiles: built from several CMS files, so /corrections/ gives the newest date CMS put on one of them.
     // onHub: its numbers also appear on the hub's hospital pages (TEAM's band), so /corrections/ lists its dates once the
     // hub is released, whether or not the site is (it was listed before TEAM's own release).
-    team: { path: '/team/', released: true, title: 'Surgical episodes', subtitle: 'TEAM', manyFiles: true, onHub: true },
+    team: { path: '/team/', released: true, title: 'Surgical Episodes', subtitle: 'TEAM', manyFiles: true, onHub: true },
     // CMS's hospital infection results (standardized infection ratios), not a payment program: the measures two programs
     // score. Released (indexed, in the sitemap). onHub: its section is on the hub's hospital pages.
-    sir: { path: '/infections/', released: true, title: 'Hospital infections', subtitle: 'SIR', onHub: true },
+    sir: { path: '/infections/', released: true, title: 'Infections', subtitle: 'SIR', onHub: true },
   },
-  // Every program, live and under consideration, in the order the shell's tabs and the home page's directory show them.
+  // Every program, live, under construction and under consideration, in the order the header's map, the footer and the
+// home page's directory list them (the map and the directory within each group).
   // Separate from `sites` (the sites built in this repo): a program here may have no site.
   //   name, ab, long   the tab's name, its short form, and CMS's name for the program (a scenario's: the statute's
   //                    heading for the requirement)
@@ -47,8 +48,8 @@ export const SITE = {
   //                    what-if); NAV_GROUPS holds their labels and order
   //   inData           whether the dollar estimates (hub/) include the program
   //   site             its site's id in `sites` where that differs from the program's own id (left out otherwise; siteOfProgram)
-  //   next             true on the one program built next (Local Wages): the map links it to its placeholder as
-  //                    under construction though the dollar estimates do not include it (navState)
+  //   next             true on the one program built next (Local Wages): under construction though the dollar
+  //                    estimates do not include it (underConstruction)
   //   scenario         true for a scenario: a law's possible effect on hospitals, modeled here, not a payment CMS makes
   //                    (left out on every other program). Listed (a tab and a footer figure, its own range), never a
   //                    slip or a placeholder, and never in the dollar estimates.
@@ -85,17 +86,20 @@ export const programById = (id) => SITE.programs.find((p) => p.id === id) ?? nul
 // The program whose folder holds a page's path (SITE.programs), or null for the family's own pages (the hub's).
 export const programOf = (path) => SITE.programs.find((program) => path.startsWith(program.path)) ?? null;
 
-// The registry's programs in the groups the family's pages show, each in the registry's order. Listed: the live
-// programs (a scenario among them) and the not-built ones the dollar estimates already include, the shell's tabs and the
-// footer's figures; unlisted: the rest, under consideration, the footer's "Under consideration:" line and the front page's
-// slips (no tab). Placeholder: every program with no page here (stage soon), whose folder holds the hub's placeholder
-// page (hub/coming.js). A live program's folder holds its site.
+// The registry's programs in the sets the family's pages show, each in the registry's order. Listed: the live programs
+// (a scenario among them) and the not-built ones the dollar estimates already include: the footer's figures and the
+// front page's cards. Unlisted: the rest, with no figure: the footer's lines under its figures and the front page's
+// slips, each under construction or under consideration (underConstruction). Placeholder: every program with no page
+// here (stage soon), whose folder holds the hub's placeholder page (hub/coming.js). A live program's folder holds its site.
 export const LISTED_PROGRAMS = Object.freeze(SITE.programs.filter((p) => p.stage !== 'soon' || p.inData));
 export const UNLISTED_PROGRAMS = Object.freeze(SITE.programs.filter((p) => !LISTED_PROGRAMS.includes(p)));
 export const PLACEHOLDER_PROGRAMS = Object.freeze(SITE.programs.filter((p) => p.stage === 'soon'));
-// A program under construction: one the dollar estimates include whose page here is not built (its placeholder page, the
-// front page's directory and a hospital page's link say so).
-export const underConstruction = (p) => p.stage === 'soon' && p.inData;
+// A program under construction: no page here yet, and on its way: the dollar estimates include it (inData: HVBP) or it is
+// the one built next (`next`: Local Wages). "Under construction" says only that its page is on the way; whether the
+// estimates hold the program is `inData` alone (a figure on its placeholder, a card on the front page, a figure in the
+// footer: HVBP's, never Local Wages'). The header's map, its placeholder page, the footer, the front page's directory and
+// a hospital page's link say so; the rest with no page here are under consideration.
+export const underConstruction = (p) => p.stage === 'soon' && (p.inData || p.next === true);
 
 // The header's four group tabs, in order: each program's `group` id and the tab's label. The labels are written here, as
 // plain literals, so the shell's script (which imports this file) drops the whole list.
@@ -107,9 +111,13 @@ export const NAV_GROUPS = /* @__PURE__ */ Object.freeze([
 ]);
 
 // How the header's program map shows a program: 'live' (linked), 'building' (linked to its placeholder, labelled under
-// construction: one the dollar estimates include whose page is not built, or the one built next, `next`) or 'hidden'
-// (a program still only under consideration: in neither the tabs nor the map).
-export const navState = (p) => (p.stage !== 'soon' ? 'live' : underConstruction(p) || p.next === true ? 'building' : 'hidden');
+// construction: underConstruction) or 'hidden' (a program still only under consideration: in neither the tabs nor the
+// map).
+export const navState = (p) => (p.stage !== 'soon' ? 'live' : underConstruction(p) ? 'building' : 'hidden');
+
+// The abbreviation shown beside a program's name, or null when the name already holds it ("Medicaid Work Requirement",
+// never "Medicaid Work Requirement Medicaid"): the header's map, the footer and the front page's directory.
+export const abBeside = (p) => (p.name.includes(p.ab) ? null : p.ab);
 
 // The groups the header shows, in tab order: each with its label and its shown programs (not hidden) in registry order;
 // a group with none is dropped. programs: the registry (SITE.programs; a caller may pass another).

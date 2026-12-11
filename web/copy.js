@@ -45,6 +45,8 @@ export const COPY = /* @__PURE__ */ (() => typesetCopy({
   footTeamRest: "on CMS's TEAM list; its dollar figures on this site are scenarios, never part of the family's estimates.",
   // The tag every scenario number carries (the base year of its dollars).
   scenarioTag: 'SCENARIO · {year} $',
+  // The footer's lines under its figures: the programs with no figure, on their way, then the rest.
+  footBuilding: 'Under construction:',
   footConsidered: 'Under consideration:',
   footHospitals: '{n} hospitals',
   // The infections tab's footer figure, after the count: what it counts.
