@@ -38,6 +38,7 @@ export const BUDGETS = {
   hub: 100 * KB, // ARCH-27
   policy: 100 * KB, // ARCH-27's starting number, as for hub pages (a test pins it).
   coming: 50 * KB, // The placeholder pages of the programs with no page here (hub/coming.js).
+  advisors: 50 * KB, // The physician-advisor page, a placeholder too (hub/coming.js advisorsPage): coming's budget.
   notFound: 50 * KB,
   // A hospital's page across the programs (hub/hospital/page.js) with its script (hub/client/hospital.js): the exception
   // to the rule above. 70 KB is the owner's approved raise of 2026-10-28, past what the formula gave; it is not raised

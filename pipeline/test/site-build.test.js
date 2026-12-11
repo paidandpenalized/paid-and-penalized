@@ -462,7 +462,7 @@ test('each page links the shared stylesheet and then its own site\'s alone: a HA
   assert.equal(homeOwn.size, 1, 'the slice built the home page');
   const [homeSheet] = homeOwn;
   assert.match(homeSheet, /^\/assets\/hub-home\.[0-9a-f]{8}\.css$/);
-  for (const type of [...PROGRAM_TYPES, 'hub', 'policy', 'coming', 'hubHospital', 'notFound']) assert.ok(seen.has(type), `the slice built a ${type} page`);
+  for (const type of [...PROGRAM_TYPES, 'hub', 'policy', 'coming', 'advisors', 'hubHospital', 'notFound']) assert.ok(seen.has(type), `the slice built a ${type} page`);
   assert.equal(shared.size, 1, 'one shared stylesheet');
   assert.deepEqual(siteIds.map((id) => own[id].size), siteIds.map(() => 1), 'one stylesheet for each site');
   const [site] = shared;

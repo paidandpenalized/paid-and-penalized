@@ -11,7 +11,7 @@ import * as hrrp from '../../sites/hrrp/web/links.js';
 import * as sir from '../../sites/sir/web/links.js';
 import * as team from '../../sites/team/web/links.js';
 import * as wr from '../../sites/work-requirement/web/links.js';
-import { PLACEHOLDER_PROGRAMS, SITE, hospitalFolderOf, hospitalPathOf } from '../../web/site.js';
+import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalFolderOf, hospitalPathOf } from '../../web/site.js';
 
 export { DICTIONARY_PAGE, KINDS, METHODS_PATH, PROGRAM_PATH, placePath };
 // A hospital's page, by its CCN (any case): '/hacrp/hospital/<ccn, lowercase>/'.
@@ -88,13 +88,15 @@ const programPage = (path) => {
   return null;
 };
 
-// The type of the page at a site path: 'hub', 'policy', 'coming', 'program', 'methods', 'dictionary', 'hospital',
+// The type of the page at a site path: 'hub', 'policy', 'coming', 'advisors' (the physician-advisor page, a placeholder
+// for a section not built: hub/coming.js advisorsPage), 'program', 'methods', 'dictionary', 'hospital',
 // 'place', 'hubHospital' or 'notFound'; null for a path that is none of them.
 export function pageType(path) {
   if (path === '/') return 'hub';
   if (path === NOT_FOUND_ADDRESS) return 'notFound';
   if (POLICY.has(path)) return 'policy';
   if (PLACEHOLDERS.has(path)) return 'coming';
+  if (path === PHYSICIAN_ADVISORS_PATH) return 'advisors';
   const own = programPage(path);
   if (own) return own.type;
   if (isHubHospital(path)) return 'hubHospital';

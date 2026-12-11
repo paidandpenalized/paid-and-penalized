@@ -608,6 +608,10 @@ svg.st { display: block; width: 100%; height: auto; overflow: visible; }
 .cm__wait p { padding: 8px 14px; background: var(--paper); font: 400 var(--fs-xl)/1.15 var(--font-display); text-align: center; text-wrap: balance; }
 .cm__stamp { position: absolute; right: 16px; bottom: -18px; }
 .cm__stamp .stamp { background: var(--paper); }
+/* On a phone the stamp's words can take two lines ("Under construction"): its fields keep room for it below their words. */
+@media (max-width: 30em) {
+  .cm__card > .field { padding-bottom: 58px; }
+}
 @media (min-width: 960px) {
   .rd__top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
 }

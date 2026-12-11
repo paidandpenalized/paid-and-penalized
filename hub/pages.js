@@ -1,8 +1,9 @@
-// The hub: the family's front page (hub/home/: the masthead and the story, built from the dollar estimates), the methods
-// stub, the policy pages (Terms, privacy, About, accessibility, and corrections with its log), a placeholder page per program
-// with no page here (coming.js), every hospital's page across the programs (hospital/page.js), the not-found page, and
-// the three files crawlers read: robots.txt, sitemap.xml and llms.txt. It runs last, so the sitemap lists every indexable page the
-// sites before it emitted. The hub's own pages stay noindex until the hub is released.
+// The hub: the family's front page (hub/home/: the masthead and the story, built from the dollar estimates), the
+// methods stub, the policy pages (Terms, privacy, About, accessibility, and corrections with its log), a placeholder
+// page per program with no page here and the physician-advisor page's (coming.js), every hospital's page across the
+// programs (hospital/page.js), the not-found page, and the three files crawlers read: robots.txt, sitemap.xml and
+// llms.txt. It runs last, so the sitemap lists every indexable page the sites before it emitted. The hub's own pages
+// stay noindex until the hub is released.
 import { REPO_ROOT } from '../pipeline/files.js';
 import { cmsNamed } from '../pipeline/master.js';
 import { NOT_FOUND_PATH } from '../pipeline/site/address.js';
@@ -14,13 +15,13 @@ import { fillCopy, printout } from '../web/render/components.js';
 import { absLogPct, count, pct } from '../web/render/format.js';
 import { escapeHtml, html } from '../web/render/html.js';
 import { externalLink } from '../web/render/layout.js';
-import { PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf, programById } from '../web/site.js';
+import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf, programById } from '../web/site.js';
 import { rangeShare } from '../engine/js/dollars/ranges.js';
 import { endedBy } from '../web/render/closed.js';
 import { CLOUDFLARE_PRIVACY_URL, GOOGLE_PRIVACY_URL, WCAG_VERSION } from './constants.js';
 import { COPY } from './copy.js';
 import { correctionsContent, readCorrections } from './corrections.js';
-import { comingPage } from './coming.js';
+import { advisorsPage, comingPage } from './coming.js';
 import { hubModel } from './data.js';
 import { llmsTxt } from './llms.js';
 import { homePage } from './home/page.js';
@@ -268,9 +269,11 @@ export async function generateHub(ctx, { updated = new Map(), correctionsDir = R
   for (const [path, content] of POLICY_PAGES) {
     ctx.emit({ path, robots, text: policyPage({ path, ...content({ ...deps, feedback: feedbackLink(path) }), assets, robots }) });
   }
-  // The not-found page and the programs' placeholders are never indexed, released or not.
+  // The not-found page and the placeholders (the programs' and the physician-advisor page) are never indexed, released or
+  // not.
   const never = robotsFor({ env: ctx.env, released, eligible: false });
   for (const program of PLACEHOLDER_PROGRAMS) ctx.emit({ path: program.path, robots: never, text: comingPage({ program, facts, assets, robots: never }) });
+  ctx.emit({ path: PHYSICIAN_ADVISORS_PATH, robots: never, text: advisorsPage({ assets, robots: never }) });
   hospitalPages(ctx, { hospitals: hospitals ?? all, facts: hospitals?.length ? storyFacts(hospitals) : facts, master: master ?? hub.master, hrrp: hub.hrrp, medicaid: hub.medicaid, team: hub.team, sir: hub.sir, robots, never });
   // The outside pages only with the real model: a test that passes its own hospitals has no master to match them.
   if (!hospitals) outsidePages(ctx, { model, robots, never });
