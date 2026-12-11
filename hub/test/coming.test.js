@@ -14,7 +14,7 @@ import { escapeHtml } from '../../web/render/html.js';
 import { feedbackFor } from '../../web/render/layout.js';
 import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS } from '../../web/site.js';
 import { comingPage } from '../coming.js';
-import { GROUP_WORDS } from '../home/copy.js';
+import { GROUP_WORDS, effectOf } from '../home/copy.js';
 import { loadHub } from '../data.js';
 import { hubHospitals, storyFacts } from '../model.js';
 import { generateHub } from '../pages.js';
@@ -58,7 +58,7 @@ test('the page: kicker with the abbreviation, the group and the status ("Under c
   for (const p of PLACEHOLDER_PROGRAMS) {
     const main = mainOf(render(p));
     const status = p.inData ? 'Under construction' : 'Under consideration';
-    assert.ok(main.includes(`<p class="cap kicker rd__kicker">${esc(p.ab)} · ${esc(GROUP_WORDS[p.group])} · ${status}</p>`), `${p.id}: kicker`);
+    assert.ok(main.includes(`<p class="cap kicker rd__kicker">${esc(p.ab)} · ${esc(GROUP_WORDS[effectOf(p)])} · ${status}</p>`), `${p.id}: kicker`);
     assert.ok(main.includes(`<h1 class="rd__title">${esc(p.name)}</h1>`), `${p.id}: h1`);
     assert.ok(main.includes(`<p class="dek">${esc(programDek(p.id))}</p>`), `${p.id}: dek`);
     assert.ok(main.indexOf('class="cap kicker"') < main.indexOf('<h1'), `${p.id}: the kicker over the h1`);
@@ -119,7 +119,7 @@ test('"Want this one?" links to the feedback form prefilled with this page: one 
 
 test('a program in the data with no figure to show, or with a group the page has no words for, is an error', () => {
   assert.throws(() => render({ ...OTHERS[0], inData: true }), /no figure/);
-  assert.throws(() => render({ ...OTHERS[0], group: 'other' }), /group/);
+  assert.throws(() => render({ ...OTHERS[0], id: 'other' }), /group/);
   assert.throws(() => render(HVBP, { ...FACTS, vbpBonus: Number.NaN }), RangeError);
 });
 

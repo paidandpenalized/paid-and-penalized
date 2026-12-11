@@ -12,7 +12,7 @@ import { money } from '../web/render/format.js';
 import { html } from '../web/render/html.js';
 import { SITE, underConstruction } from '../web/site.js';
 import { COPY } from './coming/copy.js';
-import { GROUP_WORDS } from './home/copy.js';
+import { GROUP_WORDS, effectOf } from './home/copy.js';
 import { estimateTag, feedbackLink, hubPage } from './parts.js';
 
 const fill = (key, values) => fillCopy(COPY, key, values);
@@ -35,7 +35,7 @@ function figures(program, facts, fy) {
 // (the fiscal year is the shell's, at the card's title bar only when the card shows a figure); robots: the page's robots
 // value (noindex).
 export function comingPage({ program, facts, assets, robots }) {
-  if (!Object.hasOwn(GROUP_WORDS, program.group)) throw new RangeError(`hub coming: the page has no words for the group "${program.group}"`);
+  if (!Object.hasOwn(GROUP_WORDS, effectOf(program))) throw new RangeError(`hub coming: the page has no words for the group "${effectOf(program)}"`);
   const dek = programDek(program.id);
   const fy = String(assets.shell.fy);
   const building = underConstruction(program);
@@ -46,7 +46,7 @@ export function comingPage({ program, facts, assets, robots }) {
   const body = html`<article class="wrap rd rd--program">
 <header class="rd__top">
 <div class="rd__intro stack">
-<p class="cap kicker rd__kicker">${program.ab} · ${GROUP_WORDS[program.group]} · ${building ? COPY.statusInData : COPY.statusConsidered}</p>
+<p class="cap kicker rd__kicker">${program.ab} · ${GROUP_WORDS[effectOf(program)]} · ${building ? COPY.statusInData : COPY.statusConsidered}</p>
 <h1 class="rd__title">${program.name}</h1>
 <p class="dek">${dek}</p>
 <p class="rd__go cm__acts"><a href="/">${arrow} ${SHARED.allPrograms}</a><a href="/#programs">${COPY.livePrograms}</a></p>

@@ -6,6 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE } from '../../web/site.js';
+import { effectOf } from '../../hub/home/copy.js';
 import { audit } from './axe.js';
 import { CONCURRENCY, ENGINE, SCHEMES, TAB_KEYS, assertNoSideways, assertQuiet, clickInPlace, fetchDecoded, settle, useBrowser, useContext, visit, withPage } from './lib.js';
 
@@ -806,7 +807,7 @@ describe('the worksheet on a narrow phone', () => {
 // under consideration, under its group's name.
 const CARDS = SITE.programs.filter((p) => p.inData || p.scenario || p.stage === 'live').length;
 const SOON = SITE.programs.filter((p) => !p.inData && !p.scenario && p.stage === 'soon');
-const [SLIPS, GROUPS] = [SOON.length, new Set(SOON.map((p) => p.group)).size];
+const [SLIPS, GROUPS] = [SOON.length, new Set(SOON.map((p) => effectOf(p))).size];
 describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
   const tabs = useContext(shared, { width: 1024 });
   it('fit their rows and bands, and line up, at 1024, 1100, 1199, 1200, 1280, 1440 and 390 px', () => withPage(tabs, { path: '/' }, async (page) => {

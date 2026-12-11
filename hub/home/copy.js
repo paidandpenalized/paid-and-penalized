@@ -229,3 +229,8 @@ export const COPY = typesetCopy({
 // What a program does to payment (web/site.js `group`), in words, in the order the directory shows the groups: the
 // directory's group headings and the placeholder pages' kickers (hub/coming.js).
 export const GROUP_WORDS = Object.freeze({ quality: COPY.dirGroup, measures: COPY.dirMeasures, scenario: COPY.dirScenario, price: COPY.soonPrice, reporting: COPY.soonReporting, episode: COPY.soonEpisode });
+
+// What each program does to payment, by its id (the registry's `group` is the header's tab instead): the key into
+// GROUP_WORDS. Here, not in the registry, because the shell's script carries the registry and needs none of it.
+const EFFECTS = Object.freeze({ hrrp: 'quality', hacrp: 'quality', hvbp: 'quality', infections: 'measures', 'wage-index': 'price', dsh: 'price', ime: 'price', iqr: 'reporting', pi: 'reporting', team: 'episode', 'work-requirement': 'scenario' });
+export const effectOf = (p) => EFFECTS[p.id];

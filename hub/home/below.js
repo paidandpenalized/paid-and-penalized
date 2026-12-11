@@ -23,7 +23,7 @@ import { COPY as HOSPITAL_COPY } from '../hospital/copy.js';
 import { ROWS, inProgram } from '../hospital/peers.js';
 import { arrow, estimateTag } from '../parts.js';
 import { holds, simpleFraction } from './claims.js';
-import { COPY, GROUP_WORDS } from './copy.js';
+import { COPY, GROUP_WORDS, effectOf } from './copy.js';
 
 const fill = (key, values) => fillCopy(COPY, key, values);
 // A sentence of copy with some placeholders filled with markup (parts) and the rest with words (values).
@@ -241,7 +241,7 @@ function directorySplit(programs) {
     models: programs.filter((p) => !p.inData && !p.scenario && p.stage === 'live'),
     scenarios: programs.filter((p) => p.scenario),
     soon,
-    soonGroups: Object.keys(GROUP_WORDS).filter((group) => soon.some((p) => p.group === group)),
+    soonGroups: Object.keys(GROUP_WORDS).filter((group) => soon.some((p) => effectOf(p) === group)),
   };
 }
 
@@ -250,18 +250,18 @@ export function directory({ programs, figures = {}, facts, hospitals, fy, hrrpFy
   const { live, models, scenarios, soon, soonGroups } = directorySplit(programs);
   const building = live.filter(underConstruction).length;
   const opened = live.length - building + models.length;
-  for (const p of models) if (!has(GROUP_WORDS, p.group)) throw new RangeError(`hub home: the program "${p.id}" is in the group "${p.group}", which the directory has no words for`);
-  for (const p of soon) if (!has(GROUP_WORDS, p.group)) throw new RangeError(`hub home: the program under consideration "${p.id}" is in the group "${p.group}", which the directory has no words for`);
+  for (const p of models) if (!has(GROUP_WORDS, effectOf(p))) throw new RangeError(`hub home: the program "${p.id}" is in the group "${effectOf(p)}", which the directory has no words for`);
+  for (const p of soon) if (!has(GROUP_WORDS, effectOf(p))) throw new RangeError(`hub home: the program under consideration "${p.id}" is in the group "${effectOf(p)}", which the directory has no words for`);
   // The share axis every histogram shares with the story's charts (hub/client/scale.js), from each program's and the
   // net's percent of pay.
   const domain = shareDomain(hospitals);
-  const groups = soonGroups.map((group) => [GROUP_WORDS[group], soon.filter((p) => p.group === group)]);
+  const groups = soonGroups.map((group) => [GROUP_WORDS[group], soon.filter((p) => effectOf(p) === group)]);
   return html`<section class="bsec" id="programs" aria-labelledby="programs-h">
 <div class="bsec__head"><div><p class="cap kicker">${COPY.dirKicker}</p><h2 id="programs-h">${building ? fill('dirHead', { live: capitalize(numberWord(opened)), building: numberWord(building), more: numberWord(soon.length) }) : fill('dirHeadAll', { live: capitalize(numberWord(opened)), more: numberWord(soon.length) })}</h2></div>
 <p class="bsec__lede">${sentence('dirLede', { gross: html`<b>${money(facts.gross)}</b>` }, { fy: fyText })}</p></div>
 <p class="grp cap"><span>${GROUP_WORDS.quality}</span><span>${fill('dirGroupNote', { fy: fyText })}</span></p>
 <div class="dir">${live.map((p) => card(p, { hospitals, facts, fy: fyText, hrrpFy, domain }))}</div>
-${models.map((p) => html`<p class="grp cap"><span>${GROUP_WORDS[p.group]}</span></p>
+${models.map((p) => html`<p class="grp cap"><span>${GROUP_WORDS[effectOf(p)]}</span></p>
 <div class="dir dir--model">${countCard(p, figures[p.id])}</div>
 `)}${scenarios.length ? html`<p class="grp cap"><span>${GROUP_WORDS.scenario}</span></p>
 <div class="dir dir--scen">${scenarios.map((p) => scenarioCard(p, figures[p.id]))}</div>

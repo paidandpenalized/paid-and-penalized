@@ -17,7 +17,7 @@ import { SITE, hospitalPathOf, underConstruction } from '../../web/site.js';
 import { paintWorksheet, worksheetModel } from '../client/story/worksheet.js';
 import { loadHub } from '../data.js';
 import { BIN_POINTS, directory, programBins } from '../home/below.js';
-import { COPY } from '../home/copy.js';
+import { COPY, effectOf } from '../home/copy.js';
 import { simpleFraction } from '../home/claims.js';
 import { homePage } from '../home/page.js';
 import { EXAMPLE_CCN, hubHospitals, stateTotals, storyFacts } from '../model.js';
@@ -166,7 +166,7 @@ test('the programs under consideration: five dashed slips in two named groups, e
   assert.deepEqual(groups.map((g) => element(g, '<p class="grp cap"', 'p')), want.map(([, name]) => `<p class="grp cap"><span>${name}</span></p>`));
   const slips = [];
   groups.forEach((g, i) => {
-    const members = SITE.programs.filter((p) => p.group === want[i][0] && !p.inData && p.stage === 'soon');
+    const members = SITE.programs.filter((p) => effectOf(p) === want[i][0] && !p.inData && p.stage === 'soon');
     assert.match(g, new RegExp(`^<div class="sg" style="--n:${members.length}">`));
     const found = elements(g, '<a class="slip"', 'a');
     assert.deepEqual(found.map((s) => /href="([^"]+)"/.exec(s)[1]), members.map((p) => p.path));

@@ -84,7 +84,7 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     assert.ok(text.includes(`It ran the same estimate for FY${bands.fy} and set each result beside`), 'the back-test year');
     assert.ok(text.includes(`for the ${bands.comparison.hospitals.toLocaleString('en-US')} hospitals whose report covered exactly the federal year`));
     const close = textOf(methods.slice(methods.indexOf('id="close"'), methods.indexOf('id="counts"'))).replace(/\s+/g, ' ');
-    for (const [measure, name] of [['net', COPY.closeNet], ['hrrp', 'Readmissions'], ['hac', 'Hospital-acquired conditions'], ['hvbp', 'Value-based purchasing']]) {
+    for (const [measure, name] of [['net', COPY.closeNet], ['hrrp', 'Readmissions'], ['hac', 'Hospital-Acquired Conditions'], ['hvbp', 'Value-Based Purchasing']]) {
       const o = bands.measures[measure].overall;
       assert.ok(close.includes(`${name} ${o.n.toLocaleString('en-US')} ${miss(o.median)} ${miss(o.p10)} to ${miss(o.p90)}`), measure);
     }

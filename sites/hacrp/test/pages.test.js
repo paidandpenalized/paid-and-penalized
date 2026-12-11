@@ -604,7 +604,7 @@ test("a hospital page's foot sets the facts (the data's release among them), dat
 test("the HACRP header: the program's tab current, its section menu to the program page's sections (each id on the page) and Methods", () => {
   const program = renderProgram(HISTORY_ARGS);
   const header = headerOf(program);
-  assert.ok(header.includes('<a class="tab" href="/hacrp/" aria-current="page" title="Hospital-acquired conditions, HACRP">Hospital-acquired conditions<span class="vh">, HACRP</span></a>'));
+  assert.ok(header.includes('<a class="tab" href="/hacrp/" aria-current="page" title="Hospital-Acquired Conditions, HACRP">Hospital-Acquired Conditions<span class="vh">, HACRP</span></a>'));
   assert.equal(header.match(/aria-current="page"/g).length, 1, 'one current tab');
   const targets = [...header.matchAll(/<a href="([^"]+)" data-nav="(\w+)"/g)].map((m) => [m[2], m[1]]);
   assert.deepEqual(targets.map(([id]) => id), ['how', 'fy', 'money', 'map', 'history', 'methods']);

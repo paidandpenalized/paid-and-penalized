@@ -1,6 +1,7 @@
 // Fixed words shared by every page's header and footer, and the chart kit's figure frame (web/charts/figure.js).
 // No digit characters: numbers never live in copy files.
 import { CHIP } from './chip-copy.js';
+import { NAV_GROUPS } from './site.js';
 import { typesetCopy } from './render/components.js';
 
 // Typeset once (straight apostrophes and quotes to curly), as every page shows them.
@@ -23,6 +24,8 @@ export const COPY = typesetCopy({
   // The program tabs (and the footer's first field): their name and the first tab.
   programs: 'Programs',
   allPrograms: 'All programs',
+  // The four group tabs (web/site.js NAV_GROUPS holds the words): navGroupPenalties and so on.
+  ...Object.fromEntries(NAV_GROUPS.map((g) => [`navGroup${g.id[0].toUpperCase()}${g.id.slice(1)}`, g.label])),
   // A program's numbered section menu.
   navLabel: 'Sections',
   // The footer, the back of the form: its four fields, their words, then the signature lines.

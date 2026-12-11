@@ -3,27 +3,48 @@ import assert from 'node:assert/strict';
 import { COPY } from '../copy.js';
 import { LINE_PERCENTILE } from '../../engine/js/hacrp/history.js';
 import { HAC_CUT_PCT, HAC_TOP_SHARE, HRRP_CAP_PCT, HRRP_WINDOW_DAYS, IQR_REDUCTION_SHARE, PI_REDUCTION_SHARE, TEAM_SURGERIES, VBP_WITHHOLD_PCT, programDek, rulePercent } from '../programs.js';
-import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, programById, programOf, siteOf, siteOfProgram } from '../site.js';
+import { LISTED_PROGRAMS, NAV_GROUPS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, navGroups, navState, programById, programOf, siteOf, siteOfProgram } from '../site.js';
 
 const IDS = ['hrrp', 'hacrp', 'hvbp', 'wage-index', 'dsh', 'ime', 'iqr', 'pi', 'team', 'work-requirement'];
 
 test('the registry lists the ten programs and the one scenario in order, each with its names (CMS\'s or the statute\'s, exactly, in `long`), folder, stage, group, whether the hub has its data and whether it is a scenario', () => {
   const row = (p) => [p.id, p.name, p.ab, p.long, p.path, p.stage, p.group, p.inData, p.scenario === true];
   assert.deepEqual(SITE.programs.map(row), [
-    ['hrrp', 'Readmissions', 'HRRP', 'Hospital Readmissions Reduction Program', '/hrrp/', 'live', 'quality', true, false],
-    ['hacrp', 'Hospital-acquired conditions', 'HACRP', 'Hospital-Acquired Condition Reduction Program', '/hacrp/', 'live', 'quality', true, false],
-    ['hvbp', 'Value-based purchasing', 'HVBP', 'Hospital Value-Based Purchasing Program', '/hvbp/', 'soon', 'quality', true, false],
+    ['hrrp', 'Readmissions', 'HRRP', 'Hospital Readmissions Reduction Program', '/hrrp/', 'live', 'penalties', true, false],
+    ['hacrp', 'Hospital-Acquired Conditions', 'HACRP', 'Hospital-Acquired Condition Reduction Program', '/hacrp/', 'live', 'penalties', true, false],
+    ['hvbp', 'Value-Based Purchasing', 'HVBP', 'Hospital Value-Based Purchasing Program', '/hvbp/', 'soon', 'penalties', true, false],
     ['infections', 'Infections', 'SIR', 'Healthcare-associated infection measures (standardized infection ratios)', '/infections/', 'live', 'measures', false, false],
-    ['wage-index', 'Local wages', 'Wage index', 'Hospital Wage Index', '/wage-index/', 'soon', 'price', false, false],
-    ['dsh', 'Low-income patients', 'DSH + UC', 'Medicare Disproportionate Share Hospital and Uncompensated Care Payments', '/dsh/', 'soon', 'price', false, false],
-    ['ime', 'Teaching', 'IME', 'Indirect Medical Education Adjustment', '/ime/', 'soon', 'price', false, false],
-    ['iqr', 'Quality reporting', 'IQR', 'Hospital Inpatient Quality Reporting Program', '/iqr/', 'soon', 'reporting', false, false],
-    ['pi', 'Electronic health records', 'PI', 'Medicare Promoting Interoperability Program', '/pi/', 'soon', 'reporting', false, false],
-    ['team', 'Surgical episodes', 'TEAM', 'Transforming Episode Accountability Model', '/team/', 'live', 'episode', false, false],
-    ['work-requirement', 'Work requirement', 'Medicaid', 'Community Engagement Requirement for Applicable Individuals', '/work-requirement/', 'live', 'scenario', false, true],
+    ['wage-index', 'Local Wages', 'Wage index', 'Hospital Wage Index', '/wage-index/', 'soon', 'payments', false, false],
+    ['dsh', 'Low-Income Patients', 'DSH + UC', 'Medicare Disproportionate Share Hospital and Uncompensated Care Payments', '/dsh/', 'soon', 'payments', false, false],
+    ['ime', 'Teaching', 'IME', 'Indirect Medical Education Adjustment', '/ime/', 'soon', 'payments', false, false],
+    ['iqr', 'Quality Reporting', 'IQR', 'Hospital Inpatient Quality Reporting Program', '/iqr/', 'soon', 'penalties', false, false],
+    ['pi', 'Electronic Health Records', 'PI', 'Medicare Promoting Interoperability Program', '/pi/', 'soon', 'penalties', false, false],
+    ['team', 'Surgical Episodes', 'TEAM', 'Transforming Episode Accountability Model', '/team/', 'live', 'models', false, false],
+    ['work-requirement', 'Medicaid Work Requirement', 'Medicaid', 'Community Engagement Requirement for Applicable Individuals', '/work-requirement/', 'live', 'models', false, true],
   ]);
   // Only a scenario carries the flag; a CMS payment program leaves it out.
   for (const p of SITE.programs) assert.ok(p.scenario === true || !('scenario' in p), p.id);
+});
+
+test('NAV_GROUPS: the four group tabs in order, labelled from the copy', () => {
+  assert.deepEqual(NAV_GROUPS.map((g) => [g.id, g.label]), [['penalties', 'Penalties & Bonuses'], ['measures', 'Quality Measures'], ['payments', 'Payments & Finances'], ['models', 'Models & What-Ifs']]);
+  assert.ok(Object.isFrozen(NAV_GROUPS));
+  for (const g of NAV_GROUPS) assert.equal(g.label, COPY[`navGroup${g.id[0].toUpperCase()}${g.id.slice(1)}`]);
+});
+
+test('navState: live is linked, building (under construction or next) is linked to its placeholder, hidden is left out', () => {
+  const state = Object.fromEntries(SITE.programs.map((p) => [p.id, navState(p)]));
+  assert.deepEqual(state, { hrrp: 'live', hacrp: 'live', hvbp: 'building', infections: 'live', 'wage-index': 'building', dsh: 'hidden', ime: 'hidden', iqr: 'hidden', pi: 'hidden', team: 'live', 'work-requirement': 'live' });
+  assert.equal(programById('wage-index').next, true);
+  assert.equal(SITE.programs.filter((p) => 'next' in p).length, 1, 'only Local Wages carries next');
+});
+
+test('navGroups: only the groups with a shown program, each with its shown programs in registry order', () => {
+  assert.deepEqual(navGroups().map((g) => [g.id, g.programs.map((p) => p.id)]), [['penalties', ['hrrp', 'hacrp', 'hvbp']], ['measures', ['infections']], ['payments', ['wage-index']], ['models', ['team', 'work-requirement']]]);
+  assert.equal(navGroups()[1].label, 'Quality Measures');
+  // A group whose programs are all hidden is dropped (a stubbed registry).
+  const stub = [{ id: 'a', group: 'penalties', stage: 'soon', inData: false }, { id: 'b', group: 'measures', stage: 'live', inData: false }];
+  assert.deepEqual(navGroups(stub).map((g) => [g.id, g.programs.map((p) => p.id)]), [['measures', ['b']]]);
 });
 
 test('every program\'s path is a lowercase folder ending in "/", and no two programs share one', () => {

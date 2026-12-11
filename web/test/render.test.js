@@ -188,8 +188,8 @@ test('shell: the program tabs are All programs and the programs with dollar esti
   const header = headerOf(page(PAGE));
   assert.ok(header.includes('<nav class="wrap tabs" aria-label="Programs"><div class="tabs__scroll">'));
   assert.ok(header.includes('<a class="tab" href="/hrrp/" title="Readmissions, HRRP">Readmissions<span class="vh">, HRRP</span></a>'));
-  assert.ok(header.includes('<a class="tab" href="/hvbp/" title="Value-based purchasing, HVBP">Value-based purchasing<span class="vh">, HVBP</span></a><a class="tab" href="/infections/" title="Infections, SIR">Infections<span class="vh">, SIR</span></a><a class="tab" href="/team/" title="Surgical episodes, TEAM">Surgical episodes<span class="vh">, TEAM</span></a><a class="tab" href="/work-requirement/"'), 'the programs with estimates, infections, TEAM, then the scenario');
-  assert.ok(header.includes('<a class="tab" href="/work-requirement/" title="Work requirement, Medicaid">Work requirement<span class="vh">, Medicaid</span></a></div></nav>'), 'the row ends at the scenario, the last listed program');
+  assert.ok(header.includes('<a class="tab" href="/hvbp/" title="Value-Based Purchasing, HVBP">Value-Based Purchasing<span class="vh">, HVBP</span></a><a class="tab" href="/infections/" title="Infections, SIR">Infections<span class="vh">, SIR</span></a><a class="tab" href="/team/" title="Surgical Episodes, TEAM">Surgical Episodes<span class="vh">, TEAM</span></a><a class="tab" href="/work-requirement/"'), 'the programs with estimates, infections, TEAM, then the scenario');
+  assert.ok(header.includes('<a class="tab" href="/work-requirement/" title="Medicaid Work Requirement, Medicaid">Medicaid Work Requirement<span class="vh">, Medicaid</span></a></div></nav>'), 'the row ends at the scenario, the last listed program');
   // The programs under consideration have no tab, and the row no gap or label before where they were.
   for (const p of UNLISTED_PROGRAMS) assert.ok(!header.includes(`href="${p.path}"`), `${p.id}: no tab`);
   assert.doesNotMatch(header, /tab--soon|tabs__gap/);
@@ -294,7 +294,7 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   assert.deepEqual(labels, [['1', 'Programs'], ['2', 'The site'], ['3', 'Family estimates, FY2026'], ['4', 'Feedback']]);
   // 1: the programs with dollar estimates, each with its figure (testAssets' invented facts), then the ones under
   // consideration, linked to their placeholder pages.
-  for (const [href, name, figure] of [['/hrrp/', 'Readmissions', '−$2.0M'], ['/hacrp/', 'Hospital-acquired conditions', '−$1.0M'], ['/hvbp/', 'Value-based purchasing', '$500K moved']]) {
+  for (const [href, name, figure] of [['/hrrp/', 'Readmissions', '−$2.0M'], ['/hacrp/', 'Hospital-Acquired Conditions', '−$1.0M'], ['/hvbp/', 'Value-Based Purchasing', '$500K moved']]) {
     assert.match(foot, new RegExp(`<a href="${href}">${name}\u00a0<span class="ft__ab">[^<]+</span></a> <span class="ft__v"><span class="vh">Estimated FY2026: </span>${figure.replace('$', '\\$')}</span>`), name);
   }
   // The scenario's figure (Dalton's review 11-11): on one line like the others, its national range of Medicaid revenue
@@ -302,14 +302,14 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   // dollars, is its title and hidden words for a screen reader. Not an estimate for the family's fiscal year, so no
   // "Estimated FY2026" before it, and no tag box (the footer row is the one place a scenario number goes without it).
   const full = 'Medicaid revenue hospitals could lose a year, a scenario in 2023 dollars';
-  assert.ok(foot.includes(`<li><a href="/work-requirement/">Work requirement\u00a0<span class="ft__ab">Medicaid</span></a> <span class="ft__v" title="${full}">$4.0–9.0M scenario<span class="vh">, ${full}</span></span></li>`), 'the scenario\'s range, its word and its full meaning');
+  assert.ok(foot.includes(`<li><a href="/work-requirement/">Medicaid Work Requirement\u00a0<span class="ft__ab">Medicaid</span></a> <span class="ft__v" title="${full}">$4.0–9.0M scenario<span class="vh">, ${full}</span></span></li>`), 'the scenario\'s range, its word and its full meaning');
   // Every program's row is the same shape: a plain item, the name and its code, then one figure; the only scenario
   // markup is that one row's title and hidden words.
   const items = /<ul class="ft__list" role="list">([\s\S]*?)<\/ul>/.exec(foot)[1].match(/<li[^>]*>[\s\S]*?<\/li>/g);
   assert.equal(items.length, 6);
   // TEAM's figure: the hospitals on CMS's list, never a dollar figure; what it is in full is its title and hidden words.
   const teamRest = "on CMS\u2019s TEAM list; its dollar figures on this site are scenarios, never part of the family\u2019s estimates.";
-  assert.ok(foot.includes(`<li><a href="/team/">Surgical episodes\u00a0<span class="ft__ab">TEAM</span></a> <span class="ft__v" title="3 hospitals ${teamRest}">3 hospitals<span class="vh"> ${teamRest}</span></span></li>`), 'TEAM\'s count and its full meaning');
+  assert.ok(foot.includes(`<li><a href="/team/">Surgical Episodes\u00a0<span class="ft__ab">TEAM</span></a> <span class="ft__v" title="3 hospitals ${teamRest}">3 hospitals<span class="vh"> ${teamRest}</span></span></li>`), 'TEAM\'s count and its full meaning');
   // Infections' figure likewise: the hospitals with a result, never a dollar figure, and the file's calendar year.
   const sirRest = 'with an infection result for CY2025; measures, not a payment.';
   assert.ok(foot.includes(`<li><a href="/infections/">Infections\u00a0<span class="ft__ab">SIR</span></a> <span class="ft__v" title="4 hospitals ${sirRest}">4 hospitals<span class="vh"> ${sirRest}</span></span></li>`), 'infections\' count, its year and its full meaning');
