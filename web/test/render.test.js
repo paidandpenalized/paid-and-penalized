@@ -177,6 +177,16 @@ test('shell: one header, the skip link before it; the family bar runs wordmark, 
   }
 });
 
+// The group whose tab opened the map has its label in red (the shell's script sets #pmap's data-open-group): one rule
+// lists every group by id, so a group added to NAV_GROUPS without a line there would open the map with nothing marked.
+test('shell: the program map can mark every group as the one its tab opened', () => {
+  const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = /:is\(([^{]*)\)\s*>\s*p\s*\{[^}]*color:\s*var\(--pen-ink\)/.exec(css);
+  assert.ok(rule, 'the open group\'s rule');
+  const listed = [...rule[1].matchAll(/#pmap\[data-open-group="([\w-]+)"\] \[data-group="([\w-]+)"\]/g)].filter(([, a, b]) => a === b).map(([, id]) => id);
+  assert.deepEqual(listed.sort(), NAV_GROUPS.map((g) => g.id).sort());
+});
+
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const at = css.indexOf('@media (max-width: 640px)');
