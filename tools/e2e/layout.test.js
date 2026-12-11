@@ -2,15 +2,17 @@
 // and 320 px (as tall as the verdict beside it, the whole state's outline behind its fields, the dot well clear of every
 // line of their words and of every rule); at 1280 px, the end of the placeholder pages, a hub hospital page and the Readmissions program and hospital pages (no
 // wide empty band before the footer); and with scripts off, a hospital
-// page that offers no what-if it cannot run and an HACRP record card that shows the state without its dot; and every
-// sampled page at 320 px with a larger default font, no sideways scroll. Pages are
+// page that offers no what-if it cannot run and an HACRP record card that shows the state without its dot; every
+// sampled page at 320 px with a 16, 20 and 24 px default font, no sideways scroll; and the header's group tabs from a
+// tablet's width to 1099 px (where the tagline hides) with each of those fonts, whole on one row, and a phone's bar and
+// Menu at 320 px, with and without a followed hospital. Pages are
 // picked by type (site.js) or by state, never named. Runs against dist/ (make build) or any URL; see site.js.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readNewestEmitted } from '../../sites/hacrp/pipeline/build.js';
-import { programById } from '../../web/site.js';
-import { hospitalPath } from '../ci/page-types.js';
-import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, useBrowser, useContext, withPage } from './lib.js';
+import { navGroups, programById } from '../../web/site.js';
+import { PROGRAM_PATH, hospitalPath } from '../ci/page-types.js';
+import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, settle, useBrowser, useContext, withPage } from './lib.js';
 import { samplePages } from './site.js';
 
 const shared = useBrowser();
@@ -93,15 +95,90 @@ for (const [width, two] of [[1280, true], [390, false], [320, false]]) {
   });
 }
 
-// A phone with a larger default font: every sampled page at 320 px with a 20 px and a 24 px default font, no sideways
-// scroll (Chromium only: lib.js defaultFontSize).
-for (const px of [20, 24]) {
-  describe(`at 320 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: ENGINE !== 'chromium' && 'a Chromium setting (CDP)' }, () => {
+// A phone at the default font and with a larger one: every sampled page at 320 px with a 16, 20 and 24 px default font,
+// no sideways scroll (20 and 24 in Chromium only: lib.js defaultFontSize).
+const FONTS = [16, 20, 24];
+// The prepare that sets a default font size: none for the browsers' own 16 px, which every engine has.
+const fontOf = (px) => (px === 16 ? null : defaultFontSize(px));
+const fontSkip = (px) => px !== 16 && ENGINE !== 'chromium' && 'a Chromium setting (CDP)';
+for (const px of FONTS) {
+  describe(`at 320 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: fontSkip(px) }, () => {
     const tabs = useContext(shared, { width: 320, height: 800 });
     for (const { type, path } of PAGES) {
-      it(`${type} (${path}): no sideways scroll`, () => withPage(tabs, { path, prepare: defaultFontSize(px) }, async (page) => {
+      it(`${type} (${path}): no sideways scroll`, () => withPage(tabs, { path, prepare: fontOf(px) }, async (page) => {
         assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
         await assertNoSideways(page, `${path} at ${px} px`);
+      }));
+    }
+  });
+}
+
+// Review Focus 3: the header's group row (All Programs and a tab per shown group) between a phone's layout and 1099 px,
+// where the tagline has left the bar, with a 16, 20 and 24 px default font: no tab runs past the row's end, its tabs
+// stand on one row (a tab's words wrap inside it, never past it), and the page does not scroll sideways. On a program's page (its group's tab current, which is drawn heavier) and a hospital's page across the
+// programs (the followed hospital's chip in the bar), each measured at every width in turn.
+const GROUP_WIDTHS = [641, 720, 800, 896, 960, 1024, 1099];
+const groupRow = (page) => page.evaluate(() => {
+  const row = document.querySelector('.groups');
+  const r = row.getBoundingClientRect();
+  const tabs = [...row.querySelectorAll(':scope > .tab')];
+  const boxes = tabs.map((t) => t.getBoundingClientRect());
+  return {
+    tabs: tabs.length,
+    shown: tabs.filter((t) => t.checkVisibility()).length,
+    past: boxes.filter((b) => b.left < r.left - 0.5 || b.right > r.right + 0.5).length,
+    feet: Math.max(...boxes.map((b) => b.bottom)) - Math.min(...boxes.map((b) => b.bottom)),
+    spill: tabs.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => t.dataset.group ?? 'all'),
+  };
+});
+for (const px of FONTS) {
+  describe(`the group tabs from 641 to 1099 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: fontSkip(px) }, () => {
+    const tabs = useContext(shared, { width: GROUP_WIDTHS[0], height: 800 });
+    for (const [name, path] of [['a program page', PROGRAM_PATH], ['a hospital page', ofType('hub-hospital-cut').path]]) {
+      it(`${name}: the row whole on one row at ${GROUP_WIDTHS.join(', ')} px, no sideways scroll`, () => withPage(tabs, { path, prepare: fontOf(px) }, async (page) => {
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
+        for (const width of GROUP_WIDTHS) {
+          await page.setViewportSize({ width, height: 800 });
+          await settle(page);
+          const f = await groupRow(page);
+          const at = `${name} at ${width} px, ${px} px font`;
+          assert.equal(f.tabs, navGroups().length + 1, `${at}: All Programs and a tab per group`);
+          assert.equal(f.shown, f.tabs, `${at}: every tab shows`);
+          assert.equal(f.past, 0, `${at}: no tab runs past the row's end`);
+          assert.ok(f.feet <= 1.5, `${at}: the tabs stand on one row (their feet ${f.feet.toFixed(1)} px apart)`);
+          assert.deepEqual(f.spill, [], `${at}: tabs whose words run past their box`);
+          await assertNoSideways(page, at);
+        }
+      }));
+    }
+  });
+}
+
+// A phone at 320 px with each font: no tab row, and the bar's Menu button whole in the window, with and without a
+// followed hospital (beside whose chip the bar may take a second row: ruling R13); the Menu opens the map, which runs
+// nothing sideways.
+for (const px of FONTS) {
+  describe(`the phone's bar at 320 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: fontSkip(px) }, () => {
+    const tabs = useContext(shared, { width: 320, height: 800 });
+    for (const [name, path] of [['a program page', PROGRAM_PATH], ['a hospital page', ofType('hub-hospital-cut').path]]) {
+      it(`${name}: the Menu button whole in the window; the map it opens runs nothing sideways`, () => withPage(tabs, { path, prepare: fontOf(px) }, async (page) => {
+        const menu = page.locator('.fam__menu');
+        assert.equal(await page.locator('.groups').isVisible(), false, 'no tab row on a phone');
+        const box = await menu.boundingBox();
+        assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5 && box.width >= 44 && box.height >= 44, `${name}: the Menu button whole, a 44 px target`);
+        // Opened from the keyboard (focus, Enter), which every engine's automation delivers; shell.test.js covers the tap.
+        await menu.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.getElementById('pmap').matches(':popover-open'));
+        const map = await page.evaluate(() => {
+          const el = document.getElementById('pmap');
+          const b = el.getBoundingClientRect();
+          return { left: b.left, right: b.right, sideways: el.scrollWidth > el.clientWidth + 0.5, past: [...el.querySelectorAll('a, p')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().right > b.right + 0.5).length };
+        });
+        assert.ok(map.left >= -0.5 && map.right <= 320.5, `${name}: the map inside the window`);
+        assert.equal(map.sideways, false, `${name}: nothing in the map runs sideways`);
+        assert.equal(map.past, 0, `${name}: no link or label past the map's edge`);
+        await assertNoSideways(page, `${name} at 320 px, ${px} px font, the map open`);
       }));
     }
   });

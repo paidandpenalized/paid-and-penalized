@@ -1,6 +1,7 @@
 // The axe run's controls and the page states the per-page run (pages.test.js) does not reach: axe flags what it should
 // and reports text it cannot judge, the paper it judges text on is the grain's measured worst, the program page passes
-// with its search list open, and the tables that stack on a phone keep their column heads. axe.js has how a page is
+// with its search list open and with the header's program map open (a group marked, a program current) or its Tools list,
+// light and dark, and the tables that stack on a phone keep their column heads. axe.js has how a page is
 // judged. Runs against dist/ (make build) or any URL (E2E_BASE_URL); see site.js.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -74,6 +75,35 @@ for (const scheme of SCHEMES) {
       }
     });
   }
+}
+
+// Review Focus 5: the header's program map open on a program's page, in light and dark: its labels, its rules, the
+// marked group (red, from the tab that opened it), the current program's bar and the "Under construction" slips meet
+// contrast, and nothing else in it fails. Opened by a group's tab on a desktop and a tablet (where the bar's extras are
+// its last part) and by the Menu button on a phone (All Programs and the extras in it); and the bar's Tools list.
+for (const scheme of SCHEMES) {
+  describe(`the header's program map open, ${scheme}`, { concurrency: CONCURRENCY }, () => {
+    for (const width of [1280, 800, 390]) {
+      const tabs = useContext(shared, { width });
+      it(`${width} px`, () => withPage(tabs, { path: PROGRAM_PATH, scheme }, async (page) => {
+        // Opened from the keyboard (focus, Enter), which every engine's automation delivers; shell.test.js covers the
+        // pointer.
+        await page.locator(width > 640 ? '.groups button[data-group]' : '.fam__menu').first().focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.getElementById('pmap').matches(':popover-open'));
+        if (width > 640) assert.equal(await page.locator('#pmap section[data-open]').count(), 1, 'a group is marked');
+        assert.equal(await page.locator('#pmap a[aria-current="page"]').count(), 1, 'the program is current');
+        await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, the program map open`);
+      }));
+    }
+    const desktop = useContext(shared, { width: 1280 });
+    it('1280 px, the Tools list', () => withPage(desktop, { path: PROGRAM_PATH, scheme }, async (page) => {
+      await page.locator('.fam__extras button[popovertarget="ptools"]').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.getElementById('ptools').matches(':popover-open'));
+      await audit(page, `${PROGRAM_PATH} at 1280 px, ${scheme}, the Tools list open`);
+    }));
+  });
 }
 
 // Below 600 px three Methods tables stack their rows and clip their column heads (sites/hacrp/web/styles.css). A head
