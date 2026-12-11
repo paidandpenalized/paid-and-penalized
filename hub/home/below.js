@@ -236,8 +236,10 @@ const slip = (p) => html`<a class="slip" href="${p.path}"><abbr class="ab" title
 // says so), per program live here outside them counted in hospitals (TEAM, the infection results) and per scenario;
 // then a slip per program with no figure (stage soon outside the estimates), under construction or under consideration:
 // the same split as the footer's figures and its lines (web/site.js isListed). The heading counts the programs
-// live here, those under construction and those under consideration; a scenario is none of them.
+// live here, those under construction and those under consideration; a scenario is none of them. A program in a group
+// the header has no tab for would be left out of every group: it throws instead, naming the program and the group.
 export function directory({ programs, figures = {}, facts, hospitals, fy, hrrpFy = fy }) {
+  for (const p of programs) if (!NAV_GROUPS.some((g) => g.id === p.group)) throw new RangeError(`hub home: the program "${p.id}" is in the group "${p.group}", which the header has no tab for (web/site.js NAV_GROUPS)`);
   const fyText = String(fy);
   const live = programs.filter((p) => p.stage === 'live' && !p.scenario).length;
   const building = programs.filter(underConstruction).length;

@@ -57,9 +57,11 @@ ${card.fields.map((field, i) => formField({ no: i + 1, size: 'text', ...field })
 
 // program: its SITE.programs entry (stage 'soon'); facts: the story's facts (hub/model.js storyFacts); assets: the build's
 // (the fiscal year is the shell's, at the card's title bar only when the card shows a figure); robots: the page's robots
-// value (noindex). The kicker: its abbreviation, its group (the header's tab label) and its status.
+// value (noindex). The kicker: its abbreviation, its group (the header's tab label) and its status. A program in a group
+// the header has no tab for is a registry edit NAV_GROUPS did not follow: say which.
 export function comingPage({ program, facts, assets, robots }) {
   const group = NAV_GROUPS.find((g) => g.id === program.group);
+  if (!group) throw new RangeError(`hub coming: the program "${program.id}" is in the group "${program.group}", which the header has no tab for (web/site.js NAV_GROUPS)`);
   const fy = String(assets.shell.fy);
   const building = underConstruction(program);
   return placeholderPage({

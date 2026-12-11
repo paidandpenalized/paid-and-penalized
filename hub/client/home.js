@@ -53,7 +53,7 @@ function start(root) {
   // instead of opened, and the box then names it (not the words typed to find it); until then, or for a hospital without
   // an estimate (one outside the penalty programs included: the story has no dot or card for it), the pick opens its page
   // as the bar's does. The address follows it too (?h=, replacing the entry, so Back
-  // still leaves the page), and the shell follows it at once (FOLLOW_EVENT: the chip, and the tabs pointed at it), as a
+  // still leaves the page), and the shell follows it at once (FOLLOW_EVENT: the chip, and the header's links pointed at it), as a
   // reload, or Back to the page after the browser dropped it, then does.
   let find = null;
   if (form) form.addEventListener('hub:pick', (e) => {

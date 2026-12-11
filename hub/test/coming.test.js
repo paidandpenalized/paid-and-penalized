@@ -128,6 +128,10 @@ test('a program in the data with no figure to show is an error', () => {
   assert.throws(() => render(HVBP, { ...FACTS, vbpBonus: Number.NaN }), RangeError);
 });
 
+test('a program in a group the header has no tab for is an error that names the program and the group', () => {
+  assert.throws(() => render({ ...OTHERS[0], group: 'elsewhere' }), (e) => e instanceof RangeError && e.message.includes(`"${OTHERS[0].id}"`) && e.message.includes('"elsewhere"'));
+});
+
 // The words' own guards (no digit, the house words, no promise of a program, page or date, of a reply, fix or deletion)
 // are the shared ones, which scan hub/coming/copy.js (copy-gate.test.js, web/test/house-words.test.js); the whole rendered
 // page's promise words, hub/test/promises.test.js. What only the page can break:

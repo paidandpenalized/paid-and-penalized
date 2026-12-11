@@ -184,6 +184,11 @@ test('the directory\'s groups are the header\'s: the four tab labels in order, e
   assert.doesNotMatch(section, /Quality programs<|Measures, not payments|Scenarios, not payments|Episode payment|Price adjustments|Reporting rules/, 'no second grouping');
 });
 
+test('a program in a group the header has no tab for fails the directory, naming the program and the group, rather than dropping it', () => {
+  const programs = SITE.programs.map((p) => (p.id === 'dsh' ? { ...p, group: 'elsewhere' } : p));
+  assert.throws(() => directory({ programs, figures: assets.shell.programs, facts, fy, hospitals }), (e) => e instanceof RangeError && e.message.includes('"dsh"') && e.message.includes('"elsewhere"'));
+});
+
 test('a slip for each program with no figure: its abbreviation, name and dek over a band that says under construction (Local Wages, as the map says) or under consideration', () => {
   const slips = elements(section, '<a class="slip"', 'a');
   const unlisted = SITE.programs.filter((p) => !p.inData && p.stage === 'soon');
