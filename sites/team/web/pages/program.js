@@ -3,6 +3,7 @@
 // calculator, calc.js; Part 6, what a hospital has to do, duties.js; Part 7, where the numbers are, reports.js), then the
 // line on CJR-X and the close. Its scripts: the figures' (assets.js.figure) and its own (client/page.js: Part 1's lookup,
 // Part 4's picker, Part 5's calculator).
+import { datasetLd } from '../../../../web/ai-access.js';
 import { counter } from '../../../../web/charts/figure.js';
 import { isoDate } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
@@ -23,7 +24,11 @@ import { partOf, shellOf } from './parts.js';
 // team: data.js loadTeam()'s file; master: loadMaster()'s places; atlas: the pinned us-atlas topology; robots: null for an
 // indexable page, else the meta robots value; assets: the build's paths; lookupUrl: the lookup's codes file and calcUrl
 // the calculator's participants (generate.js); search: the family search's file (the default hospital's name).
-export function programPage({ team, master, atlas, robots, assets, lookupUrl, calcUrl, search }) {
+// The page's name and description (also the dataset's, in the build's registry and the page's JSON-LD).
+export const programTitle = () => t('title');
+export const programDescription = () => fill('description', { date: isoDate(PY2_START) });
+
+export function programPage({ team, master, atlas, robots, assets, lookupUrl, calcUrl, search, dataset = null }) {
   const figureN = counter();
   const partN = counter();
   const body = html`<article class="wrap page tm">
@@ -38,13 +43,14 @@ ${cjrxLine(team)}
 ${close(team)}
 </article>`;
   return page({
-    title: `${t('title')} · ${SITE.name}`,
-    description: fill('description', { date: isoDate(PY2_START) }),
+    title: `${programTitle()} · ${SITE.name}`,
+    description: programDescription(),
     path: PROGRAM_PATH,
     robots,
     body,
     assets,
     scripts: [assets.js.figure, assets.js['team-page']],
+    jsonLd: dataset ? datasetLd(dataset) : null,
     ...shellOf(),
   });
 }

@@ -6,6 +6,7 @@
 import { COPY as SHARED } from '../../../../web/copy.js';
 import { fillAround, fillCopy, recordCard, stamp } from '../../../../web/render/components.js';
 import { html } from '../../../../web/render/html.js';
+import { datasetLd } from '../../../../web/ai-access.js';
 import { page } from '../../../../web/render/layout.js';
 import { searchForm } from '../../../../web/render/shell.js';
 import { counter } from '../../../../web/charts/figure.js';
@@ -64,7 +65,7 @@ ${body}
 // view: programView()'s result; robots: null for an indexable page, else the meta robots value; assets: the build's paths;
 // hospitalsUrl: the hospitals asset's path the search reads (null: the shell has no source); rowsUrl: the rows asset the explorer reads (null: no explorer source); worksheetUrl:
 // the worksheet asset Worksheet R's hospital box reads (null: no box); swarmUrl: the asset holding Step 2's other five swarms (null: in the page).
-export function programPage({ view, robots, assets, hospitalsUrl = null, worksheetUrl = null, swarmUrl = null, rowsUrl = null }) {
+export function programPage({ view, robots, assets, hospitalsUrl = null, worksheetUrl = null, swarmUrl = null, rowsUrl = null, dataset = null }) {
   const figure = counter();
   const bodies = {
     how: howPart(view.how, { figure, edition: view.edition, estimateTag, hospitalsUrl, worksheetUrl, swarmUrl }),
@@ -85,6 +86,7 @@ ${SECTIONS.map((id, i) => part(id, i + 1, labelOf(id, view.edition), bodies[id])
     robots,
     body,
     scripts: hospitalsUrl ? [assets.js['hrrp-program']] : [],
+    jsonLd: dataset ? datasetLd(dataset) : null,
     assets,
     ...shellOf({ edition: view.edition, searchUrl: hospitalsUrl }),
   });

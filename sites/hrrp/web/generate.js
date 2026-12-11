@@ -2,6 +2,7 @@
 // program page, one page for each hospital in the file, each place's page and Methods (last).
 // Before it writes anything it checks that the formula (engine/js/hrrp/formula.js) gives CMS's payment adjustment factor
 // for every hospital.
+import { fiscalYearInterval, placeTemplates } from '../../../web/ai-access.js';
 import { MIN_DISCHARGES, contrib } from '../../../engine/js/hrrp/formula.js';
 import { KIT_STYLES } from '../../../pipeline/site/assets.js';
 import { cmsNamed } from '../../../pipeline/master.js';
@@ -14,13 +15,13 @@ import { placeRowsAsset } from './figures/place-table-data.js';
 import { statesCsvRows } from './figures/map-data.js';
 import { swarmRest } from './figures/swarm.js';
 import { worksheetAsset } from './figures/worksheet-data.js';
-import { loadHrrp } from './data.js';
+import { PIN_ID, loadHrrp } from './data.js';
 import { dictionaryPage } from './pages/dictionary.js';
 import { hospitalPage } from './pages/hospital.js';
 import { methodsPage } from './pages/methods.js';
 import { placePage } from './pages/place.js';
 import { programPage } from './pages/program.js';
-import { DICTIONARY_PAGE, METHODS_PATH, PROGRAM_PATH, csvPath, dictionaryPath, hospitalPath } from './links.js';
+import { DICTIONARY_PAGE, HOSPITALS_PATH, KINDS, METHODS_PATH, PROGRAM_PATH, csvPath, dictionaryPath, hospitalPath, placePath } from './links.js';
 import { buildPlaces } from './places.js';
 import { areaContext, hospitalContext, hospitalView, methodsView, placeView, programView } from './view.js';
 
@@ -32,6 +33,14 @@ export function firstMismatch(hospitals, meta) {
 // ctx: the build's context (pipeline/site/context.js). data: loadHrrp()'s result (tests pass their own); released:
 // whether the site's pages may be indexed in a production build; log: where progress lines go. Returns the two dates the
 // hub's corrections page lists.
+// The pin that names CMS's file for the year: its supplemental data file (in the manifest even when the build reads the pinned
+// Thirty Day Readmissions file, which lists no pin of its own for it), else the pin the build read. Never throws: the source
+// line is a courtesy to the reader, not a gate.
+export function sourcePin({ manifest = [], pinsUsed = [] }, fy) {
+  const id = `hrrp-supplemental-fy${fy}`;
+  return manifest.find((e) => e.id === id) ?? pinsUsed.find((e) => e.id === PIN_ID) ?? pinsUsed[0] ?? { title: 'CMS Hospital Readmissions Reduction Program', downloadUrl: 'https://data.cms.gov/provider-data/' };
+}
+
 export function generateHrrp(ctx, { data = loadHrrp(), released = SITE.sites.hrrp.released, log = console.log } = {}) {
   const { hospitals, meta } = data;
   const bad = firstMismatch(hospitals, meta);
@@ -58,11 +67,32 @@ export function generateHrrp(ctx, { data = loadHrrp(), released = SITE.sites.hrr
   // box, Worksheet R's box, the explorer (filtered in the browser, so its rows are never in the page) and the place pages' hospitals
   // tables, which carry their first page and read the rest from it near the table. It is fetched once on a page.
   const placeRowsUrl = ctx.asset('hrrp-place-rows', 'json', JSON.stringify(placeRowsAsset(hospitals, meta, area.edition.conditions, placeRows)));
-  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view: program, robots, assets, hospitalsUrl: placeRowsUrl, worksheetUrl, swarmUrl, rowsUrl: placeRowsUrl }) });
+  // What /llms.txt and the program page's JSON-LD say about the site's data: the files by name, and the per-area files (one
+  // for each region, division, state and metro area, and for the area a hospital page compares with) by two patterns.
+  const { fy } = meta;
+  const pin = sourcePin(data, fy);
+  const dir = `/data/hrrp/fy${fy}/`;
+  const dataset = {
+    id: 'hrrp', released, name: program.heading, description: program.description, path: PROGRAM_PATH, methodsPath: METHODS_PATH, dictionaryPath: DICTIONARY_PAGE,
+    source: { title: pin.title, url: pin.landingPage ?? pin.downloadUrl }, coverage: { label: program.edition, iso: fiscalYearInterval(fy) },
+    downloads: [
+      { path: csvPath(fy, hospitalsCsvName(fy)), title: `Every hospital, ${program.edition} (CSV)`, note: "CMS's excess readmission ratios, payment adjustment factor and the hospital's peer group" },
+      { path: program.map.csvHref, title: 'States (CSV)', note: 'each state\'s hospitals, cuts and estimated dollars' },
+      { path: program.picture.csvHref, title: 'Largest penalties (CSV)', note: 'the hospitals with the largest cuts' },
+      { path: dictionaryPath(fy), title: 'Data dictionary (Markdown)', note: 'what each column means' },
+    ],
+    dataDir: dir,
+    pages: [{ template: `${HOSPITALS_PATH}<ccn>/`, note: "a hospital's page, by its CCN" }, ...placeTemplates(placePath, KINDS, 'HRRP')],
+    patterns: [
+      { regex: new RegExp(`^${dir}hrrp-fy${fy}-place-.+\\.csv$`), text: `${dir}hrrp-fy${fy}-place-<region|division|state|metro>-<key>-<hospitals|states|divisions|metros>.csv`, note: 'one file for each region, division, state and metro area page' },
+      { regex: new RegExp(`^${dir}hrrp-fy${fy}-(?:metro|state)-.+\\.csv$`), text: `${dir}hrrp-fy${fy}-<metro-<cbsa>|state-<usps>>-hospitals.csv`, note: 'the hospitals a hospital page compares with, by metro area or state' },
+    ],
+  };
+  ctx.dataset(dataset);
+  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view: program, robots, assets, dataset, hospitalsUrl: placeRowsUrl, worksheetUrl, swarmUrl, rowsUrl: placeRowsUrl }) });
   ctx.emit({ path: program.picture.csvHref, noindex: robots !== null, text: hospitalCsv(program.picture.largest.map((r) => r.h)) });
   ctx.emit({ path: program.map.csvHref, noindex: robots !== null, text: placeCsv(statesCsvRows(program.map.pages)) });
   // The full hospitals file and its dictionary: files, then the dictionary as a page.
-  const { fy } = meta;
   const csvHref = csvPath(fy, hospitalsCsvName(fy));
   const dictionaryFilled = dictionaryText(data.dictionary, { edition: program.edition, fy, minCases: MIN_DISCHARGES });
   ctx.emit({ path: csvHref, noindex: robots !== null, text: hospitalCsv(hospitals) });

@@ -2,6 +2,7 @@
 // try, the year line) beside the At-a-glance record card under its stamp; the hero rule across the page (every hospital's
 // C. diff infections over or under its prediction); then the six Parts the section menu opens, each its words beside its
 // figures. The search boxes and the switches are wired by client/program.js; without it the page shows whole.
+import { datasetLd } from '../../../../web/ai-access.js';
 import { counter, imagePair } from '../../../../web/charts/figure.js';
 import { WIDTH } from '../../../../web/charts/svg.js';
 import { fillAround, recordCard, stamp } from '../../../../web/render/components.js';
@@ -97,7 +98,11 @@ function hero(view) {
 // view: view.js programView()'s result; robots: null for an indexable page, else the meta robots value; assets: the build's
 // paths; hospitalsUrl: the hospitals asset the search boxes, the worksheet, peers and the table read (null: none);
 // csvUrl: every hospital as a CSV.
-export function programPage({ view, robots, assets, hospitalsUrl = null, csvUrl = null }) {
+// The page's name and description (also the dataset's, in the build's registry and the page's JSON-LD).
+export const programTitle = (meta) => fill('pageTitle', { baseline: String(meta.baseline), cy: String(meta.cy) });
+export const programDescription = (meta) => fill('pageDescription', { cy: String(meta.cy), baseline: String(meta.baseline) });
+
+export function programPage({ view, robots, assets, hospitalsUrl = null, csvUrl = null, dataset = null }) {
   const figure = counter();
   const source = sourceHospital(view.meta);
   // Each Part's blocks, and its heading where it is not its menu label.
@@ -115,12 +120,13 @@ ${hero(view)}
 ${SECTIONS.map((id, i) => part({ id, n: i + 1, title: parts[id].title ?? labelOf(id, view.meta.cy), body: parts[id].body }))}
 </article>`;
   return page({
-    title: `${fill('pageTitle', { baseline: String(view.meta.baseline), cy: String(view.meta.cy) })} · ${SITE.name}`,
-    description: fill('pageDescription', { cy: String(view.meta.cy), baseline: String(view.meta.baseline) }),
+    title: `${programTitle(view.meta)} · ${SITE.name}`,
+    description: programDescription(view.meta),
     path: PROGRAM_PATH,
     robots,
     body,
     scripts: [assets.js.figure, ...(hospitalsUrl ? [assets.js['sir-program']] : [])],
+    jsonLd: dataset ? datasetLd(dataset) : null,
     assets,
     ...shellOf({ searchUrl: hospitalsUrl, cy: view.meta.cy }),
   });

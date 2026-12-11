@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { createContext, siteDates } from '../../../pipeline/site/context.js';
 import { escapeHtml } from '../../../web/render/html.js';
 import { ASSETS, withTemp } from '../../../pipeline/test/helpers.js';
-import { HRRP, generateHrrp } from '../web/generate.js';
+import { loadHrrp } from '../web/data.js';
+import { HRRP, generateHrrp, sourcePin } from '../web/generate.js';
 import { PROGRAM_PATH, hospitalPath } from '../web/links.js';
 import { buildPlaces } from '../web/places.js';
 import { loadHrrpOnce } from './fixtures.js';
@@ -81,3 +82,14 @@ test('a factor the formula does not reproduce stops the build and names the firs
     assert.throws(() => generateHrrp(ctx, { data: { ...SLICE, hospitals: moved }, ...quiet }), (e) => e.message.includes(moved[2].id) && !e.message.includes(moved[3].id));
     assert.equal(ctx.pages, 0);
   }));
+
+test('the dataset\'s source line never throws: in the pinned-file fallback (no emitted year) it still names CMS\'s file for the year', () => {
+  const pinned = loadHrrp({ exists: () => false });
+  assert.equal(pinned.source, 'pin');
+  const noSupplemental = pinned.pinsUsed.filter((e) => !e.id.startsWith('hrrp-supplemental'));
+  const pin = sourcePin({ manifest: pinned.manifest, pinsUsed: noSupplemental }, pinned.fy);
+  assert.equal(pin.id, `hrrp-supplemental-fy${pinned.fy}`, 'the manifest names it');
+  assert.match(pin.landingPage ?? pin.downloadUrl, /^https:\/\//);
+  assert.equal(sourcePin({ pinsUsed: noSupplemental }, pinned.fy).id, 'tdr-hrrp-fy2027', 'else the pin the build read');
+  assert.doesNotThrow(() => sourcePin({}, 2027), 'even with no pins at all');
+});

@@ -10,6 +10,7 @@
 // the example's worksheet, and the invitation.
 import { PEER_MODES, median } from '../../engine/js/peers.js';
 import { STATE_NAMES } from '../../engine/js/states.js';
+import { webSiteLd } from '../../web/ai-access.js';
 import { COPY as SHARED } from '../../web/copy.js';
 import { HAC_CUT_PCT, HRRP_CAP_PCT, VBP_WITHHOLD_PCT, rulePercent } from '../../web/programs.js';
 import { fillAround, fillCopy } from '../../web/render/components.js';
@@ -190,5 +191,5 @@ ${directory({ programs: SITE.programs, figures: assets.shell.programs, facts, ho
 ${methodsBrief({ h: example, fy, src: hubUrl, bands })}
 ${yourTurn({ feedback: feedbackFor({ path: '/' }) })}
 </div>`;
-  return hubPage({ title: SITE.name, description: COPY.description, path: '/', robots, body, scripts: [assets.js['hub-home']], assets });
+  return hubPage({ title: SITE.name, description: COPY.description, path: '/', robots, body, scripts: [assets.js['hub-home']], jsonLd: webSiteLd(COPY.description), assets });
 }

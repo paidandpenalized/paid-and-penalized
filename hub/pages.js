@@ -1,7 +1,7 @@
 // The hub: the family's front page (hub/home/: the masthead and the story, built from the dollar estimates), the methods
 // stub, the policy pages (Terms, privacy, About, accessibility, and corrections with its log), a placeholder page per program
 // with no page here (coming.js), every hospital's page across the programs (hospital/page.js), the not-found page, and
-// the two files crawlers read: robots.txt and sitemap.xml. It runs last, so the sitemap lists every indexable page the
+// the three files crawlers read: robots.txt, sitemap.xml and llms.txt. It runs last, so the sitemap lists every indexable page the
 // sites before it emitted. The hub's own pages stay noindex until the hub is released.
 import { REPO_ROOT } from '../pipeline/files.js';
 import { cmsNamed } from '../pipeline/master.js';
@@ -22,6 +22,7 @@ import { COPY } from './copy.js';
 import { correctionsContent, readCorrections } from './corrections.js';
 import { comingPage } from './coming.js';
 import { hubModel } from './data.js';
+import { llmsTxt } from './llms.js';
 import { homePage } from './home/page.js';
 import { hospitalPage, outsidePage } from './hospital/page.js';
 import { likeBlock, nearBlock, outsideFigureContext } from './hospital/outside-figures.js';
@@ -212,7 +213,8 @@ export function sitemapXml(paths) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
 }
 
-export const robotsTxt = () => `User-agent: *\nAllow: /\n\nSitemap: ${SITE.origin}/sitemap.xml\n`;
+// Every crawler may read, index and use the pages (Cloudflare's Content-Signal: search, AI input and AI training).
+export const robotsTxt = () => `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nSitemap: ${SITE.origin}/sitemap.xml\n`;
 
 // A hospital page's robots value: the hub's (robots) where the page may be indexed (eligible) and a CMS file names the
 // hospital, else never. A hospital no CMS file names (the master's stand-in name, pipeline/master.js cmsNamed) stays out of
@@ -274,6 +276,7 @@ export async function generateHub(ctx, { updated = new Map(), correctionsDir = R
   if (!hospitals) outsidePages(ctx, { model, robots, never });
   ctx.emit({ path: NOT_FOUND_PATH, robots: never, text: notFound(assets, never) });
   ctx.emit({ path: '/robots.txt', text: robotsTxt() });
+  ctx.emit({ path: '/llms.txt', text: llmsTxt(ctx) });
   ctx.emit({ path: '/sitemap.xml', text: sitemapXml(ctx.indexable) });
 }
 

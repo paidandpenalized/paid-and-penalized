@@ -11,9 +11,10 @@ import { SITE } from '../../../web/site.js';
 import { loadAtlas, loadMaster, loadSharedSources, loadSources, loadTeam } from './data.js';
 import { calcAsset } from '../../../web/team/calc-data.js';
 import { lookupFile } from './lookup-copy.js';
-import { METHODS_PATH, PROGRAM_PATH } from './links.js';
+import { PY2_START, yearOf } from './constants.js';
+import { METHODS_PATH, PROGRAM_PATH, SOURCE_LINKS } from './links.js';
 import { methodsPage } from './pages/methods.js';
-import { programPage } from './pages/program.js';
+import { programDescription, programPage, programTitle } from './pages/program.js';
 
 // The newest date of CMS's among the inputs the page shows (the participant and CJR-X lists' as-of dates, the regional
 // prices' date and the quality measures' release): the date the corrections page gives for the site.
@@ -50,7 +51,14 @@ export function generateTeam(ctx, { team = loadTeam(), master = loadMaster(), at
   // The calculator's participants: one hashed file, fetched on the reader's first move toward another hospital
   // (client/calc.js); the default hospital's row is in the page.
   const calcUrl = ctx.asset('team-calc', 'json', JSON.stringify(calcAsset(team)));
-  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ team, master, atlas, robots, assets, lookupUrl, calcUrl, search }) });
+  // What /llms.txt and the program page's JSON-LD say about the site's data: CMS's model page and the second performance year.
+  const dataset = {
+    id: 'team', released, name: programTitle(), description: programDescription(), path: PROGRAM_PATH, methodsPath: METHODS_PATH, dictionaryPath: null,
+    source: { title: "CMS, Transforming Episode Accountability Model (TEAM) page", url: SOURCE_LINKS.model }, coverage: { label: `performance year ${yearOf(PY2_START)}`, iso: `${PY2_START}/${yearOf(PY2_START)}-12-31` },
+    downloads: [], dataDir: null, patterns: [],
+  };
+  ctx.dataset(dataset);
+  ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ team, master, atlas, robots, assets, lookupUrl, calcUrl, search, dataset }) });
   ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ team, sources: loadSources(team), shared: loadSharedSources(), robots, assets }) });
   log(`TEAM: 2 pages under ${PROGRAM_PATH}, ${team.counts.listed} hospitals on CMS's list`);
   return { updated: { cmsReleased: newestCmsDate(team.meta), changed: builtOn(team.built_at) } };

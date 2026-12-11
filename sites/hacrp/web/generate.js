@@ -1,6 +1,7 @@
 // The HACRP page generator: checks acceptance A1 on the emitted data (the build fails if it doesn't hold), then
 // emits the program page, one page per hospital, and the dataset CSV with its data dictionary through the build
 // context.
+import { fiscalYearInterval, placeTemplates } from '../../../web/ai-access.js';
 import { lineScore } from '../../../web/whatif/marks.js';
 import { checkA1 } from '../../../engine/js/hacrp/acceptance.js';
 import { EQUAL_FROM, Z_FROM } from '../../../engine/js/hacrp/eras.js';
@@ -28,13 +29,14 @@ import { DICTIONARY_PAGE, PROGRAM_PATH, csvPath, dictionaryPath } from './links.
 import { t as mt } from './methods/copy.js';
 import { dictionaryPage } from './pages/dictionary.js';
 import { hospitalPage } from './pages/hospital.js';
+import { programDescription, programPage, programTitle } from './pages/program.js';
 import { methodsPage, METHODS_PATH } from './pages/methods.js';
 import { placePage } from './pages/place.js';
-import { programPage } from './pages/program.js';
 import { exploreAsset, programData } from './program-data.js';
 import { cutDollars, hospitalMoney } from './money.js';
 import { moneyData } from './money-data.js';
 import { KINDS, buildPlaces } from './places.js';
+import { placePath } from './place-paths.js';
 import { HOSPITALS_PATH, hospitalView } from './view.js';
 
 const dp5 = (x) => (x === null ? 'none' : decimal(x, 5));
@@ -110,6 +112,15 @@ export async function generateHacrp(ctx, { released = SITE.sites.hacrp.released,
   ctx.emit({ path: csvPath(fy), text: hospitalsCsv(hospitals, master, dollars.byCcn) });
   const dictionaryFilled = dictionaryText(dictionary, { fy, backtestFy: dollars.backtest.fy, source });
   ctx.emit({ path: dictionaryPath(fy), text: dictionaryFilled });
+  // What /llms.txt and the program page's JSON-LD say about the site's data.
+  const dataset = {
+    id: 'hacrp', released, name: programTitle(fy), description: programDescription(fy), path: PROGRAM_PATH, methodsPath: METHODS_PATH, dictionaryPath: DICTIONARY_PAGE,
+    source: { title: source.title, url: source.landingPage }, coverage: { label: `FY${fy}`, iso: fiscalYearInterval(fy) },
+    downloads: [{ path: csvPath(fy), title: `Every hospital, FY${fy} (CSV)`, note: "CMS's values and scores for each hospital, with the penalty decision" }, { path: dictionaryPath(fy), title: 'Data dictionary (Markdown)', note: 'what each column means' }],
+    dataDir: `/data/hacrp/fy${fy}/`, patterns: [],
+    pages: [{ template: `${HOSPITALS_PATH}<ccn>/`, note: "a hospital's page, by its CCN" }, ...placeTemplates(placePath, KINDS, 'HACRP')],
+  };
+  ctx.dataset(dataset);
   // The pages this site writes, counted as they go (the Methods page, written last, reports the total).
   let pageCount = 0;
   const emitPage = (p) => {
@@ -145,6 +156,7 @@ export async function generateHacrp(ctx, { released = SITE.sites.hacrp.released,
       source,
       robots: programRobots,
       assets,
+      dataset,
       whatif: { hospital: medianHospital(model, { fiscalYear: String(fy), periods }), model, estimate, range },
       pd,
       exploreUrl,
