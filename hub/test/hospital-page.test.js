@@ -18,7 +18,7 @@ import { HAC_CUT_PCT } from '../../web/programs.js';
 import { decimal, dollars, money, moneyRange, pct } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { BUDGETS, pageWeight } from '../../tools/ci/size-budget.js';
-import { LISTED_PROGRAMS, SITE, hospitalPathOf } from '../../web/site.js';
+import { SITE, hospitalPathOf, navGroups } from '../../web/site.js';
 import { hubModel, loadHub } from '../data.js';
 import { COPY as BANDS } from '../hospital/bands-copy.js';
 import { COPY } from '../hospital/copy.js';
@@ -349,11 +349,13 @@ test('the header follows the hospital: All programs is this page, the chip names
   const header = headerOf(page);
   assert.ok(header.includes(`data-hospital="${CUT.ccn}"`), 'the header names the hospital');
   const own = hospitalPathOf('hub', CUT.ccn);
-  const tabs = [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
+  // The program map's links: All Programs, then each shown program.
+  const tabs = [...header.matchAll(/<a class="pmap__(?:all|link)" href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
   const readmissions = hospitalPathOf('hrrp', CUT.ccn, { inHrrp: true });
   const named = tabs.map(([href, current]) => [href === readmissions ? 'its Readmissions page' : href, current]);
-  assert.deepEqual(named, [['own', true], ['its Readmissions page', false], ['hacrp page', false], ...LISTED_PROGRAMS.slice(2).map((p) => [p.path, false])]);
-  const outside = [...headerOf(render(NOT_IN_TDR)).matchAll(/<a class="tab[^"]*" href="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(named, [['own', true], ['its Readmissions page', false], ['hacrp page', false], ...navGroups().flatMap((g) => g.programs).slice(2).map((p) => [p.path, false])]);
+  assert.match(header, /<a class="tab" href="[^"]+" aria-current="page">All Programs<\/a>/, 'All Programs is the current tab');
+  const outside = [...headerOf(render(NOT_IN_TDR)).matchAll(/<a class="pmap__(?:all|link)" href="([^"]*)"/g)].map((m) => m[1]);
   assert.equal(outside[1] === '/hrrp/', true, 'Readmissions opens its folder for a hospital without a Readmissions page');
   assert.ok(chipOf(header).includes(`<a class="chip__n" href="${own}">`), 'the chip\'s name links this page');
   assert.ok(page.includes(`<link rel="canonical" href="${SITE.origin}${own}">`), 'the canonical address');

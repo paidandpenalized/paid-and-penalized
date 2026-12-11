@@ -12,7 +12,7 @@ import { programDek } from '../../web/programs.js';
 import { money } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { feedbackFor } from '../../web/render/layout.js';
-import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS } from '../../web/site.js';
+import { PLACEHOLDER_PROGRAMS, navState } from '../../web/site.js';
 import { comingPage } from '../coming.js';
 import { GROUP_WORDS, effectOf } from '../home/copy.js';
 import { loadHub } from '../data.js';
@@ -44,11 +44,12 @@ test('the build writes a placeholder page at each program\'s folder: noindex, on
       assert.ok(text.includes(NOINDEX), `${p.id}: never indexed`);
       assert.ok(!ctx.indexable.includes(p.path), `${p.id}: not in the sitemap's list`);
       assert.ok(text.includes(`<title>${esc(p.name)} · Paid &amp; Penalized</title>`), `${p.id}: title`);
-      // A program with estimates keeps its tab, current here; one under consideration has none, so no tab is current.
-      const tabbed = LISTED_PROGRAMS.includes(p);
-      if (tabbed) assert.match(headerOf(text), new RegExp(`<a class="tab" href="${p.path}" aria-current="page"[ >]`), `${p.id}: its tab is current`);
-      else assert.ok(!headerOf(text).includes(`href="${p.path}"`), `${p.id}: no tab`);
-      assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, tabbed ? 1 : 0, `${p.id}: the only current tab, or none`);
+      // A program under construction is in the program map, current here with its group's tab; one under consideration
+      // is in neither, so nothing is current.
+      const shown = navState(p) !== 'hidden';
+      if (shown) assert.match(headerOf(text), new RegExp(`<a class="pmap__link" href="${p.path}" data-program="${p.id}" aria-current="page">`), `${p.id}: current in the map`);
+      else assert.ok(!headerOf(text).includes(`href="${p.path}"`), `${p.id}: not in the map`);
+      assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, shown ? 2 : 0, `${p.id}: its group tab and its map link, or nothing`);
       assert.ok(text.includes(`href="${esc(feedbackFor({ path: p.path }))}"`), `${p.id}: the prefilled feedback link`);
       assert.doesNotMatch(text, /NaN|undefined|Infinity|\[object/, `${p.id}: no stray value`);
     }
@@ -68,7 +69,7 @@ test('the page: kicker with the abbreviation, the group and the status ("Under c
 test('two buttons: back to all programs, and to the live programs on the front page', () => {
   for (const p of PLACEHOLDER_PROGRAMS) {
     const main = mainOf(render(p));
-    assert.ok(main.includes('<p class="rd__go cm__acts"><a href="/"><span class="ico ico--arrow cm__back" aria-hidden="true"></span> All programs</a><a href="/#programs">The live programs</a></p>'), `${p.id}: the buttons`);
+    assert.ok(main.includes('<p class="rd__go cm__acts"><a href="/"><span class="ico ico--arrow cm__back" aria-hidden="true"></span> All Programs</a><a href="/#programs">The live programs</a></p>'), `${p.id}: the buttons`);
   }
 });
 

@@ -14,7 +14,7 @@ import { createContext } from '../../../pipeline/site/context.js';
 import { chipOf, headerOf, withTemp } from '../../../pipeline/test/helpers.js';
 import { cmsText, count, decimal, isoDate as isoDateOf, money as moneyText, shortIsoDate } from '../../../web/render/format.js';
 import { externalLink } from '../../../web/render/layout.js';
-import { LISTED_PROGRAMS, hospitalPathOf } from '../../../web/site.js';
+import { hospitalPathOf, navGroups } from '../../../web/site.js';
 import { HACRP, generateHacrp, hospitalRows, placeEntries, scoreRange } from '../web/generate.js';
 import { compareDefault } from '../web/hospital-table.js';
 import { hospitalMoney } from '../web/money.js';
@@ -604,8 +604,9 @@ test("a hospital page's foot sets the facts (the data's release among them), dat
 test("the HACRP header: the program's tab current, its section menu to the program page's sections (each id on the page) and Methods", () => {
   const program = renderProgram(HISTORY_ARGS);
   const header = headerOf(program);
-  assert.ok(header.includes('<a class="tab" href="/hacrp/" aria-current="page" title="Hospital-Acquired Conditions, HACRP">Hospital-Acquired Conditions<span class="vh">, HACRP</span></a>'));
-  assert.equal(header.match(/aria-current="page"/g).length, 1, 'one current tab');
+  assert.ok(header.includes('<a class="pmap__link" href="/hacrp/" data-program="hacrp" aria-current="page">Hospital-Acquired Conditions<span class="vh">, HACRP</span></a>'));
+  assert.ok(header.includes('data-group="penalties" aria-current="page">'), 'its group tab current');
+  assert.equal(header.match(/aria-current="page"/g).length, 2, 'one current group tab, one current program in the map');
   const targets = [...header.matchAll(/<a href="([^"]+)" data-nav="(\w+)"/g)].map((m) => [m[2], m[1]]);
   assert.deepEqual(targets.map(([id]) => id), ['how', 'fy', 'money', 'map', 'history', 'methods']);
   for (const [id, href] of targets.slice(0, 5)) {
@@ -629,7 +630,8 @@ test("the HACRP header: the program's tab current, its section menu to the progr
 
 // A pinned hospital's page as the build renders it, with its dollar row and its master record (generate.js).
 const pinnedPage = (h) => hospitalPage({ ...PAGE_CTX, view: hospitalView({ hospital: h, model: DATA.model, estimate: DATA.estimate, footnotes: DATA.footnotes, master: DATA.master.get(h.ccn), fy: DATA.fy, periods: DATA.periods, boundaryText: DATA.boundaryText }), master: DATA.master.get(h.ccn), money: hospitalMoney(DATA.dollars.byCcn.get(h.ccn)), source: DATA.source, robots: null, assets: ASSETS, searchUrl: SEARCH_URL });
-const tabLinks = (header) => [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>/g)].map((m) => [m[1], Boolean(m[2])]);
+// The program map's links (All Programs, then each shown program): [href, current].
+const tabLinks = (header) => [...header.matchAll(/<a class="pmap__(?:all|link)" href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
 
 test('a hospital page follows its hospital: the chip names it with the dollar row\'s signed net and links its page across the programs, its tab current, All programs that page, Readmissions its page for the hospital, the other tabs at their folders', () => {
   const h = pick((x) => x.paymentReduction === 'Yes' && DATA.dollars.byCcn.get(x.ccn).status === 'estimated' && DATA.master.get(x.ccn).programs.hrrp?.inProgram, 'an estimated hospital CMS cut, in Readmissions');
@@ -650,7 +652,7 @@ test('a hospital page follows its hospital: the chip names it with the dollar ro
   const own = hospitalPath(h);
   const readmissions = hospitalPathOf('hrrp', h.ccn, { inHrrp: true });
   const named = tabLinks(header).map(([href, current]) => [href === own ? 'its HACRP page' : href === hub ? 'its page' : href === readmissions ? 'its Readmissions page' : href, current]);
-  assert.ok(JSON.stringify(named) === JSON.stringify([['its page', false], ...LISTED_PROGRAMS.map((p) => (p.id === 'hacrp' ? ['its HACRP page', true] : p.id === 'hrrp' ? ['its Readmissions page', false] : [p.path, false]))]), 'the tabs: its page, its Readmissions page, its HACRP page current, the other folders');
+  assert.ok(JSON.stringify(named) === JSON.stringify([['its page', false], ...navGroups().flatMap((g) => g.programs).map((p) => (p.id === 'hacrp' ? ['its HACRP page', true] : p.id === 'hrrp' ? ['its Readmissions page', false] : [p.path, false]))]), 'the tabs: its page, its Readmissions page, its HACRP page current, the other folders');
   // A hospital with no Readmissions page keeps the program's folder.
   const notInHrrp = { ...DATA.master.get(h.ccn), programs: { hrrp: { inProgram: false } } };
   const outside = hospitalPage({ ...PAGE_CTX, view: hospitalView({ hospital: h, model: DATA.model, estimate: DATA.estimate, footnotes: DATA.footnotes, master: notInHrrp, fy: DATA.fy, periods: DATA.periods, boundaryText: DATA.boundaryText }), master: notInHrrp, money: hospitalMoney(DATA.dollars.byCcn.get(h.ccn)), source: DATA.source, robots: null, assets: ASSETS, searchUrl: SEARCH_URL });

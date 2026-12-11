@@ -83,7 +83,8 @@ test('the program page: its title and dek, the Medicaid Work Requirement tab cur
   assert.ok(program.includes(`<title>The Medicaid work requirement, hospital by hospital · ${escapeHtml(SITE.name)}</title>`));
   assert.ok(words(program).includes(programDek('work-requirement')), 'the family\'s dek for the scenario');
   const header = headerOf(program);
-  assert.ok(header.includes('<a class="tab" href="/work-requirement/" aria-current="page" title="Medicaid Work Requirement, Medicaid">Medicaid Work Requirement<span class="vh">, Medicaid</span></a>'));
+  assert.ok(header.includes('<a class="pmap__link" href="/work-requirement/" data-program="work-requirement" aria-current="page">Medicaid Work Requirement</a>'));
+  assert.ok(header.includes('data-group="models" aria-current="page">'), 'its group tab current');
   const menu = [...header.matchAll(/<a href="([^"]+)" data-nav="([^"]+)"[^>]*><span class="nav__num">(\d)<\/span>([^<]+)<\/a>/g)].map((m) => [m[1], m[2], m[3], m[4]]);
   assert.deepEqual(menu.map(([href, id]) => [href, id]), [
     ['/work-requirement/#finding', 'finding'], ['/work-requirement/#how', 'how'], ['/work-requirement/#states', 'states'],
@@ -116,7 +117,7 @@ test('the Methods page: its heading under the section menu with Methods current,
   assert.ok(methods.includes('<meta name="robots" content="noindex">'));
   const header = headerOf(methods);
   assert.ok(header.includes('<a href="/work-requirement/methods/" data-nav="methods" aria-current="true">'));
-  assert.ok(header.includes('aria-current="page" title="Medicaid Work Requirement, Medicaid">Medicaid Work Requirement'));
+  assert.ok(header.includes('data-program="work-requirement" aria-current="page">Medicaid Work Requirement'));
   assert.ok(methods.includes(`<link rel="canonical" href="${SITE.origin}${METHODS_PATH}">`));
 });
 

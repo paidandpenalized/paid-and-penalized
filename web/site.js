@@ -98,7 +98,7 @@ export const PLACEHOLDER_PROGRAMS = Object.freeze(SITE.programs.filter((p) => p.
 export const underConstruction = (p) => p.stage === 'soon' && p.inData;
 
 // The header's four group tabs, in order: each program's `group` id and the tab's label. The labels are written here, as
-// plain literals, so the shell's script (which imports this file) drops the whole list; web/copy.js carries them as
+// plain literals, so the shell's script (which imports this file) drops the whole list; web/nav-copy.js carries them as
 // COPY.navGroupPenalties and so on.
 export const NAV_GROUPS = /* @__PURE__ */ Object.freeze([
   { id: 'penalties', label: 'Penalties & Bonuses' },
@@ -117,6 +117,20 @@ export const navState = (p) => (p.stage !== 'soon' ? 'live' : underConstruction(
 export const navGroups = (programs = SITE.programs) => NAV_GROUPS
   .map((g) => ({ ...g, programs: programs.filter((p) => p.group === g.id && navState(p) !== 'hidden') }))
   .filter((g) => g.programs.length > 0);
+
+// The family's page for physician advisors (the bar's first extra, and the phone's map).
+export const PHYSICIAN_ADVISORS_PATH = '/physician-advisors/';
+
+// The standalone sites, each its own small site elsewhere: the bar's Tools list (and the phone's map), in this order,
+// each opened in a new tab. Not in SITE, so the shell's script (which imports this file) drops the list.
+export const STANDALONE_SITES = /* @__PURE__ */ Object.freeze([
+  { name: 'Reweighted', url: 'https://reweighted.vercel.app/' },
+  { name: 'Inpatient Only Lookup', url: 'https://inpatient-only-lookup.vercel.app/' },
+  { name: 'Revenue at Stake', url: 'https://inpatient-only-lookup.vercel.app/revenue-at-stake/' },
+  { name: '340B Swap', url: 'https://340b-swap.vercel.app/' },
+  { name: 'Awaiting Placement', url: 'https://awaiting-placement.vercel.app/' },
+  { name: 'Relative Value', url: 'https://relative-value.vercel.app/' },
+]);
 
 // The folder that holds hospitals' pages: 'hub' (the hospital page across the programs, /hospital/), 'hacrp' or 'hrrp'
 // (that site's hospital pages, under its program's folder); null for any other program, which has none yet.

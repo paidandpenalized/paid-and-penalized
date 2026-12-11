@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COPY } from '../copy.js';
+import { COPY as NAV } from '../nav-copy.js';
 import { LINE_PERCENTILE } from '../../engine/js/hacrp/history.js';
 import { HAC_CUT_PCT, HAC_TOP_SHARE, HRRP_CAP_PCT, HRRP_WINDOW_DAYS, IQR_REDUCTION_SHARE, PI_REDUCTION_SHARE, TEAM_SURGERIES, VBP_WITHHOLD_PCT, programDek, rulePercent } from '../programs.js';
 import { LISTED_PROGRAMS, NAV_GROUPS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, navGroups, navState, programById, programOf, siteOf, siteOfProgram } from '../site.js';
@@ -29,7 +30,7 @@ test('the registry lists the ten programs and the one scenario in order, each wi
 test('NAV_GROUPS: the four group tabs in order, labelled from the copy', () => {
   assert.deepEqual(NAV_GROUPS.map((g) => [g.id, g.label]), [['penalties', 'Penalties & Bonuses'], ['measures', 'Quality Measures'], ['payments', 'Payments & Finances'], ['models', 'Models & What-Ifs']]);
   assert.ok(Object.isFrozen(NAV_GROUPS));
-  for (const g of NAV_GROUPS) assert.equal(g.label, COPY[`navGroup${g.id[0].toUpperCase()}${g.id.slice(1)}`]);
+  for (const g of NAV_GROUPS) assert.equal(g.label, NAV[`navGroup${g.id[0].toUpperCase()}${g.id.slice(1)}`]);
 });
 
 test('navState: live is linked, building (under construction or next) is linked to its placeholder, hidden is left out', () => {

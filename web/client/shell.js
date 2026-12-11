@@ -1,6 +1,6 @@
 // The one script every page loads first (render/layout.js), for the shell around it (render/shell.js): the dark-mode
-// buttons, the hospital a reader follows from page to page, the phone's search button, the program tabs' scroll and
-// fade, and a keyboard's focus kept in view in the header's rows that scroll sideways. Each part is a function of the
+// buttons, the hospital a reader follows from page to page, the phone's search button, and a keyboard's focus kept in
+// view in the header's rows that scroll sideways. Each part is a function of the
 // elements it works on, so the wiring is tested on a stand-in DOM; start() at the bottom finds those elements on a real
 // page. The light/dark choice is kept for the visit in the tab's session storage (theme-store.js; the head's script,
 // theme.js, puts it back before each page paints), and the followed hospital lives in the address (?h=), so the next
@@ -163,13 +163,13 @@ export function wireFind({ header, button, input }) {
   button.hidden = false;
 }
 
-// ---------- the program tabs ----------
+// ---------- a row that scrolls sideways ----------
 
-// The room a tab keeps from the row's left edge, and from its right edge, where a fade (shell.css: 40px) marks more tabs.
+// The room an item keeps from the row's left edge, and from its right edge, where a fade (shell.css: 40px) marks more.
 const EDGE = 8;
 const FADE = 48;
 
-// How far to scroll the row so a tab is whole and clear of the left edge and the right fade: 0 when it already is.
+// How far to scroll the row so an item (tab) is whole and clear of the left edge and the right fade: 0 when it already is.
 // row, tab: { left, right } in the same coordinates.
 export function tabScroll(row, tab) {
   if (tab.left < row.left + EDGE) return tab.left - row.left - EDGE;
@@ -177,10 +177,7 @@ export function tabScroll(row, tab) {
   return 0;
 }
 
-// Whether more tabs lie to the right of what the row shows (a pixel's fraction is not more).
-export const moreTabs = ({ scrollLeft, clientWidth, scrollWidth }) => scrollLeft + clientWidth < scrollWidth - 1;
-
-// A row that scrolls sideways (the program tabs, a program's section menu): a keyboard's focus on an item the row shows
+// A row that scrolls sideways (a program's section menu): a keyboard's focus on an item the row shows
 // only in part scrolls the row just enough to show it whole, clear of the left edge and the right fade (tabScroll), since
 // a browser leaves a partly visible item where it is. A focus a pointer gave (no :focus-visible) leaves the row where it
 // is, so a press is never moved out from under the pointer before its click.
@@ -190,25 +187,6 @@ export function keepFocusInRow(row) {
     const by = tabScroll(row.getBoundingClientRect(), target.getBoundingClientRect());
     if (by) row.scrollLeft += by;
   });
-}
-
-// Scrolls the current tab into view (a row that fits needs nothing) and keeps .tabs--more on the nav while more tabs lie
-// to the right, as the row scrolls and the window resizes. fonts: a promise for the page's web fonts, which change the
-// tabs' widths when they arrive, so the fit is made again then (a tab already clear is left where the reader put it).
-export function wireTabs({ nav, row, win, fonts = null }) {
-  const mark = () => nav.classList.toggle('tabs--more', moreTabs(row));
-  const fit = () => {
-    const current = row.querySelector('[aria-current="page"]');
-    if (current && row.scrollWidth > row.clientWidth) {
-      const by = tabScroll(row.getBoundingClientRect(), current.getBoundingClientRect());
-      if (by) row.scrollLeft += by;
-    }
-    mark();
-  };
-  row.addEventListener('scroll', mark, { passive: true });
-  win.addEventListener('resize', mark, { passive: true });
-  fit();
-  if (fonts) fonts.then(fit, () => {});
 }
 
 // ---------- a page ----------
@@ -221,10 +199,7 @@ function start() {
   const find = header.querySelector('.fam__find');
   const input = header.querySelector('form#omni [role="combobox"]');
   if (find && input) wireFind({ header, button: find, input });
-  const nav = header.querySelector('nav.tabs');
-  const row = nav?.querySelector('.tabs__scroll');
-  if (nav && row) wireTabs({ nav, row, win: window, fonts: document.fonts?.ready ?? null });
-  for (const sideways of header.querySelectorAll('.tabs__scroll, .nav')) keepFocusInRow(sideways);
+  for (const sideways of header.querySelectorAll('.nav')) keepFocusInRow(sideways);
   const chip = header.querySelector('[data-chip]');
   if (chip) {
     // The hospital the address follows, now, and again whenever the page writes another into its address (FOLLOW_EVENT:

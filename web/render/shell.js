@@ -1,11 +1,12 @@
-// The family's shell, around every page (layout.js page()): the header (the family bar, the ledger of program tabs
-// and, on a program's pages, its numbered section menu) and the footer, the back of the form. Markup only: the look
-// is web/styles/shell.css; the shell's script is web/client/shell.js (the theme buttons, the followed hospital, the
-// phone's search button, the tabs' scroll), the sticky offset and the section menu's scroll-spy web/client/topbar.js (on
+// The family's shell, around every page (layout.js page()): the header (the family bar, the ledger of group tabs with
+// the program map they open and, on a program's pages, its numbered section menu) and the footer, the back of the form.
+// Markup only: the look is web/styles/shell.css; the shell's script is web/client/shell.js (the theme buttons, the
+// followed hospital, the phone's search button), the sticky offset and the section menu's scroll-spy web/client/topbar.js (on
 // the header's .topbar class). Icons are CSS masks (tokens.css --icon-*), drawn on empty spans, so the shell holds no
 // drawing and no inline style.
 import { COPY } from '../copy.js';
-import { LISTED_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalPathOf, programOf } from '../site.js';
+import { COPY as NAV } from '../nav-copy.js';
+import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, hospitalPathOf, navGroups, navState, programById, programOf } from '../site.js';
 import { fillAround, fillCopy, fillCopyKeep } from './components.js';
 import { count, isoDate, money, moneyRange } from './format.js';
 import { html } from './html.js';
@@ -25,17 +26,38 @@ const themeToggle = html`<button type="button" class="theme-toggle" aria-pressed
 // The followed hospital's page in a program (hospitalPathOf: 'hub' for its own page), or null when it has none there.
 const pageFor = (hospital, id) => hospitalPathOf(id, hospital.ccn, { inHrrp: hospital.inHrrp, inHub: hospital.inHub, inHacrp: hospital.inHacrp });
 
-// The program tabs, in the registry's order: All programs, then the listed programs, the ones with dollar estimates
-// (web/site.js). The programs under consideration have no tab; the footer's first field and the front page's directory
-// link their placeholder pages. program: the current program's id, or null on the family's own pages (All programs is
-// current); on an unlisted program's placeholder page no tab is current. hospital: the followed hospital, or null; with
-// one, every tab opens that program's page for it (pageFor), or the program's folder when it has none, and All programs
-// opens the hospital's own page (the front page for a hospital without one). A tab shows the program's name alone, so
-// seven fit a desktop's width; its abbreviation stays in the link's accessible name (visually hidden) and its title.
-function programTabs({ program = null, hospital = null } = {}) {
-  const hrefOf = (p) => (hospital && pageFor(hospital, p.id)) || p.path;
-  const current = (id) => (id === program ? html` aria-current="page"` : '');
-  return html`<nav class="wrap tabs" aria-label="${COPY.programs}"><div class="tabs__scroll"><a class="tab" href="${(hospital && pageFor(hospital, 'hub')) || '/'}"${current(null)}>${COPY.allPrograms}</a>${LISTED_PROGRAMS.map((p) => html`<a class="tab" href="${hrefOf(p)}"${current(p.id)} title="${p.name}, ${p.ab}">${p.name}<span class="vh">, ${p.ab}</span></a>`)}</div></nav>`;
+// The current page's mark, on a link or a group's button that is current (yes).
+const currentIf = (yes) => (yes ? html` aria-current="page"` : '');
+// Where All Programs goes: the family's front page, or with a followed hospital its own page (the front page for one
+// without).
+const allHref = (hospital) => (hospital && pageFor(hospital, 'hub')) || '/';
+
+// The row under the bar: All Programs, then a button per shown group (navGroups), each opening the one program map
+// (#pmap) as a native popover, so the map opens and closes with no script. On a program's pages its group's button is
+// current; on the family's own pages (program null) All Programs is; on the placeholder page of a program under
+// consideration (hidden) none is.
+function groupTabs({ program, hospital }) {
+  const p = program && programById(program);
+  const group = p && navState(p) !== 'hidden' ? p.group : null;
+  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(program === null)}>${COPY.allPrograms}</a>${navGroups().map((g) => html`<button type="button" class="tab" popovertarget="pmap" data-group="${g.id}"${currentIf(g.id === group)}>${g.label}</button>`)}</nav>`;
+}
+
+// The standalone sites under their label (plain text, not a heading: the page's outline starts at its own h1), each
+// opening in a new tab: the bar's Tools list and the map's last part.
+const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE_SITES.map((s) => html`<li>${externalLink(s.url, s.name)}</li>`)}</ul>`;
+
+// The program map, one popover the group tabs and the phone's Menu button open (shell.css lays it out for each): All
+// Programs (shown on a phone, where the tab row is not), then a column per shown group, its label (plain text, as the
+// Tools list's) over its programs,
+// then the bar's extras (shown on a phone, where the bar has no room for them). Each link carries data-program (a
+// program's id; 'hub' for All Programs), which the shell's script reads to point it at a followed hospital. A program
+// links to the followed hospital's page in it (pageFor), else to its folder; one under construction (navState 'building',
+// its folder holding the placeholder page) says so in a tag. Its accessible name is its name, then its abbreviation,
+// visually hidden, unless the name already holds it ("Medicaid Work Requirement", not "…, Medicaid"). The current
+// program (or All Programs, on the family's own pages) is marked.
+function programMap({ program, hospital }) {
+  const link = (p) => html`<a class="pmap__link" href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${p.name.includes(p.ab) ? '' : html`<span class="vh">, ${p.ab}</span>`}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
+  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(program === null)}>${COPY.allPrograms}</a>${navGroups().map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more"><a href="${PHYSICIAN_ADVISORS_PATH}">${NAV.forPhysicianAdvisors}</a>${standaloneSites()}</section></nav></div>`;
 }
 
 // The followed hospital's chip: its name to its own page (plain text for a hospital without one), its estimated net (none
@@ -60,15 +82,18 @@ const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav 
 // The header every page wears. Row one, the family bar: the wordmark (to /: the compact P&P mark first, shown on a phone
 // and beside a followed hospital, so that the link's name there starts with what it shows, then the two words, which
 // the stylesheet shows or keeps for screen readers alone), the tagline, the followed hospital's chip,
-// then the phone's search button, the page's search (markup, or '' for none) and the theme toggle. Row two: the program
-// tabs. Row three, on a program's pages: its section menu. Markup order is the visual and tab order at every width.
+// the bar's extras (For Physician Advisors and the Tools button with its list of standalone sites; on a phone they are
+// in the program map instead), then the phone's search button, the page's search (markup, or '' for none), the theme
+// toggle and the phone's Menu button (which opens the program map). Row two: the group tabs, then the program map they
+// open (a popover, shown in the top layer). Row three, on a program's pages: its section menu. Markup order is the
+// visual and tab order at every width (an open popover's links follow the button that opened it).
 // The header carries the hub asset's address (the shell's script checks a followed hospital against it) and, on a
 // hospital's page, its CCN.
 //   path      the page's path
 //   program   the current program's id (SITE.programs), or null on the family's own pages
 //   hospital  { ccn, name, net: number|null, inHrrp, inHub?, inHacrp? } or null; inHub false (a hospital the newest
-//             hospital master lacks): it has no hub or HACRP page, so the chip's name, All programs and the HACRP tab link
-//             to none; inHacrp (default: inHub) false with inHub true (a hospital the dollar file lacks, which the hub
+//             hospital master lacks): it has no hub or HACRP page, so the chip's name, All Programs and the map's HACRP
+//             link go to none; inHacrp (default: inHub) false with inHub true (a hospital the dollar file lacks, which the hub
 //             still writes a page for): no HACRP page only (web/site.js hospitalPathOf)
 //   sections  [{ id, label, href }] or null; current: a section id or null
 //   chipNet   false on a page whose numbers are of another kind than the family's Medicare estimates (the work
@@ -79,8 +104,9 @@ export function familyHeader({ path, program = null, hospital = null, sections =
   if (sections !== null && (!Array.isArray(sections) || !sections.length)) throw new TypeError('familyHeader: sections must be a non-empty list or null');
   if (current !== null && !sections?.some((s) => s.id === current)) throw new RangeError(`familyHeader: no section "${current}"`);
   return html`<header class="topbar fam" data-hub-src="${shell.hubUrl}"${hospital ? html` data-hospital="${hospital.ccn}"` : ''}>
-<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button>${search}${themeToggle}</div></div>
-${programTabs({ program, hospital })}
+<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras"><a href="${PHYSICIAN_ADVISORS_PATH}">${NAV.forPhysicianAdvisors}</a><button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button>${search}${themeToggle}<button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button></div></div>
+${groupTabs({ program, hospital })}
+${programMap({ program, hospital })}
 ${sections ? sectionMenu(sections, current) : ''}</header>`;
 }
 

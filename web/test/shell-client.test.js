@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../../pipeline/files.js';
 import { CHIP } from '../chip-copy.js';
 import { addressFollowing, followedCcn, siteAddress, tabHref, tabProgram, withoutFollow } from '../client/follow.js';
 import * as shell from '../client/shell.js';
-import { follow, keepFocusInRow, moreTabs, rewriteLinks, tabScroll, wireFind, wireTabs, wireTheme } from '../client/shell.js';
+import { follow, keepFocusInRow, rewriteLinks, tabScroll, wireFind, wireTheme } from '../client/shell.js';
 import { THEME_KEY, applySavedTheme, saveTheme, savedTheme, sessionStore } from '../client/theme-store.js';
 import { SITE, hospitalPathOf } from '../site.js';
 
@@ -493,23 +493,6 @@ test('tabScroll: nothing when the current tab is whole and clear; just enough to
   assert.equal(tabScroll(row, { left: 250, right: 342 }), 0);
 });
 
-test('moreTabs: more lie to the right while the row can still scroll', () => {
-  assert.equal(moreTabs({ scrollLeft: 0, clientWidth: 390, scrollWidth: 900 }), true);
-  assert.equal(moreTabs({ scrollLeft: 510, clientWidth: 390, scrollWidth: 900 }), false);
-  assert.equal(moreTabs({ scrollLeft: 509.5, clientWidth: 390, scrollWidth: 900 }), false, 'a fraction of a pixel is not more');
-  assert.equal(moreTabs({ scrollLeft: 0, clientWidth: 1180, scrollWidth: 1180 }), false);
-});
-
-function tabRow({ scrollWidth = 900, clientWidth = 390, current = { left: 500, right: 600 } } = {}) {
-  const nav = el('nav');
-  const currentTab = el('a');
-  currentTab.getBoundingClientRect = () => ({ left: row.current.left - row.scrollLeft, right: row.current.right - row.scrollLeft });
-  const row = el('div', { scrollLeft: 0, scrollWidth, clientWidth, current: { ...current }, getBoundingClientRect: () => ({ left: 0, right: row.clientWidth }) });
-  row.querySelector = (selector) => (selector === '[aria-current="page"]' ? currentTab : null);
-  const win = el('window');
-  return { nav, row, win };
-}
-
 test('keepFocusInRow: a keyboard\'s focus on an item the row shows only in part scrolls it whole and clear of the edges; a click\'s focus stays put', () => {
   const row = el('div', { scrollLeft: 0, scrollWidth: 900, clientWidth: 390, getBoundingClientRect: () => ({ left: 0, right: 390 }) });
   // An item 300 to 420 px along the row (as the row scrolls, its box moves left).
@@ -530,64 +513,6 @@ test('keepFocusInRow: a keyboard\'s focus on an item the row shows only in part 
   keepFocusInRow(fits);
   fits.emit('focusin', { target: el('a', { getBoundingClientRect: () => ({ left: 360, right: 389 }), matches: () => true }) });
   assert.equal(fits.scrollLeft, 0, 'a row that fits never scrolls');
-});
-
-test('wireTabs: the row scrolls the current tab into view and marks more to the right while there are, as it scrolls and as the window resizes', () => {
-  const { nav, row, win } = tabRow();
-  wireTabs({ nav, row, win });
-  assert.equal(row.scrollLeft, 600 + 48 - 390, 'the current tab clear of the fade');
-  assert.equal(nav.classList.contains('tabs--more'), true);
-  row.scrollLeft = 510;
-  row.emit('scroll');
-  assert.equal(nav.classList.contains('tabs--more'), false);
-  row.clientWidth = 200;
-  win.emit('resize');
-  assert.equal(nav.classList.contains('tabs--more'), true);
-});
-
-test('wireTabs: when the web fonts arrive and change the tabs\' widths, the fit is made again and the fade follows', async () => {
-  const { nav, row, win } = tabRow({ scrollWidth: 450, current: { left: 100, right: 180 } });
-  let arrive;
-  wireTabs({ nav, row, win, fonts: new Promise((resolve) => { arrive = resolve; }) });
-  assert.equal(row.scrollLeft, 0, 'the current tab is clear at first');
-  assert.equal(nav.classList.contains('tabs--more'), true);
-  // The fonts widen the row and move the tab under the fade; the row is at its end, so nothing more lies to the right.
-  row.scrollWidth = 900;
-  row.current.left = 500;
-  row.current.right = 600;
-  arrive();
-  await Promise.resolve();
-  await Promise.resolve();
-  assert.equal(row.scrollLeft, 258);
-  row.scrollLeft = 510;
-  row.emit('scroll');
-  assert.equal(nav.classList.contains('tabs--more'), false);
-});
-
-test('wireTabs: fonts that never settle, or a page without them, change nothing', async () => {
-  const failing = tabRow();
-  wireTabs({ ...failing, fonts: Promise.reject(new Error('no fonts')) });
-  await Promise.resolve();
-  await Promise.resolve();
-  const none = tabRow();
-  wireTabs({ ...none, fonts: null });
-  assert.equal(none.row.scrollLeft, 258);
-});
-
-test('wireTabs: a row that fits is left alone, and a page with no current tab still marks more', () => {
-  const fits = tabRow({ scrollWidth: 390 });
-  wireTabs(fits);
-  assert.equal(fits.row.scrollLeft, 0);
-  assert.equal(fits.nav.classList.contains('tabs--more'), false);
-  const none = tabRow({ current: { left: 20, right: 90 } });
-  wireTabs(none);
-  assert.equal(none.row.scrollLeft, 0, 'a current tab already clear is not moved');
-  assert.equal(none.nav.classList.contains('tabs--more'), true);
-  const noCurrent = tabRow();
-  noCurrent.row.querySelector = () => null;
-  wireTabs(noCurrent);
-  assert.equal(noCurrent.row.scrollLeft, 0);
-  assert.equal(noCurrent.nav.classList.contains('tabs--more'), true);
 });
 
 // ---------- the source ----------

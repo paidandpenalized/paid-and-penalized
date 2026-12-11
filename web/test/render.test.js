@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REPO_ROOT } from '../../pipeline/files.js';
-import { LISTED_PROGRAMS, SITE, UNLISTED_PROGRAMS } from '../site.js';
+import { LISTED_PROGRAMS, NAV_GROUPS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, hospitalPathOf, navGroups, navState } from '../site.js';
 import { cmsText, count, decimal, isoDate, isoMonth, longDate, pct, shown, signed } from '../render/format.js';
 import { fillAround, fillCopy, fillCopyKeep, footnoteLegend, keepSigned, keepWhole, lastCall, pill, typeset } from '../render/components.js';
 import { Safe, escapeHtml, html, jsonScript, raw } from '../render/html.js';
@@ -130,15 +130,28 @@ test('page: one header without an h1, one main, the body, canonical, skip link, 
   for (const part of [header, footerOf(out)]) assert.doesNotMatch(part, /<h1|<svg|\sstyle=/);
 });
 
-// ---------- the shell: the family bar, the program tabs, the section menu, the short footer (render/shell.js) ----------
-// The tabs' links, in order: [href, its words (tags dropped), aria-current or null, the class].
-const tabsOf = (out) => [...headerOf(out).matchAll(/<a class="(tab[^"]*)" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>([\s\S]*?)<\/a>/g)]
-  .map(([, cls, href, current, inner]) => [href, inner.replace(/<[^>]+>/g, ''), current ? 'page' : null, cls]);
+// ---------- the shell: the family bar, the group tabs and program map, the section menu, the short footer (render/shell.js) ----------
+// A tag's attributes, by name (a bare attribute is '').
+const attrsOf = (tag) => Object.fromEntries([...tag.matchAll(/\s([\w-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? '']));
+// The words of some markup, tags dropped.
+const wordsOf = (markup) => markup.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&');
+// The group tabs' row, and its entries in order: [tag, attributes, words].
+const groupsOf = (out) => /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(headerOf(out))?.[0] ?? '';
+const tabsOf = (out) => [...groupsOf(out).matchAll(/<(a|button)(\s[^>]*)>([\s\S]*?)<\/\1>/g)].map(([, tag, attrs, inner]) => [tag, attrsOf(attrs), wordsOf(inner)]);
+// The program map (one popover), and its links in order: [attributes, words, markup inside].
+const mapOf = (out) => /<div id="pmap"[\s\S]*?<\/div>/.exec(headerOf(out))?.[0] ?? '';
+const mapLinksOf = (out) => [...mapOf(out).matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => [attrsOf(attrs), wordsOf(inner), inner]);
+// What aria-current="page" marks in the header: the group tab (its data-group, or 'all' for All Programs) and the map's
+// link (its data-program).
+const currentOf = (out) => ({
+  tab: tabsOf(out).filter(([, a]) => a['aria-current'] === 'page').map(([, a]) => a['data-group'] ?? 'all'),
+  map: mapLinksOf(out).filter(([a]) => a['aria-current'] === 'page').map(([a]) => a['data-program']),
+});
 // An invented hospital the shell follows (no real name or CCN).
 const FOLLOWED = { ccn: '990001', name: 'Exampleton <General> & Sons', net: -58430, inHrrp: true };
 const SECTIONS = [{ id: 'how', label: 'How it works', href: '/hacrp/#how' }, { id: 'list', label: 'Every <one>', href: '/hacrp/#list' }];
 
-test('shell: one header, the skip link before it; the family bar runs wordmark, tagline, chip, then search and the theme toggle', () => {
+test('shell: one header, the skip link before it; the family bar runs wordmark, tagline, chip, extras, then search, the theme toggle and the phone\'s Menu; then the group tabs and the map', () => {
   const out = page(PAGE);
   assert.equal(out.match(/<header[ >]/g).length, 1);
   assert.ok(out.indexOf('<a class="skip" href="#main">') < out.indexOf('<header'));
@@ -152,7 +165,7 @@ test('shell: one header, the skip link before it; the family bar runs wordmark, 
   assert.ok(header.includes('<button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden><span class="ico ico--search" aria-hidden="true"></span><span class="vh">Find a hospital or state</span></button>'));
   assert.ok(header.includes('<button type="button" class="theme-toggle" aria-pressed="false" hidden><span class="ico ico--theme" aria-hidden="true"></span><span class="vh">Dark mode</span></button>'));
   const at = (s) => header.indexOf(s);
-  const order = ['class="wordmark"', 'class="fam__tag"', 'class="chip"', 'class="fam__end"', 'class="fam__find"', 'class="theme-toggle"', 'class="wrap tabs"'].map(at);
+  const order = ['class="wordmark"', 'class="fam__tag"', 'class="chip"', 'class="fam__extras"', 'popovertarget="ptools"', 'id="ptools"', 'class="fam__end"', 'class="fam__find"', 'class="theme-toggle"', 'class="fam__menu"', 'class="wrap groups"', 'id="pmap"'].map(at);
   assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), `bar order ${order}`);
   // The search slot holds the page's own search, between the find button and the toggle.
   const searched = headerOf(page({ ...PAGE, search: html`<form id="s"></form>` }));
@@ -178,59 +191,137 @@ test('shell: on a phone the compact wordmark is a 44px target, as every control 
   assert.match(rule, /min-height:\s*44px/);
 });
 
-test('shell: the program tabs are All programs and the programs with dollar estimates, in the registry\'s order, the current one marked', () => {
-  const hub = tabsOf(page({ ...PAGE, path: '/' }));
-  assert.deepEqual(hub, [
-    ['/', 'All programs', 'page', 'tab'],
-    ...LISTED_PROGRAMS.map((p) => [p.path, `${p.name}, ${p.ab}`, null, 'tab']),
-  ]);
-  assert.deepEqual(LISTED_PROGRAMS.map((p) => p.id), ['hrrp', 'hacrp', 'hvbp', 'infections', 'team', 'work-requirement']);
+test('shell: the group tabs are All Programs, then a button per shown group in order, each opening the one program map with no script', () => {
+  const tabs = tabsOf(page({ ...PAGE, path: '/' }));
+  assert.deepEqual(tabs.map(([, , words]) => words), ['All Programs', 'Penalties & Bonuses', 'Quality Measures', 'Payments & Finances', 'Models & What-Ifs']);
+  assert.deepEqual(navGroups().map((g) => g.label), NAV_GROUPS.map((g) => g.label), 'every group has a program to show today');
+  const [all, ...groups] = tabs;
+  assert.equal(all[0], 'a');
+  assert.deepEqual(all[1], { class: 'tab', href: '/', 'aria-current': 'page' });
+  for (const [[tag, attrs], g] of groups.map((t, i) => [t, NAV_GROUPS[i]])) {
+    assert.equal(tag, 'button');
+    assert.deepEqual(attrs, { type: 'button', class: 'tab', popovertarget: 'pmap', 'data-group': g.id }, g.id);
+  }
   const header = headerOf(page(PAGE));
-  assert.ok(header.includes('<nav class="wrap tabs" aria-label="Programs"><div class="tabs__scroll">'));
-  assert.ok(header.includes('<a class="tab" href="/hrrp/" title="Readmissions, HRRP">Readmissions<span class="vh">, HRRP</span></a>'));
-  assert.ok(header.includes('<a class="tab" href="/hvbp/" title="Value-Based Purchasing, HVBP">Value-Based Purchasing<span class="vh">, HVBP</span></a><a class="tab" href="/infections/" title="Infections, SIR">Infections<span class="vh">, SIR</span></a><a class="tab" href="/team/" title="Surgical Episodes, TEAM">Surgical Episodes<span class="vh">, TEAM</span></a><a class="tab" href="/work-requirement/"'), 'the programs with estimates, infections, TEAM, then the scenario');
-  assert.ok(header.includes('<a class="tab" href="/work-requirement/" title="Medicaid Work Requirement, Medicaid">Medicaid Work Requirement<span class="vh">, Medicaid</span></a></div></nav>'), 'the row ends at the scenario, the last listed program');
-  // The programs under consideration have no tab, and the row no gap or label before where they were.
-  for (const p of UNLISTED_PROGRAMS) assert.ok(!header.includes(`href="${p.path}"`), `${p.id}: no tab`);
-  assert.doesNotMatch(header, /tab--soon|tabs__gap/);
-  // On a program's pages its tab is current, and only it; on the placeholder page of a program under consideration none
-  // is (nor All programs), and on one with estimates (HVBP) its tab is.
-  const hacrp = tabsOf(page({ ...PAGE, program: 'hacrp' }));
-  assert.deepEqual(hacrp.filter(([, , current]) => current).map(([href]) => href), ['/hacrp/']);
-  const team = tabsOf(page({ ...PAGE, path: '/team/', program: 'team' }));
-  assert.deepEqual(team.filter(([, , current]) => current).map(([href]) => href), ['/team/']);
-  const pi = page({ ...PAGE, path: '/pi/', program: 'pi' });
-  assert.deepEqual(tabsOf(pi).filter(([, , current]) => current), []);
-  assert.doesNotMatch(headerOf(pi), /aria-current="page"/);
-  const hvbp = tabsOf(page({ ...PAGE, path: '/hvbp/', program: 'hvbp' }));
-  assert.deepEqual(hvbp.filter(([, , current]) => current).map(([href]) => href), ['/hvbp/']);
-  const wr = tabsOf(page({ ...PAGE, path: '/work-requirement/', program: 'work-requirement' }));
-  assert.deepEqual(wr.filter(([, , current]) => current).map(([href]) => href), ['/work-requirement/']);
+  assert.ok(header.includes('<nav class="wrap groups" aria-label="Programs">'));
+  // One map, a native popover (it opens, closes on Esc or an outside click, with no script), never hidden in the markup;
+  // no tab row of programs, no second list for the phone.
+  assert.equal(header.match(/ popover[ >=]/g).length, 2, 'the map and the Tools list');
+  assert.match(header, /<div id="pmap" class="pmap" popover><nav aria-label="Program map">/);
+  assert.doesNotMatch(header, /id="pmenu"|tabs__scroll|class="wrap tabs"|<a class="tab" href="\/hrrp\//);
+  assert.doesNotMatch(mapOf(page(PAGE)), /\shidden[\s>]/);
+  // The map's and the Tools list's labels are no headings: the page's outline starts at its own h1, in main.
+  assert.doesNotMatch(header, /<h[1-6][\s>]/);
+});
+
+test('shell: the program map lists each shown group\'s programs under its heading, linked to their folders; hidden programs appear nowhere in the header', () => {
+  const out = page({ ...PAGE, path: '/' });
+  const map = mapOf(out);
+  const sections = [...map.matchAll(/<section data-group="([^"]+)"><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/section>/g)];
+  assert.deepEqual(sections.map(([, id, h]) => [id, h.replace('&amp;', '&')]), navGroups().map((g) => [g.id, g.label]));
+  for (const [[, , , list], g] of sections.map((s, i) => [s, navGroups()[i]])) {
+    const ids = [...list.matchAll(/data-program="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids, g.programs.map((p) => p.id), g.id);
+  }
+  assert.deepEqual(navGroups().flatMap((g) => g.programs.map((p) => p.id)), ['hrrp', 'hacrp', 'hvbp', 'infections', 'wage-index', 'team', 'work-requirement']);
+  // Every program link: its folder, its data-program, the class; its name then the abbreviation for a screen reader
+  // (left out where the name already holds it: "Medicaid Work Requirement", not "…, Medicaid"); a program under
+  // construction says so, visibly, inside its link.
+  const programs = mapLinksOf(out).filter(([a]) => a.class === 'pmap__link');
+  assert.equal(programs.length, 7);
+  for (const [attrs, words, inner] of programs) {
+    const p = SITE.programs.find((q) => q.id === attrs['data-program']);
+    assert.deepEqual(attrs, { class: 'pmap__link', href: p.path, 'data-program': p.id }, p.id);
+    const named = p.name.includes(p.ab) ? p.name : `${p.name}, ${p.ab}`;
+    if (navState(p) === 'building') {
+      assert.equal(words, `${named}, Under construction`, p.id);
+      assert.ok(inner.endsWith('<span class="pmap__tag">Under construction</span>'), p.id);
+    } else assert.equal(words, named, p.id);
+  }
+  assert.deepEqual(programs.filter(([, w]) => w.endsWith('Under construction')).map(([a]) => a['data-program']), ['hvbp', 'wage-index']);
+  assert.ok(map.includes('<a class="pmap__link" href="/hrrp/" data-program="hrrp">Readmissions<span class="vh">, HRRP</span></a>'));
+  assert.ok(map.includes('<a class="pmap__link" href="/work-requirement/" data-program="work-requirement">Medicaid Work Requirement</a>'));
+  // The hidden programs (still under consideration) are in neither the tabs nor the map.
+  const header = headerOf(out);
+  for (const p of SITE.programs.filter((q) => navState(q) === 'hidden')) assert.ok(!header.includes(`"${p.path}"`) && !header.includes(`"${p.id}"`), `${p.id}: hidden`);
+  // No figures in the map's program columns.
+  assert.doesNotMatch(wordsOf(sections.map(([s]) => s).join('')), /\$|\d/);
+});
+
+test('shell: the current program\'s group tab and its map link are marked; family pages mark All Programs; a hidden program\'s page marks nothing', () => {
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/' })), { tab: ['all'], map: ['hub'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, program: 'hacrp' })), { tab: ['penalties'], map: ['hacrp'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/team/', program: 'team' })), { tab: ['models'], map: ['team'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/work-requirement/', program: 'work-requirement' })), { tab: ['models'], map: ['work-requirement'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/infections/', program: 'infections' })), { tab: ['measures'], map: ['infections'] });
+  // Under construction: HVBP's placeholder page and Local Wages'.
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/hvbp/', program: 'hvbp' })), { tab: ['penalties'], map: ['hvbp'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/wage-index/', program: 'wage-index' })), { tab: ['payments'], map: ['wage-index'] });
+  // A program under consideration's placeholder page: nothing current, not even All Programs.
+  assert.doesNotMatch(headerOf(page({ ...PAGE, path: '/pi/', program: 'pi' })), /aria-current="page"/);
   assert.throws(() => page({ ...PAGE, program: 'nope' }), /nope/);
 });
 
-test('shell: with a followed hospital, each tab opens that program\'s page for it, or the program\'s folder when it has none', () => {
-  const tabs = tabsOf(page({ ...PAGE, path: '/hacrp/hospital/990001/', program: 'hacrp', hospital: FOLLOWED }));
-  const href = (ab) => tabs.find(([, words]) => words.endsWith(ab))[0];
-  assert.equal(tabs[0][0], '/hospital/990001/', 'All programs is the hospital\'s own page');
-  assert.equal(href('HRRP'), '/hrrp/hospital/990001/');
-  assert.equal(href('HACRP'), '/hacrp/hospital/990001/');
-  assert.equal(href('HVBP'), '/hvbp/');
-  assert.equal(href('Medicaid'), '/work-requirement/', 'the scenario has no hospital pages: its folder');
-  assert.equal(tabs.length, 1 + LISTED_PROGRAMS.length, 'All programs, the programs with estimates and the scenario');
-  // Not in the Readmissions file: the Readmissions folder.
-  const notTdr = tabsOf(page({ ...PAGE, program: 'hacrp', hospital: { ...FOLLOWED, inHrrp: false } }));
-  assert.equal(notTdr[1][0], '/hrrp/');
+test('shell: the map opens All Programs first and, for the phone, ends with For Physician Advisors and the standalone sites; a Menu button opens it from the bar', () => {
+  const out = page(PAGE);
+  const links = mapLinksOf(out);
+  assert.deepEqual(links[0][0], { class: 'pmap__all', href: '/', 'data-program': 'hub', 'aria-current': 'page' });
+  assert.equal(links[0][1], 'All Programs');
+  const more = /<section class="pmap__more">[\s\S]*?<\/section>/.exec(mapOf(out))?.[0];
+  assert.ok(more, 'the extras, last in the map');
+  assert.ok(mapOf(out).trimEnd().endsWith(`${more}</nav></div>`));
+  assert.ok(more.startsWith(`<section class="pmap__more"><a href="${PHYSICIAN_ADVISORS_PATH}">For Physician Advisors</a><p>Standalone sites</p><ul>`));
+  assert.deepEqual([...more.matchAll(/<li><a href="([^"]+)" target="_blank" rel="noopener">([^<]+)<span class="vh"> \(opens in a new tab\)<\/span><\/a><\/li>/g)].map(([, href, name]) => [name, href]),
+    STANDALONE_SITES.map((s) => [s.name, s.url]));
+  const header = headerOf(out);
+  assert.match(header, /<div class="fam__end">[\s\S]*<button type="button" class="fam__menu" popovertarget="pmap">Menu<\/button><\/div><\/div>/);
+  assert.equal(header.match(/popovertarget="pmap"/g).length, 1 + NAV_GROUPS.length, 'the Menu button and the group tabs');
 });
 
-test('shell: a hospital the dollar file lacks (inHub false) has no page across the programs or in HACRP, so none is linked: their tabs open the folder, the chip\'s name is plain text', () => {
+test('shell: the bar\'s extras are For Physician Advisors and a Tools button opening the standalone sites, each a new tab; no News', () => {
+  const header = headerOf(page(PAGE));
+  const extras = /<div class="fam__extras">[\s\S]*?<\/div><\/div>/.exec(header)?.[0];
+  assert.ok(extras);
+  assert.ok(extras.startsWith(`<div class="fam__extras"><a href="${PHYSICIAN_ADVISORS_PATH}">For Physician Advisors</a><button type="button" popovertarget="ptools">Tools</button><div id="ptools" popover><p>Standalone sites</p><ul>`));
+  const sites = [...extras.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener">([^<]+)<span class="vh"> \(opens in a new tab\)<\/span><\/a>/g)].map(([, href, name]) => [name, href]);
+  assert.deepEqual(sites, [
+    ['Reweighted', 'https://reweighted.vercel.app/'],
+    ['Inpatient Only Lookup', 'https://inpatient-only-lookup.vercel.app/'],
+    ['Revenue at Stake', 'https://inpatient-only-lookup.vercel.app/revenue-at-stake/'],
+    ['340B Swap', 'https://340b-swap.vercel.app/'],
+    ['Awaiting Placement', 'https://awaiting-placement.vercel.app/'],
+    ['Relative Value', 'https://relative-value.vercel.app/'],
+  ]);
+  assert.equal(PHYSICIAN_ADVISORS_PATH, '/physician-advisors/');
+  assert.doesNotMatch(wordsOf(header), /\bNews\b/);
+});
+
+test('shell: with a followed hospital, every map link and All Programs open that program\'s page for it, or the program\'s folder when it has none', () => {
+  const flags = (h) => ({ inHrrp: h.inHrrp, inHub: h.inHub, inHacrp: h.inHacrp });
+  const check = (hospital, path, program) => {
+    const out = page({ ...PAGE, path, program, hospital });
+    const own = hospitalPathOf('hub', hospital.ccn, flags(hospital)) ?? '/';
+    assert.equal(tabsOf(out)[0][1].href, own, 'the All Programs tab');
+    for (const [a] of mapLinksOf(out).filter(([l]) => l['data-program'])) {
+      const id = a['data-program'];
+      const folder = id === 'hub' ? '/' : SITE.programs.find((p) => p.id === id).path;
+      assert.equal(a.href, hospitalPathOf(id, hospital.ccn, flags(hospital)) ?? folder, id);
+    }
+    return Object.fromEntries(mapLinksOf(out).filter(([l]) => l['data-program']).map(([a]) => [a['data-program'], a.href]));
+  };
+  assert.deepEqual(check(FOLLOWED, '/hacrp/hospital/990001/', 'hacrp'), {
+    hub: '/hospital/990001/', hrrp: '/hrrp/hospital/990001/', hacrp: '/hacrp/hospital/990001/', hvbp: '/hvbp/', infections: '/infections/',
+    'wage-index': '/wage-index/', team: '/team/', 'work-requirement': '/work-requirement/',
+  });
+  // Not in the Readmissions file: the Readmissions folder.
+  assert.equal(check({ ...FOLLOWED, inHrrp: false }, '/hacrp/hospital/990001/', 'hacrp').hrrp, '/hrrp/');
+  // Not in the hospital master (inHub false): no page across the programs or in HACRP.
+  const out = check({ ...FOLLOWED, inHub: false }, '/hrrp/hospital/990001/', 'hrrp');
+  assert.deepEqual([out.hub, out.hacrp, out.hrrp], ['/', '/hacrp/', '/hrrp/hospital/990001/']);
+});
+
+test('shell: a hospital the dollar file lacks (inHub false) has no page across the programs or in HACRP, so none is linked: the chip\'s name is plain text', () => {
   const out = page({ ...PAGE, path: '/hrrp/hospital/990001/', program: 'hrrp', hospital: { ...FOLLOWED, inHub: false } });
-  const tabs = tabsOf(out);
-  const href = (ab) => tabs.find(([, words]) => words.endsWith(ab))[0];
-  assert.equal(tabs[0][0], '/', 'All programs is the front page for a hospital without its own page');
-  assert.equal(href('HACRP'), '/hacrp/', 'hospital-acquired conditions is its folder');
-  assert.equal(href('HRRP'), '/hrrp/hospital/990001/', 'its Readmissions page stays linked');
-  assert.equal(href('HVBP'), '/hvbp/');
   const header = headerOf(out);
   assert.doesNotMatch(header, /href="\/hospital\//, 'no link to a page across the programs');
   assert.doesNotMatch(header, /href="\/hacrp\/hospital\//, 'no link to a HACRP page');
@@ -273,7 +364,7 @@ test('shell: the numbered section menu only when the page gives sections, the cu
   assert.ok(header.includes('<div class="wrap fam__sub"><nav class="nav" aria-label="Sections"><ol>'));
   assert.ok(header.includes('<li><a href="/hacrp/#how" data-nav="how"><span class="nav__num">1</span>How it works</a></li>'));
   assert.ok(header.includes('<li><a href="/hacrp/#list" data-nav="list" aria-current="true"><span class="nav__num">2</span>Every &lt;one&gt;</a></li>'));
-  assert.ok(header.indexOf('class="wrap tabs"') < header.indexOf('class="wrap fam__sub"'), 'under the tabs');
+  assert.ok(header.indexOf('id="pmap"') > 0 && header.indexOf('id="pmap"') < header.indexOf('class="wrap fam__sub"'), 'under the group tabs and their map');
   assert.doesNotMatch(headerOf(page({ ...PAGE, sections: SECTIONS })), /aria-current="true"/, 'no current section given');
   assert.throws(() => page({ ...PAGE, sections: SECTIONS, current: 'nope' }), /nope/);
   assert.throws(() => page({ ...PAGE, sections: [] }), TypeError);
