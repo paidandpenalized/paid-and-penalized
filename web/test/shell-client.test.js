@@ -518,35 +518,70 @@ test('wireFind: Escape closes the row and returns focus to the button, unless th
 // ---------- the program map ----------
 
 // A map with a section per group, the buttons that open it (two groups' and the phone's Menu, which names no group) and
-// a document whose focus the test moves.
+// a document whose focus the test moves. The map is open or not (shown), as a popover is; press(button) is a button's
+// click as the browser runs it: the click's listeners, then, unless one cancelled it, the button's own action (a
+// group's "show", the Menu's toggle). It says whether the click was cancelled.
 function mapParts() {
   const sections = ['penalties', 'measures', 'models'].map((group) => el('section', { dataset: { group } }));
   const inside = el('a');
-  const map = el('div', { contains: (node) => node === inside, querySelectorAll: (q) => (q === 'section[data-group]' ? sections : []) });
+  const map = el('div', {
+    shown: false,
+    contains: (node) => node === inside,
+    querySelectorAll: (q) => (q === 'section[data-group]' ? sections : []),
+    matches: (q) => q === ':popover-open' && map.shown,
+    hidePopover() { map.shown = false; },
+  });
   const [a, b, menu] = [el('button', { dataset: { group: 'penalties' } }), el('button', { dataset: { group: 'models' } }), el('button')];
   const d = { activeElement: null };
   wireMap({ map, openers: [a, b, menu], doc: d });
   const open = () => sections.filter((s) => s.hasAttribute('data-open')).map((s) => s.dataset.group);
-  return { map, inside, a, b, menu, d, open };
+  const press = (button) => {
+    let cancelled = false;
+    for (const fn of button.listeners.click ?? []) fn({ defaultPrevented: cancelled, preventDefault: () => { cancelled = true; } });
+    if (!cancelled) map.shown = button === menu ? !map.shown : true;
+    return cancelled;
+  };
+  return { map, inside, a, b, menu, d, open, press };
 }
 
 test('wireMap: the group whose button opened the map is marked (data-open on its section); another group\'s button moves the mark; Menu marks none', () => {
-  const { a, b, menu, open } = mapParts();
+  const { map, a, b, menu, open, press } = mapParts();
   assert.deepEqual(open(), [], 'nothing marked before a button is pressed (and without the script)');
-  a.emit('click');
+  press(a);
   assert.deepEqual(open(), ['penalties']);
-  b.emit('click');
+  assert.equal(map.shown, true);
+  press(b);
   assert.deepEqual(open(), ['models'], 'the map open, a second group\'s button moves the mark');
-  b.emit('click');
-  assert.deepEqual(open(), ['models'], 'the same button again keeps it');
-  menu.emit('click');
+  assert.equal(map.shown, true, 'and keeps the map open');
+  press(menu);
+  assert.deepEqual(open(), [], 'Menu marks none');
+  assert.equal(map.shown, false, 'and, a toggle, closes the map it opened from');
+});
+
+test('wireMap: the marked group\'s own button pressed again closes the map; any other press keeps it open, and a press on a closed map opens it', () => {
+  const { map, a, b, menu, open, press } = mapParts();
+  press(a);
+  assert.equal(press(a), true, 'the second press\'s own "show" is cancelled');
+  assert.equal(map.shown, false, 'the map is closed');
+  assert.equal(press(a), false, 'pressed again, the map closed: it opens, as without the script');
+  assert.equal(map.shown, true);
+  assert.deepEqual(open(), ['penalties']);
+  press(b);
+  assert.equal(map.shown, true, 'another group\'s button moves the mark, the map open');
+  press(b);
+  assert.equal(map.shown, false, 'and that group\'s button again closes it');
+  // Opened from the Menu (no group marked), a group's button marks its group and keeps the map open.
+  press(menu);
   assert.deepEqual(open(), []);
+  assert.equal(press(a), false);
+  assert.equal(map.shown, true);
+  assert.deepEqual(open(), ['penalties']);
 });
 
 test('wireMap: closed from inside it (Esc), the map gives focus back to the button that last opened it; closed by a click elsewhere, focus stays there', () => {
-  const { map, inside, a, b, d } = mapParts();
-  a.emit('click');
-  b.emit('click');
+  const { map, inside, a, b, d, press } = mapParts();
+  press(a);
+  press(b);
   d.activeElement = inside;
   map.emit('beforetoggle', { newState: 'closed' });
   d.activeElement = a; // an engine puts focus back where it was when the map opened: the first group's button
@@ -554,7 +589,8 @@ test('wireMap: closed from inside it (Esc), the map gives focus back to the butt
   assert.equal(b.focused, true, 'the button that opened it last');
   b.focused = false;
   // A click outside: focus left the map before it closed, for whatever the reader clicked.
-  a.emit('click');
+  map.shown = false;
+  press(a);
   map.emit('toggle', { newState: 'open' });
   d.activeElement = null;
   map.emit('beforetoggle', { newState: 'closed' });

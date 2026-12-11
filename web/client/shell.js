@@ -178,15 +178,24 @@ export function wireFind({ header, button, input }) {
 // is one too) comes before the map opens, so the click alone says which opened it, in every engine. Focus: an engine
 // puts it back, on Esc, where it was when the map opened, which is the first group's button when the reader moved on to
 // another; so when focus was inside the map as it closed, it goes to the button pressed last. A click elsewhere has
-// already moved focus out, and keeps it there. The groups' sections are the map's own.
+// already moved focus out, and keeps it there. The group's button whose group is marked, pressed again while the map is
+// open, closes it (as a tab's second press does in most menus): its click's own "show" is cancelled and the map hidden.
+// Without the script that press keeps the map open, and Esc or a click elsewhere closes it. The groups' sections are the
+// map's own.
 export function wireMap({ map, openers, doc }) {
   const sections = [...map.querySelectorAll('section[data-group]')];
   let last = null;
   let inside = false;
   for (const button of openers) {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', (e) => {
+      const group = button.dataset.group;
+      if (group && map.matches(':popover-open') && sections.some((s) => s.dataset.group === group && s.hasAttribute('data-open'))) {
+        e.preventDefault();
+        map.hidePopover();
+        return;
+      }
       last = button;
-      for (const s of sections) s.toggleAttribute('data-open', s.dataset.group === button.dataset.group);
+      for (const s of sections) s.toggleAttribute('data-open', s.dataset.group === group);
     });
   }
   map.addEventListener('beforetoggle', (e) => {

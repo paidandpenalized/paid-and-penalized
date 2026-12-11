@@ -431,8 +431,31 @@ describe('the group tabs and the program map on a desktop', { concurrency: CONCU
     await assertQuiet(seen, 'the program map');
   }));
 
+  // A group's tab pressed again, its group marked and the map open, closes the map (the shell's script); pressed once
+  // more it opens it, and another group's tab then keeps it open and moves the mark.
+  it('the marked group\'s own tab, pressed again, closes the map; again opens it; another tab keeps it open', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
+    const [first, second] = GROUPS.map((g) => page.locator(`.groups button[data-group="${g.id}"]`));
+    await clickInPlace(first);
+    await eventually(async () => (await mapOpen(page)) && (await mapShows(page)).marked.join() === GROUPS[0].id, 'the tab opens the map, its group marked');
+    await clickInPlace(first);
+    await eventually(async () => !(await mapOpen(page)), 'the same tab again closes it');
+    await settle(page);
+    assert.equal(await mapOpen(page), false, 'and it stays closed (the click\'s own "show" did not reopen it)');
+    await clickInPlace(first);
+    await eventually(async () => (await mapOpen(page)) && (await mapShows(page)).marked.join() === GROUPS[0].id, 'pressed once more it opens the map');
+    await clickInPlace(second);
+    await eventually(async () => (await mapOpen(page)) && (await mapShows(page)).marked.join() === GROUPS[1].id, 'another tab moves the mark');
+    await settle(page);
+    assert.equal(await mapOpen(page), true, 'and keeps the map open');
+    // The keyboard does the same: Enter on the marked group's tab closes the map.
+    await second.focus();
+    await page.keyboard.press('Enter');
+    await eventually(async () => !(await mapOpen(page)), 'Enter on the marked group\'s tab closes it');
+    await assertQuiet(seen, 'the tab pressed again');
+  }));
+
   // The bar's extras on a desktop: For Physician Advisors, and the Tools button, which opens the standalone sites under
-  // their label, each opening in a new tab.
+  // their label, each opening in a new tab, with a ↗ the eye sees and a screen reader does not hear.
   it('the bar\'s extras: For Physician Advisors and the Tools list of standalone sites', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
     const extras = page.locator('.fam__extras');
     assert.equal(await extras.getByRole('link', { name: NAV.forPhysicianAdvisors }).getAttribute('href'), PHYSICIAN_ADVISORS_PATH);
