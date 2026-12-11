@@ -160,6 +160,9 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .ft__v { flex: none; color: var(--ink-2); font: 400 0.75rem/1.3 var(--font-type); white-space: nowrap; }
 .ft__soon { max-width: none; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--ink-3); font: 400 0.75rem/1.5 var(--font-type); }
 .ft__f .ft__soon a { color: inherit; }
+/* A program with its separator moves to the next line whole; only a name longer than the whole line ("Electronic Health
+   Records" at 320px with a 24px default font) wraps inside it, rather than run past the edge. */
+.ft__soon .nw { display: inline-block; white-space: normal; }
 .ft__links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .ft__links li { max-width: none; }
 /* The listed links are each a 24px target (WCAG 2.2's minimum), not a 20px line. */
