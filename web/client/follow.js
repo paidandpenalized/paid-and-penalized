@@ -10,9 +10,10 @@ export { followedCcn } from './follow-ccn.js';
 // The link that keeps a hospital: a program's folder with the hospital in its query.
 export const withFollow = (path, ccn) => `${path}?h=${ccn}`;
 
-// Where a program's tab goes for a hospital. program: a program's id (SITE.programs), or null for All programs, which is
-// the hospital's own page (so is 'hub'). row: the hospital as the asset decodes it ({ inHrrp }), or null. A program that
-// has a page for the hospital (hospitalPathOf) opens it; any other opens its folder carrying the hospital.
+// Where a program's link in the header goes for a hospital. program: a program's id (SITE.programs), or null for All
+// programs, which is the hospital's own page (so is 'hub'). row: the hospital as the asset decodes it ({ inHrrp }), or
+// null. A program that has a page for the hospital (hospitalPathOf) opens it; any other opens its folder carrying the
+// hospital.
 export function tabHref(program, ccn, row = null) {
   if (program === null || program === 'hub') return hospitalPathOf('hub', ccn);
   const own = hospitalPathOf(program, ccn, { inHrrp: Boolean(row?.inHrrp) });
@@ -22,9 +23,9 @@ export function tabHref(program, ccn, row = null) {
   return withFollow(folder, ccn);
 }
 
-// The program a tab opens, from its address as the server wrote it: null for the family's front page (All programs), a
-// program's id for that program's folder, and undefined for any other address (a hospital's page, a link already
-// carrying a hospital, another site), which no rewriting touches.
+// The program a header link opens, from its address as the server wrote it: null for the family's front page (All
+// programs), a program's id for that program's folder, and undefined for any other address (a hospital's page, a link
+// already carrying a hospital, For Physician Advisors, another site), which no rewriting touches.
 export function tabProgram(href) {
   if (typeof href !== 'string') return undefined;
   if (href === '/') return null;

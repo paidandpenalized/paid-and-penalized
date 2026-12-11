@@ -1,7 +1,7 @@
 // The shell's script (web/client/shell.js, loaded first on every page): the theme toggles, the followed hospital that
-// travels in a link's ?h= (its pure parts in follow.js), the phone's search button and the program tabs' scroll and
-// fade. The pure parts run on strings; the wiring runs on a stand-in DOM that refuses innerHTML, so a test fails if
-// data ever reaches the page as markup. Synthetic hospitals only (invented CCNs).
+// travels in a link's ?h= (its pure parts in follow.js), the phone's search button, the program map's opened group and
+// focus, and the section menu's sideways scroll. The pure parts run on strings; the wiring runs on a stand-in DOM that
+// refuses innerHTML, so a test fails if data ever reaches the page as markup. Synthetic hospitals only (invented CCNs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -9,9 +9,10 @@ import { REPO_ROOT } from '../../pipeline/files.js';
 import { CHIP } from '../chip-copy.js';
 import { addressFollowing, followedCcn, siteAddress, tabHref, tabProgram, withoutFollow } from '../client/follow.js';
 import * as shell from '../client/shell.js';
-import { follow, keepFocusInRow, rewriteLinks, tabScroll, wireFind, wireTheme } from '../client/shell.js';
+import { FOLLOW_LINKS, follow, itemScroll, keepFocusInRow, rewriteLinks, wireFind, wireMap, wireTheme } from '../client/shell.js';
 import { THEME_KEY, applySavedTheme, saveTheme, savedTheme, sessionStore } from '../client/theme-store.js';
-import { SITE, hospitalPathOf } from '../site.js';
+import { familyHeader } from '../render/shell.js';
+import { PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, hospitalPathOf, navGroups, navState } from '../site.js';
 
 // ---------- the pure parts ----------
 
@@ -65,6 +66,8 @@ test('tabProgram: the front page is All, a program\'s folder is that program, an
   assert.equal(tabProgram('/hacrp/hospital/990001/'), undefined);
   assert.equal(tabProgram('/hrrp/?h=990001'), undefined, 'already carrying a hospital');
   assert.equal(tabProgram('https://example.org/'), undefined);
+  assert.equal(tabProgram(PHYSICIAN_ADVISORS_PATH), undefined, 'For Physician Advisors is no program');
+  for (const s of STANDALONE_SITES) assert.equal(tabProgram(s.url), undefined, s.name);
   assert.equal(tabProgram(null), undefined);
 });
 
@@ -112,6 +115,8 @@ function el(tag = 'div', init = {}) {
     tag, attrs: {}, children: [], listeners: {}, hidden: false, className: '', textContent: '', dataset: {}, focused: false,
     setAttribute(k, v) { node.attrs[k] = String(v); },
     getAttribute: (k) => node.attrs[k] ?? null,
+    hasAttribute: (k) => k in node.attrs,
+    toggleAttribute(k, force) { if (force ?? !(k in node.attrs)) node.attrs[k] = ''; else delete node.attrs[k]; return k in node.attrs; },
     append(...xs) { node.children.push(...xs); },
     replaceChildren(...xs) { node.children = xs; },
     addEventListener(type, fn) { (node.listeners[type] ??= []).push(fn); },
@@ -242,22 +247,31 @@ test('wireTheme does nothing on a page with no toggle', () => {
 
 // ---------- the followed hospital ----------
 
-// The pieces of a header as the server writes them: the empty hidden chip, the front page's wordmark and the tabs (the
-// registry's: All programs, then each program's folder; on a hospital page, All is the hospital's page and a program
-// with a page for it links there).
+// The pieces of a header as the server writes them: the empty hidden chip, the front page's wordmark and the links the
+// script follows with (FOLLOW_LINKS): the group row's All Programs, then the program map's, All Programs and each shown
+// program's folder (a program under construction's folder holds its placeholder page). On a hospital page All is the
+// hospital's page and a program with a page for it links there. The map is a closed popover the reader never opened:
+// its links are in the page all the same, and are followed with the rest.
+const SHOWN = navGroups().flatMap((g) => g.programs);
 function page({ hospital = null } = {}) {
   const chip = el('p', { hidden: true });
   const wordmark = el('a');
   wordmark.setAttribute('href', '/');
-  const tabs = [null, ...SITE.programs].map((p) => {
+  const links = [null, 'hub', ...SHOWN].map((p) => {
     const a = el('a');
-    const own = hospital && hospitalPathOf(p === null ? 'hub' : p.id, hospital.toLowerCase(), { inHrrp: false });
-    a.setAttribute('href', own || (p === null ? '/' : p.path));
+    const id = p?.id ?? p;
+    if (id) a.dataset.program = id;
+    const own = hospital && hospitalPathOf(id ?? 'hub', hospital.toLowerCase(), { inHrrp: false });
+    a.setAttribute('href', own || (p?.path ?? '/'));
     return a;
   });
-  return { chip, wordmark, tabs };
+  return { chip, wordmark, links };
 }
-const hrefs = (tabs) => tabs.map((a) => a.getAttribute('href'));
+const hrefs = (links) => links.map((a) => a.getAttribute('href'));
+// The links as the server wrote them, and as they read following ccn: All Programs twice, then each shown program (own:
+// the programs with a page for the hospital; any other opens its folder carrying the hospital).
+const SERVER = ['/', '/', ...SHOWN.map((p) => p.path)];
+const following = (ccn, own = {}) => [hospitalPathOf('hub', ccn), hospitalPathOf('hub', ccn), ...SHOWN.map((p) => own[p.id] ?? `${p.path}?h=${ccn}`)];
 const ROWS = new Map([
   ['990001', { ccn: '990001', name: 'Example General', inHrrp: true, est: { net: -1234567 } }],
   ['99000A', { ccn: '99000A', name: 'Sample Medical', inHrrp: false, est: { net: 250000 } }],
@@ -273,7 +287,7 @@ function run({ search, here = '/hacrp/', hospital = null, rows = ROWS, fail = fa
     return { fy: 2026, byCcn: rows };
   };
   const d = doc();
-  const done = follow({ hospital, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search, here: `${here}${search}`, load, doc: d });
+  const done = follow({ hospital, chip: p.chip, wordmark: p.wordmark, links: p.links, search, here: `${here}${search}`, load, doc: d });
   return { ...p, loads, done, d };
 }
 
@@ -294,14 +308,17 @@ test('follow: a ?h= naming a known hospital fills the chip, points the tabs and 
   assert.equal(figure, '+$250K', 'the signed estimated net, as the build prints it');
   assert.deepEqual([stop.tag, stop.className, stop.textContent, stop.getAttribute('href'), stop.getAttribute('aria-label')], ['a', 'chip__x', '×', '/hacrp/?x=1', 'Stop following Sample Medical']);
   assert.equal(r.wordmark.getAttribute('href'), '/?h=99000A');
-  const own = { hrrp: '/hrrp/?h=99000A', hacrp: '/hacrp/hospital/99000a/' };
-  assert.deepEqual(hrefs(r.tabs), ['/hospital/99000a/', ...SITE.programs.map((p) => own[p.id] ?? `${p.path}?h=99000A`)]);
+  assert.deepEqual(hrefs(r.links), following('99000A', { hacrp: '/hacrp/hospital/99000a/' }), 'every link, the map\'s included, though it was never opened');
+  // A program under construction opens its placeholder page (its folder) carrying the hospital.
+  const building = SHOWN.filter((p) => navState(p) === 'building');
+  assert.ok(building.length, 'a program under construction to check');
+  for (const p of building) assert.equal(r.links.find((a) => a.dataset.program === p.id).getAttribute('href'), `${p.path}?h=99000A`, p.id);
 });
 
 test('follow: on a page that marks its chip data-chip-plain (the work requirement\'s, R29), the chip names the hospital with no figure', async () => {
   const p = page();
   p.chip.dataset.chipPlain = '';
-  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=99000a', here: '/work-requirement/?h=99000a', load: async () => ({ fy: 2026, byCcn: ROWS }), doc: doc() });
+  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=99000a', here: '/work-requirement/?h=99000a', load: async () => ({ fy: 2026, byCcn: ROWS }), doc: doc() });
   assert.equal(p.chip.hidden, false);
   const name = p.chip.children[1];
   assert.deepEqual(name.children.map((c) => c.className), ['chip__t']);
@@ -311,8 +328,7 @@ test('follow: on a page that marks its chip data-chip-plain (the work requiremen
 test('follow: a hospital the Readmissions site lists gets its own Readmissions page', async () => {
   const r = run({ search: '?h=990001' });
   await r.done;
-  const at = SITE.programs.findIndex((p) => p.id === 'hrrp') + 1;
-  assert.equal(r.tabs[at].getAttribute('href'), '/hrrp/hospital/990001/');
+  assert.equal(r.links.find((a) => a.dataset.program === 'hrrp').getAttribute('href'), '/hrrp/hospital/990001/');
 });
 
 test('follow: a hospital with no estimate has a chip without a figure', async () => {
@@ -339,7 +355,7 @@ test('follow: a malformed, markup or unknown ?h= changes nothing, fetches nothin
     assert.equal(r.loads.n, malformed ? 0 : 1, `${search}: the asset is fetched only for a well-formed CCN`);
     assert.equal(r.chip.hidden, true, search);
     assert.deepEqual(r.chip.children, [], search);
-    assert.deepEqual(hrefs(r.tabs), ['/', ...SITE.programs.map((p) => p.path)], search);
+    assert.deepEqual(hrefs(r.links), SERVER, search);
     assert.equal(r.wordmark.getAttribute('href'), '/', search);
   }
 });
@@ -349,7 +365,7 @@ test('follow: an asset that fails to load leaves the page as it was, with no err
   await r.done;
   assert.equal(r.loads.n, 1);
   assert.equal(r.chip.hidden, true);
-  assert.deepEqual(hrefs(r.tabs), ['/', ...SITE.programs.map((p) => p.path)]);
+  assert.deepEqual(hrefs(r.links), SERVER);
 });
 
 test('follow: a repeated ?h= follows the first; the chip stops following every h', async () => {
@@ -364,14 +380,14 @@ test('follow: on a hospital page the header names the hospital, nothing is fetch
   await r.done;
   assert.equal(r.loads.n, 0, 'no fetch on a hospital page');
   assert.equal(r.chip.hidden, true, 'the server wrote the chip; the script leaves it be');
-  assert.deepEqual(hrefs(r.tabs), ['/hospital/990001/', ...SITE.programs.map((p) => (p.id === 'hacrp' ? '/hacrp/hospital/990001/' : `${p.path}?h=990001`))]);
+  assert.deepEqual(hrefs(r.links), following('990001', { hacrp: '/hacrp/hospital/990001/' }));
   assert.equal(r.wordmark.getAttribute('href'), '/?h=990001');
 });
 
 test('follow: a header naming something that is not a CCN is left alone', async () => {
   const p = page();
-  await follow({ hospital: '<b>', chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=990001', here: '/?h=990001', load: async () => { throw new Error('loaded'); }, doc: doc() });
-  assert.deepEqual(hrefs(p.tabs), ['/', ...SITE.programs.map((q) => q.path)]);
+  await follow({ hospital: '<b>', chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=990001', here: '/?h=990001', load: async () => { throw new Error('loaded'); }, doc: doc() });
+  assert.deepEqual(hrefs(p.links), SERVER);
   assert.equal(p.wordmark.getAttribute('href'), '/');
 });
 
@@ -387,54 +403,74 @@ test('follow again (a pick on the front page): the chip names the new hospital a
   const p = page({ hospital: null });
   const load = async () => ({ fy: 2026, byCcn: ROWS });
   const d = doc();
-  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=990001', here: '/?h=990001', load, doc: d });
-  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=99000A', here: '/?h=99000A', load, doc: d });
+  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=990001', here: '/?h=990001', load, doc: d });
+  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=99000A', here: '/?h=99000A', load, doc: d });
   assert.equal(p.chip.children[1].children[0].textContent, 'Sample Medical');
   assert.equal(p.wordmark.getAttribute('href'), '/?h=99000A');
-  const own = { hrrp: '/hrrp/?h=99000A', hacrp: '/hacrp/hospital/99000a/' };
-  assert.deepEqual(hrefs(p.tabs), ['/hospital/99000a/', ...SITE.programs.map((x) => own[x.id] ?? `${x.path}?h=99000A`)], 'not the first hospital\'s pages');
+  assert.deepEqual(hrefs(p.links), following('99000A', { hacrp: '/hacrp/hospital/99000a/' }), 'not the first hospital\'s pages');
 });
 
 test('follow a pick the hub can\'t name (FOLLOW_EVENT, picked): the chip is emptied and hidden, every link back at the server\'s address', async () => {
   const p = page({ hospital: null });
   const load = async () => ({ fy: 2026, byCcn: ROWS });
   const d = doc();
-  const at = (search, picked) => follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search, here: `/work-requirement/${search}`, load, doc: d, picked });
+  const at = (search, picked) => follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search, here: `/work-requirement/${search}`, load, doc: d, picked });
   await at('?h=990001', true);
   assert.equal(p.chip.hidden, false);
-  assert.notDeepEqual(hrefs(p.tabs), ['/', ...SITE.programs.map((x) => x.path)]);
+  assert.notDeepEqual(hrefs(p.links), SERVER);
   await at('?h=990002', true);
   assert.equal(p.chip.hidden, true, 'no chip naming the hospital picked before');
   assert.deepEqual(p.chip.children, []);
-  assert.deepEqual(hrefs(p.tabs), ['/', ...SITE.programs.map((x) => x.path)], 'every tab at the server\'s href');
+  assert.deepEqual(hrefs(p.links), SERVER, 'every tab at the server\'s href');
   assert.equal(p.wordmark.getAttribute('href'), '/');
   // A known pick after it follows again, and a failed asset on a pick stops the follow too.
   await at('?h=99000A', true);
   assert.equal(p.chip.children[1].children[0].textContent, 'Sample Medical');
-  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=990001', here: '/work-requirement/?h=990001', load: async () => { throw new Error('down'); }, doc: d, picked: true });
+  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=990001', here: '/work-requirement/?h=990001', load: async () => { throw new Error('down'); }, doc: d, picked: true });
   assert.equal(p.chip.hidden, true);
-  assert.deepEqual(hrefs(p.tabs), ['/', ...SITE.programs.map((x) => x.path)]);
+  assert.deepEqual(hrefs(p.links), SERVER);
 });
 
 test('follow on arrival (not a pick): an unknown ?h= after a followed hospital leaves the header as it was', async () => {
   const p = page({ hospital: null });
   const load = async () => ({ fy: 2026, byCcn: ROWS });
   const d = doc();
-  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=990001', here: '/?h=990001', load, doc: d });
-  const before = hrefs(p.tabs);
-  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, tabs: p.tabs, search: '?h=990002', here: '/?h=990002', load, doc: d });
+  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=990001', here: '/?h=990001', load, doc: d });
+  const before = hrefs(p.links);
+  await follow({ hospital: null, chip: p.chip, wordmark: p.wordmark, links: p.links, search: '?h=990002', here: '/?h=990002', load, doc: d });
   assert.equal(p.chip.hidden, false);
-  assert.deepEqual(hrefs(p.tabs), before);
+  assert.deepEqual(hrefs(p.links), before);
 });
 
-test('rewriteLinks: only the front page and a program\'s folder are rewritten; another link, an external one and a missing tab are left', () => {
-  const tabs = ['/', '/hvbp/', '/hvbp/?h=990001', '/somewhere/else/', 'https://example.org/hvbp/', null].map((href) => {
+test('rewriteLinks: only the front page and a program\'s folder are rewritten; For Physician Advisors, another link, an external one and a missing href are left', () => {
+  const left = [PHYSICIAN_ADVISORS_PATH, '/hvbp/?h=990001', '/somewhere/else/', 'https://example.org/hvbp/', ...STANDALONE_SITES.map((s) => s.url), null];
+  const links = ['/', '/hvbp/', ...left].map((href) => {
     const a = el('a');
     if (href !== null) a.setAttribute('href', href);
     return a;
   });
-  rewriteLinks({ tabs, wordmark: null }, '99000A', { inHrrp: false });
-  assert.deepEqual(hrefs(tabs), ['/hospital/99000a/', '/hvbp/?h=99000A', '/hvbp/?h=990001', '/somewhere/else/', 'https://example.org/hvbp/', null]);
+  rewriteLinks({ links, wordmark: null }, '99000A', { inHrrp: false });
+  assert.deepEqual(hrefs(links), ['/hospital/99000a/', '/hvbp/?h=99000A', ...left]);
+});
+
+// The links the script follows with, on the header the build writes: FOLLOW_LINKS picks the group row's All Programs
+// (a.tab, a child of .groups) and every map link with a data-program. Any other header link a follow would rewrite (to
+// the front page or a program's folder) would be one it misses; For Physician Advisors and the standalone sites carry
+// no data-program, and the follow would leave them as they are anyway (tabProgram).
+test('FOLLOW_LINKS: on the built header it picks every link to the front page or a program\'s folder but the wordmark, and nothing else', () => {
+  assert.equal(FOLLOW_LINKS, '.groups > a.tab, #pmap a[data-program]');
+  const header = String(familyHeader({ path: '/hrrp/', program: 'hrrp', shell: { hubUrl: '/x.json', fy: 2026 } }));
+  const groups = /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(header)[0];
+  const map = /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(header)[0];
+  const tags = (markup) => [...markup.matchAll(/<a\s[^>]*>/g)].map(([t]) => t);
+  const href = (tag) => /href="([^"]*)"/.exec(tag)[1];
+  const picked = [...tags(groups).filter((t) => /class="tab"/.test(t)), ...tags(map).filter((t) => /data-program="/.test(t))];
+  assert.deepEqual(picked.map(href), SERVER);
+  const rewritable = tags(header).filter((t) => !/class="wordmark"/.test(t) && tabProgram(href(t)) !== undefined);
+  assert.deepEqual(rewritable.map(href).sort(), [...SERVER].sort());
+  const others = tags(map).filter((t) => !/data-program="/.test(t));
+  assert.ok(others.length > STANDALONE_SITES.length, 'For Physician Advisors and the standalone sites');
+  for (const t of others) assert.equal(tabProgram(href(t)), undefined, t);
 });
 
 // ---------- the phone's search ----------
@@ -479,18 +515,66 @@ test('wireFind: Escape closes the row and returns focus to the button, unless th
   assert.equal(button.focused, true);
 });
 
-// ---------- the program tabs ----------
+// ---------- the program map ----------
 
-test('tabScroll: nothing when the current tab is whole and clear; just enough to bring it clear of the left edge or the right fade', () => {
+// A map with a section per group, the buttons that open it (two groups' and the phone's Menu, which names no group) and
+// a document whose focus the test moves.
+function mapParts() {
+  const sections = ['penalties', 'measures', 'models'].map((group) => el('section', { dataset: { group } }));
+  const inside = el('a');
+  const map = el('div', { contains: (node) => node === inside });
+  const [a, b, menu] = [el('button', { dataset: { group: 'penalties' } }), el('button', { dataset: { group: 'models' } }), el('button')];
+  const d = { activeElement: null };
+  wireMap({ map, openers: [a, b, menu], sections, doc: d });
+  const open = () => sections.filter((s) => s.hasAttribute('data-open')).map((s) => s.dataset.group);
+  return { map, inside, a, b, menu, d, open };
+}
+
+test('wireMap: the group whose button opened the map is marked (data-open on its section); another group\'s button moves the mark; Menu marks none', () => {
+  const { a, b, menu, open } = mapParts();
+  assert.deepEqual(open(), [], 'nothing marked before a button is pressed (and without the script)');
+  a.emit('click');
+  assert.deepEqual(open(), ['penalties']);
+  b.emit('click');
+  assert.deepEqual(open(), ['models'], 'the map open, a second group\'s button moves the mark');
+  b.emit('click');
+  assert.deepEqual(open(), ['models'], 'the same button again keeps it');
+  menu.emit('click');
+  assert.deepEqual(open(), []);
+});
+
+test('wireMap: closed from inside it (Esc), the map gives focus back to the button that last opened it; closed by a click elsewhere, focus stays there', () => {
+  const { map, inside, a, b, d } = mapParts();
+  a.emit('click');
+  b.emit('click');
+  d.activeElement = inside;
+  map.emit('beforetoggle', { newState: 'closed' });
+  d.activeElement = a; // an engine puts focus back where it was when the map opened: the first group's button
+  map.emit('toggle', { newState: 'closed' });
+  assert.equal(b.focused, true, 'the button that opened it last');
+  b.focused = false;
+  // A click outside: focus left the map before it closed, for whatever the reader clicked.
+  a.emit('click');
+  map.emit('toggle', { newState: 'open' });
+  d.activeElement = null;
+  map.emit('beforetoggle', { newState: 'closed' });
+  map.emit('toggle', { newState: 'closed' });
+  assert.equal(a.focused, false);
+  assert.equal(b.focused, false);
+});
+
+// ---------- the section menu ----------
+
+test('itemScroll: nothing when the item is whole and clear; just enough to bring it clear of the left edge or the room kept on the right', () => {
   const row = { left: 0, right: 390 };
-  assert.equal(tabScroll(row, { left: 100, right: 220 }), 0);
-  assert.equal(tabScroll(row, { left: 16, right: 100 }), 0);
-  assert.equal(tabScroll(row, { left: 8, right: 100 }), 0);
-  assert.equal(tabScroll(row, { left: 4, right: 100 }), -4, 'a tab cut by the left edge');
-  assert.equal(tabScroll(row, { left: -60, right: 20 }), -68);
-  assert.equal(tabScroll(row, { left: 300, right: 420 }), 78, 'a tab cut by the right edge, and clear of the fade');
-  assert.equal(tabScroll(row, { left: 250, right: 350 }), 8, 'a tab under the fade');
-  assert.equal(tabScroll(row, { left: 250, right: 342 }), 0);
+  assert.equal(itemScroll(row, { left: 100, right: 220 }), 0);
+  assert.equal(itemScroll(row, { left: 16, right: 100 }), 0);
+  assert.equal(itemScroll(row, { left: 8, right: 100 }), 0);
+  assert.equal(itemScroll(row, { left: 4, right: 100 }), -4, 'an item cut by the left edge');
+  assert.equal(itemScroll(row, { left: -60, right: 20 }), -68);
+  assert.equal(itemScroll(row, { left: 300, right: 420 }), 78, 'an item cut by the right edge, and clear of the room kept there');
+  assert.equal(itemScroll(row, { left: 250, right: 350 }), 8, 'an item in the room kept on the right');
+  assert.equal(itemScroll(row, { left: 250, right: 342 }), 0);
 });
 
 test('keepFocusInRow: a keyboard\'s focus on an item the row shows only in part scrolls it whole and clear of the edges; a click\'s focus stays put', () => {
@@ -502,7 +586,7 @@ test('keepFocusInRow: a keyboard\'s focus on an item the row shows only in part 
   });
   keepFocusInRow(row);
   row.emit('focusin', { target: item(300, 420) });
-  assert.equal(row.scrollLeft, 420 + 48 - 390, 'whole and clear of the right fade');
+  assert.equal(row.scrollLeft, 420 + 48 - 390, 'whole and clear of the room kept on the right');
   row.emit('focusin', { target: item(20, 140) });
   assert.equal(row.scrollLeft, 20 - 8, 'back, clear of the left edge');
   row.emit('focusin', { target: item(100, 200) });

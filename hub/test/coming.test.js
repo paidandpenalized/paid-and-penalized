@@ -49,7 +49,8 @@ test('the build writes a placeholder page at each program\'s folder: noindex, on
       const shown = navState(p) !== 'hidden';
       if (shown) assert.match(headerOf(text), new RegExp(`<a class="pmap__link" href="${p.path}" data-program="${p.id}" aria-current="page">`), `${p.id}: current in the map`);
       else assert.ok(!headerOf(text).includes(`href="${p.path}"`), `${p.id}: not in the map`);
-      assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, shown ? 2 : 0, `${p.id}: its group tab and its map link, or nothing`);
+      assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, shown ? 1 : 0, `${p.id}: its map link, or nothing`);
+      assert.equal(headerOf(text).match(new RegExp(`data-group="${p.group}" aria-current="true"`, 'g'))?.length ?? 0, shown ? 1 : 0, `${p.id}: its group tab, or nothing`);
       assert.ok(text.includes(`href="${esc(feedbackFor({ path: p.path }))}"`), `${p.id}: the prefilled feedback link`);
       assert.doesNotMatch(text, /NaN|undefined|Infinity|\[object/, `${p.id}: no stray value`);
     }

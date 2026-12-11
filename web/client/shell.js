@@ -1,10 +1,10 @@
 // The one script every page loads first (render/layout.js), for the shell around it (render/shell.js): the dark-mode
-// buttons, the hospital a reader follows from page to page, the phone's search button, and a keyboard's focus kept in
-// view in the header's rows that scroll sideways. Each part is a function of the
-// elements it works on, so the wiring is tested on a stand-in DOM; start() at the bottom finds those elements on a real
-// page. The light/dark choice is kept for the visit in the tab's session storage (theme-store.js; the head's script,
-// theme.js, puts it back before each page paints), and the followed hospital lives in the address (?h=), so the next
-// visit starts clean. Everything a hospital's name touches is textContent or an attribute, never markup. The pure
+// buttons, the hospital a reader follows from page to page, the phone's search button, the program map's opened group
+// and focus, and a keyboard's focus kept in view in the section menu, which scrolls sideways. Each part is a function
+// of the elements it works on, so the wiring is tested on a stand-in DOM; start() at the bottom finds those elements on
+// a real page. The light/dark choice is kept for the visit in the tab's session storage (theme-store.js; the head's
+// script, theme.js, puts it back before each page paints), and the followed hospital lives in the address (?h=), so the
+// next visit starts clean. Everything a hospital's name touches is textContent or an attribute, never markup. The pure
 // parts of the follow are follow.js's, for any script to share.
 import { CCN } from '../../engine/js/ccn.js';
 import { CHIP } from '../chip-copy.js';
@@ -76,13 +76,19 @@ function fillChip({ chip, doc, row, fy, stop }) {
   chip.hidden = false;
 }
 
-// Points the header's links at the followed hospital: each program's tab, and the wordmark (the front page keeps it).
-// row: the hospital as the asset decodes it, when the page learned it from ?h=; then a tab goes to the program's page for
-// it (tabHref). null on a hospital's own page, where the server already wrote every tab that has a page for it, and
-// each tab still at a program's folder just carries ?h=. A link that is neither the front page nor a program's folder
-// is left as it is.
-export function rewriteLinks({ tabs, wordmark }, ccn, row = null) {
-  for (const a of tabs) {
+// The header's links that follow a hospital: the group row's All Programs and every program map link (each carries
+// data-program; For Physician Advisors and the standalone sites do not). The map is a popover, in the page while
+// closed, so its links are followed before it is ever opened.
+export const FOLLOW_LINKS = '.groups > a.tab, #pmap a[data-program]';
+
+// Points the header's links at the followed hospital: links (FOLLOW_LINKS), and the wordmark (the front page keeps it).
+// row: the hospital as the asset decodes it, when the page learned it from ?h=; then a link goes to the program's page
+// for it (tabHref), or for a program with none (one under construction among them) to its folder carrying the hospital.
+// null on a hospital's own page, where the server already wrote every link that has a page for it, and each link still
+// at a program's folder just carries ?h=. A link that is neither the front page nor a program's folder is left as it
+// is.
+export function rewriteLinks({ links, wordmark }, ccn, row = null) {
+  for (const a of links) {
     const href = serverHref(a);
     const program = tabProgram(href);
     if (program !== undefined) a.setAttribute('href', row ? tabHref(program, ccn, row) : withFollow(href, ccn));
@@ -102,28 +108,28 @@ function serverHref(a) {
 
 // Stops following in the header: the chip emptied and hidden, and each link the follow rewrote back at the address the
 // server wrote (data-home; a link never rewritten still has it).
-export function unfollow({ chip, wordmark, tabs }) {
+export function unfollow({ chip, wordmark, links }) {
   chip.replaceChildren();
   chip.hidden = true;
-  for (const a of [...tabs, wordmark]) {
+  for (const a of [...links, wordmark]) {
     const home = a?.getAttribute('data-home') ?? null;
     if (home !== null) a.setAttribute('href', home);
   }
 }
 
 // What the header does about a followed hospital. On a hospital's page (hospital: the CCN its header names) nothing is
-// fetched and a ?h= is ignored; its folder tabs carry it. Elsewhere a ?h= that is a well-formed CCN is looked up in the
-// hub's asset (load(), fetched only then) and, when the asset has it, the chip is filled and the links rewritten. On
-// arrival, a value that is malformed, unknown or markup, or an asset that will not load, changes nothing and says
+// fetched and a ?h= is ignored; its folder links carry it. Elsewhere a ?h= that is a well-formed CCN is looked up in
+// the hub's asset (load(), fetched only then) and, when the asset has it, the chip is filled and the links rewritten.
+// On arrival, a value that is malformed, unknown or markup, or an asset that will not load, changes nothing and says
 // nothing. picked: the page picked this hospital in place (FOLLOW_EVENT); one the header can't name (the work
 // requirement's file holds hospitals the hub's asset doesn't) then stops the follow (unfollow), so the header never
 // goes on naming the hospital picked before it.
-export async function follow({ hospital, chip, wordmark, tabs, search, here, load, doc, picked = false }) {
+export async function follow({ hospital, chip, wordmark, links, search, here, load, doc, picked = false }) {
   if (hospital) {
-    if (CCN.test(hospital)) rewriteLinks({ tabs, wordmark }, hospital);
+    if (CCN.test(hospital)) rewriteLinks({ links, wordmark }, hospital);
     return;
   }
-  const drop = () => picked && unfollow({ chip, wordmark, tabs });
+  const drop = () => picked && unfollow({ chip, wordmark, links });
   const ccn = followedCcn(search);
   if (ccn === null) return drop();
   let asset;
@@ -135,7 +141,7 @@ export async function follow({ hospital, chip, wordmark, tabs, search, here, loa
   const row = asset.byCcn.get(ccn);
   if (!row) return drop();
   fillChip({ chip, doc, row, fy: asset.fy, stop: withoutFollow(here) });
-  rewriteLinks({ tabs, wordmark }, ccn, row);
+  rewriteLinks({ links, wordmark }, ccn, row);
 }
 
 // ---------- the phone's search ----------
@@ -163,28 +169,55 @@ export function wireFind({ header, button, input }) {
   button.hidden = false;
 }
 
-// ---------- a row that scrolls sideways ----------
+// ---------- the program map ----------
 
-// The room an item keeps from the row's left edge, and from its right edge, where a fade (shell.css: 40px) marks more.
+// The map (#pmap) opens with no script (popovertarget); this marks the group whose button opened it (data-open on that
+// group's section, which shell.css shows in red) and puts focus back on that button when the map closes from inside.
+// openers: every button that opens the map, the groups' (data-group; popovertargetaction="show", so a second group's
+// button, the map open, keeps it open) and the phone's Menu (no group: nothing marked). A button's click (a key's press
+// is one too) comes before the map opens, so the click alone says which opened it, in every engine. Focus: an engine
+// puts it back, on Esc, where it was when the map opened, which is the first group's button when the reader moved on to
+// another; so when focus was inside the map as it closed, it goes to the button pressed last. A click elsewhere has
+// already moved focus out, and keeps it there.
+export function wireMap({ map, openers, sections, doc }) {
+  let last = null;
+  let inside = false;
+  for (const button of openers) {
+    button.addEventListener('click', () => {
+      last = button;
+      for (const s of sections) s.toggleAttribute('data-open', s.dataset.group === button.dataset.group);
+    });
+  }
+  map.addEventListener('beforetoggle', (e) => {
+    if (e.newState === 'closed') inside = map.contains(doc.activeElement);
+  });
+  map.addEventListener('toggle', (e) => {
+    if (e.newState === 'closed' && inside) last?.focus();
+  });
+}
+
+// ---------- the section menu, a row that scrolls sideways ----------
+
+// The room an item keeps from the row's left edge, and the more it keeps from its right edge, so the next item shows.
 const EDGE = 8;
-const FADE = 48;
+const RIGHT = 48;
 
-// How far to scroll the row so an item (tab) is whole and clear of the left edge and the right fade: 0 when it already is.
-// row, tab: { left, right } in the same coordinates.
-export function tabScroll(row, tab) {
-  if (tab.left < row.left + EDGE) return tab.left - row.left - EDGE;
-  if (tab.right > row.right - FADE) return tab.right - row.right + FADE;
+// How far to scroll the row so an item is whole and clear of both edges' room: 0 when it already is.
+// row, item: { left, right } in the same coordinates.
+export function itemScroll(row, item) {
+  if (item.left < row.left + EDGE) return item.left - row.left - EDGE;
+  if (item.right > row.right - RIGHT) return item.right - row.right + RIGHT;
   return 0;
 }
 
-// A row that scrolls sideways (a program's section menu): a keyboard's focus on an item the row shows
-// only in part scrolls the row just enough to show it whole, clear of the left edge and the right fade (tabScroll), since
-// a browser leaves a partly visible item where it is. A focus a pointer gave (no :focus-visible) leaves the row where it
-// is, so a press is never moved out from under the pointer before its click.
+// A program's section menu: a keyboard's focus on an item the row shows only in part scrolls the row just enough to
+// show it whole, clear of the edges (itemScroll), since a browser leaves a partly visible item where it is. A focus a
+// pointer gave (no :focus-visible) leaves the row where it is, so a press is never moved out from under the pointer
+// before its click.
 export function keepFocusInRow(row) {
   row.addEventListener('focusin', ({ target }) => {
     if (row.scrollWidth <= row.clientWidth || !target.matches(':focus-visible')) return;
-    const by = tabScroll(row.getBoundingClientRect(), target.getBoundingClientRect());
+    const by = itemScroll(row.getBoundingClientRect(), target.getBoundingClientRect());
     if (by) row.scrollLeft += by;
   });
 }
@@ -200,6 +233,8 @@ function start() {
   const input = header.querySelector('form#omni [role="combobox"]');
   if (find && input) wireFind({ header, button: find, input });
   for (const sideways of header.querySelectorAll('.nav')) keepFocusInRow(sideways);
+  const map = header.querySelector('#pmap');
+  if (map) wireMap({ map, openers: [...header.querySelectorAll('[popovertarget="pmap"]')], sections: [...map.querySelectorAll('section[data-group]')], doc: document });
   const chip = header.querySelector('[data-chip]');
   if (chip) {
     // The hospital the address follows, now, and again whenever the page writes another into its address (FOLLOW_EVENT:
@@ -208,7 +243,7 @@ function start() {
       hospital: header.dataset.hospital ?? null,
       chip,
       wordmark: header.querySelector('a.wordmark'),
-      tabs: [...header.querySelectorAll('.tabs__scroll a.tab')],
+      links: [...header.querySelectorAll(FOLLOW_LINKS)],
       search,
       here: siteAddress(window.location),
       load: () => loadHubAsset(header.dataset.hubSrc),

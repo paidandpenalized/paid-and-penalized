@@ -84,14 +84,14 @@ test('the program page: its title and dek, the Medicaid Work Requirement tab cur
   assert.ok(words(program).includes(programDek('work-requirement')), 'the family\'s dek for the scenario');
   const header = headerOf(program);
   assert.ok(header.includes('<a class="pmap__link" href="/work-requirement/" data-program="work-requirement" aria-current="page">Medicaid Work Requirement</a>'));
-  assert.ok(header.includes('data-group="models" aria-current="page">'), 'its group tab current');
+  assert.ok(header.includes('data-group="models" aria-current="true">'), 'its group tab current');
   const menu = [...header.matchAll(/<a href="([^"]+)" data-nav="([^"]+)"[^>]*><span class="nav__num">(\d)<\/span>([^<]+)<\/a>/g)].map((m) => [m[1], m[2], m[3], m[4]]);
   assert.deepEqual(menu.map(([href, id]) => [href, id]), [
     ['/work-requirement/#finding', 'finding'], ['/work-requirement/#how', 'how'], ['/work-requirement/#states', 'states'],
     ['/work-requirement/#hospital', 'hospital'], ['/work-requirement/#both', 'both'], ['/work-requirement/methods/', 'methods'],
   ]);
   assert.deepEqual(menu.map(([, , n]) => n), ['1', '2', '3', '4', '5', '6']);
-  assert.doesNotMatch(header, /aria-current="true"/, 'no section current on the program page');
+  assert.doesNotMatch(header, /data-nav="[^"]+" aria-current/, 'no section current on the program page');
   assert.deepEqual(SECTIONS, ['finding', 'how', 'states', 'hospital', 'both']);
 });
 

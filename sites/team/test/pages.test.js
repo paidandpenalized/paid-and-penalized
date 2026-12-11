@@ -89,7 +89,7 @@ test('the program page: one h1, the TEAM tab current, the section menu (seven Pa
   assert.equal(words(/<h1[\s\S]*?<\/h1>/.exec(program)[0]), 'TEAM, hospital by hospital');
   const header = headerOf(program);
   assert.match(header, /<a class="pmap__link" href="\/team\/" data-program="team" aria-current="page">/);
-  assert.match(header, /data-group="models" aria-current="page">/);
+  assert.match(header, /data-group="models" aria-current="true">/);
   const menu = [...header.matchAll(/<a href="([^"]+)" data-nav="([^"]+)"/g)].map((m) => m[2]);
   assert.deepEqual(menu, [...SECTIONS, 'methods']);
   assert.deepEqual(SECTIONS, ['who', 'change', 'money', 'bar', 'yours', 'do', 'find']);

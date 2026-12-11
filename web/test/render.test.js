@@ -141,10 +141,11 @@ const tabsOf = (out) => [...groupsOf(out).matchAll(/<(a|button)(\s[^>]*)>([\s\S]
 // The program map (one popover), and its links in order: [attributes, words, markup inside].
 const mapOf = (out) => /<div id="pmap"[\s\S]*?<\/div>/.exec(headerOf(out))?.[0] ?? '';
 const mapLinksOf = (out) => [...mapOf(out).matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => [attrsOf(attrs), wordsOf(inner), inner]);
-// What aria-current="page" marks in the header: the group tab (its data-group, or 'all' for All Programs) and the map's
-// link (its data-program).
+// What aria-current marks in the header: the group tab (its data-group, or 'all' for All Programs) and the map's link
+// (its data-program). All Programs, a link to the page shown, and a map link are the current page ("page"); a group's
+// button is no page, so it is the current one of its row ("true").
 const currentOf = (out) => ({
-  tab: tabsOf(out).filter(([, a]) => a['aria-current'] === 'page').map(([, a]) => a['data-group'] ?? 'all'),
+  tab: tabsOf(out).filter(([tag, a]) => a['aria-current'] === (tag === 'a' ? 'page' : 'true')).map(([, a]) => a['data-group'] ?? 'all'),
   map: mapLinksOf(out).filter(([a]) => a['aria-current'] === 'page').map(([a]) => a['data-program']),
 });
 // An invented hospital the shell follows (no real name or CCN).
@@ -177,14 +178,13 @@ test('shell: one header, the skip link before it; the family bar runs wordmark, 
   }
 });
 
-// The group whose tab opened the map has its label in red (the shell's script sets #pmap's data-open-group): one rule
-// lists every group by id, so a group added to NAV_GROUPS without a line there would open the map with nothing marked.
-test('shell: the program map can mark every group as the one its tab opened', () => {
+// The group whose tab opened the map has its label in red: the shell's script marks that group's section (data-open),
+// and one rule styles whichever section is marked, so the stylesheet names no group and a new one needs no line there.
+test('shell: the program map marks the group its tab opened with one rule that names no group', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const rule = /:is\(([^{]*)\)\s*>\s*p\s*\{[^}]*color:\s*var\(--pen-ink\)/.exec(css);
-  assert.ok(rule, 'the open group\'s rule');
-  const listed = [...rule[1].matchAll(/#pmap\[data-open-group="([\w-]+)"\] \[data-group="([\w-]+)"\]/g)].filter(([, a, b]) => a === b).map(([, id]) => id);
-  assert.deepEqual(listed.sort(), NAV_GROUPS.map((g) => g.id).sort());
+  assert.match(css, /#pmap \[data-group\]\[data-open\] > p \{[^}]*border-color: var\(--pen\);[^}]*color: var\(--pen-ink\)/);
+  assert.doesNotMatch(css, /data-open-group/);
+  for (const g of NAV_GROUPS) assert.ok(!css.includes(`"${g.id}"`), g.id);
 });
 
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
@@ -210,7 +210,8 @@ test('shell: the group tabs are All Programs, then a button per shown group in o
   assert.deepEqual(all[1], { class: 'tab', href: '/', 'aria-current': 'page' });
   for (const [[tag, attrs], g] of groups.map((t, i) => [t, NAV_GROUPS[i]])) {
     assert.equal(tag, 'button');
-    assert.deepEqual(attrs, { type: 'button', class: 'tab', popovertarget: 'pmap', 'data-group': g.id }, g.id);
+    // "show": a second group's button, the map open, keeps it open (and moves the mark), where a toggle would close it.
+    assert.deepEqual(attrs, { type: 'button', class: 'tab', popovertarget: 'pmap', popovertargetaction: 'show', 'data-group': g.id }, g.id);
   }
   const header = headerOf(page(PAGE));
   assert.ok(header.includes('<nav class="wrap groups" aria-label="Programs">'));
@@ -267,8 +268,10 @@ test('shell: the current program\'s group tab and its map link are marked; famil
   // Under construction: HVBP's placeholder page and Local Wages'.
   assert.deepEqual(currentOf(page({ ...PAGE, path: '/hvbp/', program: 'hvbp' })), { tab: ['penalties'], map: ['hvbp'] });
   assert.deepEqual(currentOf(page({ ...PAGE, path: '/wage-index/', program: 'wage-index' })), { tab: ['payments'], map: ['wage-index'] });
+  // A group's button says "true", never "page": it opens the map, it is no page.
+  assert.match(groupsOf(page({ ...PAGE, program: 'hacrp' })), /<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="penalties" aria-current="true">/);
   // A program under consideration's placeholder page: nothing current, not even All Programs.
-  assert.doesNotMatch(headerOf(page({ ...PAGE, path: '/pi/', program: 'pi' })), /aria-current="page"/);
+  assert.doesNotMatch(headerOf(page({ ...PAGE, path: '/pi/', program: 'pi' })), /aria-current/);
   assert.throws(() => page({ ...PAGE, program: 'nope' }), /nope/);
 });
 
@@ -375,7 +378,7 @@ test('shell: the numbered section menu only when the page gives sections, the cu
   assert.ok(header.includes('<li><a href="/hacrp/#how" data-nav="how"><span class="nav__num">1</span>How it works</a></li>'));
   assert.ok(header.includes('<li><a href="/hacrp/#list" data-nav="list" aria-current="true"><span class="nav__num">2</span>Every &lt;one&gt;</a></li>'));
   assert.ok(header.indexOf('id="pmap"') > 0 && header.indexOf('id="pmap"') < header.indexOf('class="wrap fam__sub"'), 'under the group tabs and their map');
-  assert.doesNotMatch(headerOf(page({ ...PAGE, sections: SECTIONS })), /aria-current="true"/, 'no current section given');
+  assert.doesNotMatch(/<div class="wrap fam__sub">[\s\S]*/.exec(headerOf(page({ ...PAGE, sections: SECTIONS })))[0], /aria-current/, 'no current section given');
   assert.throws(() => page({ ...PAGE, sections: SECTIONS, current: 'nope' }), /nope/);
   assert.throws(() => page({ ...PAGE, sections: [] }), TypeError);
 });

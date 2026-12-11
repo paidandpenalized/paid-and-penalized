@@ -26,8 +26,8 @@ const themeToggle = html`<button type="button" class="theme-toggle" aria-pressed
 // The followed hospital's page in a program (hospitalPathOf: 'hub' for its own page), or null when it has none there.
 const pageFor = (hospital, id) => hospitalPathOf(id, hospital.ccn, { inHrrp: hospital.inHrrp, inHub: hospital.inHub, inHacrp: hospital.inHacrp });
 
-// The current page's mark, on a link or a group's button that is current (yes).
-const currentIf = (yes) => (yes ? html` aria-current="page"` : '');
+// The current mark, on a link to the page shown ("page"), or on the current group's button, which is no page ("true").
+const currentIf = (yes, kind = 'page') => (yes ? html` aria-current="${kind}"` : '');
 // Where All Programs goes: the family's front page, or with a followed hospital its own page (the front page for one
 // without).
 const allHref = (hospital) => (hospital && pageFor(hospital, 'hub')) || '/';
@@ -36,13 +36,15 @@ const allHref = (hospital) => (hospital && pageFor(hospital, 'hub')) || '/';
 const GROUPS = navGroups();
 
 // The row under the bar: All Programs, then a button per shown group (GROUPS), each opening the one program map
-// (#pmap) as a native popover, so the map opens and closes with no script. On a program's pages its group's button is
+// (#pmap) as a native popover, so the map opens and closes with no script. A group's button only shows the map
+// (popovertargetaction "show"): pressed while the map is open it keeps it open, and the shell's script marks its group
+// (web/client/shell.js wireMap); Esc or a click elsewhere closes it. On a program's pages its group's button is
 // current; on the family's own pages (program null) All Programs is; on the placeholder page of a program under
 // consideration (hidden) none is.
 function groupTabs({ program, hospital }) {
   const p = program && programById(program);
   const group = p && navState(p) !== 'hidden' ? p.group : null;
-  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(program === null)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" data-group="${g.id}"${currentIf(g.id === group)}>${g.label}</button>`)}</nav>`;
+  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(program === null)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button>`)}</nav>`;
 }
 
 // The standalone sites under their label (plain text, not a heading: the page's outline starts at its own h1), each

@@ -88,7 +88,7 @@ test('the page has its own title, description and canonical address, and the sec
   assert.ok(a.includes(`<link rel="canonical" href="${SITE.origin}/hrrp/hospital/990001/">`));
   assert.match(headerOf(a), /data-nav="explore" aria-current="true"/);
   assert.match(headerOf(a), /<a class="pmap__link" href="\/hrrp\/hospital\/990001\/" data-program="hrrp" aria-current="page">/);
-  assert.match(headerOf(a), /data-group="penalties" aria-current="page">/);
+  assert.match(headerOf(a), /data-group="penalties" aria-current="true">/);
 });
 
 test('the shell: six Parts and Methods, numbered, the picture Part labeled with the edition', () => {
