@@ -386,12 +386,12 @@
 /* ---------- below the story (hub/home/below.js): the program directory, the methods in brief, the invitation ----------
    Most of the look is the family's parts: the form (.form, .field, the numbered box .field__no, .stamp, .est-tag) and,
    from the hospital page below, the strip drawing (.st and its parts: each card's histogram); the empty-program band
-   (.hh__nextbox, in the hub's sheet) closes each slip for a program under consideration. A script fills the worksheet in for
+   (.hh__nextbox, in the hub's sheet) closes each slip for a program with no figure here. A script fills the worksheet in for
    a found hospital; [hidden] hides the notes and stamps it does not need. */
 .bsec { margin-top: 96px; padding-top: 28px; border-top: 5px double var(--ink); }
 /* The floor gives way to 9% of the screen, so "consideration" fits with a larger default font on a phone. */
 .below h2 { margin: 8px 0 14px; font: 400 clamp(min(1.75rem, 9vw), 3.6vw, var(--fs-2xl))/1.02 var(--font-display); }
-.bsec__head, .ests, .dir, .soon { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.bsec__head, .ests, .dir { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .bsec__head { align-items: end; }
 .bsec__lede { color: var(--ink-2); font-size: var(--fs-md); }
 .grp { display: flex; justify-content: space-between; gap: 12px; max-width: none; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--pen); }
@@ -412,10 +412,10 @@
 .go, .ask__act > a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 16px 12px; background: var(--pen); color: var(--on-mark); font: 400 1.0625rem/1.25 var(--font-display); text-decoration: none; }
 .go:hover, .ask__act > a:hover { background: var(--ink); color: var(--paper); }
 .pc .go { margin: auto 0 0; }
-/* A slip for a program under consideration: dashed, quiet, over an empty hatched band. Each group's name is one line. */
-.soon { margin-top: 40px; }
-.sg { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; align-content: start; }
-.sg .grp { grid-column: 1 / -1; margin: 0; white-space: nowrap; }
+/* A slip for a program with no figure here (under construction or under consideration): dashed, quiet, over an empty
+   hatched band, after its group's cards. Side by side as they fit; from 1024px in the cards' three columns. */
+.dir--slips { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 24px; }
+.dir + .dir--slips { margin-top: 16px; }
 .slip { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px 12px; border: 1.5px dashed var(--line); text-decoration: none; }
 .slip b { color: var(--ink); }
 .slip .ab { color: var(--ink-3); }
@@ -458,14 +458,6 @@
   /* The worksheet keeps its own height beside a taller column of words (its form's rows would otherwise stretch). */
   .ests > .wsx { align-self: start; }
   .dir { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-/* The slips side by side (--slips of them, below.js), a column each, once the page is at its full width (narrower, a column is too tight for a
-   slip's band words on one line and its dek; the groups stack, as on a tablet). Each group spans its columns and both
-   rows of one shared grid (subgrid), so the groups' names and rules line up, every slip is the height of the tallest,
-   and the bands share one bottom edge. */
-@media (min-width: 1200px) {
-  .soon { grid-template-columns: repeat(var(--slips, 6), minmax(0, 1fr)); grid-template-rows: auto auto; gap: 12px 16px; }
-  .sg { grid-column: span var(--n); grid-row: span 2; grid-template-columns: subgrid; grid-template-rows: subgrid; }
 }
 
 /* Touch screens: the story's rail links and state buttons take the kit's touch height (--control-h, 44px under a coarse

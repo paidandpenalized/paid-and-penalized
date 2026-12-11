@@ -6,7 +6,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE } from '../../web/site.js';
-import { effectOf } from '../../hub/home/copy.js';
 import { audit } from './axe.js';
 import { CONCURRENCY, ENGINE, SCHEMES, TAB_KEYS, assertNoSideways, assertQuiet, clickInPlace, fetchDecoded, settle, useBrowser, useContext, visit, withPage } from './lib.js';
 
@@ -798,16 +797,16 @@ describe('the worksheet on a narrow phone', () => {
   }));
 });
 
-// Below the story, the directory: each card (the programs with data, the payment models live here, then the scenarios')
-// ends in a way to its page whose words sit on one line, as its neighbours' do; and the programs under consideration: at
-// every layout each group's name sits on one line inside its row, each slip's band holds its words on one line, and
-// slips in one row are one height with their bands on one bottom edge (from 1200 px they share one row). The counts come
-// from the registry by the directory's rule, written out here (not hub/home/below.js's own split, so a fault there
-// fails): a card for each program with data, each scenario, and each payment model live here; a slip for each program
-// under consideration, under its group's name.
-const CARDS = SITE.programs.filter((p) => p.inData || p.scenario || p.stage === 'live').length;
-const SOON = SITE.programs.filter((p) => !p.inData && !p.scenario && p.stage === 'soon');
-const [SLIPS, GROUPS] = [SOON.length, new Set(SOON.map((p) => effectOf(p))).size];
+// Below the story, the directory, in the header's groups: each card (the programs with data, those live here outside
+// them, the scenarios') ends in a way to its page whose words sit on one line, as its neighbours' do; at every layout each
+// group's name sits on one line inside its row; and the programs with no figure (under construction or under
+// consideration): each slip's band holds its words on one line, and slips in one row are one height with their bands
+// on one bottom edge. The counts come from the registry by the directory's rule, written out here (not
+// hub/home/below.js's own split, so a fault there fails): a card for each program with data and each one live here; a
+// slip for each other; a heading for each group with a program.
+const CARDS = SITE.programs.filter((p) => p.inData || p.stage === 'live').length;
+const SLIPS = SITE.programs.filter((p) => !p.inData && p.stage === 'soon').length;
+const GROUPS = new Set(SITE.programs.map((p) => p.group)).size;
 describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
   const tabs = useContext(shared, { width: 1024 });
   it('fit their rows and bands, and line up, at 1024, 1100, 1199, 1200, 1280, 1440 and 390 px', () => withPage(tabs, { path: '/' }, async (page) => {
@@ -818,7 +817,7 @@ describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
         const box = (el) => el.getBoundingClientRect();
         const inside = (el, outer) => box(el).left >= box(outer).left - 0.5 && box(el).right <= box(outer).right + 0.5;
         const oneLine = (el) => box(el).height <= parseFloat(getComputedStyle(el).lineHeight) * 1.5;
-        const names = [...document.querySelectorAll('.sg .grp > span')];
+        const names = [...document.querySelectorAll('.dg > .grp > span:first-child')];
         const slips = [...document.querySelectorAll('.slip')];
         // The slips by row (their tops within a pixel), each row's slip heights and band bottoms.
         const rows = [];
@@ -852,7 +851,6 @@ describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
       assert.equal(f.namesOk, true, `${width} px: each group's name on one line, inside its row`);
       assert.equal(f.bands, SLIPS, `${width} px: ${SLIPS} slips`);
       assert.equal(f.bandsOk, true, `${width} px: each band's words on one line, inside it`);
-      if (width >= 1200) assert.equal(f.rows, 1, `${width} px: the ${SLIPS} slips share one row`);
       assert.ok(f.heightSpread <= 1, `${width} px: slips in one row are one height (spread ${f.heightSpread} px)`);
       assert.ok(f.bandSpread <= 1, `${width} px: bands in one row share a bottom edge (spread ${f.bandSpread} px)`);
     }

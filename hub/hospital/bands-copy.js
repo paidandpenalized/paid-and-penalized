@@ -10,7 +10,7 @@ export const COPY = typesetCopy({
   // scenario tag follows), the range, its axis's scale, each case's share and how the cases are made; the link to the hospital on the work-requirement page. A hospital with no loss to draw gets the
   // reason's stamp and sentence instead (web/medicaid/copy.js, the work-requirement page's words).
   wbKicker: 'Medicaid scenario (not a payment)',
-  wbHeading: 'The Medicaid work requirement',
+  wbHeading: 'The Medicaid Work Requirement',
   wbNote: 'A scenario of what the requirement could cost this hospital, not a payment, so it is never added to the Medicare net above.',
   wbNoteAlone: 'A scenario of what the requirement could cost this hospital, not a payment.',
   // A hospital with no scenario: the note promises none.
@@ -36,8 +36,8 @@ export const COPY = typesetCopy({
   // the list's date (the kicker says "a scenario" only over one). For a participant with public episodes: the label (the scenario tag follows), the range (printed as
   // the calculator prints its own), the line under it, the ruler's words, the hatched walls' note, where the numbers come from and the link into the calculator. One with none: a
   // sentence and the link. One that left: the stamp and its end date, no dollars.
-  tmKicker: 'Surgical episodes (a scenario)',
-  tmKickerPlain: 'Surgical episodes',
+  tmKicker: 'Surgical Episodes (a scenario)',
+  tmKickerPlain: 'Surgical Episodes',
   tmHeading: { text: "TEAM, Medicare's surgical episode model", claim: ['HUB-11', 'HUB-25'] },
   tmSince: { text: 'In TEAM since {date} · {kind} · {place}', claim: 'TEAM-09' },
   tmFrom: { text: 'In TEAM from {date} · {kind} · {place}', claim: 'TEAM-09' },
