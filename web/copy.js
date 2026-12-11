@@ -4,7 +4,7 @@ import { CHIP } from './chip-copy.js';
 import { typesetCopy } from './render/components.js';
 
 // Typeset once (straight apostrophes and quotes to curly), as every page shows them.
-export const COPY = typesetCopy({
+export const COPY = /* @__PURE__ */ (() => typesetCopy({
   skip: 'Skip to content',
   // The family bar (render/shell.js): the wordmark, and the compact mark a phone shows in its place ("P&" in ink, the
   // last "P" in the penalty red, as the wordmark's "Penalized"; a screen reader hears it, then markSep, then the words);
@@ -131,4 +131,4 @@ export const COPY = typesetCopy({
     text: 'States must make many adults in Medicaid’s expansion group show work or other community engagement to stay eligible. What that could cost each hospital, as a scenario, not a payment.',
     claim: ['WR-01', 'WR-02'],
   },
-});
+}))();

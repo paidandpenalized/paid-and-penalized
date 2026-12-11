@@ -249,6 +249,16 @@ test('outside page: the header\'s HACRP link opens the program\'s folder (the HA
   assert.equal(tab[1], SITE.sites.hacrp.path, 'its folder');
 });
 
+// A hospital's own page in no program is one of the family's own pages: All Programs is current (its tab and the map's
+// first link, the one a phone's Menu shows), no group tab and no program in the map.
+test('outside page: the header marks All Programs alone as current', () => {
+  const header = headerOf(render(pick((x) => x.group === 'critical_access', 'a critical access hospital')));
+  const current = [...header.matchAll(/<(?:a|button) [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(current.length, 2, 'two marks');
+  assert.match(current[0], /^<a class="tab" href="[^"]*" aria-current="page">$/, 'the All Programs tab');
+  assert.match(current[1], /^<a class="pmap__all" href="[^"]*" data-program="hub" aria-current="page">$/, 'the map\'s All Programs');
+});
+
 // A hospital no CMS file names: the master keeps its stand-in name; the page shows "Hospital <CCN>" in the h1 (display
 // type, no parenthetical), a mono note on the card, the title and the header's chip.
 test('outside page: a hospital no CMS file names goes by "Hospital <CCN>", with a note on its card', () => {

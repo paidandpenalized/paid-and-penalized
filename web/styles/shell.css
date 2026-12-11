@@ -1,7 +1,7 @@
-/* The family's shell on every page (web/render/shell.js): the header (the family bar, the ledger of program tabs, a
-   program's numbered section menu) and the footer, the back of the form. Ported from the approved hub mockup's nav A.
-   Tokens only (tokens.css); the icons are its --icon-* masks. Markup order is the visual and tab order at every
-   width: nothing here reorders it. */
+/* The family's shell on every page (web/render/shell.js): the header (the family bar, the ledger of group tabs with the
+   program map they open, a program's numbered section menu) and the footer, the back of the form. Ported from the
+   approved hub mockup's nav A. Tokens only (tokens.css); the icons are its --icon-* masks. Markup order is the visual and
+   tab order at every width: nothing here reorders it. */
 
 /* ---------- icons: a mask in the text's color ---------- */
 .ico { display: inline-block; flex: none; width: 1em; height: 1em; background-color: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
@@ -11,10 +11,11 @@
 
 /* ---------- the header: sticky at every width (its height: --sticky-top, web/client/topbar.js) ---------- */
 /* Its two rules run the window's full width from inside the centred rows (a 100vw line, clipped at the window's
-   edges where a scrollbar takes room): the heavy rule the tabs stand on, and the hairline under the section menu. */
+   edges where a scrollbar takes room): the heavy rule the tabs stand on (the program map hangs from it), and the
+   hairline under the section menu. */
 .fam { position: sticky; top: 0; z-index: 20; background: var(--paper); overflow-x: clip; }
-.tabs, .fam__sub { position: relative; }
-.tabs::after, .fam__sub::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; border-bottom: var(--rule) solid var(--ink); pointer-events: none; }
+.groups, .fam__sub { position: relative; }
+.groups::after, .fam__sub::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; border-bottom: var(--rule) solid var(--ink); pointer-events: none; }
 .fam__sub::after { border-bottom: 1px solid var(--line); }
 
 /* The family bar: the wordmark, the tagline in red caps behind a hairline, the followed hospital, search, the toggle. */
@@ -22,10 +23,12 @@
 .wordmark { flex: none; color: var(--ink); font: 400 1.4375rem/1 var(--font-display); letter-spacing: 0.005em; text-decoration: none; white-space: nowrap; }
 .wordmark:hover { color: var(--ink); }
 .wordmark__pen { color: var(--pen); }
-/* The compact P&P mark (a phone's, and the bar's beside a followed hospital below 1100px): hidden until a width calls it. */
+/* The compact P&P mark (a phone's, a tablet's with a larger default font, and the bar's beside a followed hospital below
+   1100px): hidden until a width calls it. */
 .wordmark__short { display: none; padding: 7px 7px 5px; border: var(--rule) solid var(--ink); font: 400 1.1875rem/1 var(--font-display); letter-spacing: 0.02em; }
 .fam__tag { flex: none; max-width: none; padding-left: 14px; border-left: 1px solid var(--line); color: var(--pen-ink); font: 600 0.6875rem/1.25 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
-@media (max-width: 1099px) { .fam__tag { display: none; } }
+/* The tagline from 75em (1200px at the default size), where the bar holds it beside the extras and a full search. */
+@media (max-width: 74.99em) { .fam__tag { display: none; } }
 
 /* The followed hospital: a torn-off record tab in the form's red, its name cut short before its net. */
 .chip { display: inline-flex; flex: 0 1 auto; align-items: stretch; min-width: 0; max-width: 360px; border: 1.5px solid var(--pen); background: var(--paper); font-size: var(--fs-sm); line-height: 1.3; }
@@ -49,8 +52,22 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .fam__bar:has(> .chip:not([hidden])) .chip__k { display: none; }
 }
 
+/* ---------- the bar's extras: For Physician Advisors, and Tools (the standalone sites, a popover under its button) ---------- */
+/* Where the bar has no room for them beside the wordmark and the search (below 56em: 896px at the default size, so a
+   tablet's portrait and a phone, and wider with a larger default font), they are the program map's last part instead. */
+.fam__extras { display: flex; flex: none; align-items: center; gap: 4px 18px; margin-left: auto; color: var(--ink-2); font: 600 var(--fs-sm)/1.2 var(--font-body); }
+.fam__extras > :is(a, button) { display: inline-flex; align-items: center; min-height: var(--target-min); }
+.fam__extras > a { text-decoration: none; }
+.fam__extras > :is(a, button):hover { color: var(--ink); text-decoration: underline; }
+.fam__extras button { padding: 0; border: 0; background: none; cursor: pointer; anchor-name: --tools; }
+.fam__menu { display: none; }
+@media (max-width: 56em) {
+  .fam__extras { display: none; }
+  .fam__end { margin-left: auto; }
+}
+
 /* The bar's end never narrows past its search's least width and the toggle: the chip gives way first. */
-.fam__end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.fam__end { display: flex; align-items: center; gap: 12px; }
 .fam__end .omni { flex: 0 1 360px; width: 360px; min-width: 180px; }
 .fam__end .omni input { font-size: 0.9375rem; }
 .fam__end .omni__label { font: 600 var(--fs-cap)/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; }
@@ -74,22 +91,42 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .fam__end > .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
 }
 
-/* ---------- the program tabs: a ledger's raised paper tabs standing on the heavy rule ---------- */
-/* All programs, then a tab per program with dollar estimates. The row scrolls sideways when it outgrows the window,
-   edge to edge; a fade marks more to the right (.tabs--more, set by the shell's script). The current tab is joined to
-   the rule by its ink sides, with a red top edge. A tab shows the program's name alone (its abbreviation is in the
-   link's accessible name and title), so every listed program's tab fits a 1280px window whole with room to spare for
-   Linux Chromium's slightly wider text. */
-.tabs { padding-bottom: var(--rule); }
-.tabs__scroll { display: flex; align-items: flex-end; margin-inline: calc(-1 * var(--gutter)); padding: 6px var(--gutter) 0; overflow-x: auto; scrollbar-width: none; }
-.tabs__scroll::-webkit-scrollbar { display: none; }
-/* The fade is a mask on the row, not a layer of paper over it, which would leave the tabs' text unjudged by a contrast
-   check. */
-.tabs--more .tabs__scroll { -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - 40px), transparent); mask-image: linear-gradient(to right, currentColor calc(100% - 40px), transparent); }
-.tab { position: relative; display: flex; flex: none; align-items: baseline; margin-right: -1px; padding: 8px 9px; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 5px 5px 0 0; background: var(--paper-2); color: var(--ink-2); font: 600 var(--fs-sm)/1.1 var(--font-body); text-decoration: none; white-space: nowrap; }
+/* ---------- the group tabs: a ledger's raised paper tabs standing on the heavy rule ---------- */
+/* All Programs, then a button per group, each opening the program map. The current tab is joined to the rule by its
+   ink sides, with a red top edge. Where the row is short of room (a tablet, a larger default font) each tab narrows and
+   its words wrap inside it, so the row stays one row on the rule and never scrolls. A group's button carries a small
+   chevron: it opens the map, it is not a page. */
+.groups { display: flex; padding-top: 6px; padding-bottom: var(--rule); anchor-name: --pm; }
+.tab { position: relative; display: flex; flex: 0 1 auto; align-items: center; justify-content: center; margin-right: -1px; padding: 8px clamp(5px, 0.75vw, 9px); border: 1.5px solid var(--line); border-bottom: 0; border-radius: 5px 5px 0 0; background: var(--paper-2); color: var(--ink-2); font: 600 var(--fs-sm)/1.1 var(--font-body); text-align: center; text-decoration: none; text-wrap: balance; cursor: pointer; }
 .tab:hover { background: var(--paper); color: var(--ink); }
 .tab:focus-visible { outline-offset: -4px; }
-.tab[aria-current="page"] { z-index: 1; padding-top: 10px; border: var(--rule) solid var(--ink); border-bottom: 0; background: var(--paper); color: var(--ink); box-shadow: inset 0 3px 0 var(--pen); }
+.tab[aria-current="page"] { z-index: 1; margin-top: -2px; border: var(--rule) solid var(--ink); border-bottom: 0; background: var(--paper); color: var(--ink); box-shadow: inset 0 3px 0 var(--pen); }
+.groups button::after, .fam__extras button::after { content: ""; flex: none; width: 0.36em; height: 0.36em; margin: 0 2px 0 0.55em; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -0.12em; }
+
+/* ---------- the program map: a paper panel hung from the heavy rule (a native popover, in the top layer) ---------- */
+/* The panel lines up with the tab row's ends and runs no lower than the window (it scrolls inside). It sits under the
+   tab row (anchor positioning on --pm), or, in a browser without that, under the whole header (its height,
+   --sticky-top). A column per group, its label in typewriter caps on an ink rule; the group whose tab opened the map
+   (data-open-group, set by the shell's script) has its label and rule in red. The current program is marked by a red
+   bar. A program not built yet says so in a small dashed slip with the hatch. All Programs and the bar's extras are a
+   phone's alone (below). */
+#pmap, #ptools { margin: 0; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); }
+#pmap { inset: var(--sticky-top, 0px) var(--gutter) auto; top: anchor(--pm bottom); width: auto; margin-inline: auto; max-width: calc(var(--page) - 2 * var(--gutter)); max-height: calc(100dvh - var(--sticky-top, 0px) - 16px); border-top: 0; }
+#ptools { inset: var(--sticky-top, 0px) var(--gutter) auto auto; top: calc(anchor(--tools bottom) + 6px); left: anchor(--tools left); padding: 10px 14px; }
+#pmap nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; padding: 16px 20px 18px; }
+:where(#pmap section, #ptools) > p { max-width: none; margin-bottom: 4px; padding-bottom: 5px; border-bottom: var(--rule) solid var(--ink); color: var(--ink-2); font: 400 var(--fs-cap)/1.3 var(--font-type); letter-spacing: 0.08em; text-transform: uppercase; }
+:is([data-open-group="penalties"] [data-group="penalties"], [data-open-group="measures"] [data-group="measures"], [data-open-group="payments"] [data-group="payments"], [data-open-group="models"] [data-group="models"]) > p { border-color: var(--pen); color: var(--pen-ink); }
+:is(#pmap, #ptools) ul { margin: 0; padding: 0; list-style: none; }
+:is(#pmap, #ptools) a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--target-min); padding: 4px 0 4px 9px; border-left: 3px solid transparent; font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
+:is(#pmap, #ptools) a:hover { text-decoration: underline; }
+#pmap a[aria-current="page"] { border-left-color: var(--pen); }
+.pmap__tag { padding: 2px 5px 1px 1.2em; border: 1px dashed var(--line); background: var(--hatch-fill) left / 0.75em 100% no-repeat; color: var(--ink-2); font: 400 0.6875rem/1.2 var(--font-type); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 1099px) { #pmap nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pmap__more { grid-column: 1 / -1; padding-top: 10px; border-top: var(--rule) solid var(--ink); }
+.pmap__more > p { margin-top: 12px; }
+.pmap__more ul { columns: 14em; }
+@media (min-width: 641px) { #pmap .pmap__all { display: none; } }
+@media (min-width: 56.01em) { #pmap .pmap__more { display: none; } }
 
 /* ---------- a program's section menu: numbered, in caps, under the tabs; the current part underlined in red ---------- */
 .fam__sub { padding-bottom: 1px; }
@@ -149,45 +186,58 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .ft__base { display: flex; flex-direction: column; align-items: flex-start; }
 }
 
-/* ---------- phones: the compact P&P mark, the followed hospital beside it, search behind an icon, the theme toggle in
-   the footer; every control in the bar and the tabs at least 44px. Bar, tabs and section menu stay under 132px. ---------- */
-@media (max-width: 640px) {
-  .fam__bar { gap: 10px; min-height: 50px; padding-block: 3px; }
-  /* The compact mark's link is a 44px target, centred on its box (the bar is 50px tall, so it costs no height). */
-  .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
-  /* The wordmark's words stay for screen readers, after the compact mark's own (the link's name: "P&P, Paid &
-     Penalized"). */
+/* A phone, and a tablet with a larger default font (40em: 640px at the default size, 960px at 24px): the compact P&P mark
+   stands in for the wordmark, which leaves the bar no room beside the search, and the group tabs drop their chevrons so
+   the five fit one row. The wordmark's words stay for screen readers, after the compact mark's own (the link's name:
+   "P&P, Paid & Penalized"). */
+@media (max-width: 40em), (max-width: 640px) {
+  .groups button::after { content: none; }
   .wordmark__lead, .wordmark > .wordmark__pen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .wordmark__short { display: inline-block; }
-  .chip { flex: 1 1 0; min-height: 44px; max-width: none; border-left-width: 4px; }
+}
+
+/* ---------- phones: the compact P&P mark, the followed hospital beside it, search behind an icon, the theme toggle in
+   the footer; every control in the bar and the Menu's lines at least 44px. Bar and section menu stay under 132px. ---------- */
+@media (max-width: 640px) {
+  /* The bar wraps where its row runs short: the followed hospital's chip keeps at least 128px for its name, and the find
+     and Menu buttons go to a row of their own under it (a phone with a larger default font). */
+  .fam__bar { flex-wrap: wrap; gap: 6px 10px; min-height: 50px; padding-block: 3px; }
+  /* The compact mark's link is a 44px target, centred on its box (the bar is 50px tall, so it costs no height). */
+  .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .chip { flex: 1 1 0; min-width: 128px; min-height: 44px; max-width: none; border-left-width: 4px; }
   .chip__k { display: none; }
   .chip__n { flex: 1 1 auto; justify-content: space-between; }
   .chip__x { width: 44px; }
   .fam__bar .theme-toggle { display: none; }
   .ft__base .theme-toggle { width: 44px; height: 44px; margin-top: 8px; }
   .ft__base .theme-toggle::after { content: none; }
-  .fam__find:not([hidden]) { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .fam__find:not([hidden]), .fam__menu { display: inline-grid; flex: none; place-items: center; min-width: 44px; height: 44px; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
   /* With scripts on, the find button keeps its place, unseen, until the shell's script shows it, so the followed
      hospital's chip beside it does not narrow when it appears. */
   @media (scripting: enabled) { .fam__find[hidden] { display: inline-grid; flex: none; width: 44px; height: 44px; visibility: hidden; } }
   .fam__find .ico { width: 18px; height: 18px; }
-  .fam__find[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  :is(.fam__find[aria-expanded="true"], .fam:has(#pmap:popover-open) .fam__menu) { background: var(--ink); color: var(--paper); }
   .fam__find[aria-expanded="true"] .ico--search { --ico: var(--icon-close); }
   /* The bar's search opens as a row of its own under the bar (.fam--searching, set by the shell's script). Until that
      script shows the find button, a search its own script has shown stands in that row from the start. */
   .fam__end .omni { display: none; }
-  .fam__bar:has(.fam__find[hidden] + .omni:not([hidden])) { flex-wrap: wrap; }
   .fam__end:has(> .fam__find[hidden] + .omni:not([hidden])) { flex: 1 1 100%; }
-  .fam--searching .fam__bar { flex-wrap: wrap; row-gap: 6px; }
   /* The bar's end stops being a box of its own, so the find button stays where it was (the toggle does not move) and the
      search drops to a row of its own under the bar. */
   .fam--searching .fam__end { display: contents; }
   .fam--searching .fam__find { margin-left: auto; }
+  /* While the search is open, the Menu button steps aside (it would follow the search's row), back when it closes. */
+  .fam--searching .fam__menu { display: none; }
   .fam__find[hidden] + .omni:not([hidden]), .fam--searching .fam__end .omni:not([hidden]) { display: block; flex: 1 1 100%; width: auto; min-width: 0; }
   .fam--searching .omni__field { min-height: 44px; }
-  .tabs__scroll { padding-top: 2px; }
-  .tab { align-items: center; justify-content: center; min-width: 48px; min-height: 44px; padding: 0 13px; font-size: 0.84375rem; }
-  .tab[aria-current="page"] { min-height: 46px; padding-top: 2px; }
+  /* No tab row and no extras in the bar: the Menu button opens the program map as a sheet under the bar, the full width
+     of the window, one list (All Programs, each group's programs, then the extras), each line a 44px target. */
+  .groups { display: none; }
+  .fam__menu { padding: 0 9px; font: 600 0.8125rem/1 var(--font-body); }
+  .fam__bar { anchor-name: --pm; }
+  #pmap { inset: var(--sticky-top, 0px) 0 0; top: anchor(--pm bottom); height: auto; max-width: none; max-height: none; border-width: var(--rule) 0; }
+  #pmap nav { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px var(--gutter) 20px; }
+  #pmap a { min-height: 44px; }
   .nav a { padding: 8px 0 5px; font-size: 0.8125rem; }
   .nav__num { font-size: 0.8125rem; }
   .ft__progs, .ft__fb { grid-column: 1 / -1; }
@@ -215,7 +265,7 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 
 @media print {
   .fam { position: static; }
-  .tabs, .fam__sub, .fam__find, .chip__x, .ft__fb { display: none !important; }
+  .groups, .fam__extras, .fam__menu, .fam__sub, .fam__find, .chip__x, .ft__fb { display: none !important; }
 }
 
 /* Forced colors: an icon is a background, which the theme would repaint as the page's own background, so the icons
@@ -226,6 +276,6 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   button .ico { background-color: ButtonText; }
   .theme-toggle[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
   .theme-toggle[aria-pressed="true"] .ico { background-color: HighlightText; }
-  .tab[aria-current="page"] { border-color: Highlight; }
+  .tab[aria-current="page"], #pmap a[aria-current="page"] { border-color: Highlight; }
   .nav a[aria-current="true"] { border-bottom-color: Highlight; }
 }
