@@ -5,7 +5,7 @@
 // the header's .topbar class). Icons are CSS masks (tokens.css --icon-*), drawn on empty spans, so the shell holds no
 // drawing and no inline style.
 import { COPY } from '../copy.js';
-import { COPY as NAV } from '../nav-copy.js';
+import { COPY as NAV, glossOf } from '../nav-copy.js';
 import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, abBeside, hospitalPathOf, navGroups, navState, programOf, underConstruction } from '../site.js';
 import { fillAround, fillCopy, fillCopyKeep } from './components.js';
 import { count, isoDate, money, moneyRange } from './format.js';
@@ -60,12 +60,20 @@ const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE
 // then the bar's extras (shown on a phone, where the bar has no room for them). Each link carries data-program (a
 // program's id; 'hub' for All Programs), which the shell's script reads to point it at a followed hospital. A program
 // links to the followed hospital's page in it (pageFor), else to its folder; one under construction (navState 'building',
-// its folder holding the placeholder page) says so in a tag. Its accessible name is its name, then its abbreviation,
-// visually hidden, unless the name already holds it (abBeside: "Medicaid Work Requirement", not "…, Medicaid"). The
-// current program (or All Programs, on the family's own pages; For Physician Advisors, on its own) is marked. here: the
-// page's place (familyHeader).
+// its folder holding the placeholder page) says so in a tag. Under its name, one line: its abbreviation (unless the name
+// already holds it, abBeside: "Medicaid Work Requirement", not "…, Medicaid"; a scenario's then says scenario) and what
+// it does (nav-copy.js glossOf). Its accessible name runs the same way, with commas where the eye has a dot or a new line:
+// "Readmissions, HRRP, lowers pay for too many readmissions". The current program (or All Programs, on the family's own
+// pages; For Physician Advisors, on its own) is marked. here: the page's place (familyHeader).
 function programMap({ program, all, advisors }, hospital) {
-  const link = (p) => html`<a href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${abBeside(p) ? html`<span class="vh">, ${p.ab}</span>` : ''}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}</a>`;
+  const link = (p) => {
+    const lead = abBeside(p) ?? (p.scenario ? NAV.scenario : null);
+    const words = glossOf(p.id);
+    // A program the map shows with no line is a registry edit nav-copy.js did not follow: say which.
+    if (words === undefined) throw new RangeError(`familyHeader: the program map has no line for "${p.id}" (web/nav-copy.js)`);
+    const gloss = html`<span class="pmap__g"><span class="vh">, </span>${lead ? html`${lead}<span aria-hidden="true"> · </span><span class="vh">, </span>` : ''}${words}</span>`;
+    return html`<a href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}${gloss}</a>`;
+  };
   return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more">${advisorsLink(advisors)}${standaloneSites()}</section></nav></div>`;
 }
 

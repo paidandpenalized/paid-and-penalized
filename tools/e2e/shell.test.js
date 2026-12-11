@@ -11,8 +11,10 @@
 // header's group tabs and the program map they open (web/render/shell.js groupTabs, programMap): the row fits and marks
 // the current group, each group's tab opens the map with its group marked, Escape and a click elsewhere close it, the
 // keyboard goes from a tab through the map's links in group order and back to that tab, screen readers hear each tab by
-// its group's name, the phone's Menu opens the same map as a sheet with the extras, the bar's extras live in the map
-// below 56em, and with scripts off the map still opens and closes.
+// its group's name, the marked group's own tab pressed again closes the map, the phone's Menu opens the same map as a
+// sheet with the extras, the bar's extras live in the map below 56em and beside a followed hospital (whose chip name
+// keeps at least 120 px from 1100 to 1440 px), the standalone sites show a ↗, with scripts off the map still opens and
+// closes, and in a browser without popovers (simulated) the header stays its usual height with no map in it.
 // Runs against dist/ (make build) or any URL (E2E_BASE_URL); see site.js. CI's logs are public, so no message or assertion
 // here prints a hospital's name, CCN or figure: they say what was checked.
 import { describe, it } from 'node:test';
@@ -22,7 +24,7 @@ import { money } from '../../web/client/format.js';
 import { tabHref, withFollow } from '../../web/client/follow.js';
 import { FOLLOW_LINKS } from '../../web/client/shell.js';
 import { COPY } from '../../web/copy.js';
-import { COPY as NAV } from '../../web/nav-copy.js';
+import { COPY as NAV, glossOf } from '../../web/nav-copy.js';
 import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, abBeside, hospitalPathOf, navGroups, navState, programById } from '../../web/site.js';
 import { PROGRAM_PATH } from '../ci/page-types.js';
 import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, eventually, fetchesOf, newPage, popoverOpen, settle, tokenColor, useBrowser, useContext, visit, withPage } from './lib.js';
@@ -366,9 +368,10 @@ const CURRENT = [
 // the screen-reader-only parts; a reader hears none of them.
 const namesIn = async (locator) => [...(await locator.ariaSnapshot()).matchAll(/^\s*- (link|button) "([^"]*)"/gm)]
   .map(([, role, name]) => [role, name.replace(/\s+/g, ' ').replace(/ ,/g, ',')]);
-// A program map link's name: the program's name, its abbreviation unless the name holds it, and "Under construction"
-// for one whose page is not built yet.
-const linkName = (p) => [p.name, abBeside(p), navState(p) === 'building' ? NAV.underConstruction : null].filter(Boolean).join(', ');
+// A program map link's name: the program's name, "Under construction" for one whose page is not built yet, then its line:
+// its abbreviation unless the name holds it (a scenario's then says so), and what it does (the dot the eye sees between
+// them is hidden from a screen reader, which hears a comma).
+const linkName = (p) => [p.name, navState(p) === 'building' ? NAV.underConstruction : null, abBeside(p) ?? (p.scenario ? NAV.scenario : null), glossOf(p.id)].filter(Boolean).join(', ');
 
 // The marked part's label colour and rule, and the others' label colours.
 const labelColors = (page) => page.evaluate(() => [...document.querySelectorAll('#pmap section[data-group]')].map((s) => {
@@ -415,6 +418,7 @@ describe('the group tabs and the program map on a desktop', { concurrency: CONCU
       assert.deepEqual(f.links.map((l) => l.program), MAP_PROGRAMS.map((p) => p.id), `${g.id}: the map shows every group's programs, no extras`);
       assert.ok(Math.abs(f.box.top - (row.y + row.height)) <= 4, `${g.id}: the map hangs from the row (${Math.round(f.box.top - row.y - row.height)} px off)`);
       assert.ok(f.box.bottom <= f.window.height + 0.5, `${g.id}: the map ends inside the window`);
+      assert.deepEqual(await groupColumns(page), { columns: GROUPS.length, gap: 0 }, `${g.id}: a column per group, filling the row`);
       const colors = await labelColors(page);
       for (const c of colors) {
         const marked = c.group === g.id;
@@ -465,11 +469,27 @@ describe('the group tabs and the program map on a desktop', { concurrency: CONCU
     assert.equal((await list.locator('p').textContent()).trim(), NAV.standaloneSites);
     const links = await list.locator('a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), target: a.target, shown: a.checkVisibility() })));
     assert.deepEqual(links, STANDALONE_SITES.map((s) => ({ href: s.url, target: '_blank', shown: true })));
+    assert.deepEqual(await arrows(list), STANDALONE_SITES.map(() => true), 'each standalone site shows a ↗');
+    assert.deepEqual(await namesIn(list), STANDALONE_SITES.map((s) => ['link', `${s.name}${COPY.newTab}`]), 'and its name has no arrow in it');
     await page.keyboard.press('Escape');
     await eventually(async () => !(await list.evaluate((el) => el.matches(':popover-open'))), 'Escape closes it');
     await assertQuiet(seen, 'the Tools list');
   }));
 });
+
+// The open map's group columns: how many stand side by side on its first row, and the room left after the last of them
+// (to a pixel; none, when the columns fill the row).
+const groupColumns = (page) => page.evaluate(() => {
+  const nav = document.querySelector('#pmap nav');
+  const style = getComputedStyle(nav);
+  const right = nav.getBoundingClientRect().right - parseFloat(style.paddingRight);
+  const boxes = [...nav.querySelectorAll(':scope > section[data-group]')].map((sec) => sec.getBoundingClientRect());
+  const row = boxes.filter((b) => Math.abs(b.top - boxes[0].top) < 1);
+  return { columns: row.length, gap: Math.round(Math.max(0, right - row.at(-1).right)) };
+});
+
+// Whether each link under a locator ends in the ↗ (a standalone site's cue, drawn after its words).
+const arrows = (locator) => locator.locator('a').evaluateAll((as) => as.map((a) => getComputedStyle(a, '::after').content.includes('\u2197')));
 
 // Review Focus 2, a keyboard alone, in every engine: Tab to a group's tab, Enter opens the map with that group marked,
 // Tab goes through the map's links in group order and on out of it, Escape from inside the map closes it and puts the
@@ -551,9 +571,100 @@ describe('the bar\'s extras on a tablet', () => {
     const f = await mapShows(page);
     assert.deepEqual(f.links.map((l) => l.href), [...MAP_PROGRAMS.map((p) => p.path), PHYSICIAN_ADVISORS_PATH, ...STANDALONE_SITES.map((s) => s.url)], 'the programs, then For Physician Advisors and the standalone sites');
     assert.ok(f.box.bottom <= f.window.height + 0.5 && !f.sideways, 'the map ends inside the window, nothing running sideways');
+    assert.deepEqual(await arrows(page.locator('#pmap .pmap__more ul')), STANDALONE_SITES.map(() => true), 'each standalone site shows a ↗');
     await assertNoSideways(page, 'the map at 800 px');
     await assertQuiet(seen, 'the extras at 800 px');
   }));
+});
+
+// On a desktop beside a followed hospital the bar's extras step aside, so the chip's name has room (it was cut to a few
+// letters between 1100 and 1600 px): they are the map's last part instead, as on a tablet. The floor: the name shows at
+// least 120 px of itself (or all of it, when shorter), on a program page with ?h=, a hub page with ?h= and the hospital's
+// own page, from 1100 to 1440 px. The hospital: the one with the longest name in the hub's asset.
+describe('the chip beside the bar\'s extras on a desktop', () => {
+  const WIDTHS = [1100, 1200, 1280, 1440];
+  const FLOOR = 120;
+  const tabs = useContext(shared, { width: WIDTHS[0] });
+  it(`the name keeps at least ${FLOOR} px and the extras move into the map, at ${WIDTHS.join(', ')} px`, () => withPage(tabs, { path: SITE.pages.about, watched: true }, async (page, { seen }) => {
+    const { rows } = await hubRows(page);
+    const row = rows.filter((r) => r.status === STATUS_CODES.estimated).reduce((a, b) => (b.name.length > a.name.length ? b : a));
+    const paths = [`${programById('hrrp').path}?h=${row.ccn}`, `${SITE.pages.about}?h=${row.ccn}`, hospitalPathOf('hub', row.ccn)];
+    for (const [k, path] of paths.entries()) {
+      const what = ['a program page with ?h=', 'a hub page with ?h=', 'the hospital\'s own page'][k];
+      const response = await visit(page, tabs.base, path);
+      assert.ok(response.ok() || response.status() === 304, `${what}: the page answers`);
+      await page.locator('[data-chip]').waitFor({ state: 'visible' });
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 800 });
+        await settle(page);
+        const f = await page.evaluate(() => {
+          const t = document.querySelector('.chip__t');
+          const bar = document.querySelector('.fam__bar').getBoundingClientRect();
+          return { name: t.clientWidth, full: t.scrollWidth, extras: document.querySelector('.fam__extras').checkVisibility(), bar: bar.height, sideways: document.documentElement.scrollWidth > window.innerWidth };
+        });
+        assert.ok(f.name >= Math.min(FLOOR, f.full), `${what} at ${width} px: the name shows ${f.name} px of ${f.full}`);
+        assert.equal(f.extras, false, `${what} at ${width} px: the extras step aside`);
+        assert.ok(f.bar <= 63, `${what} at ${width} px: the bar is one row (${f.bar} px)`);
+        assert.equal(f.sideways, false, `${what} at ${width} px: no sideways scroll`);
+      }
+      await pressKey(page.locator('.groups button[data-group]').first());
+      await eventually(() => mapOpen(page), `${what}: a group's tab opens the map`);
+      const links = (await mapShows(page)).links.map((l) => l.href);
+      assert.deepEqual(links.slice(-1 - STANDALONE_SITES.length), [PHYSICIAN_ADVISORS_PATH, ...STANDALONE_SITES.map((s) => s.url)], `${what}: the map ends with the extras`);
+      assert.deepEqual(await groupColumns(page), { columns: GROUPS.length, gap: 0 }, `${what}: the groups fill one row, a column each, under the extras' row`);
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: WIDTHS[0], height: 800 });
+    }
+    // Without a followed hospital the extras are in the bar, and not in the map.
+    await visit(page, tabs.base, SITE.pages.about);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await settle(page);
+    assert.equal(await page.locator('.fam__extras').isVisible(), true, 'no hospital followed: the extras are in the bar');
+    await assertQuiet(seen, 'the chip beside the extras');
+  }));
+});
+
+// A browser without popovers (Safari before 17) draws no popover as one: without shell.css's @supports rule the map and
+// the Tools list would sit in the sticky header itself, hundreds of pixels tall, and their buttons would do nothing. Every
+// engine here has popovers, so the test makes one that hasn't: it drops the popover attributes (the map then draws in
+// place, as such a browser draws it: the header grows, which the test checks first) and applies the stylesheet's rules for
+// a browser without popovers, which this one skips. The header is then its usual height, with no map, no Tools list and
+// no button that would open one; All Programs stays, and nothing scrolls sideways.
+describe('the header in a browser without popovers', () => {
+  const phone = useContext(shared, PHONE);
+  const desktop = useContext(shared, { width: 1280 });
+  const without = (page) => page.evaluate(() => {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      for (const rule of sheet.cssRules) if (rule instanceof CSSSupportsRule && rule.conditionText.includes(':popover-open')) rules.push(...[...rule.cssRules].map((r) => r.cssText));
+    }
+    const before = document.querySelector('.topbar').getBoundingClientRect().height;
+    for (const el of document.querySelectorAll('[popover]')) el.removeAttribute('popover');
+    const drawn = document.querySelector('.topbar').getBoundingClientRect().height;
+    const sheet = document.styleSheets[0];
+    for (const r of rules) sheet.insertRule(r, sheet.cssRules.length);
+    return { rules: rules.length, before, drawn };
+  });
+  const facts = (page) => page.evaluate(() => ({
+    header: document.querySelector('.topbar').getBoundingClientRect().height,
+    shown: [...document.querySelectorAll('#pmap, #ptools, .fam [popovertarget]')].filter((el) => el.checkVisibility()).map((el) => el.id || el.className || el.getAttribute('popovertarget')),
+    all: document.querySelector('.groups > a.tab').checkVisibility(),
+    sideways: document.documentElement.scrollWidth > window.innerWidth,
+  }));
+  for (const [name, held, path] of [['a desktop, a program page', desktop, PROGRAM_PATH], ['a desktop, a hub page', desktop, SITE.pages.about], ['a phone, a program page', phone, PROGRAM_PATH]]) {
+    it(`${name}: the header stays its usual height, with no map and no button that opens one`, () => withPage(held, { path, watched: true }, async (page, { seen }) => {
+      const s = await without(page);
+      assert.equal(s.rules, 1, 'the stylesheet has one rule for a browser without popovers');
+      assert.ok(s.drawn > s.before + 150, `without that rule the map draws in the header (${Math.round(s.before)} to ${Math.round(s.drawn)} px)`);
+      await settle(page);
+      const f = await facts(page);
+      assert.ok(f.header <= s.before + 1, `the header is ${Math.round(f.header)} px, not over its usual ${Math.round(s.before)}`);
+      assert.deepEqual(f.shown, [], 'no map, no Tools list, no button that would open one');
+      if (held === desktop) assert.equal(f.all, true, 'All Programs stays');
+      assert.equal(f.sideways, false, 'no sideways scroll');
+      await assertQuiet(seen, `${name} without popovers`);
+    }));
+  }
 });
 
 // With scripts off (or failed) the map is still the native popover its buttons open: a group's tab opens it (no group

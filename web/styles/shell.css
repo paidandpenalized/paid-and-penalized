@@ -46,6 +46,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    the tagline steps aside, and below 1100px the compact P&P mark stands in for the wordmark and the chip drops its key.
    The words stay for screen readers. */
 .fam__bar:has(> .chip:not([hidden])) .fam__tag { display: none; }
+/* From 56em, where the bar holds the extras, they step aside for a followed hospital too (the chip's name would
+   otherwise be cut to a few letters): they are the program map's last part instead, as below 56em. */
+.fam__bar:has(> .chip:not([hidden])) .fam__extras { display: none; }
+.fam__bar:has(> .chip:not([hidden])) .fam__end { margin-left: auto; }
+.fam:has(> .fam__bar > .chip:not([hidden])) #pmap .pmap__more { display: block; }
 @media (min-width: 641px) and (max-width: 1099px) {
   .fam__bar:has(> .chip:not([hidden])) :is(.wordmark__lead, .wordmark > .wordmark__pen) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .fam__bar:has(> .chip:not([hidden])) .wordmark__short { display: inline-block; }
@@ -54,7 +59,8 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 
 /* ---------- the bar's extras: For Physician Advisors, and Tools (the standalone sites, a popover under its button) ---------- */
 /* Where the bar has no room for them beside the wordmark and the search (below 56em: 896px at the default size, so a
-   tablet's portrait and a phone, and wider with a larger default font), they are the program map's last part instead. */
+   tablet's portrait and a phone, and wider with a larger default font), or beside a followed hospital (above), they are
+   the program map's last part instead. */
 .fam__extras { display: flex; flex: none; align-items: center; gap: 4px 18px; margin-left: auto; color: var(--ink-2); font: 600 var(--fs-sm)/1.2 var(--font-body); }
 .fam__extras > :is(a, button) { display: inline-flex; align-items: center; min-height: var(--target-min); }
 .fam__extras > a { text-decoration: none; }
@@ -109,21 +115,29 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    --sticky-top, which the sticky header's script sets, or without the script the header's usual height, so the bar and
    the tabs that close the map stay in reach). A column per group, its label in typewriter caps on an ink rule; the group whose tab opened the map
    (data-open on its section, set by the shell's script) has its label and rule in red. The current program is marked by a red
-   bar. A program not built yet says so in a small dashed slip with the hatch. All Programs and the bar's extras are a
-   phone's alone (below). */
+   bar; under its name, a line in the quieter ink says what it does. A program not built yet says so in a small dashed
+   slip with the hatch. The columns: one per group, sharing the row equally (each grows from nothing, at least 10em wide),
+   so a group added or dropped needs no line here; two below 1100px, one on a phone. All Programs and the extras each take
+   a whole row. A standalone site's link ends in a small ↗ (a new tab, another
+   site; hidden from screen readers, which hear that in the link's words). All Programs and the bar's extras are a
+   phone's alone (below), and the extras are the map's too beside a followed hospital (above). */
 #pmap, #ptools { margin: 0; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); }
 #pmap { --pm-top: var(--sticky-top, 6.4rem); inset: var(--pm-top) var(--gutter) auto; top: anchor(--pm bottom, var(--pm-top)); width: auto; margin-inline: auto; max-width: calc(var(--page) - 2 * var(--gutter)); max-height: calc(100dvh - var(--pm-top) - 16px); border-top: 0; }
 #ptools { inset: var(--sticky-top, 3.9rem) var(--gutter) auto auto; top: calc(anchor(--tools bottom) + 6px); left: anchor(--tools left); padding: 10px 14px; }
-#pmap nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; padding: 16px 20px 18px; }
+#pmap nav { display: flex; flex-wrap: wrap; gap: 18px 28px; padding: 16px 20px 18px; }
+#pmap nav > * { flex: 1 1 0; min-width: min(100%, 10em); }
+#pmap nav > :not([data-group]) { flex-basis: 100%; }
 :where(#pmap section, #ptools) > p { max-width: none; margin-bottom: 4px; padding-bottom: 5px; border-bottom: var(--rule) solid var(--ink); color: var(--ink-2); font: 400 var(--fs-cap)/1.3 var(--font-type); letter-spacing: 0.08em; text-transform: uppercase; }
 #pmap [data-group][data-open] > p { border-color: var(--pen); color: var(--pen-ink); }
 :is(#pmap, #ptools) ul { margin: 0; padding: 0; list-style: none; }
 :is(#pmap, #ptools) a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--target-min); padding: 4px 0 4px 9px; border-left: 3px solid transparent; font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
 :is(#pmap, #ptools) a:hover { text-decoration: underline; }
 #pmap a[aria-current="page"] { border-left-color: var(--pen); }
+.pmap__g { flex-basis: 100%; color: var(--ink-2); font: 400 0.8125rem/1.35 var(--font-body); }
+:is(#pmap, #ptools) a[target]::after { content: "\2197"; content: "\2197" / ""; margin-left: -4px; color: var(--ink-2); font-weight: 400; }
 .pmap__tag { padding: 2px 5px 1px 1.2em; border: 1px dashed var(--line); background: var(--hatch-fill) left / 0.75em 100% no-repeat; color: var(--ink-2); font: 400 0.6875rem/1.2 var(--font-type); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
-@media (max-width: 1099px) { #pmap nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.pmap__more { grid-column: 1 / -1; padding-top: 10px; border-top: var(--rule) solid var(--ink); }
+@media (max-width: 1099px) { #pmap nav > [data-group] { flex: 0 1 calc(50% - 14px); } }
+.pmap__more { padding-top: 10px; border-top: var(--rule) solid var(--ink); }
 .pmap__more > p { margin-top: 12px; }
 .pmap__more ul { columns: 14em; }
 @media (min-width: 641px) { #pmap .pmap__all { display: none; } }
@@ -246,7 +260,8 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .fam__bar { anchor-name: --pm; }
   #pmap { --pm-top: var(--sticky-top, 3.2rem); inset-inline: 0; max-width: none; max-height: calc(100dvh - var(--pm-top) - 4rem); border-width: var(--rule) 0; }
   @supports (top: anchor(--a bottom)) { #pmap { bottom: 0; height: auto; max-height: none; } }
-  #pmap nav { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px var(--gutter) 20px; }
+  #pmap nav { gap: 14px; padding: 4px var(--gutter) 20px; }
+  #pmap nav > :is(*, [data-group]) { flex: 1 1 100%; }
   #pmap a { min-height: 44px; }
   .nav a { padding: 8px 0 5px; font-size: 0.8125rem; }
   .nav__num { font-size: 0.8125rem; }
@@ -271,6 +286,13 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .chip__n { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding-block: 3px; }
   .chip__t { max-width: 100%; line-height: 1.15; }
   .chip__v { font-size: 0.75rem; }
+}
+
+/* A browser without popovers (Safari before 17) would draw the map and the Tools list in the header itself, a page tall:
+   they and the buttons that open them (which would do nothing) are left out, and a reader reaches the programs from All
+   Programs, the wordmark's front page and its directory. */
+@supports not selector(:popover-open) {
+  #pmap, #ptools, .fam [popovertarget] { display: none; }
 }
 
 @media print {

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REPO_ROOT } from '../../pipeline/files.js';
+import { COPY as NAV, glossOf } from '../nav-copy.js';
 import { LISTED_PROGRAMS, NAV_GROUPS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, hospitalPathOf, navGroups, navState, underConstruction } from '../site.js';
 import { cmsText, count, decimal, isoDate, isoMonth, longDate, pct, shown, signed } from '../render/format.js';
 import { fillAround, fillCopy, fillCopyKeep, footnoteLegend, keepSigned, keepWhole, lastCall, pill, typeset } from '../render/components.js';
@@ -188,6 +189,19 @@ test('shell: the program map marks the group its tab opened with one rule that n
   for (const g of NAV_GROUPS) assert.ok(!css.includes(`"${g.id}"`), g.id);
 });
 
+// The map's columns follow the groups it shows (each group's column grows from nothing in a wrapping row, so a group added
+// or dropped needs no line in the stylesheet and the extras' row never adds an empty column), never a fixed count; a standalone site's link ends in a ↗ the eye sees and a screen reader skips (its words already say "opens
+// in a new tab"); a browser without popovers leaves out the map, the Tools list and their buttons rather than draw them in
+// the header (tools/e2e/shell.test.js simulates one).
+test('shell: the map\'s columns follow its groups; a standalone site\'s link shows a ↗; without popovers the map and its buttons are left out', () => {
+  const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /#pmap nav \{ display: flex; flex-wrap: wrap;/);
+  assert.match(css, /#pmap nav > \* \{ flex: 1 1 0; min-width: min\(100%, [\d.]+em\); \}/);
+  assert.doesNotMatch(css, /repeat\(4,|grid-template-columns: repeat\(auto-fit/);
+  assert.match(css, /:is\(#pmap, #ptools\) a\[target\]::after \{ content: "\\2197"; content: "\\2197" \/ "";/);
+  assert.match(css, /@supports not selector\(:popover-open\) \{\s*#pmap, #ptools, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
+});
+
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const at = css.indexOf('@media (max-width: 640px)');
@@ -236,23 +250,39 @@ test('shell: the program map lists each shown group\'s programs under its headin
     assert.deepEqual(ids, g.programs.map((p) => p.id), g.id);
   }
   assert.deepEqual(navGroups().flatMap((g) => g.programs.map((p) => p.id)), ['hrrp', 'hacrp', 'hvbp', 'infections', 'wage-index', 'team', 'work-requirement']);
-  // Every program link: its folder and its data-program; its name then the abbreviation for a screen reader
-  // (left out where the name already holds it: "Medicaid Work Requirement", not "…, Medicaid"); a program under
-  // construction says so, visibly, inside its link.
+  // Every program link: its folder and its data-program; its name, a program under construction's tag, then one line
+  // (pmap__g): its abbreviation (left out where the name already holds it: "Medicaid Work Requirement", not "…, Medicaid";
+  // a scenario's then reads "Scenario") and what it does (nav-copy.js glossOf). The eye sees "HRRP · lowers pay…" under the
+  // name; a screen reader hears commas instead of the dot and the line's break.
   const programs = mapLinksOf(out).filter(([a]) => a['data-program'] && a['data-program'] !== 'hub');
   assert.equal(programs.length, 7);
-  for (const [attrs, words, inner] of programs) {
+  const heard = (inner) => wordsOf(inner.replace(/<span aria-hidden="true">[^<]*<\/span>/g, ''));
+  const seen = (inner) => wordsOf(inner.replace(/<span class="vh">[^<]*<\/span>/g, ''));
+  for (const [attrs, , inner] of programs) {
     const p = SITE.programs.find((q) => q.id === attrs['data-program']);
     assert.deepEqual(attrs, { href: p.path, 'data-program': p.id }, p.id);
-    const named = p.name.includes(p.ab) ? p.name : `${p.name}, ${p.ab}`;
-    if (navState(p) === 'building') {
-      assert.equal(words, `${named}, Under construction`, p.id);
-      assert.ok(inner.endsWith('<span class="pmap__tag">Under construction</span>'), p.id);
-    } else assert.equal(words, named, p.id);
+    const lead = p.name.includes(p.ab) ? (p.scenario ? 'Scenario' : null) : p.ab;
+    const gloss = glossOf(p.id);
+    const building = navState(p) === 'building';
+    assert.equal(heard(inner), [p.name, building ? 'Under construction' : null, lead, gloss].filter(Boolean).join(', '), p.id);
+    assert.equal(seen(inner), `${p.name}${building ? ' Under construction' : ''}${lead ? `${lead} · ` : ''}${gloss}`, p.id);
+    if (building) assert.ok(inner.includes('<span class="pmap__tag">Under construction</span><span class="pmap__g">'), p.id);
+    assert.ok(inner.endsWith(`${gloss}</span>`), `${p.id}: the line last`);
   }
-  assert.deepEqual(programs.filter(([, w]) => w.endsWith('Under construction')).map(([a]) => a['data-program']), ['hvbp', 'wage-index']);
-  assert.ok(map.includes('<a href="/hrrp/" data-program="hrrp">Readmissions<span class="vh">, HRRP</span></a>'));
-  assert.ok(map.includes('<a href="/work-requirement/" data-program="work-requirement">Medicaid Work Requirement</a>'));
+  assert.deepEqual(programs.filter(([, , inner]) => inner.includes('pmap__tag')).map(([a]) => a['data-program']), ['hvbp', 'wage-index']);
+  assert.ok(map.includes('<a href="/hrrp/" data-program="hrrp">Readmissions<span class="pmap__g"><span class="vh">, </span>HRRP<span aria-hidden="true"> · </span><span class="vh">, </span>lowers pay for too many readmissions</span></a>'));
+  assert.ok(map.includes('<a href="/work-requirement/" data-program="work-requirement">Medicaid Work Requirement<span class="pmap__g"><span class="vh">, </span>Scenario<span aria-hidden="true"> · </span>'));
+  // The lines: one per program the map shows and no more; plain words that stay true (no digit, no dollar, no date, no
+  // count of programs, no promise), short enough for a column.
+  const glossed = Object.keys(NAV).filter((k) => k.startsWith('gloss.')).map((k) => k.slice('gloss.'.length));
+  assert.deepEqual(glossed.sort(), navGroups().flatMap((g) => g.programs.map((p) => p.id)).sort());
+  for (const id of glossed) {
+    const line = glossOf(id);
+    assert.doesNotMatch(line, /\d|\$|%|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|soon|will|next year|annual|this year)\b/i, id);
+    assert.ok(line.length <= 52, `${id}: ${line.length} characters`);
+    assert.equal(line, line.trim(), id);
+    assert.match(line, /^[a-z]/, `${id}: lower case after the abbreviation's dot`);
+  }
   // The hidden programs (still under consideration) are in neither the tabs nor the map.
   const header = headerOf(out);
   for (const p of SITE.programs.filter((q) => navState(q) === 'hidden')) assert.ok(!header.includes(`"${p.path}"`) && !header.includes(`"${p.id}"`), `${p.id}: hidden`);

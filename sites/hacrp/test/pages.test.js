@@ -604,7 +604,7 @@ test("a hospital page's foot sets the facts (the data's release among them), dat
 test("the HACRP header: the program's tab current, its section menu to the program page's sections (each id on the page) and Methods", () => {
   const program = renderProgram(HISTORY_ARGS);
   const header = headerOf(program);
-  assert.ok(header.includes('<a href="/hacrp/" data-program="hacrp" aria-current="page">Hospital-Acquired Conditions<span class="vh">, HACRP</span></a>'));
+  assert.ok(header.includes('<a href="/hacrp/" data-program="hacrp" aria-current="page">Hospital-Acquired Conditions<span class="pmap__g"><span class="vh">, </span>HACRP<span aria-hidden="true"> · </span>'));
   assert.ok(header.includes('data-group="penalties" aria-current="true">'), 'its group tab current');
   assert.equal(header.match(/aria-current="page"/g).length, 1, 'one current program in the map (the group tab says "true": it is no page)');
   const targets = [...header.matchAll(/<a href="([^"]+)" data-nav="(\w+)"/g)].map((m) => [m[2], m[1]]);

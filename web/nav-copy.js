@@ -7,6 +7,19 @@ export const COPY = Object.freeze({
   // page is under construction.
   programMap: 'Program map',
   underConstruction: 'Under construction',
+  // The one line under each shown program's name in the map, after its abbreviation (or, for a scenario whose name holds
+  // its abbreviation, the word scenario): what the program does, in plain words that stay true from year to year (no
+  // percent, count, date or dollar). Keyed "gloss." and the program's id (glossOf); every program the map shows has one
+  // (web/test/render.test.js). Every page wears the map, the work requirement's too, whose neutral verbs leave out "cut",
+  // "take" and "remove" in any sense (sites/work-requirement/test/methods.test.js): the penalties lower pay here.
+  scenario: 'Scenario',
+  'gloss.hrrp': 'lowers pay for too many readmissions',
+  'gloss.hacrp': 'lowers pay where infections and harm run highest',
+  'gloss.hvbp': 'holds back pay, returns it by quality score',
+  'gloss.infections': 'infections against the number predicted',
+  'gloss.wage-index': 'raises or lowers pay to match local wages',
+  'gloss.team': 'a spending target for certain surgeries',
+  'gloss.work-requirement': 'what hospitals could lose if adults lose Medicaid',
   // The bar's extras (on a phone, the map's last part): the page for physician advisors, and the Tools button with the
   // heading over the standalone sites it lists. menu: the phone's button that opens the map.
   forPhysicianAdvisors: 'For Physician Advisors',
@@ -14,3 +27,6 @@ export const COPY = Object.freeze({
   standaloneSites: 'Standalone sites',
   menu: 'Menu',
 });
+
+// The line under a program's name in the map (COPY's "gloss." key for its id), or undefined for a program with none.
+export const glossOf = (id) => COPY[`gloss.${id}`];
