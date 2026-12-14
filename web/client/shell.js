@@ -13,6 +13,7 @@ import { CHIP } from '../chip-copy.js';
 import { hospitalPathOf } from '../site.js';
 import { money } from './format.js';
 import { FOLLOW_EVENT, followedCcn, siteAddress, tabHref, tabProgram, withFollow, withoutFollow } from './follow.js';
+import { FOLLOWING } from './follow-ccn.js';
 import { loadHubAsset } from './hub-asset.js';
 import { saveTheme, sessionStore } from './theme-store.js';
 
@@ -244,7 +245,10 @@ function start() {
       doc: document,
       picked,
     });
-    followHere(window.location.search);
+    // The head's script held the chip's place open for a ?h= (FOLLOWING); a chip left empty gives it back.
+    followHere(window.location.search).finally(() => {
+      if (chip.hidden) document.documentElement.classList.remove(FOLLOWING);
+    });
     // The event's CCN, as a ?h= would give it (followedCcn checks it as it checks the address's).
     document.addEventListener(FOLLOW_EVENT, (e) => followHere(`?h=${encodeURIComponent(String(e.detail?.ccn ?? ''))}`, true));
   }

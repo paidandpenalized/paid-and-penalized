@@ -2,7 +2,8 @@
 // modest on a phone (at most 154 px, on hub pages, a program page and a hospital's page), every bar holds a search, the
 // find button is there exactly when it does and that search opens and closes by touch and by Escape, the followed
 // hospital in ?h= fills the chip and points the header's links (All Programs and every program map link, the map never
-// opened) and the wordmark at it (and a malformed, markup or unknown value changes nothing), a hospital's own page shows
+// opened) and the wordmark at it (and a malformed, markup or unknown value changes nothing), its place is held from the
+// first paint so nothing under the header moves as it fills, a hospital's own page shows
 // its chip from the server and its links carry it, a long name gives way in the chip's own row at every width,
 // the family search on a hub page opens a state, a hospital's page across the programs answers 200 from the family
 // search's result and from the chip's name, the theme button flips the theme and says so (and a hub page's own
@@ -839,6 +840,9 @@ describe('the followed hospital', { concurrency: CONCURRENCY }, () => {
           pwned: window.pwned ?? null,
         }));
         assert.deepEqual([state.imgs, state.pwned], [0, null], `${what}: no markup from the value`);
+        // No chip's place is held: never for a value that is no CCN, and given back for one the asset doesn't have.
+        await eventually(() => page.evaluate(() => !document.documentElement.classList.contains('pp-following')), `${what}: no chip's place held`);
+        assert.equal(await page.locator('.fam__row').evaluate((row) => row.getBoundingClientRect().height < 50), true, `${what}: the tab row alone`);
         if (!mayFetch) assert.equal(await assetFetches(page), 0, `${what}: the hub's asset is not fetched for a value that is no CCN`);
         await assertQuiet(seen, what);
       });
@@ -868,6 +872,44 @@ describe('the followed hospital', { concurrency: CONCURRENCY }, () => {
     assertLinks(await hrefsOf(page), followLinks(tabHref(null, row.ccn), (p) => tabHref(p.id, row.ccn, { inHrrp: true })), 'there too');
     await assertQuiet(seen, 'a map link with a followed hospital');
   }));
+});
+
+// A ?h= holds the followed hospital's place from the first paint (the head's script marks <html>; shell.css keeps the
+// empty chip's place, as wide as the widest chip): with the hub's asset held back, the page's main content starts where
+// it will once the chip is filled, on a phone (the chip's row under the bar), at 1000 px (its row under the tabs) and at
+// 1100 px, where a short name's chip would fit beside the tabs but the widest would not. The shortest and the longest
+// estimated names, picked by length.
+describe('the followed hospital\'s place from the first paint', { concurrency: CONCURRENCY }, () => {
+  for (const width of [PHONE.width, 1000, 1100]) {
+    const tabs = useContext(shared, { width, height: PHONE.height });
+    it(`${width} px: the main content does not move when the chip fills`, async () => {
+      const page = await newPage(tabs.context, 'light', tabs.base);
+      try {
+        await visit(page, tabs.base, SITE.pages.about);
+        assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pp-following')), false, 'no ?h=, no place held');
+        const { rows } = await hubRows(page);
+        const named = rows.filter((r) => r.status === STATUS_CODES.estimated).sort((a, b) => a.name.length - b.name.length);
+        for (const [what, row] of [['the shortest name', named[0]], ['the longest name', named.at(-1)]]) {
+          let release;
+          const held = new Promise((resolve) => { release = resolve; });
+          await page.route('**/*hub-hospitals*', async (route) => { await held; await route.continue(); });
+          await page.goto(new URL(`${PROGRAM_PATH}?h=${row.ccn}`, tabs.base).href, { waitUntil: 'load' });
+          await page.evaluate(() => document.fonts.ready.then(() => {}));
+          const top = () => page.evaluate(() => document.querySelector('main').getBoundingClientRect().top);
+          const first = await top();
+          assert.equal(await page.locator('[data-chip]').isHidden(), true, `${what}: the chip is not filled yet`);
+          release();
+          await page.locator('[data-chip]').waitFor({ state: 'visible' });
+          await settle(page);
+          const filled = await top();
+          assert.ok(Math.abs(filled - first) < 2, `${what}: the main content moved ${(filled - first).toFixed(1)} px as the chip filled`);
+          await page.unroute('**/*hub-hospitals*');
+        }
+      } finally {
+        await page.close();
+      }
+    });
+  }
 });
 
 describe('a hospital\'s own page', { concurrency: CONCURRENCY }, () => {

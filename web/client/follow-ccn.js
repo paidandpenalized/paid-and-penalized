@@ -14,3 +14,12 @@ export function followedCcn(search, known = () => true) {
   const ccn = raw.toUpperCase();
   return CCN.test(ccn) && known(ccn) ? ccn : null;
 }
+
+// The class the head's script (theme.js) puts on <html> before the first paint when the address follows a well-formed
+// CCN, so the stylesheet holds the followed hospital's chip's place open until the shell's script fills the chip, or
+// takes the class away when it can't name the hospital (web/client/shell.js): nothing under the header moves as the chip
+// appears. root: <html>; search: the address's query string.
+export const FOLLOWING = 'pp-following';
+export function markFollowing(root, search) {
+  if (followedCcn(search) !== null) root.classList.add(FOLLOWING);
+}

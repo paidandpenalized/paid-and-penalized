@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { REPO_ROOT } from '../../pipeline/files.js';
 import { CHIP } from '../chip-copy.js';
 import { addressFollowing, followedCcn, siteAddress, tabHref, tabProgram, withoutFollow } from '../client/follow.js';
+import { FOLLOWING, markFollowing } from '../client/follow-ccn.js';
 import * as shell from '../client/shell.js';
 import { FOLLOW_LINKS, closeOnLeave, follow, itemScroll, keepFocusInRow, rewriteLinks, wireFind, wireTheme } from '../client/shell.js';
 import { THEME_KEY, applySavedTheme, saveTheme, savedTheme, sessionStore } from '../client/theme-store.js';
@@ -104,6 +105,17 @@ test('siteAddress: the page\'s path, query and fragment as a link on this site, 
     assert.equal(siteAddress({ pathname, search: '?h=990001', hash: '' }), '/example.invalid/p?h=990001', pathname);
   }
   assert.equal(withoutFollow(siteAddress({ pathname: '//example.invalid/', search: '?h=990001', hash: '' })), '/example.invalid/');
+});
+
+test('markFollowing: the head\'s script marks <html> for a well-formed ?h= alone, so the chip\'s place is held only then', () => {
+  const marked = (search) => {
+    const classes = new Set();
+    markFollowing({ classList: { add: (c) => classes.add(c) } }, search);
+    return [...classes];
+  };
+  assert.deepEqual(marked('?h=990001'), [FOLLOWING]);
+  assert.deepEqual(marked('?x=1&h=99000a'), [FOLLOWING]);
+  for (const search of ['', '?x=1', '?h=', '?h=99', '?h=%3Cb%3E', '?h=abc&h=990001']) assert.deepEqual(marked(search), [], search);
 });
 
 // ---------- a stand-in DOM ----------
