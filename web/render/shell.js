@@ -105,16 +105,14 @@ function chip({ path, hospital, fy, chipNet = true }) {
 const hereLine = ({ group, name }) => html`<p class="fam__here"><span class="fam__here-g">${group}</span><span class="vh">${NAV.hereSep}</span> <span aria-hidden="true">›</span> <span class="fam__here-p">${name}</span></p>`;
 
 // A program's numbered section menu, under the tabs: sections [{ id, label, href }], the current one (an id, or null)
-// marked aria-current. One row (.fam__line) holds the "you are here" line (here, or null for none) and the menu: the line
-// starts the row where both fit and stands on a row of its own above the sections where they do not (shell.css).
-const sectionMenu = (sections, current, here) => html`<div class="wrap fam__sub"><div class="fam__line">${here ? hereLine(here) : ''}<nav class="nav" aria-label="${COPY.navLabel}"><ol>${sections.map((s, i) => html`<li><a href="${s.href}" data-nav="${s.id}"${s.id === current ? html` aria-current="true"` : ''}><span class="nav__num">${String(i + 1)}</span>${s.label}</a></li>`)}</ol></nav></div></div>`;
+// marked aria-current. The "you are here" line (here, or null for none) comes first, a row of its own, then the menu.
+const sectionMenu = (sections, current, here) => html`<div class="wrap fam__sub">${here}<nav class="nav" aria-label="${COPY.navLabel}"><ol>${sections.map((s, i) => html`<li><a href="${s.href}" data-nav="${s.id}"${s.id === current ? html` aria-current="true"` : ''}><span class="nav__num">${String(i + 1)}</span>${s.label}</a></li>`)}</ol></nav></div>`;
 
 // Where a program's page is, for the "you are here" line: its group's label (the group in GROUPS that shows it) and its
-// name, or null for a page with no program or one in no shown group (a program under consideration).
-function hereOf(program) {
-  const group = GROUPS.find((g) => g.programs.some((p) => p.id === program));
-  return group ? { group: group.label, name: group.programs.find((p) => p.id === program).name } : null;
-}
+// name; a program in no shown group (one under consideration) has none. Worked out once per program, at load.
+const HERE = new Map(GROUPS.flatMap((g) => g.programs.map((p) => [p.id, hereLine({ group: g.label, name: p.name })])));
+// The line for a page's program id (null on the family's own pages): its markup, or '' for none.
+const hereOf = (program) => HERE.get(program) ?? '';
 
 // The header every page wears. Row one, the family bar: the wordmark (to /: the compact P&P mark first, shown on a phone,
 // so that the link's name there starts with what it shows, then the two words, which the stylesheet shows or keeps for

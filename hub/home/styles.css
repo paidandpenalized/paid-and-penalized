@@ -361,17 +361,18 @@
   .story:not(.story--live):not(.story--static) :is(.card__loc, .card__netl) { margin-bottom: 6px; }
   .story:not(.story--live):not(.story--static) .card__peer { margin: 6px 0; }
 }
-@media (scripting: enabled) and (max-width: 760px) and (max-height: 740px) {
-  .story:not(.story--live):not(.story--static) { --stage-h: max(290px, calc(100svh - var(--stage-top) - 246px)); }
-}
 /* A phone's first screen, before the script runs and live: the first step's words start behind the pinned chart and rise
    from behind it as the reader scrolls, never a half-cut heading over the chart's top on load. The step's padding cannot
    know the hero's height (its wordmark scales with the width), so the hero takes the room instead: at least the window
    over the chart (44svh: --stage-h is 56svh here) less the header (--sticky-top, web/client/topbar.js; the phone bar's
-   50px without it) and the first step's top padding (40px, above). On shorter phones the chart (above) already starts
-   above the words. No pinned chart (.story--static, or scripts off): no floor. */
-@media (scripting: enabled) and (max-width: 760px) and (min-height: 740.01px) {
+   50px without it) and the first step's top padding (40px, above). On shorter phones (740px tall and less) the chart (above)
+   already starts above the words: no floor there. No pinned chart (.story--static, or scripts off): no floor. */
+@media (scripting: enabled) and (max-width: 760px) {
   .hero:has(+ .story:not(.story--static)) { min-height: calc(44svh - var(--sticky-top, 50px) - 40px); }
+}
+@media (scripting: enabled) and (max-width: 760px) and (max-height: 740px) {
+  .story:not(.story--live):not(.story--static) { --stage-h: max(290px, calc(100svh - var(--stage-top) - 246px)); }
+  .hero:has(+ .story:not(.story--static)) { min-height: 0; }
 }
 
 @media print {

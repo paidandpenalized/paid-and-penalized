@@ -155,14 +155,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .nav__num { margin-right: 6px; color: var(--pen-ink); font: 400 var(--fs-sm)/1 var(--font-type); }
 
 /* The "you are here" line: the group in red typewriter caps, a faint arrow, the program in bold. Always a slim row of its
-   own above the sections (a full-width flex item in a wrapping row), at every width; the sections' row under it scrolls
-   sideways where it must. The row's clip runs into the right gutter, as far as the sections' scrolling row reaches. The
-   line's text sits where the sections' words do (their 10px top). */
-.fam__line { display: flex; flex-wrap: wrap; align-items: flex-start; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); overflow: hidden; }
-.fam__here { flex: 1 1 100%; min-width: 0; max-width: none; margin: 0; padding: calc(10px - 0.11rem) 0 0; color: var(--ink); font: 700 var(--fs-sm)/1.25 var(--font-body); }
+   own above the sections (a block above the menu's nav), at every width; the sections' row under it scrolls sideways
+   where it must. The line's text sits where the sections' words do (their 10px top). */
+.fam__here { min-width: 0; max-width: none; margin: 0; padding: calc(10px - 0.11rem) 0 0; color: var(--ink); font: 700 var(--fs-sm)/1.25 var(--font-body); }
 .fam__here-g { color: var(--pen-ink); font: 400 0.6875rem/1 var(--font-type); letter-spacing: 0.06em; text-transform: uppercase; }
 .fam__here > [aria-hidden] { margin-inline: 0.2em; color: var(--ink-3); font-weight: 400; }
-.fam__line > .nav { flex: 1 1 auto; }
 
 /* ---------- the footer: the back of the form, numbered fields (the programs across the top, the rest in a row under
    them), then the signature lines ---------- */
@@ -285,10 +282,8 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .fam__menu { padding: 0 9px; font: 600 0.8125rem/1 var(--font-body); }
   .nav a { padding: 8px 0 5px; font-size: 0.8125rem; }
   .nav__num { font-size: 0.8125rem; }
-  /* The line's words wrap inside its row; the sections' row under it unclipped, out to the window's edges. */
-  .fam__line { margin-right: 0; padding-right: 0; overflow: visible; }
-  .fam__here { flex: 1 1 100%; padding: 6px 0 0; font-size: 0.8125rem; line-height: 1.2; }
-  .fam__line > .nav { margin-left: calc(-1 * var(--gutter)); padding-left: var(--gutter); }
+  /* The line's words wrap inside its row. */
+  .fam__here { padding: 6px 0 0; font-size: 0.8125rem; line-height: 1.2; }
 }
 
 /* ---------- the footer on a phone: the groups one under another; the stamp under its field ---------- */

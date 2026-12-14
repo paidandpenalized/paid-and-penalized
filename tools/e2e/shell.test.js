@@ -30,7 +30,7 @@ import { COPY } from '../../web/copy.js';
 import { COPY as NAV, glossOf } from '../../web/nav-copy.js';
 import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, abBeside, hospitalPathOf, navGroups, navState, programById } from '../../web/site.js';
 import { PROGRAM_PATH } from '../ci/page-types.js';
-import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, defaultFontSize, eventually, fetchesOf, newPage, popoverOpen, settle, useBrowser, useContext, visit, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, eventually, fetchesOf, fontOf, fontSkip, newPage, popoverOpen, settle, useBrowser, useContext, visit, withPage } from './lib.js';
 import { hospitalSample, hubHospitalSample } from './site.js';
 
 const shared = useBrowser();
@@ -1250,7 +1250,7 @@ describe('the footer on a phone', { concurrency: CONCURRENCY }, () => {
   // groups stand one under another inside the programs field, and nothing scrolls sideways.
   const narrow = useContext(shared, { width: 320 });
   for (const px of [16, 24]) {
-    it(`/ at 320 px with a ${px} px default font: the groups one under another inside field 1, no sideways scroll`, { skip: px !== 16 && ENGINE !== 'chromium' && 'a Chromium setting (CDP)' }, () => withPage(narrow, { path: '/', prepare: px === 16 ? null : defaultFontSize(px) }, async (page) => {
+    it(`/ at 320 px with a ${px} px default font: the groups one under another inside field 1, no sideways scroll`, { skip: fontSkip(px) }, () => withPage(narrow, { path: '/', prepare: fontOf(px) }, async (page) => {
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
       const f = await page.evaluate(() => {
         const field = document.querySelector('.ft__progs').getBoundingClientRect();

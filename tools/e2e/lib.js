@@ -259,6 +259,10 @@ export const defaultFontSize = (px) => async (page) => {
   await cdp.send('Page.enable');
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: px } });
 };
+// For a test per default font size (16 is the browser's own): the prepare for withPage, and the skip reason (only
+// Chromium can set the size).
+export const fontOf = (px) => (px === 16 ? null : defaultFontSize(px));
+export const fontSkip = (px) => px !== 16 && ENGINE !== 'chromium' && 'a Chromium setting (CDP)';
 
 // Puts the tab in forced colors (a Windows contrast theme) and returns whether the engine does so: it matches the media
 // query and paints the page in the system's colors (an author's background gives way to Canvas). WebKit only matches the

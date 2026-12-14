@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readNewestEmitted } from '../../sites/hacrp/pipeline/build.js';
 import { navGroups, programById } from '../../web/site.js';
 import { PROGRAM_PATH, hospitalPath } from '../ci/page-types.js';
-import { CONCURRENCY, ENGINE, assertNoSideways, assertQuiet, defaultFontSize, eventually, popoverOpen, settle, useBrowser, useContext, withPage } from './lib.js';
+import { CONCURRENCY, assertNoSideways, assertQuiet, eventually, fontOf, fontSkip, popoverOpen, settle, useBrowser, useContext, withPage } from './lib.js';
 import { samplePages } from './site.js';
 
 const shared = useBrowser();
@@ -100,8 +100,6 @@ for (const [width, two] of [[1280, true], [390, false], [320, false]]) {
 // no sideways scroll (20 and 24 in Chromium only: lib.js defaultFontSize).
 const FONTS = [16, 20, 24];
 // The prepare that sets a default font size: none for the browsers' own 16 px, which every engine has.
-const fontOf = (px) => (px === 16 ? null : defaultFontSize(px));
-const fontSkip = (px) => px !== 16 && ENGINE !== 'chromium' && 'a Chromium setting (CDP)';
 for (const px of FONTS) {
   describe(`at 320 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: fontSkip(px) }, () => {
     const tabs = useContext(shared, { width: 320, height: 800 });
@@ -201,7 +199,7 @@ for (const px of FONTS) {
 // own row is scrolled to its end (the sideways-scrolling row a narrow window has; the page itself never scrolls sideways).
 const hereRow = (page) => page.evaluate(() => {
   const line = document.querySelector('.fam__here');
-  const row = document.querySelector('.fam__line');
+  const row = document.querySelector('.fam__sub');
   const nav = row.querySelector('.nav');
   const links = [...nav.querySelectorAll('a[data-nav]')];
   const box = (el) => el.getBoundingClientRect();
