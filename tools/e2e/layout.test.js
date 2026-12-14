@@ -211,6 +211,10 @@ const hereRow = (page) => page.evaluate(() => {
     shown: line.checkVisibility(),
     above: l.bottom <= first.top + 0.5,
     lineLeft: Math.abs(l.left - room.left) <= 0.5,
+    // The first section starts where the line does: the row runs out to the window's edges, its start at the column's.
+    firstLeft: Math.abs(first.left - l.left) <= 0.5,
+    // The sections' row runs to the window's right edge, so a row longer than the column scrolls out there.
+    toEdge: box(nav).right >= window.innerWidth - 0.5,
   };
   nav.scrollLeft = nav.scrollWidth;
   const last = box(links.at(-1));
@@ -227,7 +231,7 @@ describe('the "you are here" line at the head of the section row', { concurrency
         await page.setViewportSize({ width, height });
         await settle(page);
         const f = await hereRow(page);
-        assert.deepEqual({ shown: f.shown, above: f.above, lineLeft: f.lineLeft, lastReached: f.lastReached }, { shown: true, above: true, lineLeft: true, lastReached: true }, `${path} at ${width} px`);
+        assert.deepEqual({ shown: f.shown, above: f.above, lineLeft: f.lineLeft, firstLeft: f.firstLeft, toEdge: f.toEdge, lastReached: f.lastReached }, { shown: true, above: true, lineLeft: true, firstLeft: true, toEdge: true, lastReached: true }, `${path} at ${width} px`);
         await assertNoSideways(page, `${path} at ${width} px`);
       }
     }));
@@ -245,6 +249,19 @@ describe('the "you are here" line with a 24 px default font', { concurrency: CON
       assert.deepEqual({ shown: f.shown, above: f.above, lastReached: f.lastReached }, { shown: true, above: true, lastReached: true }, `${width} px`);
       await assertNoSideways(page, `${wr} at ${width} px, 24 px font`);
     }
+  }));
+  // At 1440 px the page's column (1180 px) stops short of the window: the sections' row still runs to the window's edge,
+  // its first section at the column's start, so a row longer than the column is not cut mid-word at the column's edge;
+  // and the bar's search box, wider with the larger font, ends its placeholder in an ellipsis where it still runs short.
+  it(`${wr} at 1440 px: the sections' row runs to the window's edge from the column's start; the search's placeholder ends in an ellipsis, not cut`, () => withPage(tabs, { path: wr, prepare: fontOf(24) }, async (page) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await settle(page);
+    const f = await hereRow(page);
+    assert.deepEqual({ shown: f.shown, above: f.above, firstLeft: f.firstLeft, toEdge: f.toEdge, lastReached: f.lastReached }, { shown: true, above: true, firstLeft: true, toEdge: true, lastReached: true });
+    const search = await page.locator('.fam__end .omni input').evaluate((input) => ({ overflow: getComputedStyle(input).textOverflow, box: input.closest('.omni').getBoundingClientRect().width }));
+    assert.equal(search.overflow, 'ellipsis');
+    assert.ok(search.box > 360, `the search box grows with the font (${search.box} px)`);
+    await assertNoSideways(page, `${wr} at 1440 px, 24 px font`);
   }));
 });
 

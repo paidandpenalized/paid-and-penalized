@@ -75,11 +75,14 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 /* The bar's end gives way, its search narrowing (never past its least width), so the toggle stays inside the row beside
    the tagline and the extras. */
 .fam__end { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.fam__end .omni { flex: 0 1 360px; width: 360px; min-width: 180px; }
+/* Its width in rem (360px and 300px at the default size), so a larger default font widens the box with its words. */
+.fam__end .omni { flex: 0 1 22.5rem; width: 22.5rem; min-width: 180px; }
 .fam__end .omni input { font-size: 0.9375rem; }
 .fam__end .omni__label { font: 600 var(--fs-cap)/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; }
-/* 300px: the family search's placeholder ("Hospital, city or state") whole in the box at every width a desktop's bar has. */
-@media (max-width: 1199px) { .fam__end .omni { flex-basis: 300px; } }
+/* 300px: the family search's placeholder ("Hospital, city or state") whole in the box at every width a desktop's bar has
+   at the default size. Where a larger default font leaves the bar too little room for it, the placeholder ends in an
+   ellipsis (components.css), never cut mid-letter. */
+@media (max-width: 1199px) { .fam__end .omni { flex-basis: 18.75rem; } }
 .fam__find { display: none; }
 
 /* The theme toggle: a small round icon button with a 44px hit area, once its script shows it. The bar's shows above 56em,
@@ -157,6 +160,10 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 /* ---------- a program's section menu: numbered, in caps, under the tabs; the current part underlined in red ---------- */
 .fam__sub { padding-bottom: 1px; }
 .nav { min-width: 0; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+/* Where the page's column stops short of the window (--page, 1180px), the row still runs to the window's edges, its first
+   section where the column starts: a row longer than the column (a larger default font) scrolls out to the window's
+   edge, not clipped mid-word at the column's. */
+@media (min-width: 1180px) { .nav { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); } }
 .nav::-webkit-scrollbar { display: none; }
 .nav ol { display: flex; gap: 0 24px; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
 .nav li { flex: none; max-width: none; }
