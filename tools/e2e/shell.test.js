@@ -510,9 +510,25 @@ describe('a group\'s dropdown by keyboard', () => {
         walk.push(after.slice(5));
       }
       assert.deepEqual(walk, g.programs.map((p) => p.id), 'Tab walks its links in order');
-      if (at < GROUPS.length - 1) assert.equal(after, `tab:${GROUPS[at + 1].id}`, 'and goes on to the next tab');
-      await page.keyboard.press(TAB_KEYS.back);
-      assert.equal(await focused(page), `menu:${g.programs.at(-1).id}`, 'Shift+Tab goes back into the dropdown');
+      if (at < GROUPS.length - 1) {
+        assert.equal(after, `tab:${GROUPS[at + 1].id}`, 'and goes on to the next tab');
+      } else {
+        // The last tab's dropdown: Tab on out of the row closes it, so the focus is never under it (WCAG 2.2 2.4.11).
+        assert.ok(!after.startsWith('tab:'), `the focus leaves the tab row (${after})`);
+        await eventually(async () => (await openMenus(page)).length === 0, 'Tab out of the row closes the dropdown');
+        assert.equal(await focusSeen(page), true, 'the focused element is not under a dropdown');
+        await page.keyboard.press(TAB_KEYS.back);
+        assert.equal(await focused(page), `tab:${g.id}`, 'Shift+Tab comes back to its tab, the dropdown closed');
+        await page.keyboard.press('Enter');
+        await eventually(async () => (await openMenus(page)).join() === g.id, 'Enter opens it again');
+        for (let k = 0; k < g.programs.length; k++) await page.keyboard.press(TAB_KEYS.next);
+        // Shift+Tab from its last link stays in the row (its previous link, or its tab), so the dropdown stays open.
+        await page.keyboard.press(TAB_KEYS.back);
+        assert.deepEqual(await openMenus(page), [g.id], 'Shift+Tab within the row keeps it open');
+      }
+      await page.keyboard.press(at < GROUPS.length - 1 ? TAB_KEYS.back : TAB_KEYS.next);
+      assert.equal(await focused(page), `menu:${g.programs.at(-1).id}`, 'the focus is back on its last link');
+      assert.deepEqual(await openMenus(page), [g.id], 'moving within the row keeps it open');
       await page.keyboard.press('Escape');
       await eventually(async () => (await openMenus(page)).length === 0, 'Escape closes it');
       assert.equal(await focused(page), `tab:${g.id}`, 'the focus is back on its tab');
@@ -525,6 +541,29 @@ describe('a group\'s dropdown by keyboard', () => {
       await assertQuiet(seen, `the dropdown by keyboard from ${g.id}`);
     }));
   }
+  // The first group's dropdown open, the keyboard Tabs on through the other tabs and out of the row into the section
+  // menu: the dropdown closes as the focus leaves the row, so no section link is under it.
+  it(`${GROUPS[0].label} open, Tab on out of the tab row: the dropdown closes and the focused section is in sight`, () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
+    await pressKey(tabOf(page, GROUPS[0]));
+    await eventually(async () => (await openMenus(page)).join() === GROUPS[0].id, 'Enter opens its dropdown');
+    let at = await focused(page);
+    for (let k = 0; k < 20 && (at.startsWith('tab:') || at.startsWith('menu:')); k++) {
+      await page.keyboard.press(TAB_KEYS.next);
+      at = await focused(page);
+      if (at.startsWith('tab:') || at.startsWith('menu:')) assert.deepEqual(await openMenus(page), [GROUPS[0].id], `still open at ${at}`);
+    }
+    assert.equal(await page.evaluate(() => Boolean(document.activeElement?.closest('.nav'))), true, `the focus is in the section menu (${at})`);
+    await eventually(async () => (await openMenus(page)).length === 0, 'the dropdown closed');
+    assert.equal(await focusSeen(page), true, 'the focused section link is not under a dropdown');
+    await assertQuiet(seen, 'Tab out of the tab row');
+  }));
+});
+
+// Whether the focused element is the one a point at its centre hits (no popover lies over it).
+const focusSeen = (page) => page.evaluate(() => {
+  const a = document.activeElement;
+  const r = a.getBoundingClientRect();
+  return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
 });
 
 // What a screen reader hears of a group's tab, from the browser's own accessibility tree (Chromium's, read through its

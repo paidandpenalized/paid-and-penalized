@@ -1,7 +1,8 @@
 // The one script every page loads first (render/layout.js), for the shell around it (render/shell.js): the dark-mode
-// buttons, the hospital a reader follows from page to page, the phone's search button, and a keyboard's focus kept in
-// view in the section menu, which scrolls sideways. The group dropdowns and the program map need none: native popovers
-// open, close and give focus back on their own. Each part is a function of the elements it works on, so the wiring is
+// buttons, the hospital a reader follows from page to page, the phone's search button, a group dropdown closed when the
+// keyboard's focus leaves the tab row, and a keyboard's focus kept in view in the section menu, which scrolls sideways.
+// Otherwise the group dropdowns and the program map need none: native popovers open, close and give focus back on their
+// own. Each part is a function of the elements it works on, so the wiring is
 // tested on a stand-in DOM; start() at the bottom finds those elements on a real page. The light/dark choice is kept
 // for the visit in the tab's session storage (theme-store.js; the head's script, theme.js, puts it back before each
 // page paints), and the followed hospital lives in the address (?h=), so the next visit starts clean. Everything a
@@ -161,13 +162,29 @@ export function wireFind({ header, button, input }) {
     set(open);
     if (open) input.focus();
   });
+  // An Escape inside an open popover (the Menu's program map) is the popover's own, to close it: the search row stays.
   header.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented && searching()) {
+    if (e.key === 'Escape' && !e.defaultPrevented && searching() && !e.target?.closest?.('[popover]')) {
       set(false);
       button.focus();
     }
   });
   button.hidden = false;
+}
+
+// ---------- the group dropdowns ----------
+
+// A group's dropdown is a popover in the top layer, over whatever lies under it, the section menu among them; a keyboard
+// that Tabs on out of the tab row with one open would put its focus under it, unseen (WCAG 2.2 2.4.11). So the focus
+// leaving the tab row (groups: nav.groups, which holds every dropdown after its tab) for an element outside it closes
+// the open dropdown; moving within the row (into a dropdown, Shift+Tab back to its tab, on to the next tab) keeps it
+// open. A focus lost to nothing (the window losing focus, a press on no control) is left to the popover's own light
+// dismiss. Scripts off, a dropdown keeps the browser's own behavior.
+export function closeOnLeave(groups) {
+  groups.addEventListener('focusout', ({ relatedTarget }) => {
+    if (!relatedTarget || groups.contains(relatedTarget)) return;
+    for (const menu of groups.querySelectorAll('.gmenu')) if (menu.matches(':popover-open')) menu.hidePopover();
+  });
 }
 
 // ---------- the section menu, a row that scrolls sideways ----------
@@ -209,6 +226,9 @@ function start() {
   // A program's section menu (one per page, or none).
   const nav = header.querySelector('.nav');
   if (nav) keepFocusInRow(nav);
+  // The group dropdowns, in a browser with popovers (one without leaves them out: shell.css).
+  const groups = header.querySelector('nav.groups');
+  if (groups && typeof groups.hidePopover === 'function') closeOnLeave(groups);
   const chip = header.querySelector('[data-chip]');
   if (chip) {
     // The hospital the address follows, now, and again whenever the page writes another into its address (FOLLOW_EVENT:

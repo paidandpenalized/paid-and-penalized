@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../../pipeline/files.js';
 import { CHIP } from '../chip-copy.js';
 import { addressFollowing, followedCcn, siteAddress, tabHref, tabProgram, withoutFollow } from '../client/follow.js';
 import * as shell from '../client/shell.js';
-import { FOLLOW_LINKS, follow, itemScroll, keepFocusInRow, rewriteLinks, wireFind, wireTheme } from '../client/shell.js';
+import { FOLLOW_LINKS, closeOnLeave, follow, itemScroll, keepFocusInRow, rewriteLinks, wireFind, wireTheme } from '../client/shell.js';
 import { THEME_KEY, applySavedTheme, saveTheme, savedTheme, sessionStore } from '../client/theme-store.js';
 import { familyHeader } from '../render/shell.js';
 import { PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, hospitalPathOf, navGroups, navState } from '../site.js';
@@ -544,6 +544,42 @@ test('wireFind: Escape closes the row and returns focus to the button, unless th
   assert.equal(header.classList.contains('fam--searching'), false);
   assert.equal(button.getAttribute('aria-expanded'), 'false');
   assert.equal(button.focused, true);
+});
+
+test('wireFind: an Escape inside an open popover (the Menu) is the popover\'s; the search row stays open', () => {
+  const { header, button, input } = bar();
+  wireFind({ header, button, input });
+  button.emit('click');
+  const inMenu = { closest: (selector) => (selector === '[popover]' ? {} : null) };
+  header.emit('keydown', { key: 'Escape', target: inMenu });
+  assert.equal(header.classList.contains('fam--searching'), true, 'the Menu closes; the search row stays');
+  assert.equal(button.focused, false);
+  header.emit('keydown', { key: 'Escape', target: { closest: () => null } });
+  assert.equal(header.classList.contains('fam--searching'), false, 'an Escape outside any popover closes the row');
+});
+
+// ---------- the group dropdowns ----------
+
+// A stand-in tab row: its dropdowns (one open), and what lies inside it.
+function tabRow() {
+  const menus = ['a', 'b'].map((id) => ({ id, open: id === 'a', matches(sel) { return sel === ':popover-open' && this.open; }, hidePopover() { this.open = false; } }));
+  const inside = new Set([{}, {}]);
+  const groups = el('nav', {
+    querySelectorAll: (sel) => (sel === '.gmenu' ? menus : []),
+    contains: (node) => inside.has(node),
+  });
+  closeOnLeave(groups);
+  return { groups, menus, inside: [...inside] };
+}
+
+test('closeOnLeave: the focus leaving the tab row for an element outside it closes the open dropdown; within the row, or lost to nothing, it stays', () => {
+  const { groups, menus, inside } = tabRow();
+  groups.emit('focusout', { relatedTarget: inside[0] });
+  assert.equal(menus[0].open, true, 'into the dropdown or back to a tab: open');
+  groups.emit('focusout', { relatedTarget: null });
+  assert.equal(menus[0].open, true, 'the window losing focus: left to light dismiss');
+  groups.emit('focusout', { relatedTarget: {} });
+  assert.deepEqual(menus.map((m) => m.open), [false, false], 'on out of the row: closed');
 });
 
 // ---------- the section menu ----------
