@@ -207,8 +207,13 @@ test('a slip for each program with no figure: its abbreviation, name and dek ove
 // and no slip; one under its figures (under construction or under consideration) has a slip saying the same, and no card.
 test('the directory and the footer agree on every program: a figure means a card; under construction or consideration, a slip that says so', () => {
   const foot = footerOf(out);
-  const listedInFoot = new Set([...element(foot, '<ul class="ft__list"', 'ul').matchAll(/<a href="([^"]+)">/g)].map((m) => m[1]));
-  const [building, considered] = element(foot, '<p class="ft__soon"', 'p').split('<br>').map((line) => new Set([...line.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1])));
+  // The footer's programs sit in a column per group (round 2): its lists, and its lines by their words, across them all.
+  const hrefs = (part) => [...part.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+  const listedInFoot = new Set(elements(foot, '<ul class="ft__list"', 'ul').flatMap(hrefs));
+  const lines = elements(foot, '<p class="ft__soon"', 'p').flatMap((p) => p.split('<br>'));
+  const linesOf = (words) => new Set(lines.filter((line) => line.includes(words)).flatMap(hrefs));
+  const [building, considered] = [linesOf('Under construction:'), linesOf('Under consideration:')];
+  assert.ok(building.size > 0 && considered.size > 0, 'the footer has programs under construction and under consideration');
   const slips = elements(section, '<a class="slip"', 'a');
   const cardHrefs = new Set(hrefsOf(section, '<article class="pc', 'article'));
   for (const p of SITE.programs) {

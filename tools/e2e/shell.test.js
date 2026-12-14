@@ -30,7 +30,7 @@ import { COPY } from '../../web/copy.js';
 import { COPY as NAV, glossOf } from '../../web/nav-copy.js';
 import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, abBeside, hospitalPathOf, navGroups, navState, programById } from '../../web/site.js';
 import { PROGRAM_PATH } from '../ci/page-types.js';
-import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, eventually, fetchesOf, newPage, popoverOpen, settle, useBrowser, useContext, visit, withPage } from './lib.js';
+import { CONCURRENCY, ENGINE, TAB_KEYS, assertAnswered, assertNoSideways, assertQuiet, clickInPlace, defaultFontSize, eventually, fetchesOf, newPage, popoverOpen, settle, useBrowser, useContext, visit, withPage } from './lib.js';
 import { hospitalSample, hubHospitalSample } from './site.js';
 
 const shared = useBrowser();
@@ -1245,5 +1245,57 @@ describe('the footer on a phone', { concurrency: CONCURRENCY }, () => {
     const over = await page.evaluate(() => [...document.querySelectorAll('footer .ft__list li')]
       .flatMap((li) => [...li.children].filter((el) => el.getBoundingClientRect().right > li.getBoundingClientRect().right + 0.5).map((el) => el.textContent)));
     assert.deepEqual(over, [], 'past the row\'s edge');
+  }));
+  // Round 2 (12-14): at 320 px, with the default font and a 24 px one (Chromium only: lib.js defaultFontSize), the
+  // groups stand one under another inside the programs field, and nothing scrolls sideways.
+  const narrow = useContext(shared, { width: 320 });
+  for (const px of [16, 24]) {
+    it(`/ at 320 px with a ${px} px default font: the groups one under another inside field 1, no sideways scroll`, { skip: px !== 16 && ENGINE !== 'chromium' && 'a Chromium setting (CDP)' }, () => withPage(narrow, { path: '/', prepare: px === 16 ? null : defaultFontSize(px) }, async (page) => {
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
+      const f = await page.evaluate(() => {
+        const field = document.querySelector('.ft__progs').getBoundingClientRect();
+        const boxes = [...document.querySelectorAll('.ft__g')].map((g) => g.getBoundingClientRect());
+        return {
+          stacked: boxes.every((b, i) => i === 0 || b.top >= boxes[i - 1].bottom - 0.5),
+          outside: boxes.filter((b) => b.left < field.left - 0.5 || b.right > field.right + 0.5).length,
+          count: boxes.length,
+        };
+      });
+      assert.equal(f.count, navGroups().length, 'a column per group');
+      assert.ok(f.stacked, 'the groups one under another');
+      assert.equal(f.outside, 0, 'no group past the programs field');
+      await assertNoSideways(page, `/ at 320 px, ${px} px font`);
+    }));
+  }
+});
+
+// Round 2 (Dalton's review 12-14: the programs box had grown too tall): at 1280 px the programs field spans the form's
+// width, its groups side by side in the header's order, and the site, the as-of and the feedback fields stand in one row
+// under it. The footer is shorter than before (440 px at 16401824 in Chromium, where it was measured; 438 px after).
+describe('the footer on a laptop', { concurrency: CONCURRENCY }, () => {
+  const FOOT_BEFORE = 440;
+  const wide = useContext(shared, { width: 1280 });
+  for (const path of ['/', LISTED_PROGRAMS[0].path]) it(`${path} at 1280 px: field 1 across the top, its groups in a row; fields 2–4 in a row under it`, () => withPage(wide, { path }, async (page) => {
+    const f = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const form = box(document.querySelector('.ft'));
+      const [progs, ...rest] = [...document.querySelectorAll('.ft > .ft__f')].map(box);
+      const groups = [...document.querySelectorAll('.ft__g')];
+      return {
+        form, progs, rest: rest.map((r) => ({ top: r.top, left: r.left, right: r.right })),
+        groups: groups.map((g) => ({ label: g.querySelector('.ft__gh').textContent, top: box(g).top, left: box(g).left, right: box(g).right })),
+        foot: box(document.querySelector('.foot')).height,
+      };
+    });
+    // The form's own border is its top and left edge; each field draws its right and bottom one.
+    assert.ok(Math.abs(f.progs.right - f.form.right) <= 1 && f.progs.left - f.form.left <= 3, `field 1 spans the form (${f.progs.left}–${f.progs.right} of ${f.form.left}–${f.form.right})`);
+    assert.equal(f.rest.length, 3, 'three fields under it');
+    assert.ok(f.rest.every((r) => Math.abs(r.top - f.rest[0].top) <= 0.5 && r.top >= f.progs.bottom - 0.5), 'fields 2–4 in one row under field 1');
+    assert.ok(f.rest.every((r, i) => i === 0 || r.left >= f.rest[i - 1].right - 0.5), 'fields 2–4 left to right');
+    assert.deepEqual(f.groups.map((g) => g.label), navGroups().map((g) => g.label), 'a column per group, in the header\'s order');
+    assert.ok(f.groups.every((g) => Math.abs(g.top - f.groups[0].top) <= 0.5), 'the groups side by side');
+    assert.ok(f.groups.every((g, i) => i === 0 || g.left >= f.groups[i - 1].right), 'the groups left to right, none over another');
+    if (ENGINE === 'chromium') assert.ok(f.foot < FOOT_BEFORE, `the footer ${f.foot} px tall, under the ${FOOT_BEFORE} px before`);
+    await assertNoSideways(page, `${path} at 1280 px`);
   }));
 });

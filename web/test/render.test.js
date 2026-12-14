@@ -524,7 +524,7 @@ test('shell: two theme toggles, one in the bar and one in the footer (the CSS sh
   assert.equal(footerOf(out).match(/class="theme-toggle"/g).length, 1);
 });
 
-test('shell: the footer is one numbered form row (programs, the site, the family estimates and their year, feedback), then the signature lines', () => {
+test('shell: the footer is a numbered form (the programs by group across the top; the site, the family estimates and their year, feedback under them), then the signature lines', () => {
   const foot = footerOf(page(PAGE));
   assert.match(foot, /^<footer class="foot">/);
   assert.ok(foot.includes('<div class="form ft">'));
@@ -544,7 +544,7 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   assert.ok(foot.includes(`<li><a href="/work-requirement/">Medicaid Work Requirement</a> <span class="ft__v" title="${full}">$4.0–9.0M scenario<span class="vh">, ${full}</span></span></li>`), 'the scenario\'s range, its word and its full meaning');
   // Every program's row is the same shape: a plain item, the name and its code, then one figure; the only scenario
   // markup is that one row's title and hidden words.
-  const items = /<ul class="ft__list" role="list">([\s\S]*?)<\/ul>/.exec(foot)[1].match(/<li[^>]*>[\s\S]*?<\/li>/g);
+  const items = [...foot.matchAll(/<ul class="ft__list" role="list">([\s\S]*?)<\/ul>/g)].flatMap((m) => m[1].match(/<li[^>]*>[\s\S]*?<\/li>/g));
   assert.equal(items.length, 6);
   // TEAM's figure: the hospitals on CMS's list, never a dollar figure; what it is in full is its title and hidden words.
   const teamRest = "on CMS\u2019s TEAM list; its dollar figures on this site are scenarios, never part of the family\u2019s estimates.";
@@ -558,23 +558,44 @@ test('shell: the footer is one numbered form row (programs, the site, the family
   for (const item of items) assert.match(item, /^<li><a href="[^"]+">[^<]+(\u00a0<span class="ft__ab">[^<]+<\/span>)?<\/a> <span class="ft__v"( title="[^"]+")?>(<span class="vh">[^<]+<\/span>)?[^<]+(<span class="vh">[^<]+<\/span>)?<\/span><\/li>$/);
   assert.equal(items.filter((item) => item.includes(' title=')).length, 3, 'three rows with a title: the scenario\'s, TEAM\'s and infections\'');
   assert.doesNotMatch(foot, /ft__scen|scen-tag|could be lost/, 'no tag box and no old wording');
-  // The names in field 1 are the registry's, each once (the header's map and the front page's directory use the same).
-  assert.deepEqual([.../<div class="field ft__f ft__progs">[\s\S]*?<\/div>/.exec(foot)[0].matchAll(/<a href="([^"]+)"[^>]*>([^<\u00a0]+)/g)].map((m) => [m[1], m[2]]),
-    [...LISTED_PROGRAMS, ...UNLISTED_PROGRAMS.filter(underConstruction), ...UNLISTED_PROGRAMS.filter((p) => !underConstruction(p))].map((p) => [p.path, p.name]));
-  // Under the figures, the programs with no figure by name: those under construction (Local Wages, the next built), then
-  // those under consideration, each line on its own.
-  const soon = /<p class="ft__soon">[\s\S]*?<\/p>/.exec(foot)[0];
-  const [building, considered] = soon.replace(/^<p class="ft__soon">|<\/p>$/g, '').split('<br>');
-  assert.ok(building.startsWith('Under construction: '), building);
-  assert.ok(considered.startsWith('Under consideration: '), considered);
+  // Round 2 (Dalton's review 12-14): field 1 holds a column per group of the header's, in its order and by its label,
+  // each its listed programs with their figures, then its programs with none by name, on a line each: those under
+  // construction, then those under consideration (a group with no listed program has no list, only those lines).
+  const progs = foot.slice(foot.indexOf('<div class="field ft__f ft__progs">'), foot.indexOf('<div class="field ft__f ft__site">'));
+  assert.ok(progs.includes('<div class="ft__gs">'), 'the group columns');
+  const columns = progs.split('<div class="ft__g">').slice(1);
+  assert.deepEqual(columns.map((c) => /^<h3 class="ft__gh">([^<]+)<\/h3>/.exec(c)?.[1]), NAV_GROUPS.map((g) => escapeHtml(g.label)), 'a column per group, in the header\'s order, headed by its label');
+  const hrefs = (part) => [...(part ?? '').matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
   const named = (line) => [...line.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(named(building), [['/wage-index/', 'Local Wages']]);
-  assert.deepEqual(named(considered), UNLISTED_PROGRAMS.filter((p) => !underConstruction(p)).map((p) => [p.path, p.name]));
-  assert.ok(!considered.includes('Local Wages'), 'Local Wages is under construction, never under consideration');
-  // Each "·" is held to the program after it (a no-wrap span), so a wrapped line never ends on one.
-  const held = considered.match(/<span class="nw">· <a href="[^"]+">[^<]+<\/a><\/span>/g) ?? [];
-  assert.equal(held.length, named(considered).length - 1);
-  assert.ok(!held.reduce((rest, part) => rest.replace(part, ''), considered).includes('·'), 'no separator outside a held pair');
+  const lines = (column) => /<p class="ft__soon">([\s\S]*?)<\/p>/.exec(column)?.[1].split('<br>') ?? [];
+  NAV_GROUPS.forEach((g, i) => {
+    const column = columns[i];
+    const inGroup = (list) => list.filter((p) => p.group === g.id).map((p) => p.path);
+    assert.deepEqual(hrefs(/<ul class="ft__list" role="list">[\s\S]*?<\/ul>/.exec(column)?.[0]), inGroup(LISTED_PROGRAMS), `${g.id}: its listed programs, each with its figure`);
+    const building = inGroup(UNLISTED_PROGRAMS.filter(underConstruction));
+    const considered = inGroup(UNLISTED_PROGRAMS.filter((p) => !underConstruction(p)));
+    const expected = [...(building.length ? [['Under construction: ', building]] : []), ...(considered.length ? [['Under consideration: ', considered]] : [])];
+    const got = lines(column);
+    assert.equal(got.length, expected.length, `${g.id}: a line each for under construction and under consideration, where it has any`);
+    expected.forEach(([words, paths], j) => {
+      assert.ok(got[j].startsWith(words), `${g.id}: ${got[j]}`);
+      assert.deepEqual(named(got[j]).map(([href]) => href), paths, `${g.id}: ${words}`);
+      // Each "·" is held to the program after it (a no-wrap span), so a wrapped line never ends on one.
+      const held = got[j].match(/<span class="nw">· <a href="[^"]+">[^<]+<\/a><\/span>/g) ?? [];
+      assert.equal(held.length, paths.length - 1, `${g.id}: ${words} held separators`);
+      assert.ok(!held.reduce((rest, part) => rest.replace(part, ''), got[j]).includes('·'), `${g.id}: no separator outside a held pair`);
+    });
+  });
+  // The registry's own: Local Wages under construction (Payments & Finances, which has no listed program, so no list);
+  // Low-Income Patients and Teaching, Quality Reporting and Electronic Health Records under consideration.
+  const payments = columns[NAV_GROUPS.findIndex((g) => g.id === 'payments')];
+  assert.ok(!payments.includes('ft__list'), 'a group with no listed program has no empty list');
+  assert.deepEqual(named(lines(payments)[0]), [['/wage-index/', 'Local Wages']]);
+  assert.deepEqual(named(lines(payments)[1]).map(([href]) => href), ['/dsh/', '/ime/']);
+  assert.deepEqual(named(lines(columns[0])[0]).map(([href]) => href), ['/iqr/', '/pi/']);
+  // Every program in the registry is in field 1 once, by its registry name, and nothing else is.
+  const names = [...progs.matchAll(/<a href="([^"]+)"[^>]*>([^<\u00a0]+)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual([...names].sort(), SITE.programs.map((p) => [p.path, p.name]).sort(), 'each registry program once, by its name');
   // 2: the family's pages, Methods first, Terms last.
   const site = [...foot.matchAll(/<li><a href="(\/[a-z]+\/)">([^<]+)<\/a><\/li>/g)].map((m) => m[1]);
   assert.deepEqual(site, ['/methods/', '/about/', '/corrections/', '/accessibility/', '/privacy/', '/terms/']);

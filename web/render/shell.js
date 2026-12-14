@@ -7,7 +7,7 @@
 // drawing and no inline style.
 import { COPY } from '../copy.js';
 import { COPY as NAV, glossOf } from '../nav-copy.js';
-import { LISTED_PROGRAMS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, abBeside, hospitalPathOf, navGroups, navState, programOf, underConstruction } from '../site.js';
+import { LISTED_PROGRAMS, NAV_GROUPS, PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, UNLISTED_PROGRAMS, abBeside, hospitalPathOf, navGroups, navState, programOf, underConstruction } from '../site.js';
 import { fillAround, fillCopy, fillCopyKeep } from './components.js';
 import { count, isoDate, money, moneyRange } from './format.js';
 import { html } from './html.js';
@@ -188,17 +188,24 @@ function figureOf({ dollars, moved, scenario, count: n, rest: restKey, values },
   return html`<span class="ft__v"><span class="vh">${estimated} </span>${moved === undefined ? money(dollars) : fill('footMoved', { amount: money(moved) })}</span>`;
 }
 
-// The footer's lines under its figures, each its words and its programs (a line with none is left out): those with no
-// figure that are under construction, then those under consideration. Static, so worked out once.
-const FOOT_SOON = [[COPY.footBuilding, UNLISTED_PROGRAMS.filter(underConstruction)], [COPY.footConsidered, UNLISTED_PROGRAMS.filter((p) => navState(p) === 'hidden')]]
-  .filter(([, list]) => list.length);
+// The footer's programs field, a column per group of the header's (NAV_GROUPS: its order and labels; a group with no
+// program is left out): the group's listed programs, which have figures, then its lines under them, each its words and
+// its programs (a line with none is left out): those with no figure that are under construction, then those under
+// consideration. Every registry program is in one group, so each is in the field once. Static, so worked out once.
+const FOOT_GROUPS = NAV_GROUPS.map(({ id, label }) => {
+  const own = (list) => list.filter((p) => p.group === id);
+  const soon = [[COPY.footBuilding, own(UNLISTED_PROGRAMS.filter(underConstruction))], [COPY.footConsidered, own(UNLISTED_PROGRAMS.filter((p) => navState(p) === 'hidden'))]]
+    .filter(([, list]) => list.length);
+  return { label, listed: own(LISTED_PROGRAMS), soon };
+}).filter(({ listed, soon }) => listed.length || soon.length);
 
 // One field of the footer's form: its number and label (a heading, so a screen reader can jump to it), then its body.
 const footField = (no, label, body, cls) => html`<div class="field ft__f ${cls}"><h2 class="field__label"><span class="field__no">${String(no)}</span>${label}</h2>${body}</div>`;
 
-// The footer, the back of the form: one numbered form row, then the signature lines. 1, the programs with their figures
-// (each by its name, then its abbreviation unless the name holds it: abBeside), and under them the rest by name, on a
-// line each: those under construction (on their way: web/site.js underConstruction), then those under consideration; 2,
+// The footer, the back of the form: numbered fields, then the signature lines. 1, across the top, the programs in a
+// column per group (FOOT_GROUPS): each group's programs with their figures (each by its name, then its abbreviation
+// unless the name holds it: abBeside), and under them the group's rest by name, on a line each: those under construction
+// (on their way: web/site.js underConstruction), then those under consideration. Under it, in a row: 2,
 // the family's pages; 3, the family's estimates and their fiscal year (a program's own pages may show a newer one), the
 // hospitals with an estimate and the day the estimates last changed, with the corrections page (which keeps each site's
 // dates); 4, the feedback form. Then the byline and credit, what the data is and is not, the Terms line, the license,
@@ -218,8 +225,9 @@ export function familyFooter({ feedback, shell }) {
     return i ? html` <span class="nw">· ${link}</span>` : link;
   })}`;
   const ab = (p) => (abBeside(p) ? html`\u00a0<span class="ft__ab">${p.ab}</span>` : '');
-  const listed = html`<ul class="ft__list" role="list">${LISTED_PROGRAMS.map((p) => html`<li><a href="${p.path}">${p.name}${ab(p)}</a> ${figureOf(programs[p.id], estimated)}</li>`)}</ul>
-${FOOT_SOON.length ? html`<p class="ft__soon">${FOOT_SOON.map(([words, list], i) => html`${i ? html`<br>` : ''}${named(words, list)}`)}</p>` : ''}`;
+  const byGroup = html`<div class="ft__gs">${FOOT_GROUPS.map(({ label, listed, soon }) => html`
+<div class="ft__g"><h3 class="ft__gh">${label}</h3>${listed.length ? html`<ul class="ft__list" role="list">${listed.map((p) => html`<li><a href="${p.path}">${p.name}${ab(p)}</a> ${figureOf(programs[p.id], estimated)}</li>`)}</ul>` : ''}${soon.length ? html`<p class="ft__soon">${soon.map(([words, list], i) => html`${i ? html`<br>` : ''}${named(words, list)}`)}</p>` : ''}</div>`)}
+</div>`;
   const site = html`<ul class="ft__links" role="list">${Object.entries(SITE.pages).map(([name, href]) => html`<li><a href="${href}">${name === 'terms' ? COPY.termsLink : COPY[name]}</a></li>`)}</ul>`;
   const asOf = html`<p>${fillAround((marks) => fill('footEstimates', marks), { hospitals: html`<span class="ft__lead">${fill('footHospitals', { n: count(hospitals) })}</span>` })}</p>
 <p class="ft__note">${fillCopyKeep(COPY, 'footChanged', { date: isoDate(changed) }, ['date'])}<br><a href="${SITE.pages.corrections}">${COPY.footDates}</a></p>
@@ -228,7 +236,7 @@ ${FOOT_SOON.length ? html`<p class="ft__soon">${FOOT_SOON.map(([words, list], i)
   return html`<footer class="foot">
 <div class="wrap">
 <div class="form ft">
-${footField(1, COPY.programs, listed, 'ft__progs')}
+${footField(1, COPY.programs, byGroup, 'ft__progs')}
 ${footField(2, COPY.footSite, site, 'ft__site')}
 ${footField(3, fill('footAsOf', { fy: fyText }), asOf, 'ft__asof')}
 ${footField(4, COPY.footFeedback, fb, 'ft__fb')}
