@@ -211,7 +211,7 @@ test('shell: the group dropdowns are positioned by one rule that names no group'
 // their buttons rather than draw them in the header (tools/e2e/shell.test.js simulates one).
 test('shell: the map is the phone\'s list alone; a standalone site\'s link shows a ↗; without popovers the map, the dropdowns and their buttons are left out', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /@media \(width > 56em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
+  assert.match(css, /@media print, \(min-width: 56\.01em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
   assert.doesNotMatch(css, /#pmap nav > \* \{ flex: 1 1 0|repeat\(4,|grid-template-columns: repeat\(auto-fit/);
   assert.match(css, /:is\(#pmap, #ptools\) a\[target\]::after \{ content: "\\2197"; content: "\\2197" \/ "";/);
   assert.match(css, /@supports not selector\(:popover-open\) \{\s*\.pop, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
@@ -228,10 +228,10 @@ test('shell: the header splits a phone\'s from a desktop\'s once, at 56em; the e
     for (let depth = 1; depth > 0; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
     return css.slice(at, i);
   };
-  const phone = blockAt(css.indexOf('@media (width <= 56em) {'));
+  const phone = blockAt(css.indexOf('@media screen and (max-width: 56em) {'));
   for (const rule of [/\.groups \{ display: none; \}/, /\.fam__extras \{ display: none; \}/, /\.fam__bar \.theme-toggle \{ display: none; \}/, /\.fam__bar \{[^}]*anchor-name: --pm;/]) assert.match(phone, rule);
-  assert.match(css, /@media \(width > 56em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
-  assert.match(css, /@media \(scripting: enabled\) and \(width > 56em\) \{/);
+  assert.match(css, /@media print, \(min-width: 56\.01em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
+  assert.match(css, /@media \(scripting: enabled\) and \(min-width: 56\.01em\) \{/);
   // The round-1 splits the header used are gone: the tablet's two-column map (641-1099px) and the bar beside a chip.
   assert.doesNotMatch(css, /min-width: 641px|max-width: 1099px|\.chip:not\(\[hidden\]\)\)/);
   // The bar's extras are hidden by the phone block (and print) alone.
@@ -242,7 +242,7 @@ test('shell: the header splits a phone\'s from a desktop\'s once, at 56em; the e
 
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const at = css.indexOf('@media (width <= 56em) {');
+  const at = css.indexOf('@media screen and (max-width: 56em) {');
   assert.ok(at >= 0, 'the phone block');
   // The block's text, braces balanced.
   let i = css.indexOf('{', at) + 1;

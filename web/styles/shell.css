@@ -79,11 +79,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .theme-toggle::after { content: ""; position: absolute; inset: -6px; }
 .theme-toggle:hover { border-color: var(--ink); }
 .theme-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-@media (width > 56em) { .ft__base .theme-toggle, #pmap { display: none; } }
+@media print, (min-width: 56.01em) { .ft__base .theme-toggle, #pmap { display: none; } }
 /* With scripts on, the bar's search and its theme toggle keep their places, unseen, until their scripts show them, so
    nothing in the header moves or grows when they appear (a first visit's layout stays put). Scripts off, they take no
    room. */
-@media (scripting: enabled) and (width > 56em) {
+@media (scripting: enabled) and (min-width: 56.01em) {
   .fam__end > .omni[hidden] { display: block; visibility: hidden; }
   .fam__end > .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
 }
@@ -215,7 +215,9 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    program map (a sheet under the bar), search behind an icon, the followed hospital a row of its own under the bar, the
    theme toggle in the footer; every control in the bar and the Menu's lines at least 44px. The bar is one row (the
    search, opened, a second under it). ---------- */
-@media (width <= 56em) {
+/* The split is written as max/min-width, not range syntax, because Safari before 16.4 has no range syntax; the phone block
+   is screen-only so a printout (Letter/A4 is under 56em wide) keeps the desktop header. */
+@media screen and (max-width: 56em) {
   .fam__bar { flex-wrap: wrap; gap: 6px 10px; min-height: 50px; padding-block: 3px; anchor-name: --pm; }
   /* The wordmark's link is a 44px target, its words centred in it (the bar is 50px tall, so it costs no height). It stays
      inline text, so the real space between its words survives where they show (a tablet's width). */

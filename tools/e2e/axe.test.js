@@ -89,13 +89,30 @@ for (const scheme of SCHEMES) {
       it(`${width} px`, () => withPage(tabs, { path: PROGRAM_PATH, scheme }, async (page) => {
         // Opened from the keyboard (focus, Enter), which every engine's automation delivers; shell.test.js covers the
         // pointer.
-        const opener = page.locator(width > 896 ? '.groups button[data-group]' : '.fam__menu').first();
+        const phone = await page.evaluate(() => matchMedia('screen and (max-width: 56em)').matches);
+        // The phone's Menu, or on a desktop the group holding the current program (its tab is the one marked current).
+        const opener = page.locator(phone ? '.fam__menu' : '.groups button[aria-current]').first();
         const id = await opener.getAttribute('popovertarget');
         await opener.focus();
         await page.keyboard.press('Enter');
         await eventually(() => popoverOpen(page, id), 'it opens');
         assert.equal(await page.locator(`#${id} a[aria-current="page"]`).count(), 1, 'the program is current');
-        assert.ok(await page.locator(`#${id} .pmap__tag`).count() >= 1, 'an "Under construction" slip is in it');
+        // A slip is expected only where the open list holds an under-construction program: the map holds every group's, so
+        // does it on a phone; a group's dropdown only if one of its programs is (read from the DOM, not assumed by position).
+        if (await page.locator(`#${id} .pmap__tag`).count() === 0 && !phone) {
+          const other = page.locator('.groups button[data-group]:not([aria-current])');
+          let found = false;
+          for (let n = 0; n < await other.count() && !found; n++) {
+            const target = await other.nth(n).getAttribute('popovertarget');
+            found = (await page.locator(`#${target} .pmap__tag`).count()) >= 1;
+            if (found) { await page.keyboard.press('Escape'); await other.nth(n).focus(); await page.keyboard.press('Enter'); await eventually(() => popoverOpen(page, target), 'a group with a slip opens'); await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, a group with an "Under construction" slip open`); }
+          }
+          assert.ok(found, 'some group holds an "Under construction" slip');
+          await page.keyboard.press('Escape');
+          await eventually(async () => !(await popoverOpen(page, id)), 'it closes');
+        } else {
+          assert.ok(await page.locator(`#${id} .pmap__tag`).count() >= 1, 'an "Under construction" slip is in it');
+        }
         await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, ${id === 'pmap' ? 'the program map' : 'a group\'s dropdown'} open`);
       }));
     }
