@@ -128,7 +128,7 @@ export const COPY = typesetCopy({
   dirHead: '{live} live, {building} under construction, {more} under consideration.',
   // With none under construction.
   dirHeadAll: '{live} live, {more} under consideration.',
-  dirLede: 'Under {group}, each card puts its program’s hospitals on one shared scale. Together their penalties and bonuses move about {gross} of FY{fy} Medicare inpatient pay, estimated.',
+  dirLede: 'Under {group}, each card puts its program’s hospitals on one shared scale. Together the programs’ penalties and bonuses move about {gross} of FY{fy} Medicare inpatient pay, estimated.',
   dirGroupNote: 'Estimated FY{fy}',
   // Each card's takeaway over its histogram. Readmissions: the share of its hospitals at {zero}, as one in {whole} when a
   // simple fraction is near, else as {share}. Hospital-acquired conditions: {quarter} the rule's share ("the quarter"),

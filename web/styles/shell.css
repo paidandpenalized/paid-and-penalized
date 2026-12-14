@@ -154,19 +154,15 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .nav a:focus-visible { outline-offset: -2px; }
 .nav__num { margin-right: 6px; color: var(--pen-ink); font: 400 var(--fs-sm)/1 var(--font-type); }
 
-/* The "you are here" line at the head of the section row: the group in red typewriter caps, a faint arrow, the program
-   in bold. A wrapping flex row decides where it sits, with no script and no width written down: the line and the
-   sections' row each at its own width, side by side where both fit, the sections otherwise dropping to a row of their
-   own under the line (a slim row above them), where they scroll sideways as before. A thin rule parts the line from
-   the first section: the sections' row's left border, 10px out from their first number (and from the line's end), so
-   the row, clipped at its left edge, cuts it off when the sections start a row of their own. (A border, not a drawn
-   gradient: axe judges the sections' contrast only over plain paper.) The row's clip runs into the right gutter, as far
-   as the sections' scrolling row reaches. The line's text sits where the sections' words do (their 10px top). */
+/* The "you are here" line: the group in red typewriter caps, a faint arrow, the program in bold. Always a slim row of its
+   own above the sections (a full-width flex item in a wrapping row), at every width; the sections' row under it scrolls
+   sideways where it must. The row's clip runs into the right gutter, as far as the sections' scrolling row reaches. The
+   line's text sits where the sections' words do (their 10px top). */
 .fam__line { display: flex; flex-wrap: wrap; align-items: flex-start; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); overflow: hidden; }
-.fam__here { flex: 0 1 auto; min-width: 0; max-width: none; margin: 0; padding: calc(10px - 0.11rem) 21px 0 0; color: var(--ink); font: 700 var(--fs-sm)/1.25 var(--font-body); }
+.fam__here { flex: 1 1 100%; min-width: 0; max-width: none; margin: 0; padding: calc(10px - 0.11rem) 0 0; color: var(--ink); font: 700 var(--fs-sm)/1.25 var(--font-body); }
 .fam__here-g { color: var(--pen-ink); font: 400 0.6875rem/1 var(--font-type); letter-spacing: 0.06em; text-transform: uppercase; }
 .fam__here > [aria-hidden] { margin-inline: 0.2em; color: var(--ink-3); font-weight: 400; }
-.fam__line > .nav { flex: 1 1 auto; margin-left: -11px; padding-left: 10px; border-left: 1px solid var(--line); }
+.fam__line > .nav { flex: 1 1 auto; }
 
 /* ---------- the footer: the back of the form, numbered fields (the programs across the top, the rest in a row under
    them), then the signature lines ---------- */
@@ -289,11 +285,10 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .fam__menu { padding: 0 9px; font: 600 0.8125rem/1 var(--font-body); }
   .nav a { padding: 8px 0 5px; font-size: 0.8125rem; }
   .nav__num { font-size: 0.8125rem; }
-  /* The "you are here" line a row of its own, its words wrapping inside it; the sections' row under it unclipped, out to
-     the window's edges as before, with no rule. */
+  /* The line's words wrap inside its row; the sections' row under it unclipped, out to the window's edges. */
   .fam__line { margin-right: 0; padding-right: 0; overflow: visible; }
   .fam__here { flex: 1 1 100%; padding: 6px 0 0; font-size: 0.8125rem; line-height: 1.2; }
-  .fam__line > .nav { margin-left: calc(-1 * var(--gutter)); padding-left: var(--gutter); border-left: 0; }
+  .fam__line > .nav { margin-left: calc(-1 * var(--gutter)); padding-left: var(--gutter); }
 }
 
 /* ---------- the footer on a phone: the groups one under another; the stamp under its field ---------- */

@@ -55,7 +55,8 @@
 
 /* ---------- the story: the rail, the steps' column and the stage, on the page's grid ---------- */
 /* --stage-top: where the rail and the charts stick, under the sticky header (its height, from web/client/topbar.js, or
-   about the header's height without that script). */
+   about the header's height without that script: 100px, the desktop bar and its tab row, and 50px at the phone bar's
+   56em and under). */
 .story {
   --stage-top: var(--sticky-top, 100px);
   --railw: 150px;
@@ -67,6 +68,7 @@
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+@media (max-width: 56em) { .story { --stage-top: var(--sticky-top, 50px); } }
 .story > * { min-width: 0; }
 
 /* The rail: the steps by name, a link to each, centred in the window beside the steps. */

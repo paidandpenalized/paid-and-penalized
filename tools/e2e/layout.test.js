@@ -196,12 +196,9 @@ for (const px of FONTS) {
   });
 }
 
-// Review Focus 3: a program's section row starts with the "you are here" line where the line and the whole row of
-// sections fit side by side, and otherwise the line stands on a slim row of its own above them (a pure CSS wrap); on a
-// phone it is always its own row. Measured in the page: the line and the first and last section's boxes, the row's
-// room, and the last section once the sections' own row is scrolled to its end (the sideways-scrolling row a narrow
-// window has; the page itself never scrolls sideways). "fits": the line and the sections' row, each at its own width,
-// in the row's room.
+// Review Focus 3 (ruling R2-7): a program's "you are here" line is always a row of its own above the sections, at every
+// width. Measured in the page: the line and the first and last section's boxes, and the last section once the sections'
+// own row is scrolled to its end (the sideways-scrolling row a narrow window has; the page itself never scrolls sideways).
 const hereRow = (page) => page.evaluate(() => {
   const line = document.querySelector('.fam__here');
   const row = document.querySelector('.fam__line');
@@ -211,15 +208,11 @@ const hereRow = (page) => page.evaluate(() => {
   const l = box(line);
   const first = box(links[0]);
   const r = box(row);
-  const pad = getComputedStyle(row);
-  const room = { left: r.left + parseFloat(pad.paddingLeft), width: r.width - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight) };
-  const fits = l.width + nav.querySelector('ol').scrollWidth <= room.width + 0.5;
+  const room = { left: r.left + parseFloat(getComputedStyle(row).paddingLeft) };
   const out = {
     shown: line.checkVisibility(),
-    beside: l.right <= first.left + 0.5 && l.top < first.bottom && first.top < l.bottom,
     above: l.bottom <= first.top + 0.5,
     lineLeft: Math.abs(l.left - room.left) <= 0.5,
-    fits,
   };
   nav.scrollLeft = nav.scrollWidth;
   const last = box(links.at(-1));
@@ -231,45 +224,21 @@ const HERE_PROGRAMS = ['hrrp', 'hacrp', 'infections', 'team', 'work-requirement'
 describe('the "you are here" line at the head of the section row', { concurrency: CONCURRENCY }, () => {
   const tabs = useContext(shared, { width: 1280, height: 800 });
   for (const path of HERE_PROGRAMS) {
-    it(`${path} at 1280 px: beside the sections where both fit, above them otherwise; every section shown`, () => withPage(tabs, { path }, async (page) => {
-      const f = await hereRow(page);
-      assert.equal(f.shown, true, 'the line shows');
-      assert.equal(f.beside, f.fits, `the line ${f.fits ? 'starts the section row' : 'sits on its own row'}`);
-      assert.equal(f.above, !f.fits, 'above the sections when it does not fit beside them');
-      assert.equal(f.lastReached, true, 'the last section in reach');
-      await assertNoSideways(page, `${path} at 1280 px`);
-    }));
-  }
-  // HACRP's sections leave the line room at 1280 px (the line beside them, the rule between): measured 12-14, the only
-  // program page whose do at the default font (the others stand under the line at every desktop width, the page's
-  // column being 1180 px at most).
-  it('the HACRP page at 1280 px: the line starts the section row', () => withPage(tabs, { path: programById('hacrp').path }, async (page) => {
-    assert.equal((await hereRow(page)).beside, true);
-  }));
-  const wr = programById('work-requirement').path;
-  it(`${wr} from 900 to 1240 px: the line on its own row above the sections, the last section in reach, no sideways scroll`, () => withPage(tabs, { path: wr }, async (page) => {
-    for (const width of [900, 1000, 1100, 1240]) {
-      await page.setViewportSize({ width, height: 800 });
-      await settle(page);
-      const f = await hereRow(page);
-      assert.deepEqual({ above: f.above, beside: f.beside, lastReached: f.lastReached }, { above: true, beside: false, lastReached: true }, `${width} px`);
-      await assertNoSideways(page, `${wr} at ${width} px`);
-    }
-  }));
-  for (const path of HERE_PROGRAMS) {
-    it(`${path} at 390 px: the line a row of its own, the last section in reach`, () => withPage(tabs, { path }, async (page) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await settle(page);
-      const f = await hereRow(page);
-      assert.deepEqual({ shown: f.shown, above: f.above, lineLeft: f.lineLeft, lastReached: f.lastReached }, { shown: true, above: true, lineLeft: true, lastReached: true });
-      await assertNoSideways(page, `${path} at 390 px`);
+    it(`${path} at 1280, 1100 and 390 px: the line above the first section, every section in reach, no sideways scroll`, () => withPage(tabs, { path }, async (page) => {
+      for (const [width, height] of [[1280, 800], [1100, 800], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        await settle(page);
+        const f = await hereRow(page);
+        assert.deepEqual({ shown: f.shown, above: f.above, lineLeft: f.lineLeft, lastReached: f.lastReached }, { shown: true, above: true, lineLeft: true, lastReached: true }, `${path} at ${width} px`);
+        await assertNoSideways(page, `${path} at ${width} px`);
+      }
     }));
   }
 });
 describe('the "you are here" line with a 24 px default font', { concurrency: CONCURRENCY, skip: fontSkip(24) }, () => {
   const tabs = useContext(shared, { width: 1100, height: 800 });
   const wr = programById('work-requirement').path;
-  it(`${wr} at 1100 and 320 px: the line above the sections, the last in reach, no sideways scroll`, () => withPage(tabs, { path: wr, prepare: fontOf(24) }, async (page) => {
+  it(`${wr} at 1100 and 320 px: the line above the first section, every section in reach, no sideways scroll`, () => withPage(tabs, { path: wr, prepare: fontOf(24) }, async (page) => {
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '24px', 'the default font took');
     for (const width of [1100, 320]) {
       await page.setViewportSize({ width, height: 800 });
