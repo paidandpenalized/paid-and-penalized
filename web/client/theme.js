@@ -7,4 +7,4 @@ import { markFollowing } from './follow-ccn.js';
 import { applySavedTheme, sessionStore } from './theme-store.js';
 
 applySavedTheme(document.documentElement, sessionStore(window));
-markFollowing(document.documentElement, window.location.search);
+markFollowing(document.documentElement, window.location);

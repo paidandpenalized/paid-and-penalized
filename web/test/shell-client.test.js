@@ -110,12 +110,18 @@ test('siteAddress: the page\'s path, query and fragment as a link on this site, 
 test('markFollowing: the head\'s script marks <html> for a well-formed ?h= alone, so the chip\'s place is held only then', () => {
   const marked = (search) => {
     const classes = new Set();
-    markFollowing({ classList: { add: (c) => classes.add(c) } }, search);
+    markFollowing({ classList: { add: (c) => classes.add(c) } }, { search });
     return [...classes];
   };
   assert.deepEqual(marked('?h=990001'), [FOLLOWING]);
   assert.deepEqual(marked('?x=1&h=99000a'), [FOLLOWING]);
   for (const search of ['', '?x=1', '?h=', '?h=99', '?h=%3Cb%3E', '?h=abc&h=990001']) assert.deepEqual(marked(search), [], search);
+});
+
+test('markFollowing: a throwing location or root never throws out of it', () => {
+  const root = { classList: { add: () => { throw new Error('no'); } } };
+  assert.doesNotThrow(() => markFollowing(root, { get search() { throw new Error('blocked'); } }));
+  assert.doesNotThrow(() => markFollowing(root, { search: '?h=990001' }));
 });
 
 // ---------- a stand-in DOM ----------

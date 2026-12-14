@@ -18,8 +18,11 @@ export function followedCcn(search, known = () => true) {
 // The class the head's script (theme.js) puts on <html> before the first paint when the address follows a well-formed
 // CCN, so the stylesheet holds the followed hospital's chip's place open until the shell's script fills the chip, or
 // takes the class away when it can't name the hospital (web/client/shell.js): nothing under the header moves as the chip
-// appears. root: <html>; search: the address's query string.
+// appears. root: <html>; where: window.location.
 export const FOLLOWING = 'pp-following';
-export function markFollowing(root, search) {
-  if (followedCcn(search) !== null) root.classList.add(FOLLOWING);
+// where: the page's location, read inside the guard, so a throwing location (or anything else here) leaves the page as it was.
+export function markFollowing(root, where) {
+  try {
+    if (followedCcn(where.search) !== null) root.classList.add(FOLLOWING);
+  } catch {}
 }
