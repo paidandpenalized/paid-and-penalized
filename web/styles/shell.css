@@ -89,13 +89,15 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .theme-toggle::after { content: ""; position: absolute; inset: -6px; }
 .theme-toggle:hover { border-color: var(--ink); }
 .theme-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-@media print, (min-width: 56.01em) { .ft__base .theme-toggle, #pmap { display: none; } }
+@media not screen and (max-width: 56em) { .ft__base .theme-toggle, #pmap { display: none; } }
 /* With scripts on, the bar's search and its theme toggle keep their places, unseen, until their scripts show them, so
    nothing in the header moves or grows when they appear (a first visit's layout stays put). Scripts off, they take no
    room. */
-@media (scripting: enabled) and (min-width: 56.01em) {
-  .fam__end > .omni[hidden] { display: block; visibility: hidden; }
-  .fam__end > .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
+@media not screen and (max-width: 56em) {
+  @media (scripting: enabled) {
+    .fam__end > .omni[hidden] { display: block; visibility: hidden; }
+    .fam__end > .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
+  }
 }
 
 /* ---------- the group tabs: a ledger's raised paper tabs standing on the heavy rule ---------- */
@@ -251,8 +253,10 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    program map (a sheet under the bar), search behind an icon, the followed hospital a row of its own under the bar, the
    theme toggle in the footer; every control in the bar and the Menu's lines at least 44px. The bar is one row (the
    search, opened, a second under it). ---------- */
-/* The split is written as max/min-width, not range syntax, because Safari before 16.4 has no range syntax; the phone block
-   is screen-only so a printout (Letter/A4 is under 56em wide) keeps the desktop header. */
+/* The split is written with max-width, not range syntax, because Safari before 16.4 has no range syntax: the phone block
+   is `screen and (max-width: 56em)`, and the desktop's few rules of their own are its exact negation, `not screen and
+   (max-width: 56em)`, so no width falls between the two (a min-width of 56.01em left a sub-pixel gap at a zoom). The
+   phone block is screen-only, so a printout (Letter/A4 is under 56em wide) keeps the desktop header. */
 @media screen and (max-width: 56em) {
   .fam__bar { flex-wrap: wrap; gap: 6px 10px; min-height: 50px; padding-block: 3px; anchor-name: --pm; }
   /* The wordmark's link is a 44px target, its words centred in it (the bar is 50px tall, so it costs no height). It stays

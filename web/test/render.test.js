@@ -211,7 +211,7 @@ test('shell: the group dropdowns are positioned by one rule that names no group'
 // their buttons rather than draw them in the header (tools/e2e/shell.test.js simulates one).
 test('shell: the map is the phone\'s list alone; a standalone site\'s link shows a ↗; without popovers the map, the dropdowns and their buttons are left out', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /@media print, \(min-width: 56\.01em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
+  assert.match(css, /@media not screen and \(max-width: 56em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
   assert.doesNotMatch(css, /#pmap nav > \* \{ flex: 1 1 0|repeat\(4,|grid-template-columns: repeat\(auto-fit/);
   assert.match(css, /:is\(#pmap, #ptools\) a\[target\]::after \{ content: "\\2197"; content: "\\2197" \/ "";/);
   assert.match(css, /@supports not selector\(:popover-open\) \{\s*\.pop, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
@@ -230,8 +230,13 @@ test('shell: the header splits a phone\'s from a desktop\'s once, at 56em; the e
   };
   const phone = blockAt(css.indexOf('@media screen and (max-width: 56em) {'));
   for (const rule of [/\.groups \{ display: none; \}/, /\.fam__extras \{ display: none; \}/, /\.fam__bar \.theme-toggle \{ display: none; \}/, /\.fam__bar \{[^}]*anchor-name: --pm;/]) assert.match(phone, rule);
-  assert.match(css, /@media print, \(min-width: 56\.01em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
-  assert.match(css, /@media \(scripting: enabled\) and \(min-width: 56\.01em\) \{/);
+  assert.match(css, /@media not screen and \(max-width: 56em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
+  assert.match(css, /@media not screen and \(max-width: 56em\) \{\s*@media \(scripting: enabled\) \{/);
+  // The desktop side is the phone block's exact negation (no min-width just past it, which left a sub-pixel gap), and no
+  // query uses range syntax (Safari before 16.4 has none).
+  assert.doesNotMatch(css, /56\.01em|min-width: 56em|width\s*[<>]=?/);
+  const queries = [...css.matchAll(/@media ([^{]*)\{/g)].map((m) => m[1].trim()).filter((q) => q.includes('56em'));
+  assert.deepEqual([...new Set(queries)].sort(), ['not screen and (max-width: 56em)', 'screen and (max-width: 56em)']);
   // The round-1 splits the header used are gone: the tablet's two-column map (641-1099px) and the bar beside a chip.
   assert.doesNotMatch(css, /min-width: 641px|max-width: 1099px|\.chip:not\(\[hidden\]\)\)/);
   // The bar's extras are hidden by the phone block (and print) alone.
