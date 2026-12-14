@@ -14,12 +14,16 @@
    tablet's too: no tab row, the Menu button, the extras in the program map, the followed hospital a row of its own under
    the bar; the phone block below), above it a desktop's. Its two rules run the window's full width from inside the
    centred rows, clipped at the window's edges (where a scrollbar takes room too): the heavy rule the tabs stand on, from
-   the tabs' own row (which no longer spans the page, the chip beside it: so a line far wider than the window either
-   way), and the hairline under the section menu (a 100vw line from the centred row). */
+   the tabs' own row (which no longer spans the page, the chip beside it: so a line far wider than the window, its right
+   half a shadow that adds no room to scroll), and the hairline under the section menu (a 100vw line from the centred
+   row). */
 .fam { position: sticky; top: 0; z-index: 20; background: var(--paper); overflow-x: clip; }
 .groups, .fam__sub { position: relative; }
 .groups::after, .fam__sub::after { content: ""; position: absolute; bottom: 0; border-bottom: var(--rule) solid var(--ink); pointer-events: none; }
-.groups::after { left: -100vw; right: -100vw; }
+/* The heavy rule runs from the tabs' row out past the window's left edge, and on to its right edge as its shadow (a
+   shadow paints beyond a box without making room to scroll, so the header's clip hides nothing the page could scroll
+   to); forced colors drop shadows, so there the line itself runs on past the right edge. */
+.groups::after { left: -100vw; right: 0; box-shadow: 100vw 0 var(--ink); }
 .fam__sub::after { left: 50%; width: 100vw; margin-left: -50vw; border-bottom: 1px solid var(--line); }
 
 /* The family bar: the wordmark, the tagline in red caps behind a hairline, the extras, search, the toggle. */
@@ -353,5 +357,6 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .theme-toggle[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
   .theme-toggle[aria-pressed="true"] .ico { background-color: HighlightText; }
   .tab[aria-current], :is(#pmap, .gmenu) a[aria-current="page"] { border-color: Highlight; }
+  .groups::after { right: -100vw; }
   .nav a[aria-current="true"] { border-bottom-color: Highlight; }
 }
