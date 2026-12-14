@@ -1,5 +1,6 @@
 // The family's shell, around every page (layout.js page()): the header (the family bar, the ledger of group tabs with
-// the program map they open and, on a program's pages, its numbered section menu) and the footer, the back of the form.
+// the dropdown each opens, the phone's program map and, on a program's pages, its numbered section menu) and the
+// footer, the back of the form.
 // Markup only: the look is web/styles/shell.css; the shell's script is web/client/shell.js (the theme buttons, the
 // followed hospital, the phone's search button), the sticky offset and the section menu's scroll-spy web/client/topbar.js (on
 // the header's .topbar class). Icons are CSS masks (tokens.css --icon-*), drawn on empty spans, so the shell holds no
@@ -35,46 +36,51 @@ const allHref = (hospital) => (hospital && pageFor(hospital, 'hub')) || '/';
 // The groups to show (SITE.programs is static, so they are worked out once, here, not per page).
 const GROUPS = navGroups();
 
-// The row under the bar: All Programs, then a button per shown group (GROUPS), each opening the one program map
-// (#pmap) as a native popover, so the map opens and closes with no script. A group's button only shows the map
-// (popovertargetaction "show"): pressed while the map is open it keeps it open, and the shell's script marks its group
-// (web/client/shell.js wireMap); Esc or a click elsewhere closes it. On a program's pages its group's button is
-// current (the group in GROUPS that shows it); on the family's own pages All Programs is (here.all), but for the
-// physician-advisor page (its own links are: advisorsLink); on the placeholder page of a program under consideration
-// (hidden, so in no group) none is. here: the page's place (familyHeader).
-function groupTabs({ program, all }, hospital) {
-  const group = GROUPS.find((g) => g.programs.some((p) => p.id === program))?.id ?? null;
-  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button>`)}</nav>`;
+// A program's link, in a group's dropdown and in the map alike (one builder, so the two never differ). It carries
+// data-program (the program's id), which the shell's script reads to point it at a followed hospital, and links to the
+// followed hospital's page in the program (pageFor), else to its folder; one under construction (navState 'building',
+// its folder holding the placeholder page) says so in a tag. Under its name, one line: its abbreviation (unless the name
+// already holds it, abBeside: "Medicaid Work Requirement", not "…, Medicaid"; a scenario's then says scenario) and what
+// it does (nav-copy.js glossOf). Its accessible name runs the same way, with commas where the eye has a dot or a new
+// line: "Readmissions, HRRP, lowers pay for too many readmissions". The current program (here.program) is marked.
+function programLink(p, { program }, hospital) {
+  const lead = abBeside(p) ?? (p.scenario ? NAV.scenario : null);
+  const words = glossOf(p.id);
+  // A program the header shows with no line is a registry edit nav-copy.js did not follow: say which.
+  if (words === undefined) throw new RangeError(`familyHeader: the program map has no line for "${p.id}" (web/nav-copy.js)`);
+  const gloss = html`<span class="pmap__g"><span class="vh">, </span>${lead ? html`${lead}<span aria-hidden="true"> · </span><span class="vh">, </span>` : ''}${words}</span>`;
+  return html`<a href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}${gloss}</a>`;
+}
+
+// A group's label (plain text, not a heading: the page's outline starts at its own h1) over its programs' links.
+const groupList = (g, here, hospital) => html`<p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${programLink(p, here, hospital)}</li>`)}</ul>`;
+
+// The row under the bar: All Programs, then a button per shown group (GROUPS), each followed by its own dropdown
+// (g-<group id>), a native popover holding that group's programs (groupList), so it opens and closes with no script:
+// the default toggle closes it on a second press, and opening another group's (an auto popover) closes it, as do Esc and
+// a click elsewhere. Right after its button, so markup order is the visual and tab order and the button's next Tab goes
+// into it. On a program's pages its group's button is current (the group in GROUPS that shows it); on the family's own
+// pages All Programs is (here.all), but for the physician-advisor page (its own links are: advisorsLink); on the
+// placeholder page of a program under consideration (hidden, so in no group) none is. here: the page's place
+// (familyHeader).
+function groupTabs(here, hospital) {
+  const group = GROUPS.find((g) => g.programs.some((p) => p.id === here.program))?.id ?? null;
+  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="g-${g.id}" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button><div id="g-${g.id}" class="gmenu" popover>${groupList(g, here, hospital)}</div>`)}</nav>`;
 }
 
 // For Physician Advisors, in the bar and in the map: current on its own page (familyHeader's advisors).
 const advisorsLink = (current) => html`<a href="${PHYSICIAN_ADVISORS_PATH}"${currentIf(current)}>${NAV.forPhysicianAdvisors}</a>`;
 
-// The standalone sites under their label (plain text, not a heading: the page's outline starts at its own h1), each
-// opening in a new tab: the bar's Tools list and the map's last part.
+// The standalone sites under their label (plain text, as a group's), each opening in a new tab: the bar's Tools list and
+// the map's last part.
 const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE_SITES.map((s) => html`<li>${externalLink(s.url, s.name)}</li>`)}</ul>`;
 
-// The program map, one popover the group tabs and the phone's Menu button open (shell.css lays it out for each): All
-// Programs (shown on a phone, where the tab row is not), then a column per shown group, its label (plain text, as the
-// Tools list's) over its programs,
-// then the bar's extras (shown on a phone, where the bar has no room for them). Each link carries data-program (a
-// program's id; 'hub' for All Programs), which the shell's script reads to point it at a followed hospital. A program
-// links to the followed hospital's page in it (pageFor), else to its folder; one under construction (navState 'building',
-// its folder holding the placeholder page) says so in a tag. Under its name, one line: its abbreviation (unless the name
-// already holds it, abBeside: "Medicaid Work Requirement", not "…, Medicaid"; a scenario's then says scenario) and what
-// it does (nav-copy.js glossOf). Its accessible name runs the same way, with commas where the eye has a dot or a new line:
-// "Readmissions, HRRP, lowers pay for too many readmissions". The current program (or All Programs, on the family's own
-// pages; For Physician Advisors, on its own) is marked. here: the page's place (familyHeader).
-function programMap({ program, all, advisors }, hospital) {
-  const link = (p) => {
-    const lead = abBeside(p) ?? (p.scenario ? NAV.scenario : null);
-    const words = glossOf(p.id);
-    // A program the map shows with no line is a registry edit nav-copy.js did not follow: say which.
-    if (words === undefined) throw new RangeError(`familyHeader: the program map has no line for "${p.id}" (web/nav-copy.js)`);
-    const gloss = html`<span class="pmap__g"><span class="vh">, </span>${lead ? html`${lead}<span aria-hidden="true"> · </span><span class="vh">, </span>` : ''}${words}</span>`;
-    return html`<a href="${(hospital && pageFor(hospital, p.id)) || p.path}" data-program="${p.id}"${currentIf(p.id === program)}>${p.name}${navState(p) === 'building' ? html`<span class="vh">,</span> <span class="pmap__tag">${NAV.underConstruction}</span>` : ''}${gloss}</a>`;
-  };
-  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section data-group="${g.id}"><p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${link(p)}</li>`)}</ul></section>`)}<section class="pmap__more">${advisorsLink(advisors)}${standaloneSites()}</section></nav></div>`;
+// The program map, the phone's Menu (one popover; shell.css shows it below 56em, where the tab row and the bar's extras
+// are not): All Programs (data-program 'hub', for the follow), every shown group (groupList, as its dropdown has it),
+// then the bar's extras. The current program (or All Programs, on the family's own pages; For Physician Advisors, on
+// its own) is marked. here: the page's place (familyHeader).
+function programMap(here, hospital) {
+  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section>${groupList(g, here, hospital)}</section>`)}<section class="pmap__more">${advisorsLink(here.advisors)}${standaloneSites()}</section></nav></div>`;
 }
 
 // The followed hospital's chip: its name to its own page (plain text for a hospital without one), its estimated net (none
@@ -102,9 +108,9 @@ const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav 
 // the bar's extras (For Physician Advisors and the Tools button with its list of standalone sites; on a phone they are
 // in the program map instead), then the phone's search button and Menu button (which opens the program map; both stay
 // put on the bar's row when the search opens as a row under it), the page's search (markup, or '' for none) and the
-// theme toggle. Row two: the group tabs, then the program map they
-// open (a popover, shown in the top layer). Row three, on a program's pages: its section menu. Markup order is the
-// visual and tab order at every width (an open popover's links follow the button that opened it).
+// theme toggle. Row two: the group tabs, each followed by its dropdown, then the phone's program map (popovers, shown in
+// the top layer). Row three, on a program's pages: its section menu. Markup order is the visual and tab order at every
+// width (an open popover's links follow the button that opened it).
 // The header carries the hub asset's address (the shell's script checks a followed hospital against it) and, on a
 // hospital's page, its CCN.
 //   path      the page's path

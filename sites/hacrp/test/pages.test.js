@@ -11,7 +11,7 @@ import { EXAMPLE_CCN } from '../../../hub/model.js';
 import { REPO_ROOT, readPinned } from '../../../pipeline/files.js';
 import { SHARED_ENTRIES, build, mergeEntries } from '../../../pipeline/site/build.js';
 import { createContext } from '../../../pipeline/site/context.js';
-import { chipOf, headerOf, withTemp } from '../../../pipeline/test/helpers.js';
+import { chipOf, headerOf, mapOf, withTemp } from '../../../pipeline/test/helpers.js';
 import { cmsText, count, decimal, isoDate as isoDateOf, money as moneyText, shortIsoDate } from '../../../web/render/format.js';
 import { externalLink } from '../../../web/render/layout.js';
 import { hospitalPathOf, navGroups } from '../../../web/site.js';
@@ -606,7 +606,7 @@ test("the HACRP header: the program's tab current, its section menu to the progr
   const header = headerOf(program);
   assert.ok(header.includes('<a href="/hacrp/" data-program="hacrp" aria-current="page">Hospital-Acquired Conditions<span class="pmap__g"><span class="vh">, </span>HACRP<span aria-hidden="true"> · </span>'));
   assert.ok(header.includes('data-group="penalties" aria-current="true">'), 'its group tab current');
-  assert.equal(header.match(/aria-current="page"/g).length, 1, 'one current program in the map (the group tab says "true": it is no page)');
+  assert.equal(mapOf(header).match(/aria-current="page"/g).length, 1, 'one current program in the map (the group tab says "true": it is no page)');
   const targets = [...header.matchAll(/<a href="([^"]+)" data-nav="(\w+)"/g)].map((m) => [m[2], m[1]]);
   assert.deepEqual(targets.map(([id]) => id), ['how', 'fy', 'money', 'map', 'history', 'methods']);
   for (const [id, href] of targets.slice(0, 5)) {
@@ -631,7 +631,7 @@ test("the HACRP header: the program's tab current, its section menu to the progr
 // A pinned hospital's page as the build renders it, with its dollar row and its master record (generate.js).
 const pinnedPage = (h) => hospitalPage({ ...PAGE_CTX, view: hospitalView({ hospital: h, model: DATA.model, estimate: DATA.estimate, footnotes: DATA.footnotes, master: DATA.master.get(h.ccn), fy: DATA.fy, periods: DATA.periods, boundaryText: DATA.boundaryText }), master: DATA.master.get(h.ccn), money: hospitalMoney(DATA.dollars.byCcn.get(h.ccn)), source: DATA.source, robots: null, assets: ASSETS, searchUrl: SEARCH_URL });
 // The program map's links (All Programs, then each shown program): [href, current].
-const tabLinks = (header) => [...header.matchAll(/<a (?:class="pmap__all" )?href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
+const tabLinks = (header) => [...mapOf(header).matchAll(/<a (?:class="pmap__all" )?href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
 
 test('a hospital page follows its hospital: the chip names it with the dollar row\'s signed net and links its page across the programs, its tab current, All programs that page, Readmissions its page for the hospital, the other tabs at their folders', () => {
   const h = pick((x) => x.paymentReduction === 'Yes' && DATA.dollars.byCcn.get(x.ccn).status === 'estimated' && DATA.master.get(x.ccn).programs.hrrp?.inProgram, 'an estimated hospital CMS cut, in Readmissions');

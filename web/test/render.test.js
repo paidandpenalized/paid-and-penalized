@@ -138,7 +138,12 @@ const attrsOf = (tag) => Object.fromEntries([...tag.matchAll(/\s([\w-]+)(?:="([^
 const wordsOf = (markup) => markup.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&');
 // The group tabs' row, and its entries in order: [tag, attributes, words].
 const groupsOf = (out) => /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(headerOf(out))?.[0] ?? '';
-const tabsOf = (out) => [...groupsOf(out).matchAll(/<(a|button)(\s[^>]*)>([\s\S]*?)<\/\1>/g)].map(([, tag, attrs, inner]) => [tag, attrsOf(attrs), wordsOf(inner)]);
+// A group's dropdown (a popover right after its tab, in the row): [whole markup, id, label, list markup].
+const MENU = /<div id="(g-[^"]+)" class="gmenu" popover><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/div>/g;
+const menusOf = (out) => [...groupsOf(out).matchAll(MENU)];
+const tabsOf = (out) => [...groupsOf(out).replace(MENU, '').matchAll(/<(a|button)(\s[^>]*)>([\s\S]*?)<\/\1>/g)].map(([, tag, attrs, inner]) => [tag, attrsOf(attrs), wordsOf(inner)]);
+// Every group dropdown's links, in order: [attributes, words, markup inside].
+const menuLinksOf = (out) => menusOf(out).flatMap(([, , , list]) => [...list.matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => [attrsOf(attrs), wordsOf(inner), inner]));
 // The program map (one popover), and its links in order: [attributes, words, markup inside].
 const mapOf = (out) => /<div id="pmap"[\s\S]*?<\/div>/.exec(headerOf(out))?.[0] ?? '';
 const mapLinksOf = (out) => [...mapOf(out).matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => [attrsOf(attrs), wordsOf(inner), inner]);
@@ -148,6 +153,7 @@ const mapLinksOf = (out) => [...mapOf(out).matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>
 const currentOf = (out) => ({
   tab: tabsOf(out).filter(([tag, a]) => a['aria-current'] === (tag === 'a' ? 'page' : 'true')).map(([, a]) => a['data-group'] ?? 'all'),
   map: mapLinksOf(out).filter(([a]) => a['aria-current'] === 'page').map(([a]) => a['data-program']),
+  menu: menusOf(out).flatMap(([, id, , list]) => (list.includes('aria-current="page"') ? [`${id}:${/data-program="([^"]+)" aria-current/.exec(list)[1]}`] : [])),
 });
 // An invented hospital the shell follows (no real name or CCN).
 const FOLLOWED = { ccn: '990001', name: 'Exampleton <General> & Sons', net: -58430, inHrrp: true };
@@ -180,26 +186,27 @@ test('shell: one header, the skip link before it; the family bar runs wordmark, 
   }
 });
 
-// The group whose tab opened the map has its label in red: the shell's script marks that group's section (data-open),
-// and one rule styles whichever section is marked, so the stylesheet names no group and a new one needs no line there.
-test('shell: the program map marks the group its tab opened with one rule that names no group', () => {
+// Each group's dropdown hangs under its own tab: the stylesheet anchors whichever dropdown is open to the tab just before
+// it, so it names no group (and no group's anchor), and a group added or dropped needs no line there. Nothing marks an
+// opened group any more (the dropdown is that group's alone).
+test('shell: the group dropdowns are positioned by one rule that names no group', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /#pmap \[data-group\]\[data-open\] > p \{[^}]*border-color: var\(--pen\);[^}]*color: var\(--pen-ink\)/);
-  assert.doesNotMatch(css, /data-open-group/);
-  for (const g of NAV_GROUPS) assert.ok(!css.includes(`"${g.id}"`), g.id);
+  assert.match(css, /\.groups > button:has\(\+ :popover-open\) \{ anchor-name: --g;/);
+  assert.match(css, /\.gmenu \{[^}]*position-anchor: --g;/);
+  assert.doesNotMatch(css, /data-open/);
+  for (const g of NAV_GROUPS) assert.ok(!css.includes(`"${g.id}"`) && !css.includes(`--g-${g.id}`) && !css.includes(`#g-${g.id}`), g.id);
 });
 
-// The map's columns follow the groups it shows (each group's column grows from nothing in a wrapping row, so a group added
-// or dropped needs no line in the stylesheet and the extras' row never adds an empty column), never a fixed count; a standalone site's link ends in a ↗ the eye sees and a screen reader skips (its words already say "opens
-// in a new tab"); a browser without popovers leaves out the map, the Tools list and their buttons rather than draw them in
-// the header (tools/e2e/shell.test.js simulates one).
-test('shell: the map\'s columns follow its groups; a standalone site\'s link shows a ↗; without popovers the map and its buttons are left out', () => {
+// The program map is the phone's Menu alone now (one list, no desktop columns), hidden above 56em where the group tabs
+// open their own dropdowns; a standalone site's link ends in a ↗ the eye sees and a screen reader skips (its words
+// already say "opens in a new tab"); a browser without popovers leaves out the map, the dropdowns, the Tools list and
+// their buttons rather than draw them in the header (tools/e2e/shell.test.js simulates one).
+test('shell: the map is the phone\'s list alone; a standalone site\'s link shows a ↗; without popovers the map, the dropdowns and their buttons are left out', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /#pmap nav \{ display: flex; flex-wrap: wrap;/);
-  assert.match(css, /#pmap nav > \* \{ flex: 1 1 0; min-width: min\(100%, [\d.]+em\); \}/);
-  assert.doesNotMatch(css, /repeat\(4,|grid-template-columns: repeat\(auto-fit/);
+  assert.match(css, /@media \(min-width: 56\.01em\) \{ #pmap \{ display: none; \} \}/);
+  assert.doesNotMatch(css, /#pmap nav > \* \{ flex: 1 1 0|repeat\(4,|grid-template-columns: repeat\(auto-fit/);
   assert.match(css, /:is\(#pmap, #ptools\) a\[target\]::after \{ content: "\\2197"; content: "\\2197" \/ "";/);
-  assert.match(css, /@supports not selector\(:popover-open\) \{\s*#pmap, #ptools, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
+  assert.match(css, /@supports not selector\(:popover-open\) \{\s*#pmap, #ptools, \.gmenu, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
 });
 
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
@@ -216,7 +223,7 @@ test('shell: on a phone the compact wordmark is a 44px target, as every control 
   assert.match(rule, /min-height:\s*44px/);
 });
 
-test('shell: the group tabs are All Programs, then a button per shown group in order, each opening the one program map with no script', () => {
+test('shell: the group tabs are All Programs, then a button per shown group in order, each opening its own dropdown with no script', () => {
   const tabs = tabsOf(page({ ...PAGE, path: '/' }));
   assert.deepEqual(tabs.map(([, , words]) => words), ['All Programs', 'Penalties & Bonuses', 'Quality Measures', 'Payments & Finances', 'Models & What-Ifs']);
   assert.deepEqual(navGroups().map((g) => g.label), NAV_GROUPS.map((g) => g.label), 'every group has a program to show today');
@@ -225,27 +232,56 @@ test('shell: the group tabs are All Programs, then a button per shown group in o
   assert.deepEqual(all[1], { class: 'tab', href: '/', 'aria-current': 'page' });
   for (const [[tag, attrs], g] of groups.map((t, i) => [t, NAV_GROUPS[i]])) {
     assert.equal(tag, 'button');
-    // "show": a second group's button, the map open, keeps it open (and moves the mark), where a toggle would close it.
-    assert.deepEqual(attrs, { type: 'button', class: 'tab', popovertarget: 'pmap', popovertargetaction: 'show', 'data-group': g.id }, g.id);
+    // The default toggle: pressed again it closes its dropdown, and opening another closes it (auto popovers), no script.
+    assert.deepEqual(attrs, { type: 'button', class: 'tab', popovertarget: `g-${g.id}`, 'data-group': g.id }, g.id);
   }
   const header = headerOf(page(PAGE));
   assert.ok(header.includes('<nav class="wrap groups" aria-label="Programs">'));
-  // One map, a native popover (it opens, closes on Esc or an outside click, with no script), never hidden in the markup;
-  // no tab row of programs, no second list for the phone.
-  assert.equal(header.match(/ popover[ >=]/g).length, 2, 'the map and the Tools list');
+  // Native popovers (they open, close on Esc or an outside click, with no script), never hidden in the markup: a dropdown
+  // per group, the phone's map and the Tools list; no tab row of programs.
+  assert.equal(header.match(/ popover[ >=]/g).length, NAV_GROUPS.length + 2, 'a dropdown per group, the map and the Tools list');
+  assert.doesNotMatch(header, /popovertargetaction/);
   assert.match(header, /<div id="pmap" class="pmap" popover><nav aria-label="Program map">/);
   assert.doesNotMatch(header, /id="pmenu"|tabs__scroll|class="wrap tabs"|<a class="tab" href="\/hrrp\//);
   assert.doesNotMatch(mapOf(page(PAGE)), /\shidden[\s>]/);
+  assert.doesNotMatch(groupsOf(page(PAGE)), /\shidden[\s>]/);
   // The map's and the Tools list's labels are no headings: the page's outline starts at its own h1, in main.
   assert.doesNotMatch(header, /<h[1-6][\s>]/);
+});
+
+// Each group's tab opens only its own group: its dropdown (a native popover, right after the tab in the row, so markup order
+// is the visual and tab order) holds the group's label, then that group's program links, built as the map's are (one
+// builder: same address, data-program, words and tag), the current program marked in its group's dropdown alone.
+test('shell: each group\'s tab is followed by its own dropdown: its label, then exactly its programs, as the map links them', () => {
+  for (const [path, program] of [['/', null], ['/hacrp/', 'hacrp'], ['/team/', 'team'], ['/wage-index/', 'wage-index']]) {
+    const out = page({ ...PAGE, path, program });
+    const groups = groupsOf(out);
+    const menus = menusOf(out);
+    assert.deepEqual(menus.map(([, id, label]) => [id, label.replace('&amp;', '&')]), navGroups().map((g) => [`g-${g.id}`, g.label]), path);
+    for (const [[whole, id, , list], g] of menus.map((m, i) => [m, navGroups()[i]])) {
+      // Right after its own tab.
+      assert.ok(groups.includes(`>${escapeHtml(g.label)}</button>${whole}`), `${id}: right after its tab`);
+      assert.ok(groups.includes(`popovertarget="${id}"`), id);
+      assert.deepEqual([...list.matchAll(/data-program="([^"]+)"/g)].map((m) => m[1]), g.programs.map((p) => p.id), id);
+      // The same links the map has for those programs (one builder).
+      for (const p of g.programs) {
+        const link = (markup) => new RegExp(`<a [^>]*data-program="${p.id}"[^>]*>[\\s\\S]*?</a>`).exec(markup)?.[0];
+        assert.equal(link(list), link(mapOf(out)), `${p.id}: as the map links it`);
+      }
+    }
+    const group = navGroups().find((g) => g.programs.some((p) => p.id === program));
+    assert.deepEqual(currentOf(out).menu, group ? [`g-${group.id}:${program}`] : [], `${path}: the current program, in its group's dropdown`);
+    // No All Programs and no extras in a dropdown (the row and the bar have them).
+    assert.doesNotMatch(menus.map(([m]) => m).join(''), /data-program="hub"|target="_blank"|physician-advisors/);
+  }
 });
 
 test('shell: the program map lists each shown group\'s programs under its heading, linked to their folders; hidden programs appear nowhere in the header', () => {
   const out = page({ ...PAGE, path: '/' });
   const map = mapOf(out);
-  const sections = [...map.matchAll(/<section data-group="([^"]+)"><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/section>/g)];
-  assert.deepEqual(sections.map(([, id, h]) => [id, h.replace('&amp;', '&')]), navGroups().map((g) => [g.id, g.label]));
-  for (const [[, , , list], g] of sections.map((s, i) => [s, navGroups()[i]])) {
+  const sections = [...map.matchAll(/<section><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/section>/g)];
+  assert.deepEqual(sections.map(([, h]) => h.replace('&amp;', '&')), navGroups().map((g) => g.label));
+  for (const [[, , list], g] of sections.map((s, i) => [s, navGroups()[i]])) {
     const ids = [...list.matchAll(/data-program="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(ids, g.programs.map((p) => p.id), g.id);
   }
@@ -291,16 +327,16 @@ test('shell: the program map lists each shown group\'s programs under its headin
 });
 
 test('shell: the current program\'s group tab and its map link are marked; family pages mark All Programs; a hidden program\'s page marks nothing', () => {
-  assert.deepEqual(currentOf(page({ ...PAGE, path: '/' })), { tab: ['all'], map: ['hub'] });
-  assert.deepEqual(currentOf(page({ ...PAGE, program: 'hacrp' })), { tab: ['penalties'], map: ['hacrp'] });
-  assert.deepEqual(currentOf(page({ ...PAGE, path: '/team/', program: 'team' })), { tab: ['models'], map: ['team'] });
-  assert.deepEqual(currentOf(page({ ...PAGE, path: '/work-requirement/', program: 'work-requirement' })), { tab: ['models'], map: ['work-requirement'] });
-  assert.deepEqual(currentOf(page({ ...PAGE, path: '/infections/', program: 'infections' })), { tab: ['measures'], map: ['infections'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/' })), { tab: ['all'], map: ['hub'], menu: [] });
+  assert.deepEqual(currentOf(page({ ...PAGE, program: 'hacrp' })), { tab: ['penalties'], map: ['hacrp'], menu: ['g-penalties:hacrp'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/team/', program: 'team' })), { tab: ['models'], map: ['team'], menu: ['g-models:team'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/work-requirement/', program: 'work-requirement' })), { tab: ['models'], map: ['work-requirement'], menu: ['g-models:work-requirement'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/infections/', program: 'infections' })), { tab: ['measures'], map: ['infections'], menu: ['g-measures:infections'] });
   // Under construction: HVBP's placeholder page and Local Wages'.
-  assert.deepEqual(currentOf(page({ ...PAGE, path: '/hvbp/', program: 'hvbp' })), { tab: ['penalties'], map: ['hvbp'] });
-  assert.deepEqual(currentOf(page({ ...PAGE, path: '/wage-index/', program: 'wage-index' })), { tab: ['payments'], map: ['wage-index'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/hvbp/', program: 'hvbp' })), { tab: ['penalties'], map: ['hvbp'], menu: ['g-penalties:hvbp'] });
+  assert.deepEqual(currentOf(page({ ...PAGE, path: '/wage-index/', program: 'wage-index' })), { tab: ['payments'], map: ['wage-index'], menu: ['g-payments:wage-index'] });
   // A group's button says "true", never "page": it opens the map, it is no page.
-  assert.match(groupsOf(page({ ...PAGE, program: 'hacrp' })), /<button type="button" class="tab" popovertarget="pmap" popovertargetaction="show" data-group="penalties" aria-current="true">/);
+  assert.match(groupsOf(page({ ...PAGE, program: 'hacrp' })), /<button type="button" class="tab" popovertarget="g-penalties" data-group="penalties" aria-current="true">/);
   // A program under consideration's placeholder page: nothing current, not even All Programs.
   assert.doesNotMatch(headerOf(page({ ...PAGE, path: '/pi/', program: 'pi' })), /aria-current/);
   assert.throws(() => page({ ...PAGE, program: 'nope' }), /nope/);
@@ -319,7 +355,7 @@ test('shell: the map opens All Programs first and, for the phone, ends with For 
     STANDALONE_SITES.map((s) => [s.name, s.url]));
   const header = headerOf(out);
   assert.match(header, /<div class="fam__end"><button type="button" class="fam__find"[^>]*>[\s\S]*?<\/button><button type="button" class="fam__menu" popovertarget="pmap">Menu<\/button>/);
-  assert.equal(header.match(/popovertarget="pmap"/g).length, 1 + NAV_GROUPS.length, 'the Menu button and the group tabs');
+  assert.equal(header.match(/popovertarget="pmap"/g).length, 1, 'the Menu button alone (each group\'s tab opens its own dropdown)');
 });
 
 test('shell: the bar\'s extras are For Physician Advisors and a Tools button opening the standalone sites, each a new tab; no News', () => {
@@ -348,17 +384,18 @@ test('shell: on the physician-advisor page, its two links (the bar\'s and the ma
   assert.doesNotMatch(headerOf(page(PAGE)), new RegExp(`href="${PHYSICIAN_ADVISORS_PATH}" aria-current`));
 });
 
-test('shell: with a followed hospital, every map link and All Programs open that program\'s page for it, or the program\'s folder when it has none', () => {
+test('shell: with a followed hospital, every map and dropdown link and All Programs open that program\'s page for it, or the program\'s folder when it has none', () => {
   const flags = (h) => ({ inHrrp: h.inHrrp, inHub: h.inHub, inHacrp: h.inHacrp });
   const check = (hospital, path, program) => {
     const out = page({ ...PAGE, path, program, hospital });
     const own = hospitalPathOf('hub', hospital.ccn, flags(hospital)) ?? '/';
     assert.equal(tabsOf(out)[0][1].href, own, 'the All Programs tab');
-    for (const [a] of mapLinksOf(out).filter(([l]) => l['data-program'])) {
+    for (const [a] of [...mapLinksOf(out), ...menuLinksOf(out)].filter(([l]) => l['data-program'])) {
       const id = a['data-program'];
       const folder = id === 'hub' ? '/' : SITE.programs.find((p) => p.id === id).path;
       assert.equal(a.href, hospitalPathOf(id, hospital.ccn, flags(hospital)) ?? folder, id);
     }
+    assert.equal(menuLinksOf(out).length, navGroups().flatMap((g) => g.programs).length, 'every dropdown link checked');
     return Object.fromEntries(mapLinksOf(out).filter(([l]) => l['data-program']).map(([a]) => [a['data-program'], a.href]));
   };
   assert.deepEqual(check(FOLLOWED, '/hacrp/hospital/990001/', 'hacrp'), {

@@ -1,11 +1,12 @@
 // The one script every page loads first (render/layout.js), for the shell around it (render/shell.js): the dark-mode
-// buttons, the hospital a reader follows from page to page, the phone's search button, the program map's opened group
-// and focus, and a keyboard's focus kept in view in the section menu, which scrolls sideways. Each part is a function
-// of the elements it works on, so the wiring is tested on a stand-in DOM; start() at the bottom finds those elements on
-// a real page. The light/dark choice is kept for the visit in the tab's session storage (theme-store.js; the head's
-// script, theme.js, puts it back before each page paints), and the followed hospital lives in the address (?h=), so the
-// next visit starts clean. Everything a hospital's name touches is textContent or an attribute, never markup. The pure
-// parts of the follow are follow.js's, for any script to share.
+// buttons, the hospital a reader follows from page to page, the phone's search button, and a keyboard's focus kept in
+// view in the section menu, which scrolls sideways. The group dropdowns and the program map need none: native popovers
+// open, close and give focus back on their own. Each part is a function of the elements it works on, so the wiring is
+// tested on a stand-in DOM; start() at the bottom finds those elements on a real page. The light/dark choice is kept
+// for the visit in the tab's session storage (theme-store.js; the head's script, theme.js, puts it back before each
+// page paints), and the followed hospital lives in the address (?h=), so the next visit starts clean. Everything a
+// hospital's name touches is textContent or an attribute, never markup. The pure parts of the follow are follow.js's,
+// for any script to share.
 import { CCN } from '../../engine/js/ccn.js';
 import { CHIP } from '../chip-copy.js';
 import { hospitalPathOf } from '../site.js';
@@ -76,10 +77,10 @@ function fillChip({ chip, doc, row, fy, stop }) {
   chip.hidden = false;
 }
 
-// The header's links that follow a hospital: the group row's All Programs and every program map link (each carries
-// data-program; For Physician Advisors and the standalone sites do not). The map is a popover, in the page while
-// closed, so its links are followed before it is ever opened.
-export const FOLLOW_LINKS = '.groups > a.tab, #pmap a[data-program]';
+// The header's links that follow a hospital: the group row's All Programs, every group dropdown's program links and
+// every program map link (each carries data-program; For Physician Advisors and the standalone sites do not). The
+// dropdowns and the map are popovers, in the page while closed, so their links are followed before one is ever opened.
+export const FOLLOW_LINKS = '.groups > a.tab, .gmenu a[data-program], #pmap a[data-program]';
 
 // Points the header's links at the followed hospital: links (FOLLOW_LINKS), and the wordmark (the front page keeps it).
 // row: the hospital as the asset decodes it, when the page learned it from ?h=; then a link goes to the program's page
@@ -169,43 +170,6 @@ export function wireFind({ header, button, input }) {
   button.hidden = false;
 }
 
-// ---------- the program map ----------
-
-// The map (#pmap) opens with no script (popovertarget); this marks the group whose button opened it (data-open on that
-// group's section, which shell.css shows in red) and puts focus back on that button when the map closes from inside.
-// openers: every button that opens the map, the groups' (data-group; popovertargetaction="show", so a second group's
-// button, the map open, keeps it open) and the phone's Menu (no group: nothing marked). A button's click (a key's press
-// is one too) comes before the map opens, so the click alone says which opened it, in every engine. Focus: an engine
-// puts it back, on Esc, where it was when the map opened, which is the first group's button when the reader moved on to
-// another; so when focus was inside the map as it closed, it goes to the button pressed last. A click elsewhere has
-// already moved focus out, and keeps it there. The group's button whose group is marked, pressed again while the map is
-// open, closes it (as a tab's second press does in most menus): its click's own "show" is cancelled and the map hidden.
-// Without the script that press keeps the map open, and Esc or a click elsewhere closes it. The groups' sections are the
-// map's own.
-export function wireMap({ map, openers, doc }) {
-  const sections = [...map.querySelectorAll('section[data-group]')];
-  let last = null;
-  let inside = false;
-  for (const button of openers) {
-    button.addEventListener('click', (e) => {
-      const group = button.dataset.group;
-      if (group && map.matches(':popover-open') && sections.some((s) => s.dataset.group === group && s.hasAttribute('data-open'))) {
-        e.preventDefault();
-        map.hidePopover();
-        return;
-      }
-      last = button;
-      for (const s of sections) s.toggleAttribute('data-open', s.dataset.group === group);
-    });
-  }
-  map.addEventListener('beforetoggle', (e) => {
-    if (e.newState === 'closed') inside = map.contains(doc.activeElement);
-  });
-  map.addEventListener('toggle', (e) => {
-    if (e.newState === 'closed' && inside) last?.focus();
-  });
-}
-
 // ---------- the section menu, a row that scrolls sideways ----------
 
 // The room an item keeps from the row's left edge, and the more it keeps from its right edge, so the next item shows.
@@ -245,8 +209,6 @@ function start() {
   // A program's section menu (one per page, or none).
   const nav = header.querySelector('.nav');
   if (nav) keepFocusInRow(nav);
-  const map = header.querySelector('#pmap');
-  if (map) wireMap({ map, openers: [...header.querySelectorAll('[popovertarget="pmap"]')], doc: document });
   const chip = header.querySelector('[data-chip]');
   if (chip) {
     // The hospital the address follows, now, and again whenever the page writes another into its address (FOLLOW_EVENT:

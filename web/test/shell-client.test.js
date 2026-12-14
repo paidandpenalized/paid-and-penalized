@@ -1,6 +1,6 @@
 // The shell's script (web/client/shell.js, loaded first on every page): the theme toggles, the followed hospital that
-// travels in a link's ?h= (its pure parts in follow.js), the phone's search button, the program map's opened group and
-// focus, and the section menu's sideways scroll. The pure parts run on strings; the wiring runs on a stand-in DOM that
+// travels in a link's ?h= (its pure parts in follow.js), the phone's search button and the section menu's sideways
+// scroll. The pure parts run on strings; the wiring runs on a stand-in DOM that
 // refuses innerHTML, so a test fails if data ever reaches the page as markup. Synthetic hospitals only (invented CCNs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../../pipeline/files.js';
 import { CHIP } from '../chip-copy.js';
 import { addressFollowing, followedCcn, siteAddress, tabHref, tabProgram, withoutFollow } from '../client/follow.js';
 import * as shell from '../client/shell.js';
-import { FOLLOW_LINKS, follow, itemScroll, keepFocusInRow, rewriteLinks, wireFind, wireMap, wireTheme } from '../client/shell.js';
+import { FOLLOW_LINKS, follow, itemScroll, keepFocusInRow, rewriteLinks, wireFind, wireTheme } from '../client/shell.js';
 import { THEME_KEY, applySavedTheme, saveTheme, savedTheme, sessionStore } from '../client/theme-store.js';
 import { familyHeader } from '../render/shell.js';
 import { PHYSICIAN_ADVISORS_PATH, SITE, STANDALONE_SITES, hospitalPathOf, navGroups, navState } from '../site.js';
@@ -454,23 +454,54 @@ test('rewriteLinks: only the front page and a program\'s folder are rewritten; F
 });
 
 // The links the script follows with, on the header the build writes: FOLLOW_LINKS picks the group row's All Programs
-// (a.tab, a child of .groups) and every map link with a data-program. Any other header link a follow would rewrite (to
-// the front page or a program's folder) would be one it misses; For Physician Advisors and the standalone sites carry
-// no data-program, and the follow would leave them as they are anyway (tabProgram).
+// (a.tab, a child of .groups), every group dropdown's program links and every map link with a data-program, each a
+// closed popover's as much as an open one's. Any other header link a follow would rewrite (to the front page or a
+// program's folder) would be one it misses; For Physician Advisors and the standalone sites carry no data-program, and
+// the follow would leave them as they are anyway (tabProgram).
 test('FOLLOW_LINKS: on the built header it picks every link to the front page or a program\'s folder but the wordmark, and nothing else', () => {
-  assert.equal(FOLLOW_LINKS, '.groups > a.tab, #pmap a[data-program]');
+  assert.equal(FOLLOW_LINKS, '.groups > a.tab, .gmenu a[data-program], #pmap a[data-program]');
   const header = String(familyHeader({ path: '/hrrp/', program: 'hrrp', shell: { hubUrl: '/x.json', fy: 2026 } }));
   const groups = /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(header)[0];
+  const menus = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu" popover>[\s\S]*?<\/div>/g)].map(([m]) => m);
   const map = /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(header)[0];
   const tags = (markup) => [...markup.matchAll(/<a\s[^>]*>/g)].map(([t]) => t);
   const href = (tag) => /href="([^"]*)"/.exec(tag)[1];
-  const picked = [...tags(groups).filter((t) => /class="tab"/.test(t)), ...tags(map).filter((t) => /data-program="/.test(t))];
-  assert.deepEqual(picked.map(href), SERVER);
+  const programLinks = (markup) => tags(markup).filter((t) => /data-program="/.test(t));
+  assert.equal(menus.length, navGroups().length, 'a dropdown per shown group');
+  const picked = [...tags(groups).filter((t) => /class="tab"/.test(t)), ...menus.flatMap(programLinks), ...programLinks(map)];
+  // The row's All Programs, each dropdown's programs, then the map's All Programs and programs.
+  assert.deepEqual(picked.map(href), ['/', ...SHOWN.map((p) => p.path), ...SERVER.slice(1)]);
   const rewritable = tags(header).filter((t) => !/class="wordmark"/.test(t) && tabProgram(href(t)) !== undefined);
-  assert.deepEqual(rewritable.map(href).sort(), [...SERVER].sort());
+  assert.deepEqual(rewritable.map(href).sort(), picked.map(href).sort());
   const others = tags(map).filter((t) => !/data-program="/.test(t));
   assert.ok(others.length > STANDALONE_SITES.length, 'For Physician Advisors and the standalone sites');
   for (const t of others) assert.equal(tabProgram(href(t)), undefined, t);
+});
+
+// With a ?h= on a page that is no hospital's, every dropdown's link and every map link is pointed at the hospital before
+// any of them is opened: the follow takes the links FOLLOW_LINKS picks, closed popovers' included.
+test('follow: with a ?h=, the links of every closed dropdown and of the map are rewritten', async () => {
+  const header = String(familyHeader({ path: '/hrrp/', program: 'hrrp', shell: { hubUrl: '/x.json', fy: 2026 } }));
+  const groups = /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(header)[0];
+  const map = /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(header)[0];
+  // The picked links, as stand-ins carrying the attributes the build wrote.
+  const stand = (tag) => {
+    const a = el('a');
+    a.setAttribute('href', /href="([^"]*)"/.exec(tag)[1]);
+    const id = /data-program="([^"]+)"/.exec(tag)?.[1];
+    if (id) a.dataset.program = id;
+    return a;
+  };
+  const menuTags = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu" popover>[\s\S]*?<\/div>/g)].flatMap(([m]) => [...m.matchAll(/<a\s[^>]*data-program="[^"]*"[^>]*>/g)].map(([t]) => t));
+  const mapTags = [...map.matchAll(/<a\s[^>]*data-program="[^"]*"[^>]*>/g)].map(([t]) => t);
+  const links = [...menuTags, ...mapTags].map(stand);
+  const chip = el('p', { hidden: true });
+  await follow({ hospital: null, chip, wordmark: null, links, search: '?h=99000a', here: '/hrrp/?h=99000a', load: async () => ({ fy: 2026, byCcn: ROWS }), doc: doc() });
+  assert.equal(chip.hidden, false);
+  const row = ROWS.get('99000A');
+  const want = (id) => tabHref(id === 'hub' ? null : id, '99000A', row);
+  assert.equal(menuTags.length, SHOWN.length, 'every dropdown link');
+  assert.deepEqual(hrefs(links), [...menuTags, ...mapTags].map((t) => want(/data-program="([^"]+)"/.exec(t)[1])));
 });
 
 // ---------- the phone's search ----------
@@ -513,90 +544,6 @@ test('wireFind: Escape closes the row and returns focus to the button, unless th
   assert.equal(header.classList.contains('fam--searching'), false);
   assert.equal(button.getAttribute('aria-expanded'), 'false');
   assert.equal(button.focused, true);
-});
-
-// ---------- the program map ----------
-
-// A map with a section per group, the buttons that open it (two groups' and the phone's Menu, which names no group) and
-// a document whose focus the test moves. The map is open or not (shown), as a popover is; press(button) is a button's
-// click as the browser runs it: the click's listeners, then, unless one cancelled it, the button's own action (a
-// group's "show", the Menu's toggle). It says whether the click was cancelled.
-function mapParts() {
-  const sections = ['penalties', 'measures', 'models'].map((group) => el('section', { dataset: { group } }));
-  const inside = el('a');
-  const map = el('div', {
-    shown: false,
-    contains: (node) => node === inside,
-    querySelectorAll: (q) => (q === 'section[data-group]' ? sections : []),
-    matches: (q) => q === ':popover-open' && map.shown,
-    hidePopover() { map.shown = false; },
-  });
-  const [a, b, menu] = [el('button', { dataset: { group: 'penalties' } }), el('button', { dataset: { group: 'models' } }), el('button')];
-  const d = { activeElement: null };
-  wireMap({ map, openers: [a, b, menu], doc: d });
-  const open = () => sections.filter((s) => s.hasAttribute('data-open')).map((s) => s.dataset.group);
-  const press = (button) => {
-    let cancelled = false;
-    for (const fn of button.listeners.click ?? []) fn({ defaultPrevented: cancelled, preventDefault: () => { cancelled = true; } });
-    if (!cancelled) map.shown = button === menu ? !map.shown : true;
-    return cancelled;
-  };
-  return { map, inside, a, b, menu, d, open, press };
-}
-
-test('wireMap: the group whose button opened the map is marked (data-open on its section); another group\'s button moves the mark; Menu marks none', () => {
-  const { map, a, b, menu, open, press } = mapParts();
-  assert.deepEqual(open(), [], 'nothing marked before a button is pressed (and without the script)');
-  press(a);
-  assert.deepEqual(open(), ['penalties']);
-  assert.equal(map.shown, true);
-  press(b);
-  assert.deepEqual(open(), ['models'], 'the map open, a second group\'s button moves the mark');
-  assert.equal(map.shown, true, 'and keeps the map open');
-  press(menu);
-  assert.deepEqual(open(), [], 'Menu marks none');
-  assert.equal(map.shown, false, 'and, a toggle, closes the map it opened from');
-});
-
-test('wireMap: the marked group\'s own button pressed again closes the map; any other press keeps it open, and a press on a closed map opens it', () => {
-  const { map, a, b, menu, open, press } = mapParts();
-  press(a);
-  assert.equal(press(a), true, 'the second press\'s own "show" is cancelled');
-  assert.equal(map.shown, false, 'the map is closed');
-  assert.equal(press(a), false, 'pressed again, the map closed: it opens, as without the script');
-  assert.equal(map.shown, true);
-  assert.deepEqual(open(), ['penalties']);
-  press(b);
-  assert.equal(map.shown, true, 'another group\'s button moves the mark, the map open');
-  press(b);
-  assert.equal(map.shown, false, 'and that group\'s button again closes it');
-  // Opened from the Menu (no group marked), a group's button marks its group and keeps the map open.
-  press(menu);
-  assert.deepEqual(open(), []);
-  assert.equal(press(a), false);
-  assert.equal(map.shown, true);
-  assert.deepEqual(open(), ['penalties']);
-});
-
-test('wireMap: closed from inside it (Esc), the map gives focus back to the button that last opened it; closed by a click elsewhere, focus stays there', () => {
-  const { map, inside, a, b, d, press } = mapParts();
-  press(a);
-  press(b);
-  d.activeElement = inside;
-  map.emit('beforetoggle', { newState: 'closed' });
-  d.activeElement = a; // an engine puts focus back where it was when the map opened: the first group's button
-  map.emit('toggle', { newState: 'closed' });
-  assert.equal(b.focused, true, 'the button that opened it last');
-  b.focused = false;
-  // A click outside: focus left the map before it closed, for whatever the reader clicked.
-  map.shown = false;
-  press(a);
-  map.emit('toggle', { newState: 'open' });
-  d.activeElement = null;
-  map.emit('beforetoggle', { newState: 'closed' });
-  map.emit('toggle', { newState: 'closed' });
-  assert.equal(a.focused, false);
-  assert.equal(b.focused, false);
 });
 
 // ---------- the section menu ----------

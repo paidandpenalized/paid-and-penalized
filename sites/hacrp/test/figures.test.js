@@ -274,12 +274,14 @@ test('the hospital table section: the controls for client/table.js, the asset, a
   // 1,060,552 bytes of inline SVG (the money's Part, its treemap of every cut hospital the largest), 234,846 besides them
   // (words, tables and the page's data), and 229,754 gzipped (level 9). The drawings' and the gzipped limits are the
   // measure plus about 5%; the limit besides the drawings is as it was (242,000). A change that adds weight raises a limit
-  // on purpose, with a reason.
+  // on purpose, with a reason. Raised to 243,500 on 2026-12-14: each group tab in the shared header now opens its own
+  // dropdown, which repeats that group's program links beside the phone's map (+2,010 bytes raw, +34 bytes brotli on every
+  // page; the owner-fixed brotli budgets, tools/ci/size-budget.js, are unchanged).
   const shipped = renderProgram(HISTORY_ARGS);
   const bytes = Buffer.byteLength(shipped);
   const svg = drawingBytes(shipped);
   assert.ok(svg < 1_114_000, `the drawings stay thinned (${svg} bytes)`);
-  assert.ok(bytes - svg < 242_000, `the program page stays small (${bytes - svg} bytes besides its drawings)`);
+  assert.ok(bytes - svg < 243_500, `the program page stays small (${bytes - svg} bytes besides its drawings)`);
   const gzipped = gzipSync(shipped, { level: 9 }).length;
   assert.ok(gzipped < 242_000, `the program page stays light on the wire (${gzipped} bytes gzipped)`);
 });

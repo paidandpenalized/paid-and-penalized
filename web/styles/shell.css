@@ -109,39 +109,45 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .tab[aria-current] { z-index: 1; margin-top: -2px; border: var(--rule) solid var(--ink); border-bottom: 0; background: var(--paper); color: var(--ink); box-shadow: inset 0 3px 0 var(--pen); }
 .groups button::after, .fam__extras button::after { content: ""; flex: none; width: 0.36em; height: 0.36em; margin: 0 2px 0 0.55em; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -0.12em; }
 
-/* ---------- the program map: a paper panel hung from the heavy rule (a native popover, in the top layer) ---------- */
-/* The panel lines up with the tab row's ends and runs no lower than the window (it scrolls inside). It sits under the
-   tab row (anchor positioning on --pm), or, in a browser without that, under the whole header (--pm-top: its height,
-   --sticky-top, which the sticky header's script sets, or without the script the header's usual height, so the bar and
-   the tabs that close the map stay in reach). A column per group, its label in typewriter caps on an ink rule; the group whose tab opened the map
-   (data-open on its section, set by the shell's script) has its label and rule in red. The current program is marked by a red
-   bar; under its name, a line in the quieter ink says what it does. A program not built yet says so in a small dashed
-   slip with the hatch. The columns: one per group, sharing the row equally (each grows from nothing, at least 10em wide),
-   so a group added or dropped needs no line here; two below 1100px, one on a phone. All Programs and the extras each take
-   a whole row. A standalone site's link ends in a small ↗ (a new tab, another
-   site; hidden from screen readers, which hear that in the link's words). All Programs and the bar's extras are a
-   phone's alone (below), and the extras are the map's too beside a followed hospital (above). */
-#pmap, #ptools { margin: 0; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); }
-#pmap { --pm-top: var(--sticky-top, 6.4rem); inset: var(--pm-top) var(--gutter) auto; top: anchor(--pm bottom, var(--pm-top)); width: auto; margin-inline: auto; max-width: calc(var(--page) - 2 * var(--gutter)); max-height: calc(100dvh - var(--pm-top) - 16px); border-top: 0; }
+/* ---------- a group's dropdown: a paper panel hung from its tab on the heavy rule (a native popover, in the top layer) ---------- */
+/* It hangs from the tab that opens it, from the tab's left edge, or ends at its right edge where the window has no room
+   (flip-inline): the open dropdown's tab, the button just before it, is the anchor --g (one dropdown opens at a time),
+   so no rule names a group. In a browser without anchor positioning it sits under the whole header at the gutter
+   (--pm-top: its height, --sticky-top, which the sticky header's script sets, or without the script the header's usual
+   height, so the tabs that close it stay in reach). It runs no lower than the window (it scrolls inside). The open
+   dropdown's tab takes the hover's look. Inside: the group's label in typewriter caps on an ink rule, then its programs,
+   as the program map has them (below). */
+.groups > button:has(+ :popover-open) { anchor-name: --g; background: var(--paper); color: var(--ink); }
+#pmap, #ptools, .gmenu { margin: 0; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); }
+.gmenu { --pm-top: var(--sticky-top, 6.4rem); position-anchor: --g; inset: var(--pm-top) auto auto var(--gutter); top: anchor(bottom, var(--pm-top)); left: anchor(left, var(--gutter)); position-try-fallbacks: flip-inline; width: 21em; max-width: calc(100vw - 2 * var(--gutter)); max-height: calc(100dvh - var(--pm-top) - 16px); padding: 12px 16px 14px; }
 #ptools { inset: var(--sticky-top, 3.9rem) var(--gutter) auto auto; top: calc(anchor(--tools bottom) + 6px); left: anchor(--tools left); padding: 10px 14px; }
-#pmap nav { display: flex; flex-wrap: wrap; gap: 18px 28px; padding: 16px 20px 18px; }
-#pmap nav > * { flex: 1 1 0; min-width: min(100%, 10em); }
-#pmap nav > :not([data-group]) { flex-basis: 100%; }
-:where(#pmap section, #ptools) > p { max-width: none; margin-bottom: 4px; padding-bottom: 5px; border-bottom: var(--rule) solid var(--ink); color: var(--ink-2); font: 400 var(--fs-cap)/1.3 var(--font-type); letter-spacing: 0.08em; text-transform: uppercase; }
-#pmap [data-group][data-open] > p { border-color: var(--pen); color: var(--pen-ink); }
-:is(#pmap, #ptools) ul { margin: 0; padding: 0; list-style: none; }
-:is(#pmap, #ptools) a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--target-min); padding: 4px 0 4px 9px; border-left: 3px solid transparent; font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
-:is(#pmap, #ptools) a:hover { text-decoration: underline; }
-#pmap a[aria-current="page"] { border-left-color: var(--pen); }
+
+/* ---------- the program map: the phone's Menu, a sheet under the bar (a native popover, in the top layer) ---------- */
+/* One list, the full width of the window: All Programs, each group's programs under its label, then the bar's extras,
+   each line a 44px target. Anchored under the bar (--pm, the phone block), it runs to the window's foot; in a browser
+   without anchor positioning it sits under the header (--pm-top: the bar's usual height without the script) and stops
+   4rem short of the foot, so the Menu button above it and the page below it (a tap outside) both close it, a phone
+   having no Esc key. Above 56em the tab row and the bar have all it holds, and it is not shown. A group's label (here and
+   in its dropdown) is in typewriter caps on an ink rule. The current program is marked by a red bar; under its name, a
+   line in the quieter ink says what it does. A program not built yet says so in a small dashed slip with the hatch. A
+   standalone site's link ends in a small ↗ (a new tab, another site; hidden from screen readers, which hear that in the
+   link's words). */
+#pmap { --pm-top: var(--sticky-top, 3.2rem); inset: var(--pm-top) 0 auto; top: anchor(--pm bottom, var(--pm-top)); width: auto; max-height: calc(100dvh - var(--pm-top) - 4rem); border-width: var(--rule) 0; }
+@supports (top: anchor(--a bottom)) { #pmap { bottom: 0; height: auto; max-height: none; } }
+@media (min-width: 56.01em) { #pmap { display: none; } }
+#pmap nav { display: grid; gap: 14px; padding: 4px var(--gutter) 20px; }
+:where(#pmap section, #ptools, .gmenu) > p { max-width: none; margin-bottom: 4px; padding-bottom: 5px; border-bottom: var(--rule) solid var(--ink); color: var(--ink-2); font: 400 var(--fs-cap)/1.3 var(--font-type); letter-spacing: 0.08em; text-transform: uppercase; }
+:is(#pmap, #ptools, .gmenu) ul { margin: 0; padding: 0; list-style: none; }
+:is(#pmap, #ptools, .gmenu) a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--target-min); padding: 4px 0 4px 9px; border-left: 3px solid transparent; font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
+:is(#pmap, #ptools, .gmenu) a:hover { text-decoration: underline; }
+#pmap a { min-height: 44px; }
+:is(#pmap, .gmenu) a[aria-current="page"] { border-left-color: var(--pen); }
 .pmap__g { flex-basis: 100%; color: var(--ink-2); font: 400 0.8125rem/1.35 var(--font-body); }
 :is(#pmap, #ptools) a[target]::after { content: "\2197"; content: "\2197" / ""; margin-left: -4px; color: var(--ink-2); font-weight: 400; }
 .pmap__tag { padding: 2px 5px 1px 1.2em; border: 1px dashed var(--line); background: var(--hatch-fill) left / 0.75em 100% no-repeat; color: var(--ink-2); font: 400 0.6875rem/1.2 var(--font-type); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
-@media (max-width: 1099px) { #pmap nav > [data-group] { flex: 0 1 calc(50% - 14px); } }
 .pmap__more { padding-top: 10px; border-top: var(--rule) solid var(--ink); }
 .pmap__more > p { margin-top: 12px; }
 .pmap__more ul { columns: 14em; }
-@media (min-width: 641px) { #pmap .pmap__all { display: none; } }
-@media (min-width: 56.01em) { #pmap .pmap__more { display: none; } }
 
 /* ---------- a program's section menu: numbered, in caps, under the tabs; the current part underlined in red ---------- */
 .fam__sub { padding-bottom: 1px; }
@@ -250,19 +256,10 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .fam__end { gap: 10px; }
   .fam__find[hidden] ~ .omni:not([hidden]), .fam--searching .fam__end .omni:not([hidden]) { display: block; flex: 1 1 100%; width: auto; min-width: 0; }
   .fam--searching .omni__field { min-height: 44px; }
-  /* No tab row and no extras in the bar: the Menu button opens the program map as a sheet under the bar, the full width
-     of the window, one list (All Programs, each group's programs, then the extras), each line a 44px target. Anchored
-     under the bar, it runs to the window's foot; in a browser without anchor positioning it sits under the header
-     (--pm-top: the bar's usual height without the script) and stops 4rem short of the foot, so the Menu button above it
-     and the page below it (a tap outside) both close it, a phone having no Esc key. */
+  /* No tab row and no extras in the bar: the Menu button opens the program map (above), a sheet under the bar. */
   .groups { display: none; }
   .fam__menu { padding: 0 9px; font: 600 0.8125rem/1 var(--font-body); }
   .fam__bar { anchor-name: --pm; }
-  #pmap { --pm-top: var(--sticky-top, 3.2rem); inset-inline: 0; max-width: none; max-height: calc(100dvh - var(--pm-top) - 4rem); border-width: var(--rule) 0; }
-  @supports (top: anchor(--a bottom)) { #pmap { bottom: 0; height: auto; max-height: none; } }
-  #pmap nav { gap: 14px; padding: 4px var(--gutter) 20px; }
-  #pmap nav > :is(*, [data-group]) { flex: 1 1 100%; }
-  #pmap a { min-height: 44px; }
   .nav a { padding: 8px 0 5px; font-size: 0.8125rem; }
   .nav__num { font-size: 0.8125rem; }
   .ft__progs, .ft__fb { grid-column: 1 / -1; }
@@ -288,11 +285,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   .chip__v { font-size: 0.75rem; }
 }
 
-/* A browser without popovers (Safari before 17) would draw the map and the Tools list in the header itself, a page tall:
-   they and the buttons that open them (which would do nothing) are left out, and a reader reaches the programs from All
-   Programs, the wordmark's front page and its directory. */
+/* A browser without popovers (Safari before 17) would draw the map, the group dropdowns and the Tools list in the header
+   itself, a page tall: they and the buttons that open them (which would do nothing) are left out, and a reader reaches
+   the programs from All Programs, the wordmark's front page and its directory. */
 @supports not selector(:popover-open) {
-  #pmap, #ptools, .fam [popovertarget] { display: none; }
+  #pmap, #ptools, .gmenu, .fam [popovertarget] { display: none; }
 }
 
 @media print {
@@ -308,6 +305,6 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
   button .ico { background-color: ButtonText; }
   .theme-toggle[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
   .theme-toggle[aria-pressed="true"] .ico { background-color: HighlightText; }
-  .tab[aria-current], #pmap a[aria-current="page"] { border-color: Highlight; }
+  .tab[aria-current], :is(#pmap, .gmenu) a[aria-current="page"] { border-color: Highlight; }
   .nav a[aria-current="true"] { border-bottom-color: Highlight; }
 }

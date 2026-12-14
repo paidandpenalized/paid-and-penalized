@@ -41,6 +41,9 @@ export const ASSETS = testAssets();
 export const headerOf = (page) => /<header class="topbar fam"[\s\S]*?<\/header>/.exec(page)[0];
 export const footerOf = (page) => /<footer class="foot">[\s\S]*?<\/footer>/.exec(page)[0];
 export const chipOf = (page) => /<p class="chip" data-chip>[\s\S]*?<\/p>/.exec(page)?.[0] ?? null;
+// The header's program map (the phone's Menu, every program once; each group's dropdown in the tab row repeats its
+// programs' links), or '' for none.
+export const mapOf = (page) => /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(page)?.[0] ?? '';
 
 // Dots drawn as one path (web/charts/dots.js dotsD): how many a path's d draws (each dot begins with a move, absolute for
 // the first and relative after, whatever its run), and how many the paths of a class draw in some markup, summed over

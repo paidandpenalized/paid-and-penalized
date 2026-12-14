@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createContext } from '../../pipeline/site/context.js';
-import { ASSETS, headerOf, footerOf, withTemp } from '../../pipeline/test/helpers.js';
+import { ASSETS, headerOf, footerOf, mapOf, withTemp } from '../../pipeline/test/helpers.js';
 import { textOf } from '../../pipeline/site/html.js';
 import { programDek } from '../../web/programs.js';
 import { money } from '../../web/render/format.js';
@@ -52,7 +52,7 @@ test('the build writes a placeholder page at each program\'s folder: noindex, on
       const shown = navState(p) !== 'hidden';
       if (shown) assert.match(headerOf(text), new RegExp(`<a href="${p.path}" data-program="${p.id}" aria-current="page">`), `${p.id}: current in the map`);
       else assert.ok(!headerOf(text).includes(`href="${p.path}"`), `${p.id}: not in the map`);
-      assert.equal(headerOf(text).match(/aria-current="page"/g)?.length ?? 0, shown ? 1 : 0, `${p.id}: its map link, or nothing`);
+      assert.equal(mapOf(headerOf(text)).match(/aria-current="page"/g)?.length ?? 0, shown ? 1 : 0, `${p.id}: its map link, or nothing`);
       assert.equal(headerOf(text).match(new RegExp(`data-group="${p.group}" aria-current="true"`, 'g'))?.length ?? 0, shown ? 1 : 0, `${p.id}: its group tab, or nothing`);
       assert.ok(text.includes(`href="${esc(feedbackFor({ path: p.path }))}"`), `${p.id}: the prefilled feedback link`);
       assert.doesNotMatch(text, /NaN|undefined|Infinity|\[object/, `${p.id}: no stray value`);
