@@ -20,7 +20,7 @@ export const externalLink = (href, text, { rel = 'noopener' } = {}) => html`<a h
 const icon = (name) => html`<span class="ico ico--${name}" aria-hidden="true"></span>`;
 const fill = (key, values) => fillCopy(COPY, key, values);
 
-// The theme toggle, twice on every page: in the bar from 641px, in the footer on a phone (shell.css shows one). Hidden
+// The theme toggle, twice on every page: in the bar above 56em, in the footer at or below it (shell.css shows one). Hidden
 // in the markup, since it does nothing without its script, which shows it.
 const themeToggle = html`<button type="button" class="theme-toggle" aria-pressed="false" hidden>${icon('theme')}<span class="vh">${COPY.themeToggle}</span></button>`;
 
@@ -55,7 +55,7 @@ function programLink(p, { program }, hospital) {
 // A group's label (plain text, not a heading: the page's outline starts at its own h1) over its programs' links.
 const groupList = (g, here, hospital) => html`<p>${g.label}</p><ul>${g.programs.map((p) => html`<li>${programLink(p, here, hospital)}</li>`)}</ul>`;
 
-// The row under the bar: All Programs, then a button per shown group (GROUPS), each followed by its own dropdown
+// The group tabs, in the row under the bar: All Programs, then a button per shown group (GROUPS), each followed by its own dropdown
 // (g-<group id>), a native popover holding that group's programs (groupList), so it opens and closes with no script:
 // the default toggle closes it on a second press, and opening another group's (an auto popover) closes it, as do Esc and
 // a click elsewhere. Right after its button, so markup order is the visual and tab order and the button's next Tab goes
@@ -65,7 +65,7 @@ const groupList = (g, here, hospital) => html`<p>${g.label}</p><ul>${g.programs.
 // (familyHeader).
 function groupTabs(here, hospital) {
   const group = GROUPS.find((g) => g.programs.some((p) => p.id === here.program))?.id ?? null;
-  return html`<nav class="wrap groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="g-${g.id}" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button><div id="g-${g.id}" class="gmenu" popover>${groupList(g, here, hospital)}</div>`)}</nav>`;
+  return html`<nav class="groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="g-${g.id}" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button><div id="g-${g.id}" class="gmenu" popover>${groupList(g, here, hospital)}</div>`)}</nav>`;
 }
 
 // For Physician Advisors, in the bar and in the map: current on its own page (familyHeader's advisors).
@@ -75,8 +75,8 @@ const advisorsLink = (current) => html`<a href="${PHYSICIAN_ADVISORS_PATH}"${cur
 // the map's last part.
 const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE_SITES.map((s) => html`<li>${externalLink(s.url, s.name)}</li>`)}</ul>`;
 
-// The program map, the phone's Menu (one popover; shell.css shows it below 56em, where the tab row and the bar's extras
-// are not): All Programs (data-program 'hub', for the follow), every shown group (groupList, as its dropdown has it),
+// The program map, the phone's Menu (one popover; shell.css shows it at or below 56em, where the tab row and the bar's
+// extras are not): All Programs (data-program 'hub', for the follow), every shown group (groupList, as its dropdown has it),
 // then the bar's extras. The current program (or All Programs, on the family's own pages; For Physician Advisors, on
 // its own) is marked. here: the page's place (familyHeader).
 function programMap(here, hospital) {
@@ -102,13 +102,14 @@ function chip({ path, hospital, fy, chipNet = true }) {
 // marked aria-current.
 const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav class="nav" aria-label="${COPY.navLabel}"><ol>${sections.map((s, i) => html`<li><a href="${s.href}" data-nav="${s.id}"${s.id === current ? html` aria-current="true"` : ''}><span class="nav__num">${String(i + 1)}</span>${s.label}</a></li>`)}</ol></nav></div>`;
 
-// The header every page wears. Row one, the family bar: the wordmark (to /: the compact P&P mark first, shown on a phone
-// and beside a followed hospital, so that the link's name there starts with what it shows, then the two words, which
-// the stylesheet shows or keeps for screen readers alone), the tagline, the followed hospital's chip,
-// the bar's extras (For Physician Advisors and the Tools button with its list of standalone sites; on a phone they are
-// in the program map instead), then the phone's search button and Menu button (which opens the program map; both stay
-// put on the bar's row when the search opens as a row under it), the page's search (markup, or '' for none) and the
-// theme toggle. Row two: the group tabs, each followed by its dropdown, then the phone's program map (popovers, shown in
+// The header every page wears. Row one, the family bar: the wordmark (to /: the compact P&P mark first, shown on a phone,
+// so that the link's name there starts with what it shows, then the two words, which the stylesheet shows or keeps for
+// screen readers alone), the tagline, the bar's extras (For Physician Advisors and the Tools button with its list of
+// standalone sites; on a phone they are in the program map instead), then the phone's search button and Menu button
+// (which opens the program map; both stay put on the bar's row when the search opens as a row under it), the page's
+// search (markup, or '' for none) and the theme toggle. Row two: the group tabs, each followed by its dropdown, then the
+// followed hospital's chip, at the row's right end under the search (a row of its own under the tabs where they leave it
+// no room; on a phone, with no tabs, a row of its own under the bar). Then the phone's program map (a popover, shown in
 // the top layer). Row three, on a program's pages: its section menu. Markup order is the visual and tab order at every
 // width (an open popover's links follow the button that opened it).
 // The header carries the hub asset's address (the shell's script checks a followed hospital against it) and, on a
@@ -132,8 +133,8 @@ export function familyHeader({ path, program = null, hospital = null, sections =
   // and whether For Physician Advisors is.
   const here = { program, all: program === null && !advisors, advisors };
   return html`<header class="topbar fam" data-hub-src="${shell.hubUrl}"${hospital ? html` data-hospital="${hospital.ccn}"` : ''}>
-<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p>${chip({ path, hospital, fy: shell.fy, chipNet })}<div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
-${groupTabs(here, hospital)}
+<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p><div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
+<div class="wrap fam__row">${groupTabs(here, hospital)}${chip({ path, hospital, fy: shell.fy, chipNet })}</div>
 ${programMap(here, hospital)}
 ${sections ? sectionMenu(sections, current) : ''}</header>`;
 }

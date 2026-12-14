@@ -461,7 +461,7 @@ test('rewriteLinks: only the front page and a program\'s folder are rewritten; F
 test('FOLLOW_LINKS: on the built header it picks every link to the front page or a program\'s folder but the wordmark, and nothing else', () => {
   assert.equal(FOLLOW_LINKS, '.groups > a.tab, .gmenu a[data-program], #pmap a[data-program]');
   const header = String(familyHeader({ path: '/hrrp/', program: 'hrrp', shell: { hubUrl: '/x.json', fy: 2026 } }));
-  const groups = /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(header)[0];
+  const groups = /<nav class="groups"[\s\S]*?<\/nav>/.exec(header)[0];
   const menus = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu" popover>[\s\S]*?<\/div>/g)].map(([m]) => m);
   const map = /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(header)[0];
   const tags = (markup) => [...markup.matchAll(/<a\s[^>]*>/g)].map(([t]) => t);
@@ -482,7 +482,7 @@ test('FOLLOW_LINKS: on the built header it picks every link to the front page or
 // any of them is opened: the follow takes the links FOLLOW_LINKS picks, closed popovers' included.
 test('follow: with a ?h=, the links of every closed dropdown and of the map are rewritten', async () => {
   const header = String(familyHeader({ path: '/hrrp/', program: 'hrrp', shell: { hubUrl: '/x.json', fy: 2026 } }));
-  const groups = /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(header)[0];
+  const groups = /<nav class="groups"[\s\S]*?<\/nav>/.exec(header)[0];
   const map = /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(header)[0];
   // The picked links, as stand-ins carrying the attributes the build wrote.
   const stand = (tag) => {

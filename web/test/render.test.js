@@ -137,7 +137,7 @@ const attrsOf = (tag) => Object.fromEntries([...tag.matchAll(/\s([\w-]+)(?:="([^
 // The words of some markup, tags dropped.
 const wordsOf = (markup) => markup.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&');
 // The group tabs' row, and its entries in order: [tag, attributes, words].
-const groupsOf = (out) => /<nav class="wrap groups"[\s\S]*?<\/nav>/.exec(headerOf(out))?.[0] ?? '';
+const groupsOf = (out) => /<nav class="groups"[\s\S]*?<\/nav>/.exec(headerOf(out))?.[0] ?? '';
 // A group's dropdown (a popover right after its tab, in the row): [whole markup, id, label, list markup].
 const MENU = /<div id="(g-[^"]+)" class="gmenu" popover><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/div>/g;
 const menusOf = (out) => [...groupsOf(out).matchAll(MENU)];
@@ -159,7 +159,7 @@ const currentOf = (out) => ({
 const FOLLOWED = { ccn: '990001', name: 'Exampleton <General> & Sons', net: -58430, inHrrp: true };
 const SECTIONS = [{ id: 'how', label: 'How it works', href: '/hacrp/#how' }, { id: 'list', label: 'Every <one>', href: '/hacrp/#list' }];
 
-test('shell: one header, the skip link before it; the family bar runs wordmark, tagline, chip, extras, then the phone\'s find and Menu buttons, search and the theme toggle; then the group tabs and the map', () => {
+test('shell: one header, the skip link before it; the family bar runs wordmark, tagline, extras, then the phone\'s find and Menu buttons, search and the theme toggle; then the tab row (the group tabs, then the chip) and the map', () => {
   const out = page(PAGE);
   assert.equal(out.match(/<header[ >]/g).length, 1);
   assert.ok(out.indexOf('<a class="skip" href="#main">') < out.indexOf('<header'));
@@ -174,8 +174,17 @@ test('shell: one header, the skip link before it; the family bar runs wordmark, 
   assert.ok(header.includes('<button type="button" class="theme-toggle" aria-pressed="false" hidden><span class="ico ico--theme" aria-hidden="true"></span><span class="vh">Dark mode</span></button>'));
   const at = (s) => header.indexOf(s);
   // The Menu button right after the find button, so both stay on the bar's row when the search opens under it.
-  const order = ['class="wordmark"', 'class="fam__tag"', 'class="chip"', 'class="fam__extras"', 'popovertarget="ptools"', 'id="ptools"', 'class="fam__end"', 'class="fam__find"', 'class="fam__menu"', 'class="theme-toggle"', 'class="wrap groups"', 'id="pmap"'].map(at);
+  const order = ['class="wordmark"', 'class="fam__tag"', 'class="fam__extras"', 'popovertarget="ptools"', 'id="ptools"', 'class="fam__end"', 'class="fam__find"', 'class="fam__menu"', 'class="theme-toggle"', 'class="wrap fam__row"', 'class="groups"', 'class="chip"', 'id="pmap"'].map(at);
   assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), `bar order ${order}`);
+  // The followed hospital's chip has left the bar: it ends the tab row, right after the group tabs (and the dropdowns
+  // inside them), with and without a hospital.
+  for (const h of [null, FOLLOWED]) {
+    const lines = headerOf(page({ ...PAGE, hospital: h })).split('\n');
+    const bar = lines.find((l) => l.startsWith('<div class="wrap fam__bar">'));
+    assert.ok(bar && !bar.includes('data-chip'), 'the bar holds no chip');
+    const row = lines.find((l) => l.startsWith('<div class="wrap fam__row">'));
+    assert.match(row, /^<div class="wrap fam__row"><nav class="groups" aria-label="Programs">[\s\S]*<\/nav><p class="chip" data-chip[^>]*>[\s\S]*<\/p><\/div>$/, 'the row: the group tabs, then the chip');
+  }
   // The search slot holds the page's own search, between the find button and the toggle.
   const searched = headerOf(page({ ...PAGE, search: html`<form id="s"></form>` }));
   assert.ok(searched.indexOf('class="fam__find"') < searched.indexOf('<form id="s">') && searched.indexOf('<form id="s">') < searched.indexOf('class="theme-toggle"'));
@@ -209,9 +218,32 @@ test('shell: the map is the phone\'s list alone; a standalone site\'s link shows
   assert.match(css, /@supports not selector\(:popover-open\) \{\s*#pmap, #ptools, \.gmenu, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
 });
 
+// One split between a phone's header and a desktop's, at 56em (896px at the default size; spec round 2 #5): at or below
+// it no tab row, the Menu button, the extras only in the program map, the chip a row of its own under the bar and the
+// theme toggle in the footer; above it the tab row with the chip at its end, and For Physician Advisors and Tools always
+// in the bar (round 1's rules that moved them into the map beside a followed hospital are gone).
+test('shell: the header splits a phone\'s from a desktop\'s once, at 56em; the extras never step aside for the chip', () => {
+  const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const blockAt = (at) => {
+    let i = css.indexOf('{', at) + 1;
+    for (let depth = 1; depth > 0; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+    return css.slice(at, i);
+  };
+  const phone = blockAt(css.indexOf('@media (max-width: 56em) {'));
+  for (const rule of [/\.groups \{ display: none; \}/, /\.fam__extras \{ display: none; \}/, /\.fam__bar \.theme-toggle \{ display: none; \}/, /\.fam__bar \{[^}]*anchor-name: --pm;/]) assert.match(phone, rule);
+  assert.match(css, /@media \(min-width: 56\.01em\) \{ \.ft__base \.theme-toggle \{ display: none; \} \}/);
+  assert.match(css, /@media \(scripting: enabled\) and \(min-width: 56\.01em\) \{/);
+  // The round-1 splits the header used are gone: the tablet's two-column map (641-1099px) and the bar beside a chip.
+  assert.doesNotMatch(css, /min-width: 641px|max-width: 1099px|\.chip:not\(\[hidden\]\)\)/);
+  // The bar's extras are hidden by the phone block (and print) alone.
+  assert.equal(css.match(/\.fam__extras \{ display: none; \}/g).length, 1);
+  // The tab row wraps, so the chip takes a row of its own under the tabs rather than squeeze them or their rule.
+  assert.match(css, /\.fam__row \{[^}]*display: flex;[^}]*flex-wrap: wrap;/);
+});
+
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const at = css.indexOf('@media (max-width: 640px)');
+  const at = css.indexOf('@media (max-width: 56em) {');
   assert.ok(at >= 0, 'the phone block');
   // The block's text, braces balanced.
   let i = css.indexOf('{', at) + 1;
@@ -236,7 +268,7 @@ test('shell: the group tabs are All Programs, then a button per shown group in o
     assert.deepEqual(attrs, { type: 'button', class: 'tab', popovertarget: `g-${g.id}`, 'data-group': g.id }, g.id);
   }
   const header = headerOf(page(PAGE));
-  assert.ok(header.includes('<nav class="wrap groups" aria-label="Programs">'));
+  assert.ok(header.includes('<div class="wrap fam__row"><nav class="groups" aria-label="Programs">'));
   // Native popovers (they open, close on Esc or an outside click, with no script), never hidden in the markup: a dropdown
   // per group, the phone's map and the Tools list; no tab row of programs.
   assert.equal(header.match(/ popover[ >=]/g).length, NAV_GROUPS.length + 2, 'a dropdown per group, the map and the Tools list');

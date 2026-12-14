@@ -3,9 +3,10 @@
 // line of their words and of every rule); at 1280 px, the end of the placeholder pages, a hub hospital page and the Readmissions program and hospital pages (no
 // wide empty band before the footer); and with scripts off, a hospital
 // page that offers no what-if it cannot run and an HACRP record card that shows the state without its dot; every
-// sampled page at 320 px with a 16, 20 and 24 px default font, no sideways scroll; and the header's group tabs from a
-// tablet's width to 1099 px (where the tagline hides) with each of those fonts, whole on one row, and a phone's bar and
-// Menu at 320 px, with and without a followed hospital. Pages are
+// sampled page at 320 px with a 16, 20 and 24 px default font, no sideways scroll; and the header's group tabs just past
+// the phone's header (56em: 896 px at the default size, wider with a larger font) with each of those fonts, whole on one
+// row with a followed hospital's chip never over them, and a phone's bar and Menu at 320 px, with and without a followed
+// hospital. Pages are
 // picked by type (site.js) or by state, never named. Runs against dist/ (make build) or any URL; see site.js.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -113,31 +114,41 @@ for (const px of FONTS) {
   });
 }
 
-// Review Focus 3: the header's group row (All Programs and a tab per shown group) between a phone's layout and 1099 px,
-// where the tagline has left the bar, with a 16, 20 and 24 px default font: no tab runs past the row's end, its tabs
-// stand on one row (a tab's words wrap inside it, never past it), and the page does not scroll sideways. On a program's page (its group's tab current, which is drawn heavier) and a hospital's page across the
-// programs (the followed hospital's chip in the bar), each measured at every width in turn.
-const GROUP_WIDTHS = [641, 720, 800, 896, 960, 1024, 1099];
+// Review Focus 3 and 4: the header's group row (All Programs and a tab per shown group) from just past 56em, where the
+// phone's header ends (896 px at the default size: 1120 px with a 20 px default font, 1344 px with 24 px), through the
+// widths where the tagline is still out of the bar, with a 16, 20 and 24 px default font: no tab runs past the row's end,
+// its tabs stand on one row (a tab's words wrap inside it, never past it), a followed hospital's chip is over no tab, and
+// the page does not scroll sideways. Just under 56em there is no tab row at all. On a program's page (its group's tab
+// current, which is drawn heavier) and a hospital's page across the programs (the followed hospital's chip in the tab
+// row), each measured at every width in turn.
+const groupWidths = (px) => [Math.floor(56 * px) + 1, Math.round(60 * px), Math.round(64 * px), Math.round(68.75 * px)];
 const groupRow = (page) => page.evaluate(() => {
   const row = document.querySelector('.groups');
   const r = row.getBoundingClientRect();
   const tabs = [...row.querySelectorAll(':scope > .tab')];
   const boxes = tabs.map((t) => t.getBoundingClientRect());
+  const chip = document.querySelector('.chip:not([hidden])')?.getBoundingClientRect();
+  const over = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   return {
     tabs: tabs.length,
     shown: tabs.filter((t) => t.checkVisibility()).length,
     past: boxes.filter((b) => b.left < r.left - 0.5 || b.right > r.right + 0.5).length,
     feet: Math.max(...boxes.map((b) => b.bottom)) - Math.min(...boxes.map((b) => b.bottom)),
     spill: tabs.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => t.dataset.group ?? 'all'),
+    chipOver: chip ? boxes.some((b) => over(b, chip)) : false,
   };
 });
 for (const px of FONTS) {
-  describe(`the group tabs from 641 to 1099 px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: fontSkip(px) }, () => {
-    const tabs = useContext(shared, { width: GROUP_WIDTHS[0], height: 800 });
+  const widths = groupWidths(px);
+  describe(`the group tabs from ${widths[0]} to ${widths.at(-1)} px with a ${px} px default font`, { concurrency: CONCURRENCY, skip: fontSkip(px) }, () => {
+    const tabs = useContext(shared, { width: widths[0], height: 800 });
     for (const [name, path] of [['a program page', PROGRAM_PATH], ['a hospital page', ofType('hub-hospital-cut').path]]) {
-      it(`${name}: the row whole on one row at ${GROUP_WIDTHS.join(', ')} px, no sideways scroll`, () => withPage(tabs, { path, prepare: fontOf(px) }, async (page) => {
+      it(`${name}: no tab row at ${widths[0] - 1} px; the row whole on one row at ${widths.join(', ')} px, no sideways scroll`, () => withPage(tabs, { path, prepare: fontOf(px) }, async (page) => {
         assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), `${px}px`, 'the default font took');
-        for (const width of GROUP_WIDTHS) {
+        await page.setViewportSize({ width: widths[0] - 1, height: 800 });
+        await settle(page);
+        assert.equal(await page.locator('.groups').isVisible(), false, `${name} at ${widths[0] - 1} px, ${px} px font: the phone's header, no tab row`);
+        for (const width of widths) {
           await page.setViewportSize({ width, height: 800 });
           await settle(page);
           const f = await groupRow(page);
@@ -147,6 +158,7 @@ for (const px of FONTS) {
           assert.equal(f.past, 0, `${at}: no tab runs past the row's end`);
           assert.ok(f.feet <= 1.5, `${at}: the tabs stand on one row (their feet ${f.feet.toFixed(1)} px apart)`);
           assert.deepEqual(f.spill, [], `${at}: tabs whose words run past their box`);
+          assert.equal(f.chipOver, false, `${at}: the chip is over no tab`);
           await assertNoSideways(page, at);
         }
       }));

@@ -3,7 +3,7 @@
 // find button is there exactly when it does and that search opens and closes by touch and by Escape, the followed
 // hospital in ?h= fills the chip and points the header's links (All Programs and every program map link, the map never
 // opened) and the wordmark at it (and a malformed, markup or unknown value changes nothing), a hospital's own page shows
-// its chip from the server and its links carry it, the chip leaves the bar whole between a phone's width and a desktop's,
+// its chip from the server and its links carry it, a long name gives way in the chip's own row at every width,
 // the family search on a hub page opens a state, a hospital's page across the programs answers 200 from the family
 // search's result and from the chip's name, the theme button flips the theme and says so (and a hub page's own
 // stylesheet, linked after the shared one, follows it, the system's dark setting and print), the choice carries to the
@@ -12,8 +12,10 @@
 // (programMap): the row fits and marks the current group, each group's tab opens only its own dropdown, under that tab,
 // pressed again closes it and another tab switches to its own, Escape and a click elsewhere close it, the keyboard goes
 // from a tab through its dropdown's links and back to that tab, screen readers hear each tab by its group's name, the
-// phone's Menu opens the full map as a sheet with the extras, the bar's extras step aside beside a followed hospital
-// (whose chip name keeps at least 120 px from 1100 to 1440 px), the standalone sites show a ↗, with scripts off a tab
+// phone's Menu opens the full map as a sheet with the extras, a tablet to 56em (896 px) wears the phone's header, the
+// right-most dropdown stays in the window near that split, a followed hospital's chip ends the tab row under the search
+// (or takes a row of its own under the tabs, never over them; its name at least 120 px from 897 to 1440 px) with the
+// extras always in the bar, the standalone sites show a ↗, with scripts off a tab
 // still opens and closes its dropdown, and in a browser without popovers (simulated) the header stays its usual height
 // with no dropdown or map in it.
 // Runs against dist/ (make build) or any URL (E2E_BASE_URL); see site.js. CI's logs are public, so no message or assertion
@@ -296,12 +298,12 @@ for (const width of [390, 320]) {
   });
 }
 
-// The narrowest phones (320 px, or a desktop zoomed to 400%): the chip gives the hospital's name the room, its net on a
-// line under it, so a long name still reads as more than a few letters; the bar beside it may take a second row for its
-// find and Menu buttons (ruling R13), no more.
+// The narrowest phones (320 px, or a desktop zoomed to 400%): the chip is a row of its own under the bar and gives the
+// hospital's name the room, its net on a line under it, so a long name still reads as more than a few letters; the bar
+// stays one row.
 describe('the chip on a 320 px phone', () => {
   const tabs = useContext(shared, { width: 320, height: 640 });
-  it('names the hospital in more than a few letters, its net under the name, the chip one row in a bar of at most two', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
+  it('names the hospital in more than a few letters, its net under the name, the chip one row of its own under a one-row bar', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
     const { rows } = await hubRows(page);
     const row = rows.find((r) => r.status === STATUS_CODES.estimated && r.name.length >= 30);
     await visit(page, tabs.base, `${PROGRAM_PATH}?h=${row.ccn}`);
@@ -311,12 +313,13 @@ describe('the chip on a 320 px phone', () => {
       const box = (sel) => document.querySelector(sel).getBoundingClientRect();
       const t = box('.chip__t');
       const v = box('.chip__v');
-      return { name: t.width, nameBottom: t.bottom, netTop: v.top, chip: box('.chip').height, bar: box('.fam__bar').height };
+      return { name: t.width, nameBottom: t.bottom, netTop: v.top, chip: box('.chip').height, chipTop: box('.chip').top, bar: box('.fam__bar').height, barBottom: box('.fam__bar').bottom };
     });
     assert.ok(f.name >= 90, `the name has ${Math.round(f.name)} px (some ten letters or more)`);
     assert.ok(f.netTop >= f.nameBottom - 1, 'the net sits under the name');
     assert.ok(f.chip <= 46, `the chip (${Math.round(f.chip)} px) stays one row`);
-    assert.ok(f.bar <= 2 * BAR, `the bar (${Math.round(f.bar)} px) takes at most two rows`);
+    assert.ok(f.chipTop >= f.barBottom - 0.5, 'the chip is a row of its own under the bar');
+    assert.ok(f.bar <= BAR, `the bar (${Math.round(f.bar)} px) is one row`);
     await assertNoSideways(page, 'the chip at 320 px');
     await assertQuiet(seen, 'the chip at 320 px');
   }));
@@ -550,33 +553,71 @@ describe('a group\'s tab to a screen reader', { skip: ENGINE !== 'chromium' && '
   }));
 });
 
-// Between a phone's width and 56em (896 px at the default size) the bar has no room for its extras; the group row still
-// fits, and a group's tab opens its dropdown inside the window.
-describe('the group row on a tablet', () => {
-  const tabs = useContext(shared, { width: 800 });
-  it('at 800 px the extras leave the bar, the row fits, and a dropdown opens inside the window', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
-    assert.equal(await page.locator('.fam__extras').isVisible(), false, 'no extras in the bar');
-    assertRowWhole(await rowFacts(page), 'the row at 800 px');
+// Review Focus 5: to 56em (896 px at the default size) a tablet wears the phone's header: no tab row and no extras in the
+// bar, the Menu button opening the full program map with the extras at its end. Just past it (897 px) the tab row and the
+// extras are in the bar and the Menu button is gone.
+describe('the header on a tablet', () => {
+  const tabs = useContext(shared, { width: 641 });
+  it('at 641, 800 and 896 px the phone\'s header: the Menu opens the full map, the extras at its end; at 897 px the tab row and the extras', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
+    for (const width of [641, 800, 896]) {
+      const at = `${width} px`;
+      await page.setViewportSize({ width, height: 800 });
+      await settle(page);
+      assert.equal(await page.locator('.groups').isVisible(), false, `${at}: no tab row`);
+      assert.equal(await page.locator('.fam__extras').isVisible(), false, `${at}: no extras in the bar`);
+      const menu = page.locator('.fam__menu');
+      assert.equal(await menu.isVisible(), true, `${at}: the Menu button shows`);
+      await pressKey(menu);
+      await eventually(() => mapOpen(page), `${at}: the Menu opens the map`);
+      const f = await mapShows(page);
+      assert.deepEqual(f.links.map((l) => l.href), ['/', ...MAP_PROGRAMS.map((p) => p.path), PHYSICIAN_ADVISORS_PATH, ...STANDALONE_SITES.map((s) => s.url)], `${at}: All Programs, the programs, For Physician Advisors, the standalone sites`);
+      assert.ok(f.box.left >= -0.5 && f.box.right <= f.window.width + 0.5 && !f.sideways, `${at}: the sheet inside the window`);
+      await page.keyboard.press('Escape');
+      await eventually(async () => !(await mapOpen(page)), `${at}: Escape closes it`);
+      await assertNoSideways(page, at);
+    }
+    await page.setViewportSize({ width: 897, height: 800 });
+    await settle(page);
+    assert.equal(await page.locator('.fam__extras').isVisible(), true, '897 px: the extras in the bar');
+    assert.equal(await page.locator('.fam__menu').isVisible(), false, '897 px: no Menu button');
+    assertRowWhole(await rowFacts(page), 'the row at 897 px');
+    await assertQuiet(seen, 'the header on a tablet');
+  }));
+
+  // The right-most group's dropdown, where the window has least room beside it: just past the split it ends at its tab's
+  // right edge (flip-inline), inside the window.
+  it('at 900, 960 and 1000 px the last group\'s dropdown opens under its tab, inside the window', () => withPage(tabs, { path: PROGRAM_PATH, watched: true }, async (page, { seen }) => {
     const last = GROUPS.at(-1);
-    await pressKey(tabOf(page, last));
-    await eventually(async () => (await openMenus(page)).join() === last.id, 'the last group\'s tab opens its dropdown');
-    const f = await mapShows(page, `g-${last.id}`);
-    assert.deepEqual(f.links.map((l) => l.href), last.programs.map((p) => p.path), 'its programs');
-    assert.ok(f.box.left >= -0.5 && f.box.right <= f.window.width + 0.5 && f.box.bottom <= f.window.height + 0.5 && !f.sideways, 'inside the window, nothing running sideways');
-    await assertNoSideways(page, 'a dropdown at 800 px');
-    await assertQuiet(seen, 'the row at 800 px');
+    for (const width of [900, 960, 1000]) {
+      const at = `${width} px`;
+      await page.setViewportSize({ width, height: 800 });
+      await settle(page);
+      const tab = await tabOf(page, last).boundingBox();
+      await pressKey(tabOf(page, last));
+      await eventually(async () => (await openMenus(page)).join() === last.id, `${at}: the last group's tab opens its dropdown`);
+      const f = await mapShows(page, `g-${last.id}`);
+      assert.deepEqual(f.links.map((l) => l.href), last.programs.map((p) => p.path), `${at}: its programs`);
+      assert.ok(Math.abs(f.box.top - (tab.y + tab.height)) <= 3, `${at}: it hangs from its tab`);
+      assert.ok(Math.abs(f.box.left - tab.x) <= 1 || Math.abs(f.box.right - (tab.x + tab.width)) <= 1, `${at}: under its tab, from one of its edges`);
+      assert.ok(f.box.left >= -0.5 && f.box.right <= f.window.width + 0.5 && f.box.bottom <= f.window.height + 0.5 && !f.sideways, `${at}: inside the window, nothing running sideways`);
+      await page.keyboard.press('Escape');
+      await eventually(async () => (await openMenus(page)).length === 0, `${at}: Escape closes it`);
+      await assertNoSideways(page, at);
+    }
+    await assertQuiet(seen, 'the last dropdown near the split');
   }));
 });
 
-// On a desktop beside a followed hospital the bar's extras step aside, so the chip's name has room (it was cut to a few
-// letters between 1100 and 1600 px). The floor: the name shows at
-// least 120 px of itself (or all of it, when shorter), on a program page with ?h=, a hub page with ?h= and the hospital's
-// own page, from 1100 to 1440 px. The hospital: the one with the longest name in the hub's asset.
-describe('the chip beside the bar\'s extras on a desktop', () => {
-  const WIDTHS = [1100, 1200, 1280, 1440];
+// Review Focus 4: on a desktop a followed hospital's chip sits at the right end of the tab row, under the search box;
+// where the tabs and the chip don't fit one row it takes a slim row of its own under the tabs. Never over a tab or the
+// search; its name shows at least 120 px of itself (or all of it, when shorter); the extras stay in the bar, the bar one
+// row. On a program page with ?h=, a hub page with ?h= and the hospital's own page, from 897 to 1440 px; at 1280 px the
+// chip shares the tabs' row. The hospital: the one with the longest name in the hub's asset.
+describe('the chip in the tab row on a desktop', () => {
+  const WIDTHS = [897, 960, 1024, 1100, 1200, 1280, 1440];
   const FLOOR = 120;
   const tabs = useContext(shared, { width: WIDTHS[0] });
-  it(`the name keeps at least ${FLOOR} px and the extras step aside, at ${WIDTHS.join(', ')} px`, () => withPage(tabs, { path: SITE.pages.about, watched: true }, async (page, { seen }) => {
+  it(`the chip ends the tab row or takes its own under it, never over the tabs or the search, the name at least ${FLOOR} px, the extras in the bar, at ${WIDTHS.join(', ')} px`, () => withPage(tabs, { path: SITE.pages.about, watched: true }, async (page, { seen }) => {
     const { rows } = await hubRows(page);
     const row = rows.filter((r) => r.status === STATUS_CODES.estimated).reduce((a, b) => (b.name.length > a.name.length ? b : a));
     const paths = [`${programById('hrrp').path}?h=${row.ccn}`, `${SITE.pages.about}?h=${row.ccn}`, hospitalPathOf('hub', row.ccn)];
@@ -586,26 +627,44 @@ describe('the chip beside the bar\'s extras on a desktop', () => {
       assert.ok(response.ok() || response.status() === 304, `${what}: the page answers`);
       await page.locator('[data-chip]').waitFor({ state: 'visible' });
       for (const width of WIDTHS) {
+        const at = `${what} at ${width} px`;
         await page.setViewportSize({ width, height: 800 });
         await settle(page);
         const f = await page.evaluate(() => {
+          const box = (el) => el.getBoundingClientRect();
           const t = document.querySelector('.chip__t');
-          const bar = document.querySelector('.fam__bar').getBoundingClientRect();
-          return { name: t.clientWidth, full: t.scrollWidth, extras: document.querySelector('.fam__extras').checkVisibility(), bar: bar.height, sideways: document.documentElement.scrollWidth > window.innerWidth };
+          const chip = box(document.querySelector('.chip'));
+          const tabs = [...document.querySelectorAll('.groups > .tab')].map(box);
+          const groups = box(document.querySelector('.groups'));
+          const search = box(document.querySelector('.fam__end form#omni'));
+          const over = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+          return {
+            name: t.clientWidth,
+            full: t.scrollWidth,
+            extras: document.querySelector('.fam__extras').checkVisibility(),
+            bar: box(document.querySelector('.fam__bar')).height,
+            sideways: document.documentElement.scrollWidth > window.innerWidth,
+            sameRow: chip.top < groups.bottom - 0.5,
+            rightOfTabs: chip.left >= tabs.at(-1).right - 0.5,
+            underTabs: chip.top >= groups.bottom - 0.5,
+            underSearch: chip.top >= search.bottom - 0.5 && chip.left < search.right && chip.right > search.left,
+            overTabs: tabs.some((b) => over(b, chip)),
+            overSearch: over(search, chip),
+          };
         });
-        assert.ok(f.name >= Math.min(FLOOR, f.full), `${what} at ${width} px: the name shows ${f.name} px of ${f.full}`);
-        assert.equal(f.extras, false, `${what} at ${width} px: the extras step aside`);
-        assert.ok(f.bar <= 63, `${what} at ${width} px: the bar is one row (${f.bar} px)`);
-        assert.equal(f.sideways, false, `${what} at ${width} px: no sideways scroll`);
+        assert.ok(f.name >= Math.min(FLOOR, f.full), `${at}: the name shows ${f.name} px of ${f.full}`);
+        assert.equal(f.overTabs, false, `${at}: the chip is over no tab`);
+        assert.equal(f.overSearch, false, `${at}: the chip is not over the search`);
+        assert.equal(f.underSearch, true, `${at}: the chip sits under the search box`);
+        assert.ok(f.sameRow ? f.rightOfTabs : f.underTabs, `${at}: the chip ${f.sameRow ? 'right of the last tab' : 'on a row of its own under the tabs'}`);
+        if (width >= 1280) assert.equal(f.sameRow, true, `${at}: the chip shares the tabs' row`);
+        assert.equal(f.extras, true, `${at}: the extras stay in the bar`);
+        assert.ok(f.bar <= 63, `${at}: the bar is one row (${f.bar} px)`);
+        assert.equal(f.sideways, false, `${at}: no sideways scroll`);
       }
       await page.setViewportSize({ width: WIDTHS[0], height: 800 });
     }
-    // Without a followed hospital the extras are in the bar.
-    await visit(page, tabs.base, SITE.pages.about);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await settle(page);
-    assert.equal(await page.locator('.fam__extras').isVisible(), true, 'no hospital followed: the extras are in the bar');
-    await assertQuiet(seen, 'the chip beside the extras');
+    await assertQuiet(seen, 'the chip in the tab row');
   }));
 });
 
@@ -810,65 +869,68 @@ describe('a hospital\'s own page', { concurrency: CONCURRENCY }, () => {
   }));
 });
 
-// Between a phone's layout and the widest bar: the followed hospital's chip beside the program's search. The bar stays one
-// row with nothing past its edge; the chip's name gives way (cut short with an ellipsis), never its net or its ×. One
-// page, its name lengthened once, measured at each width in turn.
-describe('the chip beside a program\'s search', () => {
-  const WIDTHS = [641, 720, 800, 1024, 1280];
-  const tabs = useContext(shared, { width: WIDTHS[0], height: 400 });
-  it(`the bar is one row, whole, and only the name gives way, at ${WIDTHS.join(', ')} px`, () => withPage(tabs, { path: HOSPITAL }, async (page) => {
-    // A name three times as long as this one stands for the longest: the chip is at its widest.
+// A very long name in the chip, from a phone to a desktop: the chip's row (its own under a phone's bar, the tab row's end
+// on a desktop) holds it whole, the name giving way (cut short with an ellipsis), never its net or its ×; the bar stays
+// one row with nothing past its edge. One page, its name lengthened once, measured at each width in turn.
+describe('the chip with a long name', () => {
+  const WIDTHS = [390, 641, 800, 896, 897, 1024, 1280];
+  const tabs = useContext(shared, { width: WIDTHS[0], height: 600 });
+  it(`the chip's row whole, only the name giving way, the bar one row, at ${WIDTHS.join(', ')} px`, () => withPage(tabs, { path: HOSPITAL }, async (page) => {
+    // A name six times as long as this one stands for the longest: the chip is at its widest, its name cut short even in
+    // a tablet's whole row.
     await page.evaluate(() => {
       const name = document.querySelector('.chip__t');
-      name.textContent = name.textContent.repeat(3);
+      name.textContent = name.textContent.repeat(6);
     });
     for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 400 });
+      await page.setViewportSize({ width, height: 600 });
       await settle(page);
       const f = await page.evaluate(() => {
         const bar = document.querySelector('.fam__bar');
-        const box = bar.getBoundingClientRect();
+        const b = bar.getBoundingClientRect();
+        const row = document.querySelector('.fam__row');
+        const r = row.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(row).paddingRight);
         const whole = (el) => el.scrollWidth <= el.clientWidth;
+        const chip = document.querySelector('.chip').getBoundingClientRect();
         const t = document.querySelector('.chip__t');
         const v = document.querySelector('.chip__v');
         const x = document.querySelector('.chip__x');
-        const toggle = bar.querySelector('.theme-toggle');
-        const form = bar.querySelector('form#omni');
         return {
-          bar: box.height,
-          past: [...bar.querySelectorAll('*')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().right > box.right + 0.5).length,
-          toggle: toggle.checkVisibility() && toggle.getBoundingClientRect().right <= box.right + 0.5,
-          ellipsis: getComputedStyle(t).textOverflow === 'ellipsis' && getComputedStyle(t).whiteSpace === 'nowrap',
+          bar: b.height,
+          barPast: [...bar.querySelectorAll('*')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().right > b.right + 0.5).length,
+          chipPast: chip.left < r.left - 0.5 || chip.right > r.right - pad + 0.5,
+          underBar: chip.top >= b.bottom - 0.5,
+          ellipsis: getComputedStyle(t).textOverflow === 'ellipsis' && getComputedStyle(t).whiteSpace === 'nowrap' && t.scrollWidth > t.clientWidth,
+          name: t.clientWidth,
           value: !v || whole(v),
           x: x.getBoundingClientRect().width,
-          search: form.getBoundingClientRect().width,
           sideways: document.documentElement.scrollWidth > window.innerWidth,
         };
       });
       assert.ok(f.bar <= 63, `${width} px: the bar is ${f.bar} px tall, not one row`);
-      assert.equal(f.past, 0, `${width} px: nothing in the bar reaches past its edge`);
-      assert.equal(f.toggle, true, `${width} px: the theme toggle shows whole`);
+      assert.equal(f.barPast, 0, `${width} px: nothing in the bar reaches past its edge`);
+      assert.equal(f.chipPast, false, `${width} px: the chip stays inside its row`);
+      assert.equal(f.underBar, true, `${width} px: the chip is under the bar`);
       assert.equal(f.ellipsis, true, `${width} px: the name is cut short with an ellipsis`);
+      assert.ok(f.name >= 120, `${width} px: the name shows ${f.name} px`);
       assert.equal(f.value, true, `${width} px: the net shows whole`);
       assert.ok(f.x >= 30, `${width} px: the × is ${f.x} px wide`);
-      assert.ok(f.search >= 180, `${width} px: the search is ${f.search} px wide`);
-      // On a wide screen the search keeps its full width beside the chip (the tagline steps aside).
-      if (width >= 1200) assert.ok(f.search >= 360, `${width} px: the search is ${f.search} px wide`);
       assert.equal(f.sideways, false, `${width} px: no sideways scroll`);
     }
   }));
 });
 
 // The bar's search shows its whole placeholder ("Hospital, city or state", the family's and HACRP's alike) at every width
-// from a tablet's to a desktop's: on a hub page, a hospital's page across the programs (the followed hospital's chip
+// a desktop's header has (above 56em; below it the search is behind the find button): on a hub page, a hospital's page across the programs (the followed hospital's chip
 // beside it), HACRP's program page and a HACRP hospital's page (its chip too).
 describe('the bar\'s family search', () => {
-  const tabs = useContext(shared, { width: 641 });
-  it('shows its whole placeholder from 641 to 1440 px', () => withPage(tabs, { path: SITE.pages.about }, async (page) => {
+  const tabs = useContext(shared, { width: 897 });
+  it('shows its whole placeholder from 897 to 1440 px', () => withPage(tabs, { path: SITE.pages.about }, async (page) => {
     const PAGES = [['a hub page', SITE.pages.about], ['a hospital page', hubHospitalSample('hub-hospital-cut').path], ['HACRP\'s program page', PROGRAM_PATH], ['a HACRP hospital page', HOSPITAL]];
     for (const [name, path] of PAGES) {
       await visit(page, tabs.base, path);
-      for (const width of [641, 720, 800, 1024, 1100, 1199, 1200, 1440]) {
+      for (const width of [897, 960, 1024, 1100, 1199, 1200, 1440]) {
         await page.setViewportSize({ width, height: 600 });
         await settle(page);
         const fit = await page.evaluate(() => {
@@ -887,15 +949,25 @@ describe('the bar\'s family search', () => {
   }));
 });
 
-// The wordmark link's name starts with what it shows (WCAG 2.5.3, label in name): the compact P&P mark on a phone and
-// beside a followed hospital below 1100 px, the words elsewhere.
+// The wordmark link's name starts with what it shows (WCAG 2.5.3, label in name): the compact P&P mark on a phone (to
+// 640 px), the words elsewhere, a followed hospital or not (its chip is out of the bar).
 describe('the wordmark\'s name', () => {
   const tabs = useContext(shared, { width: 390 });
   it('is "P&P, Paid & Penalized" where the P&P mark shows, and "Paid & Penalized" where the words do', () => withPage(tabs, { path: HOSPITAL }, async (page) => {
-    for (const [width, path, name] of [[390, SITE.pages.about, 'P&P, Paid & Penalized'], [390, HOSPITAL, 'P&P, Paid & Penalized'], [800, HOSPITAL, 'P&P, Paid & Penalized'], [800, SITE.pages.about, 'Paid & Penalized'], [1280, HOSPITAL, 'Paid & Penalized']]) {
+    for (const [width, path, name] of [[390, SITE.pages.about, 'P&P, Paid & Penalized'], [390, HOSPITAL, 'P&P, Paid & Penalized'], [800, HOSPITAL, 'Paid & Penalized'], [800, SITE.pages.about, 'Paid & Penalized'], [1280, HOSPITAL, 'Paid & Penalized']]) {
       await page.setViewportSize({ width, height: 600 });
       await visit(page, tabs.base, path);
       const shows = await page.locator('a.wordmark .wordmark__short').isVisible() ? 'mark' : 'words';
+      // Where the words show, a space stands between them (on a tablet the link is a flex box, which drops the space in
+      // the markup: a gap stands in for it).
+      if (shows === 'words') {
+        const space = await page.evaluate(() => {
+          const lead = document.querySelector('.wordmark__lead').getBoundingClientRect();
+          const pen = document.querySelector('.wordmark > .wordmark__pen').getBoundingClientRect();
+          return (pen.left - lead.right) / parseFloat(getComputedStyle(document.querySelector('.wordmark')).fontSize);
+        });
+        assert.ok(space >= 0.25 && space <= 0.4, `${width} px: a space between the words (${space.toFixed(2)} em)`);
+      }
       // The snapshot's first line only: the link's address can carry a followed hospital's CCN, which CI's logs never print.
       // Engines differ in the spaces they put around the screen-reader-only parts; a reader hears none of them.
       const line = (await page.locator('a.wordmark').ariaSnapshot()).split('\n')[0].replace(/\s+/g, ' ').replace(/ ,/g, ',');

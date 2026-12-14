@@ -360,7 +360,8 @@ export const COPY = {
   },
   // The bar's search (pages/parts.js searchBox): its form's name, the visible "Find" and the rest of the box's
   // name for screen readers, and the placeholder: the family bar's own words (hub/search/copy.js), short enough to show
-  // whole in the bar's box from 641px (the box's name says more, and the hero search's placeholder names metro areas).
+  // whole in the bar's box at every width a desktop's header has (the box's name says more, and the hero search's
+  // placeholder names metro areas).
   // What its list and status say is in search/copy.js.
   searchHeading: { text: 'Find a hospital', claim: null },
   searchFind: { text: 'Find', claim: null },

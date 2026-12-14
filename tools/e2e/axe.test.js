@@ -79,16 +79,17 @@ for (const scheme of SCHEMES) {
 
 // Review Focus 5: the header's popovers open on a program's page, in light and dark: their labels, their rules, the
 // current program's bar and the "Under construction" slips meet contrast, and nothing else in them fails. A group's
-// dropdown opened by its tab on a desktop and a tablet (the first group's, which holds the current program and a slip),
-// the program map by the Menu button on a phone (All Programs and the extras in it); and the bar's Tools list.
+// dropdown opened by its tab on a desktop, wide and just past the phone's header (the first group's, which holds the
+// current program and a slip), the program map by the Menu button on a phone (All Programs and the extras in it); and the
+// bar's Tools list.
 for (const scheme of SCHEMES) {
   describe(`the header's dropdowns and program map open, ${scheme}`, { concurrency: CONCURRENCY }, () => {
-    for (const width of [1280, 800, 390]) {
+    for (const width of [1280, 960, 390]) {
       const tabs = useContext(shared, { width });
       it(`${width} px`, () => withPage(tabs, { path: PROGRAM_PATH, scheme }, async (page) => {
         // Opened from the keyboard (focus, Enter), which every engine's automation delivers; shell.test.js covers the
         // pointer.
-        const opener = page.locator(width > 640 ? '.groups button[data-group]' : '.fam__menu').first();
+        const opener = page.locator(width > 896 ? '.groups button[data-group]' : '.fam__menu').first();
         const id = await opener.getAttribute('popovertarget');
         await opener.focus();
         await page.keyboard.press('Enter');
