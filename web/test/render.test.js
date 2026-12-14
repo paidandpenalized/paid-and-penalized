@@ -481,13 +481,40 @@ test('shell: the chip is empty and hidden without a hospital; with one it names 
 test('shell: the numbered section menu only when the page gives sections, the current one marked', () => {
   assert.doesNotMatch(headerOf(page(PAGE)), /fam__sub|data-nav/);
   const header = headerOf(page({ ...PAGE, program: 'hacrp', sections: SECTIONS, current: 'list' }));
-  assert.ok(header.includes('<div class="wrap fam__sub"><nav class="nav" aria-label="Sections"><ol>'));
+  assert.ok(/<div class="wrap fam__sub"><div class="fam__line"><p class="fam__here">[\s\S]*?<\/p><nav class="nav" aria-label="Sections"><ol>/.test(header));
   assert.ok(header.includes('<li><a href="/hacrp/#how" data-nav="how"><span class="nav__num">1</span>How it works</a></li>'));
   assert.ok(header.includes('<li><a href="/hacrp/#list" data-nav="list" aria-current="true"><span class="nav__num">2</span>Every &lt;one&gt;</a></li>'));
   assert.ok(header.indexOf('id="pmap"') > 0 && header.indexOf('id="pmap"') < header.indexOf('class="wrap fam__sub"'), 'under the group tabs and their map');
   assert.doesNotMatch(/<div class="wrap fam__sub">[\s\S]*/.exec(headerOf(page({ ...PAGE, sections: SECTIONS })))[0], /aria-current/, 'no current section given');
   assert.throws(() => page({ ...PAGE, sections: SECTIONS, current: 'nope' }), /nope/);
   assert.throws(() => page({ ...PAGE, sections: [] }), TypeError);
+});
+
+test('shell: a program\'s section row starts with the "you are here" line, its group then its name; no line without a section menu', () => {
+  const here = (header) => /<p class="fam__here">[\s\S]*?<\/p>/.exec(header)?.[0] ?? null;
+  // The line, then the section menu, in one row under the tabs; a screen reader hears "Penalties & Bonuses: Readmissions".
+  const hrrp = headerOf(page({ ...PAGE, path: '/hrrp/', program: 'hrrp', sections: SECTIONS }));
+  assert.ok(hrrp.includes(`<div class="wrap fam__sub"><div class="fam__line"><p class="fam__here"><span class="fam__here-g">Penalties &amp; Bonuses</span><span class="vh">${NAV.hereSep}</span> <span aria-hidden="true">›</span> <span class="fam__here-p">Readmissions</span></p><nav class="nav" aria-label="Sections"><ol>`), hrrp);
+  // What a screen reader hears: the markup without the hidden arrow, its tags dropped (no space added).
+  assert.equal(here(hrrp).replace(/<span aria-hidden="true">[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' '), 'Penalties &amp; Bonuses: Readmissions');
+  const wr = here(headerOf(page({ ...PAGE, path: '/work-requirement/', program: 'work-requirement', sections: SECTIONS })));
+  assert.ok(wr.includes('<span class="fam__here-g">Models &amp; What-Ifs</span>') && wr.includes('<span class="fam__here-p">Medicaid Work Requirement</span>'), wr);
+  // Every shown program's line names its own group (the tab marked current) and its registry name.
+  for (const g of navGroups()) {
+    for (const p of g.programs) {
+      const line = here(headerOf(page({ ...PAGE, path: p.path, program: p.id, sections: SECTIONS })));
+      assert.ok(line?.includes(`<span class="fam__here-g">${escapeHtml(g.label)}</span>`) && line.includes(`<span class="fam__here-p">${escapeHtml(p.name)}</span>`), `${p.id}: ${line}`);
+    }
+  }
+  // No section menu (the front page, a hospital's own page, a policy page): no line. The family's own pages with a
+  // section menu (none today) and a hidden program's (in no group) have no place to name: no line, the menu alone.
+  assert.equal(here(headerOf(page(PAGE))), null);
+  assert.equal(here(headerOf(page({ ...PAGE, path: '/hospital/010001/', hospital: { ccn: '010001', name: 'A', net: null, inHrrp: true } }))), null);
+  assert.equal(here(headerOf(page({ ...PAGE, path: '/about/' }))), null);
+  assert.equal(here(headerOf(page({ ...PAGE, program: 'hrrp' }))), null, 'a program page with no sections');
+  assert.ok(headerOf(page({ ...PAGE, path: '/', sections: SECTIONS })).includes('<div class="wrap fam__sub"><div class="fam__line"><nav class="nav"'));
+  const hidden = SITE.programs.find((p) => navState(p) === 'hidden');
+  assert.ok(headerOf(page({ ...PAGE, path: hidden.path, program: hidden.id, sections: SECTIONS })).includes('<div class="fam__line"><nav class="nav"'), hidden.id);
 });
 
 test('shell: two theme toggles, one in the bar and one in the footer (the CSS shows exactly one at any width)', () => {

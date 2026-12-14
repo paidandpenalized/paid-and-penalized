@@ -426,6 +426,20 @@ test('the work-requirement site builds its program page and Methods, released: i
   assert.ok(corrections.includes(`<time datetime="${loadMedicaid().meta.cmsReleased}">`), 'the newest date CMS gives one of its inputs');
 });
 
+// The header's "you are here" line (web/render/shell.js) goes with the section menu: every built page that has one has
+// the line, naming its program, and no other page has it (the front page, a hospital's own page, the policy pages).
+test('the "you are here" line is on every built page with a section menu and on no other', async () => {
+  const out = await builtSlice();
+  const lineOf = (path) => /<p class="fam__here">([\s\S]*?)<\/p>/.exec(readFileSync(join(out, path), 'utf8'))?.[1] ?? null;
+  const pages = htmlPages(out);
+  const menus = pages.filter((f) => readFileSync(join(out, f), 'utf8').includes('class="wrap fam__sub"'));
+  assert.ok(menus.length > 5, `${menus.length} pages with a section menu`);
+  for (const f of pages) assert.equal(lineOf(f) !== null, menus.includes(f), f);
+  assert.match(lineOf('hrrp/index.html'), /Penalties &amp; Bonuses[\s\S]*>Readmissions</);
+  assert.match(lineOf('work-requirement/index.html'), /Models &amp; What-Ifs[\s\S]*>Medicaid Work Requirement</);
+  for (const f of ['index.html', `hospital/${EXAMPLE_CCN}/index.html`, 'about/index.html']) assert.equal(lineOf(f), null, f);
+});
+
 test('HACRP gives the build its two dates, which /corrections/ shows', async () => {
   const out = await builtSlice();
   // The dates: CMS's release of the file the site uses, and the newest built_at of the emitted files it reads.

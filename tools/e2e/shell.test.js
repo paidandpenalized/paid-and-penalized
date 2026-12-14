@@ -1,5 +1,5 @@
 // The shell's script (web/client/shell.js) in a real browser, on a phone and on a desktop: the sticky header stays
-// modest on a phone (at most 132 px, on hub pages, a program page and a hospital's page), every bar holds a search, the
+// modest on a phone (at most 154 px, on hub pages, a program page and a hospital's page), every bar holds a search, the
 // find button is there exactly when it does and that search opens and closes by touch and by Escape, the followed
 // hospital in ?h= fills the chip and points the header's links (All Programs and every program map link, the map never
 // opened) and the wordmark at it (and a malformed, markup or unknown value changes nothing), a hospital's own page shows
@@ -35,9 +35,11 @@ import { hospitalSample, hubHospitalSample } from './site.js';
 
 const shared = useBrowser();
 
-// The tallest the sticky header (the bar, the program tabs and a program's section menu) may be on a phone: the spec's
-// modest total (about 128 px, with room for a pixel's rounding and a taller section menu).
-const MAX_STICKY = 132;
+// The tallest the sticky header (the bar, the followed hospital's row, a program's "you are here" line and its section
+// menu) may be on a phone: the spec's modest total (about 128 px, with room for a pixel's rounding and a taller section
+// menu), raised on purpose by round 2's "you are here" line, which on a phone always stands on a slim row of its own
+// (spec Round 2 #2: about 22 px).
+const MAX_STICKY = 154;
 // The one-row bar a phone's header has: 50 px, with a pixel for rounding.
 const BAR = 51;
 const PHONE = { width: 390, height: 844 };

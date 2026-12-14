@@ -26,6 +26,10 @@ export const COPY = Object.freeze({
   tools: 'Tools',
   standaloneSites: 'Standalone sites',
   menu: 'Menu',
+  // The "you are here" line at the head of a program's section row ("PENALTIES & BONUSES › Readmissions"): what a
+  // screen reader hears between the group and the program, where the eye has the arrow ("Penalties & Bonuses:
+  // Readmissions").
+  hereSep: ':',
 });
 
 // The line under a program's name in the map (COPY's "gloss." key for its id), or undefined for a program with none.

@@ -98,9 +98,23 @@ function chip({ path, hospital, fy, chipNet = true }) {
   return html`<p class="chip" data-chip${plain}><span class="chip__k">${COPY.chipKey}</span>${own ? html`<a class="chip__n" href="${own}">${named}</a>` : html`<span class="chip__n">${named}</span>`}<a class="chip__x" href="${programOf(path)?.path ?? '/'}" aria-label="${fill('chipStop', { name })}">×</a></p>`;
 }
 
+// The "you are here" line at the head of the section row: the program's group (its tab's label) and its name, the arrow
+// between them for the eye alone (a screen reader hears NAV.hereSep). Plain text, outside the section menu's nav, so it
+// is no section to the menu's scroll-spy (web/client/topbar.js) or its focus-keeping (web/client/shell.js).
+// here: { group, name }.
+const hereLine = ({ group, name }) => html`<p class="fam__here"><span class="fam__here-g">${group}</span><span class="vh">${NAV.hereSep}</span> <span aria-hidden="true">›</span> <span class="fam__here-p">${name}</span></p>`;
+
 // A program's numbered section menu, under the tabs: sections [{ id, label, href }], the current one (an id, or null)
-// marked aria-current.
-const sectionMenu = (sections, current) => html`<div class="wrap fam__sub"><nav class="nav" aria-label="${COPY.navLabel}"><ol>${sections.map((s, i) => html`<li><a href="${s.href}" data-nav="${s.id}"${s.id === current ? html` aria-current="true"` : ''}><span class="nav__num">${String(i + 1)}</span>${s.label}</a></li>`)}</ol></nav></div>`;
+// marked aria-current. One row (.fam__line) holds the "you are here" line (here, or null for none) and the menu: the line
+// starts the row where both fit and stands on a row of its own above the sections where they do not (shell.css).
+const sectionMenu = (sections, current, here) => html`<div class="wrap fam__sub"><div class="fam__line">${here ? hereLine(here) : ''}<nav class="nav" aria-label="${COPY.navLabel}"><ol>${sections.map((s, i) => html`<li><a href="${s.href}" data-nav="${s.id}"${s.id === current ? html` aria-current="true"` : ''}><span class="nav__num">${String(i + 1)}</span>${s.label}</a></li>`)}</ol></nav></div></div>`;
+
+// Where a program's page is, for the "you are here" line: its group's label (the group in GROUPS that shows it) and its
+// name, or null for a page with no program or one in no shown group (a program under consideration).
+function hereOf(program) {
+  const group = GROUPS.find((g) => g.programs.some((p) => p.id === program));
+  return group ? { group: group.label, name: group.programs.find((p) => p.id === program).name } : null;
+}
 
 // The header every page wears. Row one, the family bar: the wordmark (to /: the compact P&P mark first, shown on a phone,
 // so that the link's name there starts with what it shows, then the two words, which the stylesheet shows or keeps for
@@ -136,7 +150,7 @@ export function familyHeader({ path, program = null, hospital = null, sections =
 <div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p><div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" class="pop" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
 <div class="wrap fam__row">${groupTabs(here, hospital)}${chip({ path, hospital, fy: shell.fy, chipNet })}</div>
 ${programMap(here, hospital)}
-${sections ? sectionMenu(sections, current) : ''}</header>`;
+${sections ? sectionMenu(sections, current, hereOf(program)) : ''}</header>`;
 }
 
 // A search box: a combobox over a data asset (src) that a site's script mounts (web/client/omnibox.js) and shows; hidden
