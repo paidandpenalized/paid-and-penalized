@@ -79,9 +79,9 @@ for (const scheme of SCHEMES) {
 
 // Review Focus 5: the header's popovers open on a program's page, in light and dark: their labels, their rules, the
 // current program's bar and the "Under construction" slips meet contrast, and nothing else in them fails. A group's
-// dropdown opened by its tab on a desktop, wide and just past the phone's header (the first group's, which holds the
-// current program and a slip), the program map by the Menu button on a phone (All Programs and the extras in it); and the
-// bar's Tools list.
+// dropdown opened by its tab on a desktop, wide and just past the phone's header (the current program's group's, then, if
+// it has no slip, a group's that has one), the program map by the Menu button on a phone (All Programs and the extras in
+// it); and the bar's Tools list.
 for (const scheme of SCHEMES) {
   describe(`the header's dropdowns and program map open, ${scheme}`, { concurrency: CONCURRENCY }, () => {
     for (const width of [1280, 960, 390]) {
@@ -97,23 +97,29 @@ for (const scheme of SCHEMES) {
         await page.keyboard.press('Enter');
         await eventually(() => popoverOpen(page, id), 'it opens');
         assert.equal(await page.locator(`#${id} a[aria-current="page"]`).count(), 1, 'the program is current');
-        // A slip is expected only where the open list holds an under-construction program: the map holds every group's, so
-        // does it on a phone; a group's dropdown only if one of its programs is (read from the DOM, not assumed by position).
-        if (await page.locator(`#${id} .pmap__tag`).count() === 0 && !phone) {
-          const other = page.locator('.groups button[data-group]:not([aria-current])');
-          let found = false;
-          for (let n = 0; n < await other.count() && !found; n++) {
-            const target = await other.nth(n).getAttribute('popovertarget');
-            found = (await page.locator(`#${target} .pmap__tag`).count()) >= 1;
-            if (found) { await page.keyboard.press('Escape'); await other.nth(n).focus(); await page.keyboard.press('Enter'); await eventually(() => popoverOpen(page, target), 'a group with a slip opens'); await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, a group with an "Under construction" slip open`); }
-          }
-          assert.ok(found, 'some group holds an "Under construction" slip');
-          await page.keyboard.press('Escape');
-          await eventually(async () => !(await popoverOpen(page, id)), 'it closes');
-        } else {
-          assert.ok(await page.locator(`#${id} .pmap__tag`).count() >= 1, 'an "Under construction" slip is in it');
+        // The list just opened, audited while it is the one open.
+        await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, ${id === 'pmap' ? 'the program map' : 'the current group\'s dropdown'} open`);
+        // An "Under construction" slip must be audited too: the map holds every group's, so on a phone it is in the list
+        // just audited; a group's dropdown holds one only if one of its programs is under construction (read from the DOM,
+        // not assumed by position), else another group's dropdown that holds one is opened and audited in its turn.
+        const slips = await page.locator(`#${id} .pmap__tag`).count();
+        if (phone || slips) {
+          assert.ok(slips >= 1, 'an "Under construction" slip is in it');
+          return;
         }
-        await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, ${id === 'pmap' ? 'the program map' : 'a group\'s dropdown'} open`);
+        const other = page.locator('.groups button[data-group]:not([aria-current])');
+        let target = null;
+        for (let n = 0; n < await other.count() && target === null; n++) {
+          const candidate = await other.nth(n).getAttribute('popovertarget');
+          if ((await page.locator(`#${candidate} .pmap__tag`).count()) >= 1) target = { tab: other.nth(n), id: candidate };
+        }
+        assert.ok(target, 'some group holds an "Under construction" slip');
+        await page.keyboard.press('Escape');
+        await eventually(async () => !(await popoverOpen(page, id)), 'the current group\'s dropdown closes');
+        await target.tab.focus();
+        await page.keyboard.press('Enter');
+        await eventually(() => popoverOpen(page, target.id), 'a group with a slip opens');
+        await audit(page, `${PROGRAM_PATH} at ${width} px, ${scheme}, a group with an "Under construction" slip open`);
       }));
     }
     const desktop = useContext(shared, { width: 1280 });
