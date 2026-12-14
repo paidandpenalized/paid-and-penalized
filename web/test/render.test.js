@@ -12,7 +12,7 @@ import { externalLink, feedbackFor, feedbackHref, page } from '../render/layout.
 import { CARD_SIZE, SHARE_CARDS, shareCardOf } from '../share-card.js';
 import { searchForm } from '../render/shell.js';
 import { textOf } from '../../pipeline/site/html.js';
-import { FUTURE_WORDS, chipOf, footerOf, headerOf, readerWords, testAssets } from '../../pipeline/test/helpers.js';
+import { FUTURE_WORDS, chipOf, footerOf, headerOf, mapOf, readerWords, testAssets } from '../../pipeline/test/helpers.js';
 
 const ASSETS = testAssets({ css: '/assets/site.aaaaaaaa.css', js: { shell: '/assets/shell.bbbbbbbb.js' } });
 const PAGE = { title: 'A title', description: 'A description', path: '/hacrp/', body: html`<h1>Hello</h1>`, assets: ASSETS };
@@ -139,13 +139,12 @@ const wordsOf = (markup) => markup.replace(/<[^>]+>/g, '').replaceAll('&amp;', '
 // The group tabs' row, and its entries in order: [tag, attributes, words].
 const groupsOf = (out) => /<nav class="groups"[\s\S]*?<\/nav>/.exec(headerOf(out))?.[0] ?? '';
 // A group's dropdown (a popover right after its tab, in the row): [whole markup, id, label, list markup].
-const MENU = /<div id="(g-[^"]+)" class="gmenu" popover><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/div>/g;
+const MENU = /<div id="(g-[^"]+)" class="gmenu pop" popover><p>([^<]*)<\/p><ul>([\s\S]*?)<\/ul><\/div>/g;
 const menusOf = (out) => [...groupsOf(out).matchAll(MENU)];
 const tabsOf = (out) => [...groupsOf(out).replace(MENU, '').matchAll(/<(a|button)(\s[^>]*)>([\s\S]*?)<\/\1>/g)].map(([, tag, attrs, inner]) => [tag, attrsOf(attrs), wordsOf(inner)]);
 // Every group dropdown's links, in order: [attributes, words, markup inside].
 const menuLinksOf = (out) => menusOf(out).flatMap(([, , , list]) => [...list.matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => [attrsOf(attrs), wordsOf(inner), inner]));
 // The program map (one popover), and its links in order: [attributes, words, markup inside].
-const mapOf = (out) => /<div id="pmap"[\s\S]*?<\/div>/.exec(headerOf(out))?.[0] ?? '';
 const mapLinksOf = (out) => [...mapOf(out).matchAll(/<a(\s[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => [attrsOf(attrs), wordsOf(inner), inner]);
 // What aria-current marks in the header: the group tab (its data-group, or 'all' for All Programs) and the map's link
 // (its data-program). All Programs, a link to the page shown, and a map link are the current page ("page"); a group's
@@ -212,10 +211,10 @@ test('shell: the group dropdowns are positioned by one rule that names no group'
 // their buttons rather than draw them in the header (tools/e2e/shell.test.js simulates one).
 test('shell: the map is the phone\'s list alone; a standalone site\'s link shows a ↗; without popovers the map, the dropdowns and their buttons are left out', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /@media \(min-width: 56\.01em\) \{ #pmap \{ display: none; \} \}/);
+  assert.match(css, /@media \(width > 56em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
   assert.doesNotMatch(css, /#pmap nav > \* \{ flex: 1 1 0|repeat\(4,|grid-template-columns: repeat\(auto-fit/);
   assert.match(css, /:is\(#pmap, #ptools\) a\[target\]::after \{ content: "\\2197"; content: "\\2197" \/ "";/);
-  assert.match(css, /@supports not selector\(:popover-open\) \{\s*#pmap, #ptools, \.gmenu, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
+  assert.match(css, /@supports not selector\(:popover-open\) \{\s*\.pop, \.fam \[popovertarget\] \{ display: none; \}\s*\}/);
 });
 
 // One split between a phone's header and a desktop's, at 56em (896px at the default size; spec round 2 #5): at or below
@@ -229,10 +228,10 @@ test('shell: the header splits a phone\'s from a desktop\'s once, at 56em; the e
     for (let depth = 1; depth > 0; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
     return css.slice(at, i);
   };
-  const phone = blockAt(css.indexOf('@media (max-width: 56em) {'));
+  const phone = blockAt(css.indexOf('@media (width <= 56em) {'));
   for (const rule of [/\.groups \{ display: none; \}/, /\.fam__extras \{ display: none; \}/, /\.fam__bar \.theme-toggle \{ display: none; \}/, /\.fam__bar \{[^}]*anchor-name: --pm;/]) assert.match(phone, rule);
-  assert.match(css, /@media \(min-width: 56\.01em\) \{ \.ft__base \.theme-toggle \{ display: none; \} \}/);
-  assert.match(css, /@media \(scripting: enabled\) and \(min-width: 56\.01em\) \{/);
+  assert.match(css, /@media \(width > 56em\) \{ \.ft__base \.theme-toggle, #pmap \{ display: none; \} \}/);
+  assert.match(css, /@media \(scripting: enabled\) and \(width > 56em\) \{/);
   // The round-1 splits the header used are gone: the tablet's two-column map (641-1099px) and the bar beside a chip.
   assert.doesNotMatch(css, /min-width: 641px|max-width: 1099px|\.chip:not\(\[hidden\]\)\)/);
   // The bar's extras are hidden by the phone block (and print) alone.
@@ -243,16 +242,16 @@ test('shell: the header splits a phone\'s from a desktop\'s once, at 56em; the e
 
 test('shell: on a phone the compact wordmark is a 44px target, as every control in the bar is', () => {
   const css = readFileSync(`${REPO_ROOT}/web/styles/shell.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const at = css.indexOf('@media (max-width: 56em) {');
+  const at = css.indexOf('@media (width <= 56em) {');
   assert.ok(at >= 0, 'the phone block');
   // The block's text, braces balanced.
   let i = css.indexOf('{', at) + 1;
   for (let depth = 1; depth > 0; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
   const phone = css.slice(at, i);
   const rule = /(?:^|[\s}])\.wordmark\s*\{([^}]*)\}/.exec(phone)?.[1] ?? '';
-  assert.match(rule, /display:\s*inline-flex/);
-  assert.match(rule, /align-items:\s*center/);
+  assert.doesNotMatch(rule, /display:\s*(inline-)?flex/, 'the link stays inline text, so its words keep their space');
   assert.match(rule, /min-height:\s*44px/);
+  assert.match(rule, /line-height:\s*44px/);
 });
 
 test('shell: the group tabs are All Programs, then a button per shown group in order, each opening its own dropdown with no script', () => {
@@ -273,7 +272,7 @@ test('shell: the group tabs are All Programs, then a button per shown group in o
   // per group, the phone's map and the Tools list; no tab row of programs.
   assert.equal(header.match(/ popover[ >=]/g).length, NAV_GROUPS.length + 2, 'a dropdown per group, the map and the Tools list');
   assert.doesNotMatch(header, /popovertargetaction/);
-  assert.match(header, /<div id="pmap" class="pmap" popover><nav aria-label="Program map">/);
+  assert.match(header, /<div id="pmap" class="pop" popover><nav aria-label="Program map">/);
   assert.doesNotMatch(header, /id="pmenu"|tabs__scroll|class="wrap tabs"|<a class="tab" href="\/hrrp\//);
   assert.doesNotMatch(mapOf(page(PAGE)), /\shidden[\s>]/);
   assert.doesNotMatch(groupsOf(page(PAGE)), /\shidden[\s>]/);
@@ -377,7 +376,7 @@ test('shell: the current program\'s group tab and its map link are marked; famil
 test('shell: the map opens All Programs first and, for the phone, ends with For Physician Advisors and the standalone sites; a Menu button opens it from the bar', () => {
   const out = page(PAGE);
   const links = mapLinksOf(out);
-  assert.deepEqual(links[0][0], { class: 'pmap__all', href: '/', 'data-program': 'hub', 'aria-current': 'page' });
+  assert.deepEqual(links[0][0], { href: '/', 'data-program': 'hub', 'aria-current': 'page' });
   assert.equal(links[0][1], 'All Programs');
   const more = /<section class="pmap__more">[\s\S]*?<\/section>/.exec(mapOf(out))?.[0];
   assert.ok(more, 'the extras, last in the map');
@@ -394,7 +393,7 @@ test('shell: the bar\'s extras are For Physician Advisors and a Tools button ope
   const header = headerOf(page(PAGE));
   const extras = /<div class="fam__extras">[\s\S]*?<\/div><\/div>/.exec(header)?.[0];
   assert.ok(extras);
-  assert.ok(extras.startsWith(`<div class="fam__extras"><a href="${PHYSICIAN_ADVISORS_PATH}">For Physician Advisors</a><button type="button" popovertarget="ptools">Tools</button><div id="ptools" popover><p>Standalone sites</p><ul>`));
+  assert.ok(extras.startsWith(`<div class="fam__extras"><a href="${PHYSICIAN_ADVISORS_PATH}">For Physician Advisors</a><button type="button" popovertarget="ptools">Tools</button><div id="ptools" class="pop" popover><p>Standalone sites</p><ul>`));
   const sites = [...extras.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener">([^<]+)<span class="vh"> \(opens in a new tab\)<\/span><\/a>/g)].map(([, href, name]) => [name, href]);
   assert.deepEqual(sites, [
     ['Reweighted', 'https://reweighted.vercel.app/'],

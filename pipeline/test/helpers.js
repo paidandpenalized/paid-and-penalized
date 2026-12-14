@@ -43,6 +43,8 @@ export const footerOf = (page) => /<footer class="foot">[\s\S]*?<\/footer>/.exec
 export const chipOf = (page) => /<p class="chip" data-chip>[\s\S]*?<\/p>/.exec(page)?.[0] ?? null;
 // The header's program map (the phone's Menu, every program once; each group's dropdown in the tab row repeats its
 // programs' links), or '' for none.
+// The map's links, in order: [href, is the current page], for the markup mapOf gives.
+export const tabLinks = (map) => [...map.matchAll(/<a href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
 export const mapOf = (page) => /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(page)?.[0] ?? '';
 
 // Dots drawn as one path (web/charts/dots.js dotsD): how many a path's d draws (each dot begins with a move, absolute for

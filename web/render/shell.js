@@ -65,7 +65,7 @@ const groupList = (g, here, hospital) => html`<p>${g.label}</p><ul>${g.programs.
 // (familyHeader).
 function groupTabs(here, hospital) {
   const group = GROUPS.find((g) => g.programs.some((p) => p.id === here.program))?.id ?? null;
-  return html`<nav class="groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="g-${g.id}" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button><div id="g-${g.id}" class="gmenu" popover>${groupList(g, here, hospital)}</div>`)}</nav>`;
+  return html`<nav class="groups" aria-label="${COPY.programs}"><a class="tab" href="${allHref(hospital)}"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<button type="button" class="tab" popovertarget="g-${g.id}" data-group="${g.id}"${currentIf(g.id === group, 'true')}>${g.label}</button><div id="g-${g.id}" class="gmenu pop" popover>${groupList(g, here, hospital)}</div>`)}</nav>`;
 }
 
 // For Physician Advisors, in the bar and in the map: current on its own page (familyHeader's advisors).
@@ -80,7 +80,7 @@ const standaloneSites = () => html`<p>${NAV.standaloneSites}</p><ul>${STANDALONE
 // then the bar's extras. The current program (or All Programs, on the family's own pages; For Physician Advisors, on
 // its own) is marked. here: the page's place (familyHeader).
 function programMap(here, hospital) {
-  return html`<div id="pmap" class="pmap" popover><nav aria-label="${NAV.programMap}"><a class="pmap__all" href="${allHref(hospital)}" data-program="hub"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section>${groupList(g, here, hospital)}</section>`)}<section class="pmap__more">${advisorsLink(here.advisors)}${standaloneSites()}</section></nav></div>`;
+  return html`<div id="pmap" class="pop" popover><nav aria-label="${NAV.programMap}"><a href="${allHref(hospital)}" data-program="hub"${currentIf(here.all)}>${COPY.allPrograms}</a>${GROUPS.map((g) => html`<section>${groupList(g, here, hospital)}</section>`)}<section class="pmap__more">${advisorsLink(here.advisors)}${standaloneSites()}</section></nav></div>`;
 }
 
 // The followed hospital's chip: its name to its own page (plain text for a hospital without one), its estimated net (none
@@ -133,7 +133,7 @@ export function familyHeader({ path, program = null, hospital = null, sections =
   // and whether For Physician Advisors is.
   const here = { program, all: program === null && !advisors, advisors };
   return html`<header class="topbar fam" data-hub-src="${shell.hubUrl}"${hospital ? html` data-hospital="${hospital.ccn}"` : ''}>
-<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p><div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
+<div class="wrap fam__bar"><a class="wordmark" href="/"><span class="wordmark__short">${COPY.markLead}<span class="wordmark__pen">${COPY.markPen}</span><span class="vh">${COPY.markSep}</span></span><span class="wordmark__lead">${COPY.wordmarkLead}</span> <span class="wordmark__pen">${COPY.wordmarkPen}</span></a><p class="fam__tag">${COPY.tagline}</p><div class="fam__extras">${advisorsLink(advisors)}<button type="button" popovertarget="ptools">${NAV.tools}</button><div id="ptools" class="pop" popover>${standaloneSites()}</div></div><div class="fam__end"><button type="button" class="fam__find" aria-expanded="false" aria-controls="omni" hidden>${icon('search')}<span class="vh">${COPY.find}</span></button><button type="button" class="fam__menu" popovertarget="pmap">${NAV.menu}</button>${search}${themeToggle}</div></div>
 <div class="wrap fam__row">${groupTabs(here, hospital)}${chip({ path, hospital, fy: shell.fy, chipNet })}</div>
 ${programMap(here, hospital)}
 ${sections ? sectionMenu(sections, current) : ''}</header>`;

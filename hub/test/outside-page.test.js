@@ -256,7 +256,7 @@ test('outside page: the header marks All Programs alone as current', () => {
   const current = [...header.matchAll(/<(?:a|button) [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => tag);
   assert.equal(current.length, 2, 'two marks');
   assert.match(current[0], /^<a class="tab" href="[^"]*" aria-current="page">$/, 'the All Programs tab');
-  assert.match(current[1], /^<a class="pmap__all" href="[^"]*" data-program="hub" aria-current="page">$/, 'the map\'s All Programs');
+  assert.match(current[1], /^<a href="[^"]*" data-program="hub" aria-current="page">$/, 'the map\'s All Programs');
 });
 
 // A hospital no CMS file names: the master keeps its stand-in name; the page shows "Hospital <CCN>" in the h1 (display

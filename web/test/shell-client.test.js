@@ -462,7 +462,7 @@ test('FOLLOW_LINKS: on the built header it picks every link to the front page or
   assert.equal(FOLLOW_LINKS, '.groups > a.tab, .gmenu a[data-program], #pmap a[data-program]');
   const header = String(familyHeader({ path: '/hrrp/', program: 'hrrp', shell: { hubUrl: '/x.json', fy: 2026 } }));
   const groups = /<nav class="groups"[\s\S]*?<\/nav>/.exec(header)[0];
-  const menus = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu" popover>[\s\S]*?<\/div>/g)].map(([m]) => m);
+  const menus = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu pop" popover>[\s\S]*?<\/div>/g)].map(([m]) => m);
   const map = /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(header)[0];
   const tags = (markup) => [...markup.matchAll(/<a\s[^>]*>/g)].map(([t]) => t);
   const href = (tag) => /href="([^"]*)"/.exec(tag)[1];
@@ -492,7 +492,7 @@ test('follow: with a ?h=, the links of every closed dropdown and of the map are 
     if (id) a.dataset.program = id;
     return a;
   };
-  const menuTags = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu" popover>[\s\S]*?<\/div>/g)].flatMap(([m]) => [...m.matchAll(/<a\s[^>]*data-program="[^"]*"[^>]*>/g)].map(([t]) => t));
+  const menuTags = [...groups.matchAll(/<div id="g-[^"]+" class="gmenu pop" popover>[\s\S]*?<\/div>/g)].flatMap(([m]) => [...m.matchAll(/<a\s[^>]*data-program="[^"]*"[^>]*>/g)].map(([t]) => t));
   const mapTags = [...map.matchAll(/<a\s[^>]*data-program="[^"]*"[^>]*>/g)].map(([t]) => t);
   const links = [...menuTags, ...mapTags].map(stand);
   const chip = el('p', { hidden: true });

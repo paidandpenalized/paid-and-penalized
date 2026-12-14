@@ -11,7 +11,7 @@ import { EXAMPLE_CCN } from '../../../hub/model.js';
 import { REPO_ROOT, readPinned } from '../../../pipeline/files.js';
 import { SHARED_ENTRIES, build, mergeEntries } from '../../../pipeline/site/build.js';
 import { createContext } from '../../../pipeline/site/context.js';
-import { chipOf, headerOf, mapOf, withTemp } from '../../../pipeline/test/helpers.js';
+import { chipOf, headerOf, mapOf, tabLinks, withTemp } from '../../../pipeline/test/helpers.js';
 import { cmsText, count, decimal, isoDate as isoDateOf, money as moneyText, shortIsoDate } from '../../../web/render/format.js';
 import { externalLink } from '../../../web/render/layout.js';
 import { hospitalPathOf, navGroups } from '../../../web/site.js';
@@ -630,8 +630,6 @@ test("the HACRP header: the program's tab current, its section menu to the progr
 
 // A pinned hospital's page as the build renders it, with its dollar row and its master record (generate.js).
 const pinnedPage = (h) => hospitalPage({ ...PAGE_CTX, view: hospitalView({ hospital: h, model: DATA.model, estimate: DATA.estimate, footnotes: DATA.footnotes, master: DATA.master.get(h.ccn), fy: DATA.fy, periods: DATA.periods, boundaryText: DATA.boundaryText }), master: DATA.master.get(h.ccn), money: hospitalMoney(DATA.dollars.byCcn.get(h.ccn)), source: DATA.source, robots: null, assets: ASSETS, searchUrl: SEARCH_URL });
-// The program map's links (All Programs, then each shown program): [href, current].
-const tabLinks = (header) => [...mapOf(header).matchAll(/<a (?:class="pmap__all" )?href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
 
 test('a hospital page follows its hospital: the chip names it with the dollar row\'s signed net and links its page across the programs, its tab current, All programs that page, Readmissions its page for the hospital, the other tabs at their folders', () => {
   const h = pick((x) => x.paymentReduction === 'Yes' && DATA.dollars.byCcn.get(x.ccn).status === 'estimated' && DATA.master.get(x.ccn).programs.hrrp?.inProgram, 'an estimated hospital CMS cut, in Readmissions');
@@ -651,12 +649,12 @@ test('a hospital page follows its hospital: the chip names it with the dollar ro
   // href is compared as a yes or no, so a failure prints no CCN.
   const own = hospitalPath(h);
   const readmissions = hospitalPathOf('hrrp', h.ccn, { inHrrp: true });
-  const named = tabLinks(header).map(([href, current]) => [href === own ? 'its HACRP page' : href === hub ? 'its page' : href === readmissions ? 'its Readmissions page' : href, current]);
+  const named = tabLinks(mapOf(header)).map(([href, current]) => [href === own ? 'its HACRP page' : href === hub ? 'its page' : href === readmissions ? 'its Readmissions page' : href, current]);
   assert.ok(JSON.stringify(named) === JSON.stringify([['its page', false], ...navGroups().flatMap((g) => g.programs).map((p) => (p.id === 'hacrp' ? ['its HACRP page', true] : p.id === 'hrrp' ? ['its Readmissions page', false] : [p.path, false]))]), 'the tabs: its page, its Readmissions page, its HACRP page current, the other folders');
   // A hospital with no Readmissions page keeps the program's folder.
   const notInHrrp = { ...DATA.master.get(h.ccn), programs: { hrrp: { inProgram: false } } };
   const outside = hospitalPage({ ...PAGE_CTX, view: hospitalView({ hospital: h, model: DATA.model, estimate: DATA.estimate, footnotes: DATA.footnotes, master: notInHrrp, fy: DATA.fy, periods: DATA.periods, boundaryText: DATA.boundaryText }), master: notInHrrp, money: hospitalMoney(DATA.dollars.byCcn.get(h.ccn)), source: DATA.source, robots: null, assets: ASSETS, searchUrl: SEARCH_URL });
-  assert.equal(tabLinks(headerOf(outside))[1][0] === '/hrrp/', true, 'Readmissions opens its folder for a hospital outside it');
+  assert.equal(tabLinks(mapOf(headerOf(outside)))[1][0] === '/hrrp/', true, 'Readmissions opens its folder for a hospital outside it');
   assert.equal(/href="\/hrrp\/hospital\//.test(outside), false, 'and nothing links a Readmissions hospital page for it');
   // The section menu, Every hospital current, and the bar's search.
   assert.deepEqual([...header.matchAll(/data-nav="(\w+)"/g)].map((m) => m[1]), ['how', 'fy', 'money', 'map', 'history', 'methods']);

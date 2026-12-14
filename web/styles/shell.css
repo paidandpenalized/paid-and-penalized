@@ -79,11 +79,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
 .theme-toggle::after { content: ""; position: absolute; inset: -6px; }
 .theme-toggle:hover { border-color: var(--ink); }
 .theme-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-@media (min-width: 56.01em) { .ft__base .theme-toggle { display: none; } }
+@media (width > 56em) { .ft__base .theme-toggle, #pmap { display: none; } }
 /* With scripts on, the bar's search and its theme toggle keep their places, unseen, until their scripts show them, so
    nothing in the header moves or grows when they appear (a first visit's layout stays put). Scripts off, they take no
    room. */
-@media (scripting: enabled) and (min-width: 56.01em) {
+@media (scripting: enabled) and (width > 56em) {
   .fam__end > .omni[hidden] { display: block; visibility: hidden; }
   .fam__end > .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
 }
@@ -112,7 +112,7 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    dropdown's tab takes the hover's look. Inside: the group's label in typewriter caps on an ink rule, then its programs,
    as the program map has them (below). */
 .groups > button:has(+ :popover-open) { anchor-name: --g; background: var(--paper); color: var(--ink); }
-#pmap, #ptools, .gmenu { margin: 0; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); }
+.pop { margin: 0; padding: 0; border: var(--rule) solid var(--ink); background: var(--paper); color: var(--ink); }
 .gmenu { --pm-top: var(--sticky-top, 6.4rem); position-anchor: --g; inset: var(--pm-top) auto auto var(--gutter); top: anchor(bottom, var(--pm-top)); left: anchor(left, var(--gutter)); position-try-fallbacks: flip-inline; width: 21em; max-width: calc(100vw - 2 * var(--gutter)); max-height: calc(100dvh - var(--pm-top) - 16px); padding: 12px 16px 14px; }
 #ptools { inset: var(--sticky-top, 3.9rem) var(--gutter) auto auto; top: calc(anchor(--tools bottom) + 6px); left: anchor(--tools left); padding: 10px 14px; }
 
@@ -128,12 +128,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    link's words). */
 #pmap { --pm-top: var(--sticky-top, 3.2rem); inset: var(--pm-top) 0 auto; top: anchor(--pm bottom, var(--pm-top)); width: auto; max-height: calc(100dvh - var(--pm-top) - 4rem); border-width: var(--rule) 0; }
 @supports (top: anchor(--a bottom)) { #pmap { bottom: 0; height: auto; max-height: none; } }
-@media (min-width: 56.01em) { #pmap { display: none; } }
 #pmap nav { display: grid; gap: 14px; padding: 4px var(--gutter) 20px; }
-:where(#pmap section, #ptools, .gmenu) > p { max-width: none; margin-bottom: 4px; padding-bottom: 5px; border-bottom: var(--rule) solid var(--ink); color: var(--ink-2); font: 400 var(--fs-cap)/1.3 var(--font-type); letter-spacing: 0.08em; text-transform: uppercase; }
-:is(#pmap, #ptools, .gmenu) ul { margin: 0; padding: 0; list-style: none; }
-:is(#pmap, #ptools, .gmenu) a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--target-min); padding: 4px 0 4px 9px; border-left: 3px solid transparent; font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
-:is(#pmap, #ptools, .gmenu) a:hover { text-decoration: underline; }
+:where(.pop section, .pop) > p { max-width: none; margin-bottom: 4px; padding-bottom: 5px; border-bottom: var(--rule) solid var(--ink); color: var(--ink-2); font: 400 var(--fs-cap)/1.3 var(--font-type); letter-spacing: 0.08em; text-transform: uppercase; }
+.pop ul { margin: 0; padding: 0; list-style: none; }
+.pop a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: var(--target-min); padding: 4px 0 4px 9px; border-left: 3px solid transparent; font: 600 0.9375rem/1.3 var(--font-body); text-decoration: none; }
+.pop a:hover { text-decoration: underline; }
 #pmap a { min-height: 44px; }
 :is(#pmap, .gmenu) a[aria-current="page"] { border-left-color: var(--pen); }
 .pmap__g { flex-basis: 100%; color: var(--ink-2); font: 400 0.8125rem/1.35 var(--font-body); }
@@ -216,12 +215,11 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    program map (a sheet under the bar), search behind an icon, the followed hospital a row of its own under the bar, the
    theme toggle in the footer; every control in the bar and the Menu's lines at least 44px. The bar is one row (the
    search, opened, a second under it). ---------- */
-@media (max-width: 56em) {
+@media (width <= 56em) {
   .fam__bar { flex-wrap: wrap; gap: 6px 10px; min-height: 50px; padding-block: 3px; anchor-name: --pm; }
-  /* The wordmark's link is a 44px target, centred on its box (the bar is 50px tall, so it costs no height). Where its words
-     show (a tablet's width), the gap stands in for the space between them, which a flex box drops: the font's own space,
-     0.305em. */
-  .wordmark { display: inline-flex; align-items: center; column-gap: 0.305em; min-height: 44px; }
+  /* The wordmark's link is a 44px target, its words centred in it (the bar is 50px tall, so it costs no height). It stays
+     inline text, so the real space between its words survives where they show (a tablet's width). */
+  .wordmark { min-height: 44px; line-height: 44px; }
   .groups { display: none; }
   .fam__extras { display: none; }
   .fam__end { margin-left: auto; gap: 10px; }
@@ -287,7 +285,7 @@ a.chip__n:hover .chip__t { text-decoration: underline; text-decoration-color: va
    itself, a page tall: they and the buttons that open them (which would do nothing) are left out, and a reader reaches
    the programs from All Programs, the wordmark's front page and its directory. */
 @supports not selector(:popover-open) {
-  #pmap, #ptools, .gmenu, .fam [popovertarget] { display: none; }
+  .pop, .fam [popovertarget] { display: none; }
 }
 
 @media print {
