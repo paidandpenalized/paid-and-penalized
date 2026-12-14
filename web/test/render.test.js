@@ -10,7 +10,7 @@ import { Safe, escapeHtml, html, jsonScript, raw } from '../render/html.js';
 import { COPY } from '../copy.js';
 import { externalLink, feedbackFor, feedbackHref, page } from '../render/layout.js';
 import { CARD_SIZE, SHARE_CARDS, shareCardOf } from '../share-card.js';
-import { searchForm } from '../render/shell.js';
+import { footGroups, searchForm } from '../render/shell.js';
 import { textOf } from '../../pipeline/site/html.js';
 import { FUTURE_WORDS, chipOf, footerOf, headerOf, mapOf, readerWords, testAssets } from '../../pipeline/test/helpers.js';
 
@@ -509,12 +509,26 @@ test('shell: a program\'s section row starts with the "you are here" line, its g
   // No section menu (the front page, a hospital's own page, a policy page): no line. The family's own pages with a
   // section menu (none today) and a hidden program's (in no group) have no place to name: no line, the menu alone.
   assert.equal(here(headerOf(page(PAGE))), null);
-  assert.equal(here(headerOf(page({ ...PAGE, path: '/hospital/010001/', hospital: { ccn: '010001', name: 'A', net: null, inHrrp: true } }))), null);
+  const own = headerOf(page({ ...PAGE, path: '/hospital/990001/', hospital: { ccn: '990001', name: 'A', net: null, inHrrp: true }, sections: SECTIONS }));
+  assert.ok(own.includes('<div class="wrap fam__sub"><nav class="nav"'), 'a hospital\'s own page with a section menu: the menu alone');
+  assert.equal(here(own), null);
   assert.equal(here(headerOf(page({ ...PAGE, path: '/about/' }))), null);
   assert.equal(here(headerOf(page({ ...PAGE, program: 'hrrp' }))), null, 'a program page with no sections');
   assert.ok(headerOf(page({ ...PAGE, path: '/', sections: SECTIONS })).includes('<div class="wrap fam__sub"><nav class="nav"'));
   const hidden = SITE.programs.find((p) => navState(p) === 'hidden');
   assert.ok(headerOf(page({ ...PAGE, path: hidden.path, program: hidden.id, sections: SECTIONS })).includes('<div class="wrap fam__sub"><nav class="nav"'), hidden.id);
+});
+
+// The footer's programs field has a column per header group: a program in a group the header has no tab for would be
+// in no column, so the footer throws at load, naming the program and the group, rather than drop it.
+test('shell: the footer never drops a program whose group the header has no tab for', () => {
+  // Today's registry: every program in exactly one column.
+  const placed = footGroups(LISTED_PROGRAMS, UNLISTED_PROGRAMS).flatMap((g) => [...g.listed, ...g.soon.flatMap(([, list]) => list)]).map((p) => p.id);
+  assert.equal(new Set(placed).size, placed.length);
+  assert.deepEqual(new Set(placed), new Set([...LISTED_PROGRAMS, ...UNLISTED_PROGRAMS.filter((p) => underConstruction(p) || navState(p) === 'hidden')].map((p) => p.id)));
+  const stray = { ...LISTED_PROGRAMS[0], group: 'elsewhere' };
+  assert.throws(() => footGroups([stray, ...LISTED_PROGRAMS.slice(1)], UNLISTED_PROGRAMS), (e) => e instanceof RangeError && e.message.includes(`"${stray.id}"`) && e.message.includes('"elsewhere"'));
+  assert.throws(() => footGroups(LISTED_PROGRAMS, [{ ...UNLISTED_PROGRAMS[0], group: 'elsewhere' }]), RangeError);
 });
 
 test('shell: two theme toggles, one in the bar and one in the footer (the CSS shows exactly one at any width)', () => {

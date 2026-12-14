@@ -191,6 +191,11 @@ test('a program in a group the header has no tab for fails the directory, naming
   assert.throws(() => directory({ programs, figures: assets.shell.programs, facts, fy, hospitals }), (e) => e instanceof RangeError && e.message.includes('"dsh"') && e.message.includes('"elsewhere"'));
 });
 
+test('a registry with no program in the dollar estimates fails the directory with a named error, rather than a TypeError in its lede', () => {
+  const programs = SITE.programs.map((p) => ({ ...p, inData: false }));
+  assert.throws(() => directory({ programs, figures: assets.shell.programs, facts, fy, hospitals }), (e) => e instanceof RangeError && /dollar estimates/.test(e.message));
+});
+
 test('a slip for each program with no figure: its abbreviation, name and dek over a band that says under construction (Local Wages, as the map says) or under consideration', () => {
   const slips = elements(section, '<a class="slip"', 'a');
   const unlisted = SITE.programs.filter((p) => !p.inData && p.stage === 'soon');

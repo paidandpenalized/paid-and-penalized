@@ -189,13 +189,19 @@ function figureOf({ dollars, moved, scenario, count: n, rest: restKey, values },
 // The footer's programs field, a column per group of the header's (NAV_GROUPS: its order and labels; a group with no
 // program is left out): the group's listed programs, which have figures, then its lines under them, each its words and
 // its programs (a line with none is left out): those with no figure that are under construction, then those under
-// consideration. Every registry program is in one group, so each is in the field once. Static, so worked out once.
-const FOOT_GROUPS = NAV_GROUPS.map(({ id, label }) => {
-  const own = (list) => list.filter((p) => p.group === id);
-  const soon = [[COPY.footBuilding, own(UNLISTED_PROGRAMS.filter(underConstruction))], [COPY.footConsidered, own(UNLISTED_PROGRAMS.filter((p) => navState(p) === 'hidden'))]]
-    .filter(([, list]) => list.length);
-  return { label, listed: own(LISTED_PROGRAMS), soon };
-}).filter(({ listed, soon }) => listed.length || soon.length);
+// consideration. Every registry program is in one group, so each is in the field once; a program in a group the header
+// has no tab for would be in no column, so it throws instead, naming the program and the group. listed, unlisted: the
+// registry's programs with a figure and without (web/site.js). Static, so worked out once, at load (FOOT_GROUPS).
+export function footGroups(listed, unlisted) {
+  for (const p of [...listed, ...unlisted]) if (!NAV_GROUPS.some((g) => g.id === p.group)) throw new RangeError(`familyFooter: the program "${p.id}" is in the group "${p.group}", which the header has no tab for (web/site.js NAV_GROUPS)`);
+  return NAV_GROUPS.map(({ id, label }) => {
+    const own = (list) => list.filter((p) => p.group === id);
+    const soon = [[COPY.footBuilding, own(unlisted.filter(underConstruction))], [COPY.footConsidered, own(unlisted.filter((p) => navState(p) === 'hidden'))]]
+      .filter(([, list]) => list.length);
+    return { label, listed: own(listed), soon };
+  }).filter((g) => g.listed.length || g.soon.length);
+}
+const FOOT_GROUPS = footGroups(LISTED_PROGRAMS, UNLISTED_PROGRAMS);
 
 // One field of the footer's form: its number and label (a heading, so a screen reader can jump to it), then its body.
 const footField = (no, label, body, cls) => html`<div class="field ft__f ${cls}"><h2 class="field__label"><span class="field__no">${String(no)}</span>${label}</h2>${body}</div>`;
