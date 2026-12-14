@@ -120,14 +120,15 @@ export const COPY = typesetCopy({
   // ---------- below the story (below.js) ----------
   // The program directory: its heading ({live}: the programs with pages here, {building}: those with data whose pages
   // are not built, {more}: the programs under consideration, in words; it promises no site and no date), the lede
-  // ({gross}: what the quality programs, the ones in the estimates, move in FY{fy}; it counts no programs and leaves out
-  // the cards below theirs, whose dollars are not estimates), and the year beside the heading of the group that holds
-  // the estimates (the groups' headings are the header's tab labels, web/site.js NAV_GROUPS).
+  // ({group}: the label of the group whose cards hold the estimates, the header's tab label; {gross}: what those cards'
+  // programs move in FY{fy}; it counts no programs, never says "quality programs" (the group is penalties and bonuses),
+  // and leaves out the other groups' cards, whose dollars are not estimates), and the year beside the heading of the
+  // group that holds the estimates (the groups' headings are the header's tab labels, web/site.js NAV_GROUPS).
   dirKicker: 'The programs',
   dirHead: '{live} live, {building} under construction, {more} under consideration.',
   // With none under construction.
   dirHeadAll: '{live} live, {more} under consideration.',
-  dirLede: 'Each quality program’s card puts its hospitals on one shared scale. Together the quality programs move about {gross} of FY{fy} Medicare inpatient pay, estimated.',
+  dirLede: 'Under {group}, each card puts its program’s hospitals on one shared scale. Together their penalties and bonuses move about {gross} of FY{fy} Medicare inpatient pay, estimated.',
   dirGroupNote: 'Estimated FY{fy}',
   // Each card's takeaway over its histogram. Readmissions: the share of its hospitals at {zero}, as one in {whole} when a
   // simple fraction is near, else as {share}. Hospital-acquired conditions: {quarter} the rule's share ("the quarter"),

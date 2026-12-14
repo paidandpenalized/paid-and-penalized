@@ -168,6 +168,28 @@ for (const [width, height] of [[320, 640], [375, 667], [390, 844], [414, 896]]) 
   });
 }
 
+// A tall phone's first screen, on load: the masthead, then the pinned chart; the first step's words start behind the chart
+// (they rise from behind it on scroll), never a half-cut heading over the chart's top (hub/home/styles.css, the hero's
+// floor). Before the script runs the layout is the same (the phone story before its script, below).
+for (const [width, height] of [[390, 844], [430, 932]]) {
+  describe(`the phone's first screen at ${width}×${height}`, () => {
+    const tabs = useContext(shared, { width, height });
+    it('shows no part of the first step\'s words over the chart', () => withPage(tabs, { path: '/', watched: true }, async (page, { seen }) => {
+      await drawn(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await settle(page);
+      const at = await page.evaluate(() => ({
+        stage: document.querySelector('.stage').getBoundingClientRect().top,
+        words: document.querySelector('#step-scale .step__in').getBoundingClientRect().top,
+        window: window.innerHeight,
+      }));
+      assert.ok(at.stage < at.window - 200, `the chart is pinned in the window (its top at ${Math.round(at.stage)} px)`);
+      assert.ok(at.words >= at.stage - 0.5, `the first step's words start at ${Math.round(at.words)} px, behind the chart from ${Math.round(at.stage)} px`);
+      await assertQuiet(seen, `the phone's first screen at ${width}×${height}`);
+    }));
+  });
+}
+
 // The CCN of the first hospital in the hub's asset (the header names it) whose columns equal where's values ({ status: 'e', teach: null }).
 const ccnWhere = (page, where) => page.evaluate(async (w) => {
   const { cols, rows } = await (await fetch(document.querySelector('.topbar').dataset.hubSrc)).json();

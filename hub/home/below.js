@@ -256,7 +256,7 @@ export function directory({ programs, figures = {}, facts, hospitals, fy, hrrpFy
   }).filter((g) => g.cards.length || g.slips.length);
   return html`<section class="bsec" id="programs" aria-labelledby="programs-h">
 <div class="bsec__head"><div><p class="cap kicker">${COPY.dirKicker}</p><h2 id="programs-h">${building ? fill('dirHead', { live: capitalize(numberWord(live)), building: numberWord(building), more: numberWord(considered) }) : fill('dirHeadAll', { live: capitalize(numberWord(live)), more: numberWord(considered) })}</h2></div>
-<p class="bsec__lede">${sentence('dirLede', { gross: html`<b>${money(facts.gross)}</b>` }, { fy: fyText })}</p></div>
+<p class="bsec__lede">${sentence('dirLede', { gross: html`<b>${money(facts.gross)}</b>` }, { fy: fyText, group: groups.find((g) => g.estimated).label })}</p></div>
 ${groups.map((g) => html`<div class="dg" data-group="${g.id}">
 <p class="grp cap"><span>${g.label}</span>${g.estimated ? html`<span>${fill('dirGroupNote', { fy: fyText })}</span>` : ''}</p>
 ${g.cards.length ? html`<div class="dir">${g.cards.map(cardOf)}</div>
