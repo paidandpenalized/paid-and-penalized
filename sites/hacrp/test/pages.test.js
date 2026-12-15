@@ -224,6 +224,10 @@ test('production, released: every hospital page and every place page plus /hacrp
     assert.match(program, /<line class="chart-rule__avg"[^>]*\/>\n<text[^>]*>Average<\/text>/);
 
     assert.ok(program.includes(`<strong>For fiscal year ${DATA.fy}, that was ${count(cut)} of the ${count(decided.length)} scored hospitals</strong> with a payment decision.`));
+    // CMS's own count: every Yes or No in its file, with a Total HAC Score or without.
+    const all = DATA.hospitals.filter((h) => h.paymentReduction === 'Yes' || h.paymentReduction === 'No');
+    const allYes = all.filter((h) => h.paymentReduction === 'Yes').length;
+    if (all.length > decided.length) assert.ok(program.includes(`Counting the ${count(all.length - decided.length)} it decided without a score, CMS’s file cuts ${count(allYes)} of ${count(all.length)}.`));
   }));
 
 test('released: false: every HACRP page is noindex in production and the sitemap lists none of them', () =>
@@ -465,7 +469,7 @@ test('the sandbox page data is the median record, the model, the estimate tags a
   assert.equal(data.page.name, null);
   assert.deepEqual([data.page.share, data.page.baseline], [false, 'sandbox']);
   assert.equal(data.page.path, '/hacrp/');
-  assert.deepEqual(data.page.source, { id: DATA.source.id, pdcReleased: DATA.source.pdcReleased });
+  assert.deepEqual(data.page.source, { id: DATA.source.id, pdcModified: DATA.source.pdcModified });
   assert.deepEqual(data.page.boundaryText, BOUNDARY);
   assert.equal(data.range.low < data.range.high, true);
 });
@@ -581,17 +585,17 @@ test('the as-of strip is a list of facts, each a term and its value from their o
   const list = /<dl class="asof__list">([\s\S]*?)<\/dl>/.exec(text)[1];
   const rows = [...list.matchAll(/<div><dt>(.*?)<\/dt><dd>(.*?)<\/dd><\/div>/g)].map(([, dt, dd]) => [dt.replace(/<[^>]+>/g, ''), dd.replace(/<[^>]+>/g, '')]);
   const fy = String(DATA.fy);
-  assert.deepEqual(rows.map(([dt]) => dt), ['Fiscal year', 'PSI 90 period', 'Infection measures period', 'Newest results at last update', 'Provider Data Catalog release']);
+  assert.deepEqual(rows.map(([dt]) => dt), ['Fiscal year', 'PSI 90 period', 'Infection measures period', 'Newest results at last update', 'CMS last updated the file']);
   assert.equal(rows[0][1], fy);
   assert.equal(rows[3][1], `FY${fy}`);
-  assert.equal(rows[4][1], cmsText(isoDateOf(DATA.source.pdcReleased)));
+  assert.equal(rows[4][1], cmsText(isoDateOf(DATA.source.pdcModified)));
   assert.match(list, /<dd><span class="nw">[^<]+<\/span> to <span class="nw">[^<]+<\/span><\/dd>/, 'each period date whole');
 });
 
 test("a hospital page's foot sets the facts (the data's release among them), data links, footnotes and way back beside the standing line and citation", () => {
   const text = hospitalPage({ ...PAGE_CTX, view: hospitalView(inputs(CASES.no)), source: DATA.source, robots: null, assets: ASSETS });
   const foot = text.slice(text.indexOf('class="hosp__foot"'));
-  assert.ok(foot.includes(`<dd><span class="nw">${cmsText(isoDateOf(DATA.source.pdcReleased))}</span></dd>`), 'the release in the facts');
+  assert.ok(foot.includes(`<dd><span class="nw">${cmsText(isoDateOf(DATA.source.pdcModified))}</span></dd>`), 'the release in the facts');
   const at = (s) => text.indexOf(s);
   const order = ['class="hosp__foot"', 'class="asof"', 'class="data-links"', 'id="fn-h"', 'class="page__links"', 'class="hosp__cite"', 'class="standing"', 'id="cite-h"'].map(at);
   assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), `foot order ${order}`);
@@ -781,8 +785,11 @@ test("the program page's top: the name with its last word in the penalty ink, th
   assert.ok(top.includes('<h1 class="prog__title">Hospital-Acquired <span class="prog__title-pen">Conditions</span></h1>'));
   assert.ok(top.includes('<p class="cap kicker prog__kicker">HACRP · fiscal year 2026</p>'));
   // The lede carries the counts as the build passes them (A1's), and the cut as the method constant.
-  assert.ok(top.includes('<strong>For fiscal year 2026, that was 310 of the 1,240 scored hospitals</strong> with a payment decision.'));
-  assert.match(top, /<p class="form__title"><span>Program summary · FY2026<\/span><span>CMS data released <span class="nw">[A-Z][a-z]+ \d+, \d{4}<\/span><\/span><\/p>/);
+  assert.ok(top.includes('<strong>For fiscal year 2026, that was 310 of the 1,240 scored hospitals</strong> with a payment decision.</p>'));
+  // CMS's own count, scored or not, follows when its file decides hospitals it gave no score.
+  const more = programPage({ ...PROGRAM_ARGS, counts: { ...counts, allDecided: 1300, allYes: 312 } });
+  assert.ok(more.includes('with a payment decision. Counting the 60 it decided without a score, CMS’s file cuts 312 of 1,300.</p>'), 'CMS’s full count');
+  assert.match(top, /<p class="form__title"><span>Program summary · FY2026<\/span><span>CMS last updated this file <span class="nw">[A-Z][a-z]+ \d+, \d{4}<\/span><\/span><\/p>/);
   const fields = [...top.matchAll(/<span class="field__no">(\d)<\/span>([^<]+)<\/p>\n<p class="field__value[^"]*">([\s\S]*?)<\/p>/g)].map((m) => [m[1], m[2], m[3]]);
   assert.deepEqual(fields.map(([n, label]) => [n, label]), [['1', 'Hospitals cut'], ['2', 'The cut'], ['3', 'Scored'], ['4', 'CMS’s line'], ['5', 'Data window'], ['6', 'Payment year']]);
   assert.deepEqual(fields.slice(0, 4).map(([, , v]) => v), ['310', '1%', '1,305', '0.2507 and up']);
@@ -791,7 +798,7 @@ test("the program page's top: the name with its last word in the penalty ink, th
   // The data windows and the payment year, whole dates from the periods and the year.
   assert.ok(fields[4][2].includes(`PSI 90: <span class="nw">Jul 1, 2022</span> to <span class="nw">Jun 30, 2024</span><br>Infections: <span class="nw">Jan 1, 2023</span> to <span class="nw">Dec 31, 2024</span>`));
   assert.ok(fields[5][2].includes(`<span class="nw">Oct 1, ${DATA.fy - 1}</span> to <span class="nw">Sep 30, ${DATA.fy}</span>`));
-  assert.ok(top.includes(`<p class="stamp">Final · released ${shortIsoDate(DATA.source.pdcReleased)}</p>`));
+  assert.ok(top.includes(`<p class="stamp">Final · updated ${shortIsoDate(DATA.source.pdcModified)}</p>`));
   // The hero search and the places to try: the busiest state and metro area, then the table and Part 1.
   assert.match(top, /<form class="omni omni--hero"/);
   assert.ok(top.includes(`<p class="prog__try">Try <a href="${places.state.path}">${esc(places.state.name)}</a>, <a href="${places.metro.path}">${esc(places.metro.name)}</a>, or <a href="#hospitals">browse every hospital</a>. New to this? Start with <a href="#how">how the program works</a>.</p>`));

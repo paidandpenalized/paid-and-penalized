@@ -3,6 +3,16 @@
 Changes to how this site computes or shows HACRP's numbers, newest first. Corrections of errors go in the public
 corrections log.
 
+## 2026-12-15
+- FY2016 counts CMS's updated cut list in full: 751 cut of 3,209 with a decision (was 750 of 3,208); the history takes
+  the list's Total HAC Score where the hospital file has none. See the corrections log.
+- The program page's lede, its swarm figure and the place pages say "scored hospitals" where they count only hospitals
+  with both a score and a decision; the lede adds CMS's own count of its decisions, scored or not.
+- "Scored without data" names both reasons CMS assigns its worst score (data not submitted, or not accepted), and its
+  figure counts each from CMS's footnotes.
+- The source line, the summary form, the stamp and the as-of strip give the date the Provider Data Catalog says CMS
+  last updated the file, not the catalog's release date; so does the data dictionary.
+
 ## 2026-11-13
 - Care Compare's infection results moved to CDC's 2022 baseline with its November 12 release (calendar year 2025).
   Methods' section on the infection baseline says so, and says what the change did to C. diff results for the hospitals

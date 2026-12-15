@@ -238,6 +238,6 @@ export function loadHacrp() {
     manifest,
     // The emitted file keeps every row of CMS's file.
     sourceRows: data.hospitals.length,
-    source: { id: source.id, title: source.title, landingPage: source.landingPage, pdcReleased: source.pdcReleased },
+    source: { id: source.id, title: source.title, landingPage: source.landingPage, pdcModified: source.pdcModified },
   };
 }

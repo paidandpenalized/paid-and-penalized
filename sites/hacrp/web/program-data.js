@@ -10,6 +10,7 @@ import { MEASURE_IDS } from '../../../engine/js/hacrp/measures.js';
 import { medianAt } from '../../../engine/js/hacrp/params.js';
 import { median, populationSd, spearman } from '../../../engine/js/stats.js';
 import { biggestLever, bedBand } from './compare.js';
+import { DISCREPANCY_FOOTNOTE } from './constants.js';
 
 // The kinds of hospital the share-cut figure compares, in the order it lists them, each with its groups: [key,
 // test on a master record]. A hospital the master knows nothing of for a kind is in none of its groups. Special
@@ -66,6 +67,9 @@ export function programData({ hospitals, master, model }) {
       yes: decidedSet.has(h) ? h.paymentReduction === 'Yes' : null,
       ids,
       assigned: ids.filter((id) => isAssigned(h.measures[id])),
+      // CMS's footnotes on the measures it assigned (each footnote field may list several, comma-separated).
+      assignedNotes: [...new Set(ids.filter((id) => isAssigned(h.measures[id])).flatMap((id) => [h.measures[id].valueFootnote, h.measures[id].zFootnote])
+        .flatMap((f) => (f ?? '').split(',').map((x) => x.trim())).filter(Boolean))],
       values: MEASURE_IDS.map((id) => h.measures[id].value),
       z: MEASURE_IDS.map((id) => h.measures[id].z),
       master: r,
@@ -147,10 +151,12 @@ export function programData({ hospitals, master, model }) {
     return { ccn: row.ccn, total: row.total, after: lever ? lever.after : null, id: lever?.id ?? null, escaped: lever?.flag === 'No' };
   });
 
-  // The hospitals CMS gave its worst score on at least one measure (no data submitted): which measures, and whether
-  // CMS cut them; measuredNone: no measured result at all, so the score is CMS's assigned values alone.
+  // The hospitals CMS gave its worst score on at least one measure (data not submitted, or not accepted): which
+  // measures, and whether CMS cut them; measuredNone: no measured result at all, so the score is CMS's assigned values
+  // alone; discrepancy: CMS footnoted discrepancies in the data collection (data it did not accept).
   const assigned = decidedRows.filter((row) => row.assigned.length).map((row) => ({
     ccn: row.ccn, ids: row.ids, assigned: row.assigned, yes: row.yes, measuredNone: row.assigned.length === row.ids.length,
+    discrepancy: row.assignedNotes.includes(DISCREPANCY_FOOTNOTE),
   }));
 
   // Maryland's scored hospitals (CMS's decision N/A): how many sit at or above the lowest score CMS cut elsewhere.

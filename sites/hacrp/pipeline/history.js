@@ -138,6 +138,13 @@ export function historyYear(fy, rows, flags = null) {
   const measures = MEASURE_IDS.filter((id) => shape.z.includes(id));
   if (!shape.decision && !flags) throw new RangeError(`HACRP FY${fy}: no payment column and no cut list`);
   const decision = (r) => (shape.decision ? r[shape.decision] : flags.get(r[shape.ccn])?.flag ?? '');
+  // CMS's total as the file gives it; where the file has none (N/A or blank) and the cut list, CMS's later word on the
+  // year, gives a number, the list's (FY2016: one hospital the file shows N/A, the list scored and cut).
+  const total = (r) => {
+    const own = r.TOTAL_HAC_SCORE ?? '';
+    const listed = flags?.get(r[shape.ccn])?.total ?? '';
+    return (own === '' || own === 'N/A') && /^\d+(\.\d+)?$/.test(listed) ? listed : own;
+  };
   return {
     fy,
     rule: ruleFor(fy).rule,
@@ -150,7 +157,7 @@ export function historyYear(fy, rows, flags = null) {
     // these, and only for a part CMS withheld (engine/js/hacrp/history.js withheldPart).
     footnoted: norm.filter(noted).map((r) => r[shape.ccn]),
     hospitals: norm.map((r) => [
-      r[shape.ccn], r.STATE, r.TOTAL_HAC_SCORE ?? '', decision(r) === 'Not Available' ? 'N/A' : decision(r),
+      r[shape.ccn], r.STATE, total(r), decision(r) === 'Not Available' ? 'N/A' : decision(r),
       ...measures.map((id) => r[partColumn(shape, id)] ?? ''),
       ...(shape.domains ? [r.DOMAIN_1_SCORE ?? '', r.DOMAIN_2_SCORE ?? ''] : []),
     ]).concat(listOnly(flags, ccns, measures.length + (shape.domains ? 2 : 0))),

@@ -252,7 +252,9 @@ A claim marked `unverified` may not be used in copy.
   rounding (the self-check's largest miss is 0.00009), as this site's own findings.
 - **HACRP-71:** the fact sheet is dated December 10, 2015. This site's FY2016 decisions come from CMS's updated cut list,
   `HAC_Results_FY16_Feb 2016.txt` in `FY2016-HAC-Reduction-Program-Information.zip` (pinned as
-  `hacrp-fy2016-cut-list`), which names 750 hospitals. The same fact sheet's FY2015 count ("In FY 2015, 724 hospitals
+  `hacrp-fy2016-cut-list`), which marks 751 hospitals "Y" (cut). One of them has a Total HAC Score of 10.0000 in the
+  list but N/A in the FY2016 hospital file; the history takes the list's score where the file has none (since
+  2026-12-15; before, the site dropped that hospital and said 750). The same fact sheet's FY2015 count ("In FY 2015, 724 hospitals
   were subject to a payment reduction") matches the FY2015 list (Table 17).
 - **HACRP-02** quotes CMS's program page, which says "all Total HAC Scores"; CMS's FAQ and scoring infographic narrow
   that to hospitals outside Maryland (HACRP-23). **HACRP-27:** CMS's Maryland addendum (HACRP-22's source) says

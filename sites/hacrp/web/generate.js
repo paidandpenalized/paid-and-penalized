@@ -41,6 +41,12 @@ import { HOSPITALS_PATH, hospitalView } from './view.js';
 
 const dp5 = (x) => (x === null ? 'none' : decimal(x, 5));
 
+// CMS's own count of its decisions: every hospital its file gives a Yes or No, with a Total HAC Score or without.
+export function cmsDecisions(hospitals) {
+  const decided = hospitals.filter((h) => h.paymentReduction === 'Yes' || h.paymentReduction === 'No');
+  return { allDecided: decided.length, allYes: decided.filter((h) => h.paymentReduction === 'Yes').length };
+}
+
 // A1 as the build prints it (and make refresh's reproduction report, sites/hacrp/pipeline/reproduction.js).
 export function a1Summary({ ok, a, b, info }) {
   return [
@@ -148,8 +154,9 @@ export async function generateHacrp(ctx, { released = SITE.sites.hacrp.released,
     robots: programRobots,
     text: programPage({
       fy,
-      // Penalty counts use A1(b)'s population (scored, decided Yes/No); the score count, every scored hospital.
-      counts: { decided: a1.b.n, yes: a1.b.yes, scored: a1.a.n },
+      // Penalty counts use A1(b)'s population (scored, decided Yes/No); the score count, every scored hospital; CMS's
+      // own count, every Yes or No in its file, scored or not.
+      counts: { decided: a1.b.n, yes: a1.b.yes, scored: a1.a.n, ...cmsDecisions(hospitals) },
       boundaryText,
       periods,
       searchUrl,
@@ -227,7 +234,7 @@ export async function generateHacrp(ctx, { released = SITE.sites.hacrp.released,
       },
     }),
   });
-  return { updated: { cmsReleased: source.pdcReleased, changed: changedOn } };
+  return { updated: { cmsReleased: source.pdcModified, changed: changedOn } };
 }
 
 // The newest year's self-check, for a build without the history: each hospital's z-scores averaged again against

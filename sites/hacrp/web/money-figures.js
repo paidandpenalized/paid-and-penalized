@@ -20,8 +20,8 @@ import { fill, fillKeep, t } from './money/copy.js';
 const FACTOR_DP = 4;
 
 // The source line every dollar figure carries: this site's arithmetic on CMS's payment files and the HACRP file, its
-// release date kept on one line. source: the HACRP dataset's manifest entry ({ id, pdcReleased }).
-export const moneySourceText = ({ fy, source }) => fillKeep('stmtSource', { fy: String(fy), id: source.id, date: isoDate(source.pdcReleased) }, ['date']);
+// date kept on one line. source: the HACRP dataset's manifest entry ({ id, pdcModified }).
+export const moneySourceText = ({ fy, source }) => fillKeep('stmtSource', { fy: String(fy), id: source.id, date: isoDate(source.pdcModified) }, ['date']);
 const zero = () => money(0);
 
 // Which of a group's CMS-cut hospitals its dollars come from, when some of them have no estimate: "from 3 of its 4 cut

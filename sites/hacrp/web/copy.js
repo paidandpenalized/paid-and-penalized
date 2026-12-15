@@ -311,7 +311,7 @@ export const COPY = {
   asofHai: { text: '{start} to {end}', claim: null },
   asofLatestLabel: { text: 'Newest results at last update', claim: null },
   asofLatest: { text: 'FY{fy}', claim: 'HACRP-12' },
-  asofReleasedLabel: { text: 'Provider Data Catalog release', claim: null },
+  asofReleasedLabel: { text: 'CMS last updated the file', claim: null },
   asofReleased: { text: '{date}', claim: null },
   // A hospital page's record: where its Type field's facts come from (shown with the field).
   asofTypeLabel: { text: 'Teaching, urban and special status', claim: null },
@@ -321,7 +321,7 @@ export const COPY = {
   // A hospital page whose map dot is a geocoded street address: the geocoder, named once.
   asofMapLabel: { text: 'Map location', claim: null },
   asofMap: { text: 'U.S. Census Bureau Geocoder', claim: null },
-  source: { text: 'Source: CMS Provider Data Catalog, HACRP FY{fy} ({id}), released {date}.', claim: null },
+  source: { text: 'Source: CMS Provider Data Catalog, HACRP FY{fy} ({id}), last updated {date}.', claim: null },
   datasetLink: { text: "CMS's dataset page", claim: null },
   // The data download and the citation block (both pages).
   dataCsv: { text: "Download all hospitals' data (CSV)", claim: null },
@@ -341,7 +341,7 @@ export const COPY = {
   },
   // The page's top: a summary form beside the program's name.
   summaryTitle: { text: 'Program summary · FY{fy}', claim: null },
-  summaryReleased: { text: 'CMS data released {date}', claim: null },
+  summaryReleased: { text: 'CMS last updated this file {date}', claim: null },
   summaryCut: { text: 'Hospitals cut', claim: null },
   summaryCutNote: { text: "Of {decided} scored hospitals with a Yes or No", claim: null },
   summaryPct: { text: 'The cut', claim: 'HACRP-01' },
@@ -650,10 +650,10 @@ export const t = (key) => {
   return WORDS.get(key);
 };
 
-// The source line's values: the fiscal year, the dataset id and its release date.
-const sourceValues = ({ fy, source }) => ({ fy: String(fy), id: source.id, date: isoDate(source.pdcReleased) });
+// The source line's values: the fiscal year, the dataset id and the date CMS last updated it (the catalog's modified date).
+const sourceValues = ({ fy, source }) => ({ fy: String(fy), id: source.id, date: isoDate(source.pdcModified) });
 const sourceKey = ({ fy, source }) => [fy, source];
-// The source line as every HACRP figure writes it: markup, its release date kept on one line.
+// The source line as every HACRP figure writes it: markup, its date kept on one line.
 export const sourceText = lastCall(sourceKey, (args) => fillKeep('source', sourceValues(args), ['date']));
 // The same line as plain text, for the citation and the what-if's "Copy for a slide".
 export const sourcePlain = lastCall(sourceKey, (args) => fill('source', sourceValues(args)));

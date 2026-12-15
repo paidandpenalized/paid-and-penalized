@@ -137,7 +137,7 @@ export const COPY = {
     claim: ['HACRP-01', 'HACRP-72', 'HACRP-73', 'HACRP-75', 'HACRP-79'],
   },
   stmtSource: {
-    text: "Source: this site's arithmetic on CMS's FY{fy} IPPS final rule files (the impact file, the rate tables and the value-based factors), its FY{fy} HRRP supplemental file and HACRP FY{fy} ({id}), released {date}.",
+    text: "Source: this site's arithmetic on CMS's FY{fy} IPPS final rule files (the impact file, the rate tables and the value-based factors), its FY{fy} HRRP supplemental file and HACRP FY{fy} ({id}), last updated {date}.",
     claim: null,
   },
   // The cut's worksheet, in the hospital's own numbers.

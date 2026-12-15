@@ -31,7 +31,7 @@ const browserEstimate = (estimate) => Object.fromEntries(Object.entries(estimate
 // record, with atStake where there is an estimate; range: the ramp's national span of scores). page: { name, fy, path, source,
 // boundaryText, baseline, share }, the fields whatIfTexts takes plus share; source is cut to what the slide text cites.
 function whatIfData({ hospital, model, estimate, range }, page) {
-  const source = { id: page.source.id, pdcReleased: page.source.pdcReleased };
+  const source = { id: page.source.id, pdcModified: page.source.pdcModified };
   return {
     hospital: browserHospital(hospital),
     model: browserModel(model),
