@@ -42,6 +42,7 @@ MEMBERS = {
 }
 
 
+@functools.lru_cache(maxsize=None)
 def pinned_text(fy, name):
     """The text of one of a final rule's files: `name` is a field of `Pins`."""
     return read_zip_text_cp1252(getattr(pin_ids(fy), name), getattr(MEMBERS[fy], name))
@@ -88,6 +89,7 @@ def priced_rows(records, fy=FY):
         inp = inputs.get(r["ccn"])
         row = dollars.hospital_row(r["ccn"], r["state"], inp, table, hrrp=hrrp.get(r["ccn"]), vbp=vbp.get(r["ccn"]),
                                    cut=r["cut"])
+        row["hac_listed"] = r.get("hac_listed", True)  # False only for a hospital the HACRP file doesn't list
         if row["status"] == "estimated":
             row = {**row, "stratum": bands.stratum_of(inp)}
         out.append(row)

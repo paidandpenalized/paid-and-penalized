@@ -105,8 +105,8 @@ class Committed(unittest.TestCase):
         self.assertEqual(len(expected), len(set(expected)))
         # The HACRP file's hospitals in its order, then (methods_version 5) the ones only the HRRP file or Table 16B
         # lists, sorted by CCN and marked hacListed false.
-        listed = [h for h in self.hospitals if h.get("hacListed") is not False]
-        unlisted = [h for h in self.hospitals if h.get("hacListed") is False]
+        listed = [h for h in self.hospitals if h["hacListed"]]
+        unlisted = [h for h in self.hospitals if not h["hacListed"]]
         self.assertEqual([h["ccn"] for h in listed], expected)
         self.assertEqual(self.hospitals, listed + unlisted)
         self.assertEqual([h["ccn"] for h in unlisted], sorted(h["ccn"] for h in unlisted))
@@ -165,11 +165,11 @@ class Committed(unittest.TestCase):
         self.assertLessEqual(-head["hac"], -self.committed["national"]["hac"])
 
     def test_dollar_keys_exist_only_on_estimated_rows(self):
-        bare = {"ccn", "status", "cut", "hrrpListed", "vbpListed"}
+        bare = {"ccn", "status", "cut", "hrrpListed", "vbpListed", "hacListed"}
         full = bare | {"cases", "bills", "hrrpFactor", "vbpFactor", "parts", "stratum"} | set(DOLLARS)
         for h in self.hospitals:
-            extra = {"hacListed"} if h.get("hacListed") is False else set()
-            self.assertEqual(set(h), (full if h["status"] == "estimated" else bare) | extra, h["ccn"][:2])
+            self.assertEqual(set(h), full if h["status"] == "estimated" else bare, h["ccn"][:2])
+            self.assertIs(type(h["hacListed"]), bool)
             self.assertIs(type(h["cut"]), bool)
             if h["status"] == "estimated":
                 self.assertEqual(list(h["parts"]), list(PARTS))

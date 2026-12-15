@@ -81,7 +81,7 @@ export function whyText(fill, h, id, f, { fy, group }) {
   const median = id === 'hacrp' ? [fill('whyHacCount')] : f.median !== null ? [fill(outKey(id, 'whyMedian'), { median: signedShareText(f.median) })] : [];
   const own = {
     hrrp: () => (est.hrrpListed ? fill('whyFactor', { fy, factor: factorText(est.hrrpFactor) }) : fill('whyHrrpOut', { fy })),
-    hacrp: () => (est.hacListed === false ? fill('whyHacOut', { fy }) : est.cut ? fill('whyHacCut', { fy, rate: HAC_CUT_TEXT }) : fill('whyHacNone', { fy })),
+    hacrp: () => (!est.hacListed ? fill('whyHacOut', { fy }) : est.cut ? fill('whyHacCut', { fy, rate: HAC_CUT_TEXT }) : fill('whyHacNone', { fy })),
     hvbp: () => (est.vbpListed ? fill('whyFactor', { fy, factor: factorText(est.vbpFactor) }) : fill('whyVbpOut', { fy })),
   }[id]();
   return [own, peers, ...median];

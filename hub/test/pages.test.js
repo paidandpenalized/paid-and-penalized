@@ -70,7 +70,8 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     const { national, headline } = hub.dollars;
     // noInputs counts the HACRP file's own; the hospitals only the Readmissions or value-based purchasing file lists
     // without an estimate are the rest of the file's no-inputs rows.
-    assert.deepEqual([c.yes, c.decidedYes, c.priced, c.est, c.headline, c.maryland, c.noInputs + c.hacUnlisted - c.hacUnlistedEst],
+    const unlistedNone = hub.dollars.hospitals.filter((r) => !r.hacListed && r.status === 'no-inputs').length;
+    assert.deepEqual([c.yes, c.decidedYes, c.priced, c.est, c.headline, c.maryland, c.noInputs + unlistedNone],
       [national.yes, headline.yes, headline.cut, national.hospitals, headline.hospitals, national.byStatus.maryland, national.byStatus['no-inputs']]);
     const text = textOf(methods).replace(/\s+/g, ' ');
     const n = (k) => c[k].toLocaleString('en-US');

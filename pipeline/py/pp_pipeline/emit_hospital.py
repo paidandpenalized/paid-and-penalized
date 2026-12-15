@@ -12,6 +12,7 @@ from pp_engine import geo, location
 from pp_engine.master import Place, build_master
 from pp_engine.parse import (MARYLAND, SchemaError, impact_fy, index_by_ccn, read_cbsa_names, read_hgi, read_impact,
                              read_points, read_pos, read_zcta, rows, table)
+from pp_pipeline import ipps_pins
 from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, read_json, read_manifest, read_pinned_bytes, read_zip_member,
                                read_zip_text_cp1252, require_current, write_emitted)
 
@@ -154,7 +155,6 @@ def hgi_table(pin):
 def priced_ccns():
     """The CCNs of the family dollar estimate's year's Readmissions file and value-based purchasing table (FY2026's): the
     estimate prices each (pp_pipeline.emit_dollars), so each needs a record even where no newer file lists it."""
-    from pp_pipeline import ipps_pins  # here, not at the top: ipps_pins needs nothing of this module, but keep it lazy
     return frozenset(ipps_pins.hrrp_factors()) | frozenset(ipps_pins.vbp_factors())
 
 

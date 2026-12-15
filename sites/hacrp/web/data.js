@@ -122,7 +122,7 @@ export function dollarsData(dollars, hospitals) {
   checkNetBands(bands, 'HACRP');
   // The file also prices the few hospitals only the Readmissions or value-based purchasing file lists (hacListed false):
   // they are not this program's, so these pages leave them out.
-  const rows = new Map(dollars.hospitals.filter((r) => r.hacListed !== false).map((r) => [r.ccn, r]));
+  const rows = new Map(dollars.hospitals.filter((r) => r.hacListed).map((r) => [r.ccn, r]));
   const estimated = [...rows.values()].filter((r) => r.status === 'estimated').length;
   for (const h of hospitals) if (!rows.has(h.ccn)) throw new RangeError(`HACRP: CCN ${h.ccn} has no row in the dollar estimates`);
   // The cliff and the what-if plot a drop to an estimated hospital's dollars at stake, so they must be above $0.

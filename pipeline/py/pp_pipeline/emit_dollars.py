@@ -57,11 +57,11 @@ def _names(keys):
     return tuple((key, camel(key)) for key in keys)
 
 
-# A row's fields in the JSON, in the order the file lists them; an estimated row also has `parts`, and a row for a
-# hospital the HACRP file does not list has `hacListed: false` (no other row carries the key).
-BARE_FIELDS = _names(("ccn", "status", "cut", "hrrp_listed", "vbp_listed"))
+# A row's fields in the JSON, in the order the file lists them; an estimated row also has `parts`. `hacListed` is false
+# only for a hospital the HACRP file does not list (the HRRP file or Table 16B does).
+BARE_FIELDS = _names(("ccn", "status", "cut", "hrrp_listed", "vbp_listed", "hac_listed"))
 ESTIMATED_FIELDS = _names(("ccn", "status", "cut", "cases", "bills", "base", "total", "hrrp_factor", "vbp_factor",
-                           "hrrp_listed", "vbp_listed", "hrrp", "hvbp", "after", "at_stake", "hac", "net", "stratum"))
+                           "hrrp_listed", "vbp_listed", "hac_listed", "hrrp", "hvbp", "after", "at_stake", "hac", "net", "stratum"))
 PART_FIELDS = _names(dollars.PARTS)
 
 
@@ -85,11 +85,10 @@ def hospital_json(row):
     """One hospital's JSON, a camelCase projection of its `hospital_row`: `{ccn, status, cut, hrrpListed, vbpListed}`,
     and for an "estimated" row also its cases, Medicare bills, the two factors it took (1 where the program file does
     not list it), the whole-dollar figures, its `stratum` and `parts`."""
-    unlisted = {"hacListed": False} if row.get("hac_listed") is False else {}
     if row["status"] != "estimated":
-        return {**{name: row[key] for key, name in BARE_FIELDS}, **unlisted}
+        return {name: row[key] for key, name in BARE_FIELDS}
     return {**{name: row[key] for key, name in ESTIMATED_FIELDS},
-            "parts": {name: row[key] for key, name in PART_FIELDS}, **unlisted}
+            "parts": {name: row[key] for key, name in PART_FIELDS}}
 
 
 def totals_json(nat):
@@ -138,8 +137,7 @@ def build_from_pins(built_at):
     if fy != FY:
         raise ValueError(f"the HACRP file is for FY{fy}, the rates and impact file for FY{FY}")
     records = records + hac_unlisted_records(records, fy, master_states())
-    built = [{**row, "hac_listed": False} if r.get("hac_listed") is False else row
-             for row, r in zip(priced_rows(records, fy), records)]
+    built = priced_rows(records, fy)
     enforce_caps(built)
     ranges = backtest_dollars.bands_json()
     headline = [row for row, r in zip(built, records) if r["scored"] and r["decided"]]

@@ -327,14 +327,15 @@
       }
     },
     "hospital": {
-      "description": "A row has the five bare keys; an estimated row has every key (the emitter's golden test checks that the dollar keys are on estimated rows only, which this schema's keywords cannot express).",
+      "description": "A row has the six bare keys; an estimated row has every key (the emitter's golden test checks that the dollar keys are on estimated rows only, which this schema's keywords cannot express).",
       "type": "object",
       "required": [
         "ccn",
         "status",
         "cut",
         "hrrpListed",
-        "vbpListed"
+        "vbpListed",
+        "hacListed"
       ],
       "additionalProperties": false,
       "properties": {
@@ -389,8 +390,8 @@
           "type": "boolean"
         },
         "hacListed": {
-          "description": "Only on a row for a hospital the HACRP file does not list (the HRRP file or Table 16B does): never cut by that program.",
-          "const": false
+          "description": "The HACRP file lists the hospital; false for one only the HRRP file or Table 16B lists, which that program never cuts.",
+          "type": "boolean"
         },
         "hrrp": {
           "description": "B x (hrrpFactor - 1): a loss, not above zero.",

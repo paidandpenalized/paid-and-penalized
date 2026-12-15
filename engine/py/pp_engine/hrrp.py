@@ -14,7 +14,7 @@ import re
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from pp_engine.dollars import MDH_END, MDH_SHARE, hsp_payment, uncompensated_care
+from pp_engine.dollars import FEDERAL_OPERATING, MDH_END, MDH_SHARE, federal_parts, hsp_payment
 from pp_engine.hrrp_read import CONDITIONS
 
 
@@ -83,14 +83,13 @@ def est_base_payment(imp, rates):
 
 
 def est_federal_operating(imp, base, uc_pool):
-    """The federal operating payment an MDH's hospital-specific payment is compared with: the federal DRG payment `base`
-    plus IME, DSH and operating outliers (each a fraction of it) and uncompensated care (`dollars.uncompensated_care`:
-    Factor 3 x the year's pool `uc_pool`). The family estimate's F (`dollars._parts`, where the cost-report lines and
-    the rule are quoted), on this year's impact file; None without a base."""
+    """The federal operating payment an MDH's hospital-specific payment is compared with: the family estimate's F
+    (`dollars.federal_parts`: the federal DRG payment `base` plus IME, DSH, operating outliers and uncompensated care on
+    the year's pool `uc_pool`), on this year's impact file; None without a base."""
     if base is None:
         return None
-    return (base * (1.0 + imp["ime_op"] + imp["dsh_op"] + imp["outlier_op"])
-            + uncompensated_care(imp, {"uc_pool": uc_pool}))
+    parts = federal_parts(imp, base, uc_pool)
+    return sum(parts[k] for k in FEDERAL_OPERATING)
 
 
 def est_mdh_addon(imp, federal, share):

@@ -26,13 +26,13 @@ function flag(ccn, name, value) {
 // An estimated row's figures, as hubHospitals' `est` has them. The asset leaves out `after` and `atStake`, which follow
 // from the rest (the build checks they do): the pay after Readmissions and value-based purchasing, and 1% of it. `pct`
 // is each program's dollars as a percent of the hospital's estimated pay (pctOf).
-function decodeEstimate(ccn, v) {
+function decodeEstimate(ccn, v, hacListed) {
   for (const c of NUMBER_COLS) if (!Number.isFinite(v(c))) throw new RangeError(`hub asset: ${ccn} has no ${c}`);
   const [base, total, hrrp, hvbp, hac, net] = DOLLAR_COLS.map(v);
   return {
     base, total, hrrp, hvbp, hac, net, ...derivedDollars({ total, hrrp, hvbp }),
     hrrpFactor: v('hrrpF'), vbpFactor: v('vbpF'), cut: flag(ccn, 'cut', v('cut')), hrrpListed: flag(ccn, 'hrrpL', v('hrrpL')), vbpListed: flag(ccn, 'vbpL', v('vbpL')),
-    hacListed: flag(ccn, 'inHacrp', v('inHacrp')),
+    hacListed,
     share: netShare(net, total),
     pct: pctOf({ total, hrrp, hac, hvbp, net }),
   };
@@ -61,10 +61,11 @@ export function decodeRows(asset) {
     const status = STATUS.get(v('status'));
     if (!status) throw new RangeError(`hub asset: ${v('ccn')} has the status "${v('status')}"`);
     const beds = bedsOf(v('ccn'), v('beds'));
+    const inHacrp = flag(v('ccn'), 'inHacrp', v('inHacrp'));
     return {
       ccn: v('ccn'), name: v('name'), city: v('city'), state: v('state'), status, beds, teach: v('teach'),
       x: v('x'), y: v('y'), inHrrp: flag(v('ccn'), 'inHrrp', v('inHrrp')), cut: flag(v('ccn'), 'cut', v('cut')), decided: flag(v('ccn'), 'decided', v('decided')),
-      inHacrp: flag(v('ccn'), 'inHacrp', v('inHacrp')), est: status === 'estimated' ? decodeEstimate(v('ccn'), v) : null,
+      inHacrp, est: status === 'estimated' ? decodeEstimate(v('ccn'), v, inHacrp) : null,
     };
   });
   return { fy, mapW, mapH, hospitals, byCcn: new Map(hospitals.map((h) => [h.ccn, h])) };
