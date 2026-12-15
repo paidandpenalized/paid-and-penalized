@@ -164,6 +164,20 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 - The county gate allows 38 unchecked counties, one more than before: a DC hospital new in the newer file whose county
   "THE DISTRICT" takes the impact file's name, as its DC neighbors' do.
 
+## hospital methods_version 4 (2026-12-15)
+- **What changed.** Every record gains two fields from the FY2027 IPPS impact file, and `schema_version` moves to 3:
+  - `sec401`: the impact file's "Section 401 Hospital" flag (true when Y): a hospital CMS reclassifies as rural for
+    payment under 42 CFR 412.103, wherever it sits. Null for a hospital the impact file doesn't list.
+  - `bedsCr`: the impact file's own bed count, from the cost report (null when absent or zero), kept beside `beds`,
+    which stays the Provider of Services certified count first.
+- **Why.** `urban` is geographic (URGEO), so a hospital in an urban county that CMS pays as rural read as plain
+  "Urban" on its page; with `sec401` the page can say it is paid as rural. Certified beds can exceed the bed count CMS
+  uses for a Medicare-dependent hospital's 100-bed limit (42 CFR 412.108(a)(1)(ii), beds as counted under 412.105(b)),
+  so a page needs the impact file's count to say the two differ.
+- **What moves.** No existing field changes. 884 hospitals carry `sec401` true, 866 of them in an urban area (the 18
+  others already read rural); 3,075 carry `bedsCr`, which differs from `beds` for 2,668. No other emitted file copies
+  these fields.
+
 ## dollars methods_version 1 (2026-10-22)
 - `data/emitted/dollars/fy2026/dollars.json` is the first emission of the dollar estimates. It is shared by the sites that
   show dollars, so it sits beside the sites' folders, not under one. For every hospital in the HACRP file it holds a

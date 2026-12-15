@@ -130,15 +130,17 @@ def impact_fy(text):
 
 
 def read_impact(text):
-    """IPPS impact file (tab-delimited) -> {ccn: {name, urgeo, irb, beds, own, ptype, mdh, fips, cbsa_geo}}. `fips` is
-    the 5-digit county code (None when blank); `cbsa_geo` the geographic labor market area as written."""
+    """IPPS impact file (tab-delimited) -> {ccn: {name, urgeo, irb, beds, own, ptype, mdh, sec401, fips, cbsa_geo}}.
+    `fips` is the 5-digit county code (None when blank); `cbsa_geo` the geographic labor market area as written;
+    `sec401` whether CMS's "Section 401 Hospital" column is Y (reclassified as rural, 42 CFR 412.103)."""
     columns = {"ccn": "Provider Number", "name": "Name", "urgeo": "URGEO", "irb": "Resident to Bed Ratio", "beds": "Beds",
                "own": "Ownership Control Type", "ptype": "Provider Type", "mdh": "MDH Flag",
-               "fips": "FIPS County Code", "cbsa_geo": "Geographic Labor Market Area"}
+               "sec401": "Section 401 Hospital", "fips": "FIPS County Code", "cbsa_geo": "Geographic Labor Market Area"}
 
     def build(r):
         return {"name": r["name"], "urgeo": r["urgeo"], "irb": num(r["irb"]) or 0.0, "beds": to_int(r["beds"]),
                 "own": r["own"] or None, "ptype": to_int(r["ptype"]), "mdh": r["mdh"].upper() == "Y",
+                "sec401": r["sec401"].upper() == "Y",
                 "fips": r["fips"].zfill(5) if r["fips"] else None, "cbsa_geo": r["cbsa_geo"]}
     label = "impact file"
     return index_by_ccn(table(rows(text, "\t"), "Provider Number", columns, label), build, label)

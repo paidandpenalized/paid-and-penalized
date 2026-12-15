@@ -11,7 +11,7 @@ from pp_engine import geo, location, names
 from pp_engine.contract import envelope
 from pp_engine.parse import MARYLAND, POS_TERMINATION, SchemaError
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 METHODS_VERSION = 4
 
 # Care Compare's "Hospital Type" -> kind. An unlisted type fails the build rather than guessing.
@@ -45,7 +45,7 @@ MAJOR_TEACHING = 0.25  # resident-to-bed ratio at or above which a hospital coun
 
 RECORD_KEYS = ("ccn", "name", "alias", "street", "city", "state", "zip", "county", "fips", "lat", "lon", "geo", "cbsa",
                "cbsaName", "region", "division", "kind", "ipps", "types", "teach", "urban",
-               "beds", "bedsSource", "own", "ownDetail", "inactive", "programs")
+               "sec401", "beds", "bedsSource", "bedsCr", "own", "ownDetail", "inactive", "programs")
 
 
 # The geography a record is placed with: `ref`, a location.Ref; `cbsa_names`, {cbsa code: name}.
@@ -117,11 +117,12 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
     term_reason = POS_TERMINATION.get(p.get("term"))
     inactive = {"date": p.get("termDate"), "reason": term_reason} if term_reason else None
     beds, beds_source = (p["beds"], "pos") if p.get("beds") else (imp["beds"], "cr") if imp.get("beds") else (None, None)
-    types, teach, urban = [], None, None  # IPPS attributes, for hospitals in the impact file only
+    types, teach, urban, sec401 = [], None, None, None  # IPPS attributes, for hospitals in the impact file only
     if ipps:
         types = sorted(set(PTYPES.get(imp["ptype"], [])) | ({"MDH"} if imp["mdh"] else set()))
         teach = "major" if imp["irb"] >= MAJOR_TEACHING else "minor" if imp["irb"] else "none"
-        urban = imp["urgeo"] in ("LURBAN", "OURBAN")
+        urban = imp["urgeo"] in ("LURBAN", "OURBAN")  # where it is; sec401 says whether CMS pays it as rural
+        sec401 = imp["sec401"]
     return {
         "ccn": ccn,
         "name": name,
@@ -144,8 +145,10 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
         "types": types,
         "teach": teach,
         "urban": urban,
+        "sec401": sec401,
         "beds": beds,
         "bedsSource": beds_source,
+        "bedsCr": imp.get("beds") or None,
         "own": _ownership(g.get("ownership"), imp.get("own")),
         "ownDetail": g.get("ownership") or None,
         "inactive": inactive,

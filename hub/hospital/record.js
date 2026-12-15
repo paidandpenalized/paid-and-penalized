@@ -19,18 +19,49 @@ const TEACH = { major: 'typeTeachMajor', minor: 'typeTeachMinor', none: 'typeTea
 // else null.
 const kindText = (kind) => (kind && has(COPY, `typeKind.${kind}`) ? fill(`typeKind.${kind}`) : null);
 
+// A Medicare-dependent hospital has 100 or fewer beds, as 42 CFR 412.105(b) counts them (42 CFR 412.108(a)(1)(ii)): a
+// method constant.
+export const MDH_MAX_BEDS = 100;
+
+// The teaching status in words with its year, the master's (its impact file's: hub/data.js impactFy), which can differ
+// from the dollars' year beside it. A master record with a status and no year stops the build rather than leave it unnamed.
+function teachText(h, master) {
+  if (!TEACH[h.teach]) return null;
+  if (!Number.isInteger(master?.impactFy)) throw new RangeError(`hub: ${h.ccn} has a teaching status but its master record names no impact-file year`);
+  return fill('typeTeachYear', { teach: fill(TEACH[h.teach]), fy: String(master.impactFy) });
+}
+
+// Urban or rural: where the hospital is (the master's urban), and an urban one the impact file flags as reclassified
+// rural (sec401) is paid as rural. Left out where the kind already says rural.
+function areaText(master) {
+  if (typeof master?.urban !== 'boolean' || master.kind === 'rural_emergency') return null;
+  if (!master.urban) return fill('typeRural');
+  return fill(master.sec401 ? 'typeUrbanPaidRural' : 'typeUrban');
+}
+
 // The Type field: what the master knows (its kind where that isn't acute care, teaching, beds, ownership, urban or rural,
 // the last left out where the kind already says rural), or null when it knows none of it. An ownership the master calls Unknown says nothing, so it is left out.
 function typeText(h, master) {
   const own = master?.own && master.own !== 'Unknown' ? master.own : null;
   const parts = [
     kindText(master?.kind),
-    TEACH[h.teach] && fill(TEACH[h.teach]),
+    teachText(h, master),
     Number.isInteger(h.beds) && unbroken(fill(h.beds === 1 ? 'typeBed' : 'typeBeds', { beds: count(h.beds) })),
     own,
-    typeof master?.urban === 'boolean' && master.kind !== 'rural_emergency' ? fill(master.urban ? 'typeUrban' : 'typeRural') : null,
+    areaText(master),
   ].filter(Boolean);
   return parts.length ? dotList(parts) : null;
+}
+
+// The note under the Type field of a Medicare-dependent hospital whose shown bed count, Provider of Services' certified
+// beds, is over the status's limit: CMS counts beds another way for it (with the impact file's count where the master
+// has one that differs). Null for any other hospital.
+export function bedsNote(h, master) {
+  if (!master?.types?.includes('MDH') || master.bedsSource !== 'pos' || !Number.isInteger(h.beds) || h.beds <= MDH_MAX_BEDS) return null;
+  const cr = Number.isInteger(master.bedsCr) && master.bedsCr !== h.beds;
+  return cr && Number.isInteger(master.impactFy)
+    ? fill('bedsMdhNote', { limit: count(MDH_MAX_BEDS), fy: String(master.impactFy), beds: count(master.bedsCr) })
+    : fill('bedsMdhNoteNoCr', { limit: count(MDH_MAX_BEDS) });
 }
 
 // The name a page shows: the master's, or, for a hospital no CMS file names (the master's stand-in name, pipeline/master.js
@@ -44,7 +75,7 @@ function recordSpecs(h, master) {
   return [
     { label: fill('fieldHospital'), value: shownName(h), note: cmsNamed(h.name, h.ccn) ? null : fill('nameNotInCms'), as: 'h1', cls: 'hh__name', wide: true },
     { label: fill('fieldLocation'), value: placeText(h), wide: !type },
-    type && { label: fill('fieldType'), value: type, size: 'sm' },
+    type && { label: fill('fieldType'), value: type, note: bedsNote(h, master), size: 'sm' },
   ].filter(Boolean);
 }
 

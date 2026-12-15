@@ -56,6 +56,8 @@ A claim marked `unverified` may not be used in copy.
 | HUB-37 | The Health Resources and Services Administration (HRSA) created the Medicare Beneficiary Quality Improvement Project for the quality of care in critical access hospitals. | https://www.hrsa.gov/rural-health/grants/rural-hospitals/medicare-beneficiary-quality-improvement | "We created the Medicare Beneficiary Quality Improvement Project (MBQIP) to improve the quality of care patients receive in Critical Access Hospitals" | 2026-11-17 |
 | HUB-38 | Critical access hospitals' quality reporting through the Medicare Beneficiary Quality Improvement Project is voluntary. | https://www.hrsa.gov/rural-health/grants/rural-hospitals/flex | "Nearly 100% voluntarily reported quality measures through the Medicare Beneficiary Quality Improvement Project." | 2026-11-17 |
 | HUB-39 | The VA publishes quality data on how its medical centers meet quality standards (its Access to Care site). | https://www.accesstocare.va.gov/ | "Quality data on how VA medical centers and nursing homes are meeting quality standards." | 2026-11-17 |
+| HUB-40 | A hospital located in an urban area can be reclassified as a rural hospital, and CMS then treats it as located in the state's rural area (the impact file's Section 401 hospitals). | https://www.law.cornell.edu/cfr/text/42/412.103 | "located in an urban area" … "may be reclassified as a rural hospital" … "as being located in the rural area of the State" | 2026-12-15 |
+| HUB-41 | A Medicare-dependent hospital must have 100 or fewer beds, counted as 42 CFR 412.105(b) defines beds, not as certified beds. | https://www.law.cornell.edu/cfr/text/42/412.108 | "The hospital has 100 or fewer beds as defined in § 412.105(b) during the cost reporting period." | 2026-12-15 |
 
 ## Program rows the hub cites
 
@@ -253,6 +255,8 @@ Each source above, fetched with `curl -sIL` (at most two requests a second per h
 | https://www.hrsa.gov/rural-health/grants/rural-hospitals/medicare-beneficiary-quality-improvement | 200 to a browser (Chrome, 2026-11-17); 403 to a plain `curl` | browser |
 | https://www.hrsa.gov/rural-health/grants/rural-hospitals/flex | 200 to a browser (Chrome, 2026-11-17); 403 to a plain `curl` | browser |
 | https://www.accesstocare.va.gov/ | 200 (2026-11-17) | direct |
+| https://www.law.cornell.edu/cfr/text/42/412.103 | 200 (2026-12-15) | direct |
+| https://www.law.cornell.edu/cfr/text/42/412.108 | 200 (2026-12-15) | direct |
 
 
 ## Where each claim is used
@@ -309,6 +313,8 @@ labels, or a statement about the site: the next section).
 | `hub/hospital/copy.js` | fyNote, whyHrrpYear, whyHrrpYearOut | HACRP-12 |
 | `hub/hospital/copy.js` | whyHacCut, statusHacCut, partHacCut, partUnscoredCut, wiIfHacOn | HACRP-01 |
 | `hub/hospital/copy.js` | whatifStanding | HRRP-04, HACRP-02, HUB-02 |
+| `hub/hospital/copy.js` | typeUrbanPaidRural | HUB-40 |
+| `hub/hospital/copy.js` | bedsMdhNote, bedsMdhNoteNoCr | HUB-41 |
 | `hub/hospital/bands-copy.js` | wbHow (the Medicaid band) | WR-05, WR-18 |
 | `hub/claims.js` | CAH_COST_PCT, IPFQR_REDUCTION_PTS (`web/programs.js`; the outside page's rule numbers) | HUB-27, HUB-28 |
 | `hub/hospital/outside-copy.js` | reason.critical_access | HUB-30, HRRP-13, HUB-29, HACRP-18 |

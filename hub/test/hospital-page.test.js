@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { hospitalScenario } from '../../engine/js/medicaid/hospital.js';
 import { median, peerKey } from '../../engine/js/peers.js';
 import { STATE_NAMES } from '../../engine/js/states.js';
+import { REPO_ROOT, masterPath, newestYear, readJson } from '../../pipeline/files.js';
 import { cmsNamed } from '../../pipeline/master.js';
 import { build } from '../../pipeline/site/build.js';
 import { createContext } from '../../pipeline/site/context.js';
@@ -15,7 +16,7 @@ import { ASSETS, chipOf, headerOf, mapOf, tabLinks, withTemp } from '../../pipel
 import { COPY as REASON_COPY } from '../../web/medicaid/copy.js';
 import { caseShareTexts, shareRange } from '../../web/medicaid/format.js';
 import { HAC_CUT_PCT } from '../../web/programs.js';
-import { decimal, dollars, money, moneyRange, pct } from '../../web/render/format.js';
+import { count, decimal, dollars, money, moneyRange, pct } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { BUDGETS, pageWeight } from '../../tools/ci/size-budget.js';
 import { SITE, hospitalPathOf, navGroups } from '../../web/site.js';
@@ -265,6 +266,44 @@ test('the Type field holds each "·" to the item before it', () => {
   const type = /<p class="field__value field__value--sm">([^<]*)<\/p>/.exec(main)?.[1];
   assert.ok(type && type.includes('\u00a0· '), 'the items joined, each dot after a no-break space');
   assert.ok(!type.includes(' · '), 'never a breakable space before a dot');
+});
+
+// The Type field's words, read from a page.
+const typeOf = (page) => /<p class="field__value field__value--sm">([^<]*)<\/p>/.exec(mainOf(page))?.[1] ?? null;
+const noteOf = (page) => /<p class="field__value field__value--sm">[^<]*<\/p>\s*<div class="field__note">([^<]*)<\/div>/.exec(mainOf(page))?.[1] ?? null;
+const masterOf = (h) => HUB.master.get(h.ccn);
+
+test('the Type field names its teaching status\'s year, the master\'s impact-file year, not the dollars\'', () => {
+  const masterFile = readJson(REPO_ROOT + masterPath(newestYear('data/emitted/hospital')));
+  for (const teach of ['major', 'minor', 'none']) {
+    const h = pick((x) => x.est && x.teach === teach, `an estimated hospital with teaching status ${teach}`);
+    const words = COPY[{ major: 'typeTeachMajor', minor: 'typeTeachMinor', none: 'typeTeachNone' }[teach]];
+    assert.ok(typeOf(render(h)).includes(`${words} (FY${masterFile.fy})`), `${teach}: the words and the master's year`);
+  }
+  assert.equal(typeOf(render(NO_TEACH))?.includes('(FY') ?? false, false, 'no status, no year');
+});
+
+test('the Type field: an urban hospital CMS pays as rural says so; other urban and rural hospitals as before', () => {
+  const area = (h) => typeOf(render(h)).split(' · ').at(-1);
+  const paidRural = pick((x) => masterOf(x)?.urban === true && masterOf(x).sec401 === true && masterOf(x).kind !== 'rural_emergency', 'an urban hospital the impact file flags Section 401');
+  assert.equal(area(paidRural), COPY.typeUrbanPaidRural.text);
+  const urban = pick((x) => masterOf(x)?.urban === true && masterOf(x).sec401 === false, 'an urban hospital not reclassified');
+  assert.equal(area(urban), COPY.typeUrban);
+  const rural401 = HOSPITALS.find((x) => masterOf(x)?.urban === false && masterOf(x).sec401 === true);
+  if (rural401) assert.equal(area(rural401), COPY.typeRural, 'a rural hospital with the flag reads rural');
+});
+
+test('a Medicare-dependent hospital with certified beds over the status\'s limit has a note; others have none', async () => {
+  const { MDH_MAX_BEDS } = await import('../hospital/record.js');
+  const over = (x) => masterOf(x)?.types.includes('MDH') && masterOf(x).bedsSource === 'pos' && x.beds > MDH_MAX_BEDS;
+  const h = pick((x) => over(x) && Number.isInteger(masterOf(x).bedsCr) && masterOf(x).bedsCr !== x.beds, 'an MDH with more certified beds than the limit and another impact-file count');
+  const note = noteOf(render(h));
+  assert.ok(note, 'the note is there');
+  assert.ok(note.includes(`${count(MDH_MAX_BEDS)} or fewer`) && note.includes(`FY${masterOf(h).impactFy} impact file lists ${count(masterOf(h).bedsCr)}`), 'the limit and the impact file\'s count');
+  const under = pick((x) => masterOf(x)?.types.includes('MDH') && Number.isInteger(x.beds) && x.beds <= MDH_MAX_BEDS, 'an MDH within the limit');
+  assert.equal(noteOf(render(under)), null);
+  const big = pick((x) => !masterOf(x)?.types.includes('MDH') && x.beds > MDH_MAX_BEDS, 'a larger hospital that is not an MDH');
+  assert.equal(noteOf(render(big)), null);
 });
 
 // The strips' and the dollar rows' median ticks' glides take their length and curve from the page's script, which times

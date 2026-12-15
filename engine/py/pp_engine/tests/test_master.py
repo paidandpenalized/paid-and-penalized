@@ -23,7 +23,7 @@ def hgi_row(name="INVENTED GENERAL HOSPITAL", kind="Acute Care Hospitals", state
 
 def impact_row(**kw):
     return {"name": "Invented General Hosp", "urgeo": "RURAL", "irb": 0.0, "beds": 40, "own": "2", "ptype": 0,
-            "mdh": False, "fips": None, "cbsa_geo": "", **kw}
+            "mdh": False, "sec401": False, "fips": None, "cbsa_geo": "", **kw}
 
 
 def pos_row(term="00", **kw):
@@ -169,9 +169,18 @@ class Attributes(unittest.TestCase):
         r = build_record("000001", hgi_row(), impact_row(irb=0.1, urgeo="RURAL"), None, {})
         self.assertEqual((r["types"], r["teach"], r["urban"]), ([], "minor", False))
 
+    def test_section_401_and_cost_report_beds(self):
+        # An urban hospital CMS pays as rural keeps urban (its place) and carries the flag; the impact file's bed count
+        # rides beside the certified one.
+        r = build_record("000001", hgi_row(), impact_row(urgeo="OURBAN", sec401=True, beds=90), pos_row(beds=150), {})
+        self.assertEqual((r["urban"], r["sec401"], r["beds"], r["bedsSource"], r["bedsCr"]), (True, True, 150, "pos", 90))
+        r = build_record("000001", hgi_row(), impact_row(beds=0), pos_row(beds=150), {})
+        self.assertEqual((r["sec401"], r["bedsCr"]), (False, None))
+
     def test_non_ipps_has_no_ipps_attributes(self):
         r = build_record("000001", hgi_row(kind="Critical Access Hospitals"), None, pos_row(), {})
-        self.assertEqual((r["ipps"], r["types"], r["teach"], r["urban"]), (False, [], None, None))
+        self.assertEqual((r["ipps"], r["types"], r["teach"], r["urban"], r["sec401"], r["bedsCr"]),
+                         (False, [], None, None, None, None))
 
     def test_ownership(self):
         r = build_record("000001", hgi_row(ownership="Proprietary"), impact_row(own="1"), None, {})
