@@ -35,7 +35,7 @@ PROVENANCE = "hrrp-history-provenance"  # how the history was built and checked:
 OWN_SOURCES = (SUPPLEMENTAL, TABLE15, emit_hospital.IMPACT, RATES, emit_hospital.HGI, HISTORY, SUMMARY, PROVENANCE,
                TOTALS, DOLLAR_CHECK)
 SOURCES = OWN_SOURCES + tuple(s for s in emit_hospital.SOURCES if s not in OWN_SOURCES)
-SCHEMA_VERSION, METHODS_VERSION = 1, 3
+SCHEMA_VERSION, METHODS_VERSION = 1, 4
 SCHEMA = "hrrp.schema.json"
 
 SUPP_XLSX = "FY2027_HRRP_Supplemental_File.xlsx"
@@ -47,6 +47,10 @@ RATES_MEMBER = "CMS-1849-CN Tables 1A - 1E.txt"
 GROUPER = 44  # MS-DRG grouper version of the FY2027 impact file's CASETA44/TACMIV44 columns (a missing one fails)
 FILE_DATE = "2026-10-07"  # the date CMS's zip records for the supplemental file's members (its final, corrected files)
 PERF = ["2023-07-01", "2025-06-30"]  # the FY2027 performance period (CMS's supplemental file, variable description)
+# The year's uncompensated care pool, Factor 1 x Factor 2, which the impact file's `UCP_ADJ` (Factor 3) shares out: the
+# FY2027 final rule, "The final FY 2027 uncompensated care amount is equivalent to Factor 1 multiplied by Factor 2, which
+# is $7,939,472,850." (91 FR 49821). It prices the uncompensated care in an MDH's federal operating payment.
+UC_POOL = 7_939_472_850.0
 HIST_FIRST_FY = 2013
 GEOCODER_SOURCE = {"name": "U.S. Census Bureau Geocoder, Public_AR_Current benchmark (hospital street addresses)",
                    "url": "https://geocoding.geo.census.gov/geocoder/"}
@@ -154,7 +158,7 @@ def hospital_records(kept, inputs, master, mdh_share):
     records, addons = [], {}
     for ccn in sorted(kept):
         fields, addon = hrrp.program_fields(kept[ccn], inputs["impact"].get(ccn) or {}, master[ccn]["types"],
-                                            inputs["rates"], mdh_share)
+                                            inputs["rates"], mdh_share, UC_POOL)
         if addon is not None:
             addons[ccn] = addon
         star, unlisted = inputs["stars"].get(ccn, (None, True))

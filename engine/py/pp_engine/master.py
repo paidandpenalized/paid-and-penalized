@@ -12,7 +12,7 @@ from pp_engine.contract import envelope
 from pp_engine.parse import MARYLAND, POS_TERMINATION, SchemaError
 
 SCHEMA_VERSION = 2
-METHODS_VERSION = 3
+METHODS_VERSION = 4
 
 # Care Compare's "Hospital Type" -> kind. An unlisted type fails the build rather than guessing.
 KINDS = {
@@ -154,22 +154,24 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
     }
 
 
-def universe(hgi, impact, programs):
-    """Every CCN in HGI, the impact file or any program's file (not POS: it lists every certified hospital, open or
-    closed, with no program link)."""
-    ccns = set(hgi) | set(impact)
+def universe(hgi, impact, programs, priced=()):
+    """Every CCN in HGI, the impact file, any program's file or `priced` (not POS: it lists every certified hospital,
+    open or closed, with no program link)."""
+    ccns = set(hgi) | set(impact) | set(priced)
     for prog in programs.values():
         ccns |= set(prog["names"])
     return ccns
 
 
-def build_master(hgi, impact, pos, programs, fy, manifest, sources, built_at, place, hgi_prior=None):
+def build_master(hgi, impact, pos, programs, fy, manifest, sources, built_at, place, hgi_prior=None, priced=()):
     """The master: envelope, each program's file year, and one record per CCN in HGI, the impact file or any
     program's file, sorted by CCN. `programs` maps program id -> {"fy": int, "names": {ccn: the file's name},
     "subject": the CCNs subject to its payment adjustment}; a listed CCN outside `subject` is not in the program.
     `place` is a Place (no_place() for none). `hgi_prior` is the previous Care Compare file: a hospital the current
-    one dropped (most often a closure) keeps its last Care Compare row there, but the prior file adds no CCN."""
-    ccns = universe(hgi, impact, programs)
+    one dropped (most often a closure) keeps its last Care Compare row there, but the prior file adds no CCN.
+    `priced` are the CCNs the family dollar estimate prices beyond these: the hospitals its year's Readmissions file or
+    value-based purchasing table lists (pp_pipeline.emit_dollars), so each has a record to join."""
+    ccns = universe(hgi, impact, programs, priced)
     order = sorted(programs)
     prior = hgi_prior or {}
     hospitals = [build_record(c, hgi.get(c) or prior.get(c), impact.get(c), pos.get(c),

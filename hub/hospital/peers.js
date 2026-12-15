@@ -21,8 +21,8 @@ export const ROW_IDS = Object.freeze(Object.keys(ROW_KEY));
 
 // Whether a hospital with this estimate is in a program's file: Readmissions and value-based purchasing list their
 // hospitals (an unlisted one has no dollars there, which is "not in this program", never $0); every hospital in the
-// dollar file is in the hospital-acquired conditions file, and the net covers all three.
-export const inProgram = (est, id) => (id === 'hrrp' ? est.hrrpListed : id === 'hvbp' ? est.vbpListed : true);
+// dollar file is in the hospital-acquired conditions file but the few it marks hacListed false, and the net covers all three.
+export const inProgram = (est, id) => (id === 'hrrp' ? est.hrrpListed : id === 'hvbp' ? est.vbpListed : id === 'hacrp' ? est.hacListed !== false : true);
 
 // The dollars of a row ('hrrp', 'hacrp', 'hvbp' or 'net') in an estimate.
 const dollarsOf = (est, id) => est[ROW_KEY[id]];

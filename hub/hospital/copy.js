@@ -127,6 +127,7 @@ export const COPY = typesetCopy({
   whyVbpOut: "Not in CMS's FY{fy} value-based purchasing file.",
   whyHacCut: { text: "CMS's FY{fy} decision: the flat {rate} cut.", claim: 'HACRP-01' },
   whyHacNone: "CMS's FY{fy} decision: no cut.",
+  whyHacOut: "Not in CMS's FY{fy} hospital-acquired conditions file.",
   // The peers' counts: "Of the 74 Alabama hospitals: 59 with a cut, 12 with no cut, 3 not in the program." Each part is
   // a count and its words; a count of none drops the parts after the first two.
   whyPeers: 'Of the {n} {group}: {parts}.',

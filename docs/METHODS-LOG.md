@@ -84,6 +84,29 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   this file with that site's on a build from the July file, which must still match as before; and they hold that the
   newer file moves only the fields Care Compare feeds, and only for the hospitals whose row changed.
 
+## hrrp methods_version 4 (2026-12-15)
+- What changed, 1: Medicare-dependent hospital (MDH) status now ends March 31, 2027 (`dollars.MDH_END`), not December
+  31, 2026. Section 307 of Division D of H.R. 1520 (the Further Continuing Appropriations, Legislative Branch, Military
+  Construction and Veterans Affairs, and Extensions Act, 2027, signed December 12, 2026) put "April 1, 2027" in SSA
+  1886(d)(5)(G) in place of "January 1, 2027". The add-on now counts for 182 of FY2027's 365 days, not 92.
+- What changed, 2: the MDH add-on compares the hospital-specific payment with the federal operating payment (the federal
+  DRG payment plus IME, DSH, operating outliers and uncompensated care; `hrrp.est_federal_operating`), not the federal
+  DRG payment alone. That is how the cost report compares them (Worksheet E, Part A, line 47 against line 48; HRRP-31)
+  and how the family dollar estimate has always done it (`dollars._parts`, F), so the two estimates now use one formula.
+  The IME, DSH and outlier fractions and Factor 3 are the FY2027 impact file's (`TCHOP`, `DSHOPP`, `OUTFACT_F`,
+  `UCP_ADJ`, read by `ipps.read_estimate_inputs`); the pool is the FY2027 rule's $7,939,472,850 (91 FR 49821). The
+  federal DRG payment the HRRP cut applies to is unchanged: 42 CFR 412.152 keeps IME, DSH and outliers out of the base;
+  only the size of the MDH difference moves.
+- Size, each against the step before: the new comparison alone moves 95 MDHs' bases, $15.5 million lower in all, and
+  the modeled penalty $53,457 lower (no MDH's by more than $5,934). The later end date then raises the base $31.9
+  million and the penalty $111,176. Together: base $90.962 billion to $90.978 billion, modeled penalty $341.623 million
+  to $341.681 million; 68 of the 164 MDHs get an add-on (101 before). The largest shortfall a full year of status would
+  leave falls from 33% to 19%.
+- Not changed: every ratio, factor and peer value, and every non-MDH hospital. `meta.dollarCheck` is Thirty Day
+  Readmissions' check on version 1's bases and is not rerun. A test still holds that a build with that site's MDH
+  method (the transfer-adjusted case mix, the DRG payment alone on the federal side, the December 31, 2026 end date)
+  equals that site's file on every field.
+
 ## hospital methods_version 1 (2026-10-20)
 - `data/emitted/hospital/fy2027/hospital_master.json` holds one record per CCN listed in Care Compare's Hospital
   General Information, the FY2027 IPPS impact file, or a program file (HACRP FY2026; HRRP FY2027 from Thirty Day

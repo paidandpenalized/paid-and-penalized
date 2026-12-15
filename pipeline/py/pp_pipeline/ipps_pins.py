@@ -67,6 +67,11 @@ def vbp_factors(fy=FY):
     return ipps.read_vbp_factors(pinned_text(fy, "vbp"), fy)
 
 
+@functools.lru_cache(maxsize=None)
+def vbp_pool(fy=FY):
+    return ipps.read_vbp_pool(pinned_text(fy, "vbp"), fy)
+
+
 def priced_rows(records, fy=FY):
     """`dollars.hospital_row` for each of the HACRP file's `records` (`emit_hospital.read_hacrp`'s), in the file's order,
     priced on the final rule of year `fy`. An estimated row also carries its `stratum` (`bands.stratum_of`: the impact

@@ -98,6 +98,14 @@ class DollarTest(unittest.TestCase):
         self.assertEqual(hrrp.est_mdh_addon({**imp, "cmi_hsp": None}, 1_200_000, 0.25), 0.0)
         self.assertEqual(hrrp.est_mdh_addon(imp, None, 0.25), 0.0)
 
+    def test_the_federal_operating_payment_adds_ime_dsh_outliers_and_uncompensated_care(self):
+        imp = {"ime_op": 0.1, "dsh_op": 0.05, "outlier_op": 0.02, "ucp_factor": 0.001, "ucp_per_claim": 0.0, "bills": 10}
+        self.assertAlmostEqual(hrrp.est_federal_operating(imp, 1_000_000, 2e9), 1_170_000 + 2_000_000, places=4)
+        # No Factor 3 but a per-claim amount (an IHS or Tribal hospital): the per-claim amount times bills, as dollars does.
+        ihs = {**imp, "ucp_factor": None, "ucp_per_claim": 50.0}
+        self.assertAlmostEqual(hrrp.est_federal_operating(ihs, 1_000_000, 2e9), 1_170_000 + 500, places=4)
+        self.assertIsNone(hrrp.est_federal_operating(imp, None, 2e9))
+
     def test_penalty_dollars(self):
         self.assertAlmostEqual(hrrp.est_penalty(1_000_000, 0.9966), 3400.0, places=6)
         self.assertIsNone(hrrp.est_penalty(None, 0.99))
@@ -111,8 +119,9 @@ class MdhShareTest(unittest.TestCase):
         self.assertEqual(hrrp.mdh_shortfall({}), {})
 
     def test_year_share_clamps(self):
-        self.assertEqual(dollars.MDH_END, "2026-12-31")
-        self.assertEqual(hrrp.year_share(2027, dollars.MDH_END), 92 / 365)  # Oct 1 - Dec 31, 2026
+        self.assertEqual(dollars.MDH_END, "2027-03-31")
+        self.assertEqual(hrrp.year_share(2027, dollars.MDH_END), 182 / 365)  # Oct 1, 2026 - Mar 31, 2027
+        self.assertEqual(hrrp.year_share(2027, "2026-12-31"), 92 / 365)  # Oct 1 - Dec 31, 2026
         self.assertEqual(hrrp.year_share(2028, "2028-09-30"), 1)  # leap-year FY: 366 of 366
         self.assertEqual(hrrp.year_share(2027, "2026-09-30"), 0)  # the day before the fiscal year starts
         self.assertEqual(hrrp.year_share(2027, "2026-10-01"), 1 / 365)  # its first day
@@ -332,11 +341,15 @@ class ProgramFieldsTest(unittest.TestCase):
                "PN": {"n": None, "err": None, "flag": 0, "ratio": None, "med": 1.0021},
                "CABG": {"n": 0, "err": None, "flag": 0, "ratio": None, "med": 1.0093}}}
     IMP = {"cases": 1000, "cmi": 1.5, "cmi_hsp": 1.52, "wi": 1.1, "cola": 1.0, "qual_red": False, "ehr_red": False,
-           "hsp": None}
+           "hsp": None, "ime_op": 0.1, "dsh_op": 0.05, "outlier_op": 0.02, "ucp_factor": 0.0001, "ucp_per_claim": 0.0,
+           "bills": 900}
     FEDERAL = 1000 * 1.5 * (4000.0 * 1.1 + 2000.0)
+    POOL = 1_000_000_000.0
+    # The federal operating payment the MDH's hospital-specific payment is compared with: DRG + IME + DSH + outliers + UC.
+    OPERATING = FEDERAL * 1.17 + 0.0001 * POOL
 
     def test_fields_are_the_hrrp_part_of_the_record(self):
-        fields, addon = hrrp.program_fields(self.S, self.IMP, ["RRC"], RATES, 0.25)
+        fields, addon = hrrp.program_fields(self.S, self.IMP, ["RRC"], RATES, 0.25, self.POOL)
         self.assertIsNone(addon)
         self.assertEqual(list(fields), ["paf", "red", "dual", "peer", "base", "pen", "c"])
         # The dual proportion keeps DUAL_DECIMALS (8), half up: 0.156249996 is 0.15625. At CMS's 4 decimals it would be 0.1563,
@@ -349,13 +362,13 @@ class ProgramFieldsTest(unittest.TestCase):
         self.assertEqual(sorted(fields["c"]), ["AMI", "CABG", "HF"])  # PN has neither n nor err; CABG has n = 0
 
     def test_no_impact_record_leaves_the_dollars_none(self):
-        fields, addon = hrrp.program_fields(self.S, {}, ["MDH"], RATES, 0.25)
+        fields, addon = hrrp.program_fields(self.S, {}, ["MDH"], RATES, 0.25, self.POOL)
         self.assertEqual((fields["base"], fields["pen"], addon), (None, None, None))
 
     def test_an_mdh_base_includes_the_add_on_and_the_triple_is_reported(self):
         imp = {**self.IMP, "hsp": 10_000.0}
-        fields, addon = hrrp.program_fields(self.S, imp, ["MDH", "RRC"], RATES, 0.25)
-        excess = 10_000.0 * 1.52 * 1000 - self.FEDERAL  # the HSP side's case mix, cmi_hsp
+        fields, addon = hrrp.program_fields(self.S, imp, ["MDH", "RRC"], RATES, 0.25, self.POOL)
+        excess = 10_000.0 * 1.52 * 1000 - self.OPERATING  # the HSP side's case mix, cmi_hsp; the full federal side
         self.assertGreater(excess, 0)
         want = (self.FEDERAL, 0.75 * excess * 0.25, 0.75 * excess)
         for got, exp in zip(addon, want):
@@ -364,12 +377,12 @@ class ProgramFieldsTest(unittest.TestCase):
         self.assertEqual(fields["pen"], round((self.FEDERAL + want[1]) * (1 - 0.9966)))
 
     def test_a_hospital_that_is_not_an_mdh_gets_no_add_on_even_with_an_hsp_rate(self):
-        fields, addon = hrrp.program_fields(self.S, {**self.IMP, "hsp": 10_000.0}, ["SCH"], RATES, 0.25)
+        fields, addon = hrrp.program_fields(self.S, {**self.IMP, "hsp": 10_000.0}, ["SCH"], RATES, 0.25, self.POOL)
         self.assertIsNone(addon)
         self.assertEqual(fields["base"], round(self.FEDERAL))
 
     def test_a_hospital_with_no_penalty_has_a_zero_penalty(self):
-        fields, _ = hrrp.program_fields({**self.S, "paf": 1.0}, self.IMP, [], RATES, 0.25)
+        fields, _ = hrrp.program_fields({**self.S, "paf": 1.0}, self.IMP, [], RATES, 0.25, self.POOL)
         self.assertEqual((fields["red"], fields["pen"]), (0.0, 0))
 
 

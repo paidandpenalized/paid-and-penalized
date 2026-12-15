@@ -49,10 +49,12 @@ HAC_RATE = 0.01  # the HAC Reduction Program's payment reduction: 1% of the hosp
 # A Medicare-dependent hospital is paid 75% of the excess of its hospital-specific rate over the federal rate
 # (42 CFR 412.108).
 MDH_SHARE = 0.75
-# Medicare-dependent hospital status ends on this date under current law (extended through Dec 31, 2026 by section
-# 6202 of the Consolidated Appropriations Act, 2026). The Readmissions estimate counts the add-on only for the
-# fiscal-year days up to it; move it if Congress extends the program again.
-MDH_END = "2026-12-31"
+# Medicare-dependent hospital status ends on this date under current law: the last day before April 1, 2027, the date
+# section 307 of Division D of the Further Continuing Appropriations, Legislative Branch, Military Construction and
+# Veterans Affairs, and Extensions Act, 2027 (H.R. 1520, signed December 12, 2026) put in SSA 1886(d)(5)(G) in place of
+# January 1, 2027 (section 6202 of the Consolidated Appropriations Act, 2026). The Readmissions estimate counts the
+# add-on only for the fiscal-year days up to it; move it if Congress extends the program again.
+MDH_END = "2027-03-31"
 
 # The national checks. Each is a range the sums must land in; none is fitted to the estimate. If one fails, find the
 # cause; a range is not widened to make a check pass. The ranges that come from a year's final rule (the HRRP share, the
@@ -146,7 +148,7 @@ def _mdh_factor(inp, rates):
         raise ValueError(f"the rates have no MDH rate factor for scenario {key!r}") from None
 
 
-def _uncompensated_care(inp, rates):
+def uncompensated_care(inp, rates):
     """The hospital's uncompensated care payment for the year, as CMS defines it: its Factor 3 (`ucp_factor`, the
     impact file's `UCP_ADJ`) times the year's pool, Factor 1 x Factor 2 (`rates["uc_pool"]`; the rule: "Factor 3 is
     applied to the product of Factor 1 and Factor 2 to determine the amount of the uncompensated care payment that
@@ -196,7 +198,7 @@ def _parts(inp, rates):
     # the factors summed to more than the statute's 6% ceiling. A blank factor (70 hospitals) is no outlier payments.
     outlier_op = (inp["outlier_op"] or 0.0) * fed
 
-    uc = _uncompensated_care(inp, rates)
+    uc = uncompensated_care(inp, rates)
 
     # F, the federal operating payment, is what the hospital-specific payment is compared with. The FY2026 final rule
     # (90 FR 36536; FR-2025-08-04): a sole community hospital is paid "the higher of the applicable Federal rate, or the
