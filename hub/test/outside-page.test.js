@@ -242,11 +242,21 @@ test('outside page: the program pages leave the work-requirement link to the ban
   }
 });
 
-test('outside page: the header\'s HACRP tab opens the program\'s folder (the HACRP site has no page for the hospital)', () => {
+test('outside page: the header\'s HACRP link opens the program\'s folder (the HACRP site has no page for the hospital)', () => {
   const h = pick((x) => x.group === 'critical_access', 'a critical access hospital');
-  const tab = /<a class="tab"[^>]*href="([^"]*)"[^>]*>(?:<span>)?Hospital-acquired conditions/.exec(headerOf(render(h)));
-  assert.ok(tab, 'the HACRP tab');
+  const tab = /<a href="([^"]*)" data-program="hacrp"/.exec(headerOf(render(h)));
+  assert.ok(tab, 'the HACRP link in the program map');
   assert.equal(tab[1], SITE.sites.hacrp.path, 'its folder');
+});
+
+// A hospital's own page in no program is one of the family's own pages: All Programs is current (its tab and the map's
+// first link, the one a phone's Menu shows), no group tab and no program in the map.
+test('outside page: the header marks All Programs alone as current', () => {
+  const header = headerOf(render(pick((x) => x.group === 'critical_access', 'a critical access hospital')));
+  const current = [...header.matchAll(/<(?:a|button) [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(current.length, 2, 'two marks');
+  assert.match(current[0], /^<a class="tab" href="[^"]*" aria-current="page">$/, 'the All Programs tab');
+  assert.match(current[1], /^<a href="[^"]*" data-program="hub" aria-current="page">$/, 'the map\'s All Programs');
 });
 
 // A hospital no CMS file names: the master keeps its stand-in name; the page shows "Hospital <CCN>" in the h1 (display

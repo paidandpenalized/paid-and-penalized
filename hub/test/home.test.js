@@ -52,7 +52,7 @@ test('nine steps, each a section with its id, data-step 0 to 8 and a heading; th
   const rail = element(out, '<ol class="rail"', 'ol');
   const links = [...rail.matchAll(/<a href="#([^"]+)"[^>]*>([^<]*)<\/a>/g)].map(([, href, label]) => [href, label]);
   assert.deepEqual(links, [['step-scale', 'Scale'], ['step-start', 'Start at $0'], ['step-readmissions', 'Readmissions'],
-    ['step-hac', 'Hospital-acquired'], ['step-vbp', 'Value-based'], ['step-net', 'Net result'], ['step-map', 'On the map'],
+    ['step-hac', 'Hospital-Acquired'], ['step-vbp', 'Value-Based'], ['step-net', 'Net result'], ['step-map', 'On the map'],
     ['step-states', 'By state'], ['step-find', 'Find yours']]);
   assert.match(out, /<div class="story" data-story>/);
   assert.match(out, /<div class="stage" data-stage>/);
@@ -234,7 +234,7 @@ test('the example card: the example hospital, its place, beds, teaching, net, th
   assert.ok(said.includes(`${count(h.beds)} beds, non-teaching`), 'its bed count and teaching status');
   assert.ok(said.includes(pct(h.est.share, 2)));
   assert.ok(said.includes(money(h.est.net, { sign: true })), 'its net as its page prints it');
-  for (const label of ['Readmissions', 'Hospital-acquired conditions', 'Value-based purchasing']) assert.ok(said.includes(label), label);
+  for (const label of ['Readmissions', 'Hospital-Acquired Conditions', 'Value-Based Purchasing']) assert.ok(said.includes(label), label);
   const peers = hospitals.filter((x) => x.est && x.state === h.state);
   assert.ok(said.includes(`Of ${count(peers.length)} ${STATE_NAMES[h.state]} hospitals, ${count(peers.filter((x) => x.est.net < 0).length)} take a net cut`));
   assert.ok(said.includes(pct(median(peers.map((x) => x.est.share)), 2)));

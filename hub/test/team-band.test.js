@@ -135,8 +135,8 @@ test('a participant with no public episodes: the status, the sentence sending th
   assert.ok(b.includes(`href="/team/?h=${ZERO.ccn}#calc"`), 'the link into the calculator');
   // No scenario to show, so its kicker doesn't promise one; a participant with episodes keeps "(a scenario)".
   const kicker = (markup) => textOf(/<p class="cap kicker">[\s\S]*?<\/p>/.exec(markup)[0]).trim();
-  assert.equal(kicker(b), 'Surgical episodes');
-  for (const p of FIVE) assert.equal(kicker(band(p)), 'Surgical episodes (a scenario)');
+  assert.equal(kicker(b), 'Surgical Episodes');
+  for (const p of FIVE) assert.equal(kicker(band(p)), 'Surgical Episodes (a scenario)');
 });
 
 test('where the numbers come from: the counts a floor, for both reasons (hidden small counts, no outpatient cases)', () => {

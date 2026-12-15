@@ -7,7 +7,7 @@ import { BED_BAND_EDGES, PEER_MODES, bedBand, median, peerKey } from '../../engi
 import { STATE_NAMES } from '../../engine/js/states.js';
 import { fillCopy } from '../../web/render/components.js';
 import { count } from '../../web/render/format.js';
-import { hospitalPathOf } from '../../web/site.js';
+import { hospitalPathOf, programById } from '../../web/site.js';
 import { COPY as STORY_COPY } from '../client/story/copy.js';
 import { cardModel, peerLine, statusModel } from '../client/story/find.js';
 import { lineOf, stateFromHash } from '../client/story/map.js';
@@ -85,7 +85,7 @@ test('cardModel: the hospital\'s place, net, programs and peers; a hospital outs
   assert.equal(m.name, out.name);
   assert.equal(m.href, hospitalPathOf('hub', out.ccn));
   const vbp = m.rows.find((r) => r.key === 'programVbp');
-  assert.deepEqual(vbp, { key: 'programVbp', label: 'Value-based purchasing', text: 'Not in this program', kind: 'na' });
+  assert.deepEqual(vbp, { key: 'programVbp', label: 'Value-Based Purchasing', text: 'Not in this program', kind: 'na' });
   const hrrp = m.rows.find((r) => r.key === 'programHrrp');
   // Dollars as the hospital's own page prints them (−$3.2M), so the card and the page agree.
   assert.equal(hrrp.text, `${signedMoney(out.est.hrrp)} ${out.est.hrrp < 0 ? 'cut' : out.est.hrrp > 0 ? 'bonus' : 'no change'}`);
@@ -153,5 +153,17 @@ test('stateFromHash: a fifty-state or DC code in #state=, in either case, else n
   assert.equal(stateFromHash('#state=DC'), 'DC');
   for (const bad of ['', '#', '#state=', '#state=PR', '#state=XX', '#state=OHI', '#state=O', '#state=<img src=x>', '#state=OH&state=TX', '#step-states', '#STATE=OH', '#state=%4F%48', null, undefined]) {
     assert.equal(stateFromHash(bad), null, String(bad));
+  }
+});
+
+// The story names a program as the header, the footer and the directory do: the registry's name (its script carries its
+// own copy, so the registry's words are checked here, not read there). A phone's shorter gate name is a cut of it.
+test('the story\'s program names are the registry\'s: the gates (name and abbreviation), their short forms and the card\'s rows', () => {
+  for (const [key, id] of [['Hrrp', 'hrrp'], ['Hac', 'hacrp'], ['Vbp', 'hvbp']]) {
+    const { name, ab } = programById(id);
+    assert.equal(STORY_COPY[`gate${key}`], `${name} (${ab})`, key);
+    assert.equal(STORY_COPY[`program${key}`], name, key);
+    const short = STORY_COPY[`gate${key}Short`];
+    assert.ok(short === name || name.startsWith(short.replace(/\.$/, '')), `${key}: "${short}" is ${name}, or a cut of it`);
   }
 });

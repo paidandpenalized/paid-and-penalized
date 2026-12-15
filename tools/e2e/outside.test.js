@@ -3,11 +3,12 @@
 // does not), at a desktop's width and a phone's, light then dark by the theme button: the page is quiet and axe finds
 // nothing, the stamp shows with its words, the US map of hospitals like it is drawn, and the nearest table sticks on a
 // desktop and not on a phone (the VA page has no nearest section). The search lists the critical access hospital with its
-// kind and Enter opens its page, on a desktop and by the phone's find button; the tabs on its page carry it to the
-// program folders, where no chip appears. Runs against dist/ (make build) or any URL; see site.js. CI's logs are public,
-// so no message here prints a hospital's name, CCN or figure.
+// kind and Enter opens its page, on a desktop and by the phone's find button; the header's program links on its page
+// carry it to the program folders, where no chip appears. Runs against dist/ (make build) or any URL; see site.js. CI's
+// logs are public, so no message here prints a hospital's name, CCN or figure.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { FOLLOW_LINKS } from '../../web/client/shell.js';
 import { PROGRAM_PATH } from '../ci/page-types.js';
 import { audit } from './axe.js';
 import { CONCURRENCY, assertNoSideways, assertQuiet, settle, useBrowser, useContext, withPage } from './lib.js';
@@ -114,15 +115,17 @@ describe('the family search finds a hospital outside the penalty programs', { co
     return page.locator('[data-chip]');
   };
 
-  it('the tabs on its page carry it to each program folder, which shows no chip and nothing wrong; the wordmark likewise', () => withPage(desktop, { path: CAH.path, watched: true }, async (page, { seen }) => {
+  it('the header\'s program links on its page carry it to each program folder, which shows no chip and nothing wrong; the wordmark likewise', () => withPage(desktop, { path: CAH.path, watched: true }, async (page, { seen }) => {
     const ccn = await page.locator('.topbar').getAttribute('data-hospital');
     assert.ok(ccn && CAH.path.includes(ccn.toLowerCase()), 'the header names the page\'s hospital');
-    const hrefs = await page.evaluate(() => [...document.querySelectorAll('.tabs__scroll a')].map((a) => a.getAttribute('href')));
+    // The header's links that follow a hospital (All Programs, in the row and the map, and each program in the map).
+    const hrefs = await page.evaluate((selector) => [...document.querySelectorAll(selector)].map((a) => a.getAttribute('href')), FOLLOW_LINKS);
     const folders = hrefs.filter((h) => h !== CAH.path);
-    assert.ok(folders.length >= 3 && folders.every((h) => h.endsWith(`?h=${ccn}`)), 'every folder tab carries the hospital');
+    assert.ok(hrefs.length - folders.length === 2, 'All Programs, in the row and the map, opens its own page');
+    assert.ok(folders.length >= 3 && folders.every((h) => h.endsWith(`?h=${ccn}`)), 'every program link carries the hospital');
     const hacrp = folders.find((h) => h.startsWith('/hacrp/'));
-    assert.ok(hacrp, 'a HACRP tab');
-    assert.ok(hacrp.split('?')[0] === '/hacrp/', 'the HACRP tab opens the program folder, not a hospital page');
+    assert.ok(hacrp, 'a HACRP link');
+    assert.ok(hacrp.split('?')[0] === '/hacrp/', 'the HACRP link opens the program folder, not a hospital page');
     const wordmark = await page.locator('a.wordmark').getAttribute('href');
     assert.ok(wordmark === `/?h=${ccn}`, 'the wordmark carries the hospital');
     await assertQuiet(seen, 'the outside hospital\'s page');
@@ -134,7 +137,7 @@ describe('the family search finds a hospital outside the penalty programs', { co
       await chip.waitFor({ state: 'visible' });
       await assertQuiet(now, 'a followed estimated hospital');
     });
-    for (const [what, href] of [['the HACRP tab', hacrp], ['the home link', wordmark]]) {
+    for (const [what, href] of [['the HACRP link', hacrp], ['the home link', wordmark]]) {
       await withPage(desktop, { path: href, watched: true }, async (opened, { seen: now }) => {
         const chip = await chipOn(opened);
         assert.equal(await chip.count(), 1, `${what}: the chip element is in the page`);

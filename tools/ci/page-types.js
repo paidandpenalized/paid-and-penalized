@@ -11,15 +11,16 @@ import * as hrrp from '../../sites/hrrp/web/links.js';
 import * as sir from '../../sites/sir/web/links.js';
 import * as team from '../../sites/team/web/links.js';
 import * as wr from '../../sites/work-requirement/web/links.js';
-import { PLACEHOLDER_PROGRAMS, SITE, hospitalFolderOf, hospitalPathOf } from '../../web/site.js';
+import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalFolderOf, hospitalPathOf } from '../../web/site.js';
 
 export { DICTIONARY_PAGE, KINDS, METHODS_PATH, PROGRAM_PATH, placePath };
 // A hospital's page, by its CCN (any case): '/hacrp/hospital/<ccn, lowercase>/'.
 export const hospitalPath = (ccn) => hospitalHref(HOSPITALS_PATH, ccn);
 
 const POLICY = new Set(Object.values(SITE.pages));
-// The folders of the programs with no page here, each holding a placeholder page (hub/coming.js; type 'coming').
-const PLACEHOLDERS = new Set(PLACEHOLDER_PROGRAMS.map((p) => p.path));
+// The placeholder pages (hub/coming.js; type 'coming'): one at the folder of each program with no page here, and the
+// physician-advisor page, for a section not built.
+const PLACEHOLDERS = new Set([...PLACEHOLDER_PROGRAMS.map((p) => p.path), PHYSICIAN_ADVISORS_PATH]);
 // The one folder name under prefix that path is, or null ('/a/b/' under '/a/' is 'b').
 const folderUnder = (path, prefix) => {
   const name = path.startsWith(prefix) && path.endsWith('/') ? path.slice(prefix.length, -1) : '';

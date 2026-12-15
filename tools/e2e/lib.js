@@ -259,6 +259,10 @@ export const defaultFontSize = (px) => async (page) => {
   await cdp.send('Page.enable');
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: px } });
 };
+// For a test per default font size (16 is the browser's own): the prepare for withPage, and the skip reason (only
+// Chromium can set the size).
+export const fontOf = (px) => (px === 16 ? null : defaultFontSize(px));
+export const fontSkip = (px) => px !== 16 && ENGINE !== 'chromium' && 'a Chromium setting (CDP)';
 
 // Puts the tab in forced colors (a Windows contrast theme) and returns whether the engine does so: it matches the media
 // query and paints the page in the system's colors (an author's background gives way to Canvas). WebKit only matches the
@@ -327,6 +331,19 @@ export const FEEDBACK_LINK = `footer a[href^="${SITE.feedback.url}"]`;
 
 // Resolves once the page has painted twice: what it changed has been laid out and drawn.
 export const settle = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+// Whether the popover with this id (the header's program map, pmap, a group's dropdown, g-<group id>, or the bar's Tools
+// list, ptools) is open.
+export const popoverOpen = (page, id) => page.evaluate((i) => document.getElementById(i).matches(':popover-open'), id);
+
+// The colour a token paints, read from a probe painted with it.
+export const tokenColor = (page, token) => page.evaluate((t) => {
+  const probe = document.body.appendChild(document.createElement('div'));
+  probe.style.color = `var(${t})`;
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}, token);
 
 // The program page's two search boxes over one index, by where each sits: the top bar's, and the larger one in the hero.
 export const SEARCH_BOXES = [['the top bar', '.topbar'], ['the hero', 'main']];

@@ -538,6 +538,7 @@ const STYLESHEETS = (() => {
   return [
     ...readdirSync(shared).filter((f) => f.endsWith('.css')).map((f) => new URL(f, shared)),
     new URL('../../hub/styles.css', import.meta.url),
+    new URL('../../hub/home/styles.css', import.meta.url),
     ...readdirSync(sites).map((s) => new URL(`${s}/web/styles.css`, sites)).filter((u) => existsSync(u)),
   ].map((file) => ({ name: file.pathname.split('/').slice(-2).join('/'), css: readFileSync(file, 'utf8') }));
 })();

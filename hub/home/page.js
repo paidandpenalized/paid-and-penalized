@@ -63,7 +63,7 @@ function stepWords({ hospitals, facts, states, fy, search, card }) {
   const zero = money(0);
   const fyText = String(fy);
   const programs = numberWord(IN_DATA.length);
-  holds(IN_DATA.every((p) => p.group === 'quality'), 'quality programs');
+  holds(IN_DATA.every((p) => p.group === 'penalties'), 'quality programs');
 
   const hrrpCuts = hospitals.filter((h) => h.est && h.est.hrrp < 0).map((h) => -h.est.hrrp / h.est.total);
   // The HAC step counts as the HACRP pages do (model.js hacCounts), and says which cut hospitals the chart holds beyond
@@ -191,5 +191,5 @@ ${directory({ programs: SITE.programs, figures: assets.shell.programs, facts, ho
 ${methodsBrief({ h: example, fy, src: hubUrl, bands })}
 ${yourTurn({ feedback: feedbackFor({ path: '/' }) })}
 </div>`;
-  return hubPage({ title: SITE.name, description: COPY.description, path: '/', robots, body, scripts: [assets.js['hub-home']], jsonLd: webSiteLd(COPY.description), assets });
+  return hubPage({ title: SITE.name, description: COPY.description, path: '/', robots, body, scripts: [assets.js['hub-home']], sheets: ['hub-home'], jsonLd: webSiteLd(COPY.description), assets });
 }

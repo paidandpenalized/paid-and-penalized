@@ -1,7 +1,7 @@
 // The family's page types by address (page-types.js), which the size budget and the browser checks' sample pages read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf } from '../../web/site.js';
+import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf } from '../../web/site.js';
 import { PROGRAM_SITES, hospitalPath, pageProgram, pageType, placeKind } from '../ci/page-types.js';
 
 test('pageType: every page of the site sorts into one type', () => {
@@ -35,6 +35,8 @@ test('pageType: every page of the site sorts into one type', () => {
   // Every program with no page here has a placeholder at its folder; Readmissions' folder holds its site, not a placeholder.
   for (const { path } of PLACEHOLDER_PROGRAMS) sorted[path] = 'coming';
   assert.equal(sorted['/hvbp/'], 'coming');
+  // The physician-advisor page: a placeholder too (the section, not a program).
+  sorted[PHYSICIAN_ADVISORS_PATH] = 'coming';
   assert.equal(sorted['/hrrp/'], 'program');
   for (const [path, type] of Object.entries(sorted)) assert.equal(pageType(path), type, path);
   // The hub's methods page and the program's are different pages.

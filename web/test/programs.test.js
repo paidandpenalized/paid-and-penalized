@@ -1,29 +1,66 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COPY } from '../copy.js';
+import { COPY as NAV } from '../nav-copy.js';
 import { LINE_PERCENTILE } from '../../engine/js/hacrp/history.js';
 import { HAC_CUT_PCT, HAC_TOP_SHARE, HRRP_CAP_PCT, HRRP_WINDOW_DAYS, IQR_REDUCTION_SHARE, PI_REDUCTION_SHARE, TEAM_SURGERIES, VBP_WITHHOLD_PCT, programDek, rulePercent } from '../programs.js';
-import { LISTED_PROGRAMS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, hospitalFolderOf, hospitalPathOf, programById, programOf, siteOf, siteOfProgram } from '../site.js';
+import { LISTED_PROGRAMS, NAV_GROUPS, PLACEHOLDER_PROGRAMS, SITE, UNLISTED_PROGRAMS, abBeside, hospitalFolderOf, hospitalPathOf, navGroups, navState, programById, programOf, siteOf, siteOfProgram, underConstruction } from '../site.js';
 
 const IDS = ['hrrp', 'hacrp', 'hvbp', 'wage-index', 'dsh', 'ime', 'iqr', 'pi', 'team', 'work-requirement'];
 
 test('the registry lists the ten programs and the one scenario in order, each with its names (CMS\'s or the statute\'s, exactly, in `long`), folder, stage, group, whether the hub has its data and whether it is a scenario', () => {
   const row = (p) => [p.id, p.name, p.ab, p.long, p.path, p.stage, p.group, p.inData, p.scenario === true];
   assert.deepEqual(SITE.programs.map(row), [
-    ['hrrp', 'Readmissions', 'HRRP', 'Hospital Readmissions Reduction Program', '/hrrp/', 'live', 'quality', true, false],
-    ['hacrp', 'Hospital-acquired conditions', 'HACRP', 'Hospital-Acquired Condition Reduction Program', '/hacrp/', 'live', 'quality', true, false],
-    ['hvbp', 'Value-based purchasing', 'HVBP', 'Hospital Value-Based Purchasing Program', '/hvbp/', 'soon', 'quality', true, false],
+    ['hrrp', 'Readmissions', 'HRRP', 'Hospital Readmissions Reduction Program', '/hrrp/', 'live', 'penalties', true, false],
+    ['hacrp', 'Hospital-Acquired Conditions', 'HACRP', 'Hospital-Acquired Condition Reduction Program', '/hacrp/', 'live', 'penalties', true, false],
+    ['hvbp', 'Value-Based Purchasing', 'HVBP', 'Hospital Value-Based Purchasing Program', '/hvbp/', 'soon', 'penalties', true, false],
     ['infections', 'Infections', 'SIR', 'Healthcare-associated infection measures (standardized infection ratios)', '/infections/', 'live', 'measures', false, false],
-    ['wage-index', 'Local wages', 'Wage index', 'Hospital Wage Index', '/wage-index/', 'soon', 'price', false, false],
-    ['dsh', 'Low-income patients', 'DSH + UC', 'Medicare Disproportionate Share Hospital and Uncompensated Care Payments', '/dsh/', 'soon', 'price', false, false],
-    ['ime', 'Teaching', 'IME', 'Indirect Medical Education Adjustment', '/ime/', 'soon', 'price', false, false],
-    ['iqr', 'Quality reporting', 'IQR', 'Hospital Inpatient Quality Reporting Program', '/iqr/', 'soon', 'reporting', false, false],
-    ['pi', 'Electronic health records', 'PI', 'Medicare Promoting Interoperability Program', '/pi/', 'soon', 'reporting', false, false],
-    ['team', 'Surgical episodes', 'TEAM', 'Transforming Episode Accountability Model', '/team/', 'live', 'episode', false, false],
-    ['work-requirement', 'Work requirement', 'Medicaid', 'Community Engagement Requirement for Applicable Individuals', '/work-requirement/', 'live', 'scenario', false, true],
+    ['wage-index', 'Local Wages', 'Wage index', 'Hospital Wage Index', '/wage-index/', 'soon', 'payments', false, false],
+    ['dsh', 'Low-Income Patients', 'DSH + UC', 'Medicare Disproportionate Share Hospital and Uncompensated Care Payments', '/dsh/', 'soon', 'payments', false, false],
+    ['ime', 'Teaching', 'IME', 'Indirect Medical Education Adjustment', '/ime/', 'soon', 'payments', false, false],
+    ['iqr', 'Quality Reporting', 'IQR', 'Hospital Inpatient Quality Reporting Program', '/iqr/', 'soon', 'penalties', false, false],
+    ['pi', 'Electronic Health Records', 'PI', 'Medicare Promoting Interoperability Program', '/pi/', 'soon', 'penalties', false, false],
+    ['team', 'Surgical Episodes', 'TEAM', 'Transforming Episode Accountability Model', '/team/', 'live', 'models', false, false],
+    ['work-requirement', 'Medicaid Work Requirement', 'Medicaid', 'Community Engagement Requirement for Applicable Individuals', '/work-requirement/', 'live', 'models', false, true],
   ]);
   // Only a scenario carries the flag; a CMS payment program leaves it out.
   for (const p of SITE.programs) assert.ok(p.scenario === true || !('scenario' in p), p.id);
+});
+
+test('NAV_GROUPS: the four group tabs in order, labelled', () => {
+  assert.deepEqual(NAV_GROUPS.map((g) => [g.id, g.label]), [['penalties', 'Penalties & Bonuses'], ['measures', 'Quality Measures'], ['payments', 'Payments & Finances'], ['models', 'Models & What-Ifs']]);
+  assert.ok(Object.isFrozen(NAV_GROUPS));
+});
+
+test('every program is in one of the header\'s groups (NAV_GROUPS): its placeholder\'s kicker and the front page\'s directory name its group by that list', () => {
+  for (const p of SITE.programs) assert.ok(NAV_GROUPS.some((g) => g.id === p.group), `${p.id}: the group "${p.group}" has no tab`);
+});
+
+test('navState: live is linked, building (under construction or next) is linked to its placeholder, hidden is left out', () => {
+  const state = Object.fromEntries(SITE.programs.map((p) => [p.id, navState(p)]));
+  assert.deepEqual(state, { hrrp: 'live', hacrp: 'live', hvbp: 'building', infections: 'live', 'wage-index': 'building', dsh: 'hidden', ime: 'hidden', iqr: 'hidden', pi: 'hidden', team: 'live', 'work-requirement': 'live' });
+  assert.equal(programById('wage-index').next, true);
+  assert.equal(SITE.programs.filter((p) => 'next' in p).length, 1, 'only Local Wages carries next');
+});
+
+test('underConstruction: the programs with no page here that are on their way, whether or not the dollar estimates hold them (inData says that)', () => {
+  assert.deepEqual(SITE.programs.filter(underConstruction).map((p) => [p.id, p.inData]), [['hvbp', true], ['wage-index', false]]);
+  // The header's map labels exactly these "Under construction".
+  for (const p of SITE.programs) assert.equal(navState(p) === 'building', underConstruction(p), p.id);
+  // A live program is never under construction, whatever its flags.
+  assert.equal(underConstruction({ ...programById('hrrp'), next: true }), false);
+});
+
+test('abBeside: the abbreviation beside a name, or null when the name already holds it', () => {
+  assert.deepEqual(Object.fromEntries(SITE.programs.map((p) => [p.id, abBeside(p)])), { hrrp: 'HRRP', hacrp: 'HACRP', hvbp: 'HVBP', infections: 'SIR', 'wage-index': 'Wage index', dsh: 'DSH + UC', ime: 'IME', iqr: 'IQR', pi: 'PI', team: 'TEAM', 'work-requirement': null });
+});
+
+test('navGroups: only the groups with a shown program, each with its shown programs in registry order', () => {
+  assert.deepEqual(navGroups().map((g) => [g.id, g.programs.map((p) => p.id)]), [['penalties', ['hrrp', 'hacrp', 'hvbp']], ['measures', ['infections']], ['payments', ['wage-index']], ['models', ['team', 'work-requirement']]]);
+  assert.equal(navGroups()[1].label, 'Quality Measures');
+  // A group whose programs are all hidden is dropped (a stubbed registry).
+  const stub = [{ id: 'a', group: 'penalties', stage: 'soon', inData: false }, { id: 'b', group: 'measures', stage: 'live', inData: false }];
+  assert.deepEqual(navGroups(stub).map((g) => [g.id, g.programs.map((p) => p.id)]), [['measures', ['b']]]);
 });
 
 test('every program\'s path is a lowercase folder ending in "/", and no two programs share one', () => {
@@ -55,7 +92,9 @@ test('the registry and SITE.sites agree on each site\'s folder; SITE.sites keeps
   assert.equal(SITE.sites.team.released, true, 'the TEAM site is released (2026-11-19): indexed, in the sitemap');
   assert.equal(SITE.sites['work-requirement'].path, programById('work-requirement').path);
   assert.equal(SITE.sites['work-requirement'].released, true, 'the work-requirement site is released (2026-11-17): indexed, in the sitemap');
-  assert.equal(SITE.sites['work-requirement'].title, 'Medicaid work requirement', 'the family\'s short name for the site (the page\'s own title is its copy)');
+  // One name per program: each site's short name (feedback form, corrections, not-found page, share card) is its
+  // program's registry name (the page's own title is its copy).
+  for (const p of SITE.programs) if (siteOfProgram(p)) assert.equal(siteOfProgram(p).title, p.name, p.id);
   assert.equal(siteOf('/work-requirement/methods/'), SITE.sites['work-requirement']);
   assert.equal(SITE.sites.hrrp.path, programById('hrrp').path);
   assert.equal(SITE.sites.hacrp.path, programById('hacrp').path);

@@ -1,12 +1,12 @@
-// What sits below the home page's story, server-rendered: the program directory (a card per program the dollar
-// estimates hold, each with its national figure and a histogram of its hospitals, then the programs under consideration
-// as dashed slips by what they do to payment), "Methods, in brief" with a worksheet that adds up one hospital's estimate
-// (the example's; hub/client/story/worksheet.js refills it for a hospital the story finds), and the invitation to say
-// what to build next. Every number comes from the data or a program's rule; the words are copy.js's.
+// What sits below the home page's story, server-rendered: the program directory (the header's groups, each over its
+// programs: a card per program with a figure, those the dollar estimates hold with a histogram of their hospitals, then
+// the rest as dashed slips, under construction or under consideration), "Methods, in brief" with a worksheet that adds
+// up one hospital's estimate (the example's; hub/client/story/worksheet.js refills it for a hospital the story finds),
+// and the invitation to say what to build next. Every number comes from the data or a program's rule; the words are
+// copy.js's.
 //
 // The look reuses the family's parts: the form (.form, .field, the numbered boxes, the stamp, the estimate tag) and the
 // hospital page's strip drawing (.st: its gutter, grid, base line, inks and labels) and empty-program band.
-import { has } from '../../engine/js/has.js';
 import { clamp } from '../../engine/js/stats.js';
 import { r1 } from '../../web/charts/svg.js';
 import { COPY as SHARED } from '../../web/copy.js';
@@ -16,14 +16,14 @@ import { absLogPct, capitalize, count, fractionWord, money, moneyRange, numberWo
 import { html } from '../../web/render/html.js';
 import { externalLink } from '../../web/render/layout.js';
 import { scenarioTag } from '../../web/render/shell.js';
-import { SITE, underConstruction } from '../../web/site.js';
+import { NAV_GROUPS, SITE, abBeside, isListed, navState, programById, underConstruction } from '../../web/site.js';
 import { shareDomain, shareScale, tickText, wholePercents } from '../client/scale.js';
 import { OUTSIDE, worksheetModel } from '../client/story/worksheet.js';
 import { COPY as HOSPITAL_COPY } from '../hospital/copy.js';
 import { ROWS, inProgram } from '../hospital/peers.js';
 import { arrow, estimateTag } from '../parts.js';
 import { holds, simpleFraction } from './claims.js';
-import { COPY, GROUP_WORDS } from './copy.js';
+import { COPY } from './copy.js';
 
 const fill = (key, values) => fillCopy(COPY, key, values);
 // A sentence of copy with some placeholders filled with markup (parts) and the rest with words (values).
@@ -162,6 +162,9 @@ const FIGURES = {
 // both numbers: '' once they agree.
 const yearSplit = (next, fy) => (next === fy ? '' : html`<p class="pc__yr">${fillCopy(SHARED, 'yearSplitCard', { next: String(next), fy: String(fy) })}</p>`);
 
+// A card's heading: the program's name, then its abbreviation (CMS's name on hover) unless the name holds it (abBeside).
+const cardHead = (p) => html`<h3><span>${p.name}</span>${abBeside(p) ? html` <abbr class="ab" title="${p.long}">${p.ab}</abbr>` : ''}</h3>`;
+
 // A program's card: its name and abbreviation, dek, takeaway and histogram, national figure (an estimate, for the year),
 // the year line (the Readmissions card's, yearSplit) and the way to its page.
 function card(p, { hospitals, facts, fy, hrrpFy, domain }) {
@@ -179,7 +182,7 @@ function card(p, { hospitals, facts, fy, hrrpFy, domain }) {
   ].filter(Boolean);
   const label = fill('histLabel', { n: count(bins.n), program: p.long, fy, bin: String(BIN_POINTS), parts: parts.join(', ') });
   return html`<article class="pc">
-<h3><span>${p.name}</span> <abbr class="ab" title="${p.long}">${p.ab}</abbr></h3>
+${cardHead(p)}
 <p class="pc__dek">${programDek(p.id)}</p>
 <figure><figcaption>${TAKEAWAYS[p.id](members, bins)}</figcaption>${histogram(bins, { domain, label })}</figure>
 <p class="pc__big">${big}${estimateTag()}</p>
@@ -196,7 +199,7 @@ function scenarioCard(p, figure) {
   if (!figure?.scenario) throw new RangeError(`hub home: the directory has no figure for the scenario "${p.id}" (hub/model.js shellFacts)`);
   const { year, lost } = figure.scenario;
   return html`<article class="pc pc--scen">
-<h3><span>${p.name}</span> <abbr class="ab" title="${p.long}">${p.ab}</abbr></h3>
+${cardHead(p)}
 <p class="pc__dek">${programDek(p.id)}</p>
 <p class="pc__big">${moneyRange(lost.low, lost.high)} ${scenarioTag(year)}</p>
 <p class="pc__sub">${COPY.dirScenarioSub}</p>
@@ -211,7 +214,7 @@ function scenarioCard(p, figure) {
 function countCard(p, figure) {
   if (!Number.isInteger(figure?.count)) throw new RangeError(`hub home: the directory has no count for the program "${p.id}" (hub/model.js shellFacts)`);
   return html`<article class="pc pc--model">
-<h3><span>${p.name}</span> <abbr class="ab" title="${p.long}">${p.ab}</abbr></h3>
+${cardHead(p)}
 <p class="pc__dek">${programDek(p.id)}</p>
 <p class="pc__big">${fill('dirCountBig', { n: count(figure.count) })}</p>
 <p class="pc__sub">${fill(figure.sub, figure.values)}</p>
@@ -219,54 +222,50 @@ function countCard(p, figure) {
 </article>`;
 }
 
-// A slip for a program under consideration: its abbreviation, name and dek over an empty hatched band, linking to its
-// placeholder page (hub/coming.js).
-const slip = (p) => html`<a class="slip" href="${p.path}"><abbr class="ab" title="${p.long}">${p.ab}</abbr><b>${p.name}</b><span>${programDek(p.id)}</span><span class="hh__nextbox slip__none"><span>${COPY.soonNone}</span></span></a>`;
+// A slip for a program with no figure here: its abbreviation, name and dek over an empty hatched band that says whether
+// it is under construction (web/site.js underConstruction) or under consideration, linking to its placeholder page
+// (hub/coming.js).
+const slip = (p) => html`<a class="slip" href="${p.path}"><abbr class="ab" title="${p.long}">${p.ab}</abbr><b>${p.name}</b><span>${programDek(p.id)}</span><span class="hh__nextbox slip__none"><span>${underConstruction(p) ? COPY.soonBuilding : COPY.soonNone}</span></span></a>`;
 
 // The directory. programs: the registry (SITE.programs); figures: the shell's facts' figures by program id (assets.shell
 // .programs; a scenario's card reads its own); facts: storyFacts; hospitals: hubHospitals; fy: the fiscal year; hrrpFy:
 // the year the Readmissions site's pages show (the estimates' when left out).
-// A card per program the dollar estimates hold (one of them with no page here, stage soon, is under construction: its
-// card's link says so), then a card per payment model live here outside the estimates (TEAM) under its group's heading,
-// then the scenarios' cards under their own heading, then the rest, under consideration (stage soon), by group: the same
-// split as the tabs and the footer (web/site.js LISTED_PROGRAMS). The heading counts the programs with pages here (live:
-// with data, and the models), those under construction, and those under consideration; a scenario is none.
-// The directory's split of the registry's programs (pure): live, the programs the dollar estimates hold (a card each);
-// models, the payment models live here outside them (a card each); scenarios (a card each); soon, the rest under
-// consideration (a slip each), and soonGroups, the groups those slips fall in, in GROUP_WORDS' order (a heading each).
-function directorySplit(programs) {
-  const soon = programs.filter((p) => !p.inData && !p.scenario && p.stage === 'soon');
-  return {
-    live: programs.filter((p) => p.inData),
-    models: programs.filter((p) => !p.inData && !p.scenario && p.stage === 'live'),
-    scenarios: programs.filter((p) => p.scenario),
-    soon,
-    soonGroups: Object.keys(GROUP_WORDS).filter((group) => soon.some((p) => p.group === group)),
-  };
-}
-
+// The header's grouping (web/site.js NAV_GROUPS), so the site shows one: a heading per group with a program (the tab's
+// label; beside the group holding the dollar estimates, their year), then its programs in registry order, the cards
+// first: a card per program the dollar estimates hold (one with no page here is under construction: its card's link
+// says so), per program live here outside them counted in hospitals (TEAM, the infection results) and per scenario;
+// then a slip per program with no figure (stage soon outside the estimates), under construction or under consideration:
+// the same split as the footer's figures and its lines (web/site.js isListed). The heading counts the programs
+// live here, those under construction and those under consideration; a scenario is none of them. A program in a group
+// the header has no tab for would be left out of every group: it throws instead, naming the program and the group.
 export function directory({ programs, figures = {}, facts, hospitals, fy, hrrpFy = fy }) {
+  for (const p of programs) if (!NAV_GROUPS.some((g) => g.id === p.group)) throw new RangeError(`hub home: the program "${p.id}" is in the group "${p.group}", which the header has no tab for (web/site.js NAV_GROUPS)`);
   const fyText = String(fy);
-  const { live, models, scenarios, soon, soonGroups } = directorySplit(programs);
-  const building = live.filter(underConstruction).length;
-  const opened = live.length - building + models.length;
-  for (const p of models) if (!has(GROUP_WORDS, p.group)) throw new RangeError(`hub home: the program "${p.id}" is in the group "${p.group}", which the directory has no words for`);
-  for (const p of soon) if (!has(GROUP_WORDS, p.group)) throw new RangeError(`hub home: the program under consideration "${p.id}" is in the group "${p.group}", which the directory has no words for`);
+  const live = programs.filter((p) => p.stage === 'live' && !p.scenario).length;
+  const building = programs.filter(underConstruction).length;
+  const considered = programs.filter((p) => navState(p) === 'hidden').length;
   // The share axis every histogram shares with the story's charts (hub/client/scale.js), from each program's and the
   // net's percent of pay.
   const domain = shareDomain(hospitals);
-  const groups = soonGroups.map((group) => [GROUP_WORDS[group], soon.filter((p) => p.group === group)]);
+  const cardOf = (p) => (p.inData ? card(p, { hospitals, facts, fy: fyText, hrrpFy, domain }) : p.scenario ? scenarioCard(p, figures[p.id]) : countCard(p, figures[p.id]));
+  const groups = NAV_GROUPS.map((g) => {
+    const members = programs.filter((p) => p.group === g.id);
+    const cards = members.filter(isListed);
+    const slips = members.filter((p) => !cards.includes(p));
+    return { ...g, cards, slips, estimated: cards.some((p) => p.inData) };
+  }).filter((g) => g.cards.length || g.slips.length);
+  // The lede names the group that holds the dollar estimates: a registry with no program in them has none to name.
+  const estimatedGroup = groups.find((g) => g.estimated);
+  if (!estimatedGroup) throw new RangeError('hub home: no group holds a program with dollar estimates, so the directory\'s lede has no group to name');
   return html`<section class="bsec" id="programs" aria-labelledby="programs-h">
-<div class="bsec__head"><div><p class="cap kicker">${COPY.dirKicker}</p><h2 id="programs-h">${building ? fill('dirHead', { live: capitalize(numberWord(opened)), building: numberWord(building), more: numberWord(soon.length) }) : fill('dirHeadAll', { live: capitalize(numberWord(opened)), more: numberWord(soon.length) })}</h2></div>
-<p class="bsec__lede">${sentence('dirLede', { gross: html`<b>${money(facts.gross)}</b>` }, { fy: fyText })}</p></div>
-<p class="grp cap"><span>${GROUP_WORDS.quality}</span><span>${fill('dirGroupNote', { fy: fyText })}</span></p>
-<div class="dir">${live.map((p) => card(p, { hospitals, facts, fy: fyText, hrrpFy, domain }))}</div>
-${models.map((p) => html`<p class="grp cap"><span>${GROUP_WORDS[p.group]}</span></p>
-<div class="dir dir--model">${countCard(p, figures[p.id])}</div>
-`)}${scenarios.length ? html`<p class="grp cap"><span>${GROUP_WORDS.scenario}</span></p>
-<div class="dir dir--scen">${scenarios.map((p) => scenarioCard(p, figures[p.id]))}</div>
-` : ''}<div class="soon" style="--slips:${soon.length}">${groups.map(([words, members]) => html`<div class="sg" style="--n:${members.length}"><p class="grp cap"><span>${words}</span></p>${members.map(slip)}</div>`)}</div>
-</section>`;
+<div class="bsec__head"><div><p class="cap kicker">${COPY.dirKicker}</p><h2 id="programs-h">${building ? fill('dirHead', { live: capitalize(numberWord(live)), building: numberWord(building), more: numberWord(considered) }) : fill('dirHeadAll', { live: capitalize(numberWord(live)), more: numberWord(considered) })}</h2></div>
+<p class="bsec__lede">${sentence('dirLede', { gross: html`<b>${money(facts.gross)}</b>` }, { fy: fyText, group: estimatedGroup.label })}</p></div>
+${groups.map((g) => html`<div class="dg" data-group="${g.id}">
+<p class="grp cap"><span>${g.label}</span>${g.estimated ? html`<span>${fill('dirGroupNote', { fy: fyText })}</span>` : ''}</p>
+${g.cards.length ? html`<div class="dir">${g.cards.map(cardOf)}</div>
+` : ''}${g.slips.length ? html`<div class="dir dir--slips">${g.slips.map(slip)}</div>
+` : ''}</div>
+`)}</section>`;
 }
 
 // ---------- methods, in brief ----------
@@ -297,9 +296,9 @@ function worksheet(h, { fy, src }) {
 <table class="wst" role="table"><caption class="vh">${fill('wsLabel', { fy })}</caption><tbody role="rowgroup">
 ${row(LINE.pay, sentence('wsPay', { name: html`<b data-ws="name">${t.name}</b>`, place: html`<span data-ws="place">${t.place}</span>` }), 'total')}
 ${row(LINE.base, html`${fill('wsBase')}${note(fill('wsBaseNote'))}`, 'base')}
-${row(LINE.hrrp, html`${COPY.wsHrrp}${note(factor('hrrpF'), 'hrrp')}`, 'hrrp')}
-${row(LINE.hac, html`${COPY.wsHac}${note(fill('wsCut', { cut, pay: count(LINE.pay), hrrp: count(LINE.hrrp), vbp: count(LINE.vbp) }), 'cut')}${note(fill('wsNoCut', { cut }), 'nocut')}`, 'hac')}
-${row(LINE.vbp, html`${COPY.wsVbp}${note(factor('vbpF'), 'vbp')}`, 'hvbp')}
+${row(LINE.hrrp, html`${programById('hrrp').name}${note(factor('hrrpF'), 'hrrp')}`, 'hrrp')}
+${row(LINE.hac, html`${programById('hacrp').name}${note(fill('wsCut', { cut, pay: count(LINE.pay), hrrp: count(LINE.hrrp), vbp: count(LINE.vbp) }), 'cut')}${note(fill('wsNoCut', { cut }), 'nocut')}`, 'hac')}
+${row(LINE.vbp, html`${programById('hvbp').name}${note(factor('vbpF'), 'vbp')}`, 'hvbp')}
 ${row(LINE.net, html`${sentence('wsNet', { net: html`<b>${COPY.wsNetWord}</b>` }, { a: count(LINE.hrrp), b: count(LINE.hac), c: count(LINE.vbp) })}${estimateTag()}${note(COPY.wsNetNote)}`, 'net', 'wst__net')}
 </tbody></table>
 <div class="field wsx__foot"><p>${COPY.wsFind} <a data-ws="go" href="${m.href}">${COPY.wsGo}</a></p>${STAMPS.map(([sign, key, cls]) => html`<p class="stamp${cls}" data-sign="${sign}"${sign === m.sign ? '' : html` hidden`}>${HOSPITAL_COPY[key]}</p>`)}</div>

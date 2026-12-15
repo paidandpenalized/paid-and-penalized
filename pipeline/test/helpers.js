@@ -12,7 +12,7 @@ import { createSiteServer, listen, stop } from '../site/serve.js';
 // Pass css, sheets (the sites' stylesheets of their own, by name: HACRP's, Readmissions', the work requirement's and the hub's, which each site's pages
 // link), js (merged over the head's theme script, the shell, sticky-header and family-search scripts a page can load,
 // and the home page's story) or shell (merged over the facts below) to change a part.
-export const testAssets = ({ css = '/assets/site.test.css', sheets = { hacrp: '/assets/hacrp.test.css', hrrp: '/assets/hrrp.test.css', 'work-requirement': '/assets/work-requirement.test.css', team: '/assets/team.test.css', hub: '/assets/hub.test.css' }, cards = { family: '/assets/og-family.test.png', hacrp: '/assets/og-hacrp.test.png', hrrp: '/assets/og-hrrp.test.png', team: '/assets/og-team.test.png' }, js = {}, shell = {} } = {}) => ({
+export const testAssets = ({ css = '/assets/site.test.css', sheets = { hacrp: '/assets/hacrp.test.css', hrrp: '/assets/hrrp.test.css', 'work-requirement': '/assets/work-requirement.test.css', team: '/assets/team.test.css', hub: '/assets/hub.test.css', 'hub-home': '/assets/hub-home.test.css' }, cards = { family: '/assets/og-family.test.png', hacrp: '/assets/og-hacrp.test.png', hrrp: '/assets/og-hrrp.test.png', team: '/assets/og-team.test.png' }, js = {}, shell = {} } = {}) => ({
   css,
   sheets,
   cards,
@@ -41,6 +41,11 @@ export const ASSETS = testAssets();
 export const headerOf = (page) => /<header class="topbar fam"[\s\S]*?<\/header>/.exec(page)[0];
 export const footerOf = (page) => /<footer class="foot">[\s\S]*?<\/footer>/.exec(page)[0];
 export const chipOf = (page) => /<p class="chip" data-chip>[\s\S]*?<\/p>/.exec(page)?.[0] ?? null;
+// The map's links, in order: [href, is the current page], for the markup mapOf gives.
+export const tabLinks = (map) => [...map.matchAll(/<a href="([^"]*)" data-program="[^"]*"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
+// The header's program map (the phone's Menu, every program once; each group's dropdown in the tab row repeats its
+// programs' links), or '' for none.
+export const mapOf = (page) => /<div id="pmap"[\s\S]*?<\/nav><\/div>/.exec(page)?.[0] ?? '';
 
 // Dots drawn as one path (web/charts/dots.js dotsD): how many a path's d draws (each dot begins with a move, absolute for
 // the first and relative after, whatever its run), and how many the paths of a class draw in some markup, summed over

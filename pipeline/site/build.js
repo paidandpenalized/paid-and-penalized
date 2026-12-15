@@ -23,10 +23,11 @@ import { buildEnv, createContext, siteDates } from './context.js';
 import { headersFile } from './headers.js';
 import { redirectsFile } from './redirects.js';
 
-// Every site, in build order. Each exports a manifest { id, entries, styles, generate(ctx, { updated }) }: entries are
-// its browser JS ({ name: path }, each becoming /assets/<name>.<hash>.js), styles its own CSS files, a stylesheet of
-// their own named by its id (/assets/<id>.<hash>.css, ctx.assets.sheets[id]) that its pages link after the shared one
-// (layout.js page()'s `sheets`), so no site's pages carry another's styles. A program site (one in web/site.js's
+// Every site, in build order. Each exports a manifest { id, entries, styles, sheets?, generate(ctx, { updated }) }:
+// entries are its browser JS ({ name: path }, each becoming /assets/<name>.<hash>.js), styles its own CSS files, a
+// stylesheet of their own named by its id (/assets/<id>.<hash>.css, ctx.assets.sheets[id]) that its pages link after
+// the shared one (layout.js page()'s `sheets`), so no site's pages carry another's styles; sheets, optional, more
+// stylesheets by name ({ name: [paths] }) for some of its pages alone, which they link after the site's own. A program site (one in web/site.js's
 // SITE.sites) returns its two dates for the corrections page, { updated: { cmsReleased, changed } }; updated is the
 // dates of the program sites run before, by id. Last: the hub lists those dates, and writes robots.txt and sitemap.xml,
 // listing every page an earlier site emitted as indexable.
@@ -53,6 +54,22 @@ function checkOutDir(outDir) {
   const dir = resolve(REPO_ROOT, outDir);
   if (dir === DIST || inside(dir, DIST) || inside(dir, tmpdir())) return dir;
   throw new Error(`refusing to empty ${dir}: the build writes only to dist/ or under ${tmpdir()}`);
+}
+
+// The stylesheets of their own, by name: each site's (its manifest's styles, named by its id), then any a site keeps for
+// some of its pages alone (its manifest's sheets, { name: [stylesheet paths] }, which those pages name in their own
+// `sheets`). Two sheets with one name would overwrite each other's file.
+export function siteStyles(sites) {
+  const named = {};
+  const add = (name, files, site) => {
+    if (Object.hasOwn(named, name)) throw new Error(`stylesheet "${name}" is defined twice (site ${site})`);
+    named[name] = files;
+  };
+  for (const s of sites) {
+    if (s.styles?.length) add(s.id, s.styles, s.id);
+    for (const [name, files] of Object.entries(s.sheets ?? {})) add(name, files, s.id);
+  }
+  return named;
 }
 
 // The shared entries plus each site's, by name. Two entries with one name would overwrite each other's file.
@@ -92,7 +109,7 @@ export async function build({ outDir = DIST_DIR, env = buildEnv(process.env), si
     outDir: dir,
     entries: mergeEntries(SHARED_ENTRIES, ...sites.map((s) => s.entries ?? {})),
     classic: CLASSIC_ENTRIES,
-    siteStyles: Object.fromEntries(sites.filter((s) => s.styles?.length).map((s) => [s.id, s.styles])),
+    siteStyles: siteStyles(sites),
   });
   const ctx = buildContext({ outDir: dir, env, assets });
   const updated = new Map();

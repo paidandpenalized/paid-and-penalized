@@ -77,20 +77,21 @@ test('the generator writes the program page and Methods, indexable now the site 
     assert.deepEqual(result, { updated: { cmsReleased: data.meta.cmsReleased, changed: builtOn(file.built_at) } });
   }));
 
-test('the program page: its title and dek, the Work requirement tab current, the section menu (five steps, then Methods)', () => {
+test('the program page: its title and dek, the Medicaid Work Requirement tab current, the section menu (five steps, then Methods)', () => {
   assert.equal(program.match(/<h1[ >]/g).length, 1, 'one h1');
   assert.ok(words(/<h1[\s\S]*?<\/h1>/.exec(program)[0]) === 'The Medicaid work requirement, hospital by hospital');
   assert.ok(program.includes(`<title>The Medicaid work requirement, hospital by hospital · ${escapeHtml(SITE.name)}</title>`));
   assert.ok(words(program).includes(programDek('work-requirement')), 'the family\'s dek for the scenario');
   const header = headerOf(program);
-  assert.ok(header.includes('<a class="tab" href="/work-requirement/" aria-current="page" title="Work requirement, Medicaid">Work requirement<span class="vh">, Medicaid</span></a>'));
+  assert.ok(header.includes('<a href="/work-requirement/" data-program="work-requirement" aria-current="page">Medicaid Work Requirement<span class="pmap__g">'));
+  assert.ok(header.includes('data-group="models" aria-current="true">'), 'its group tab current');
   const menu = [...header.matchAll(/<a href="([^"]+)" data-nav="([^"]+)"[^>]*><span class="nav__num">(\d)<\/span>([^<]+)<\/a>/g)].map((m) => [m[1], m[2], m[3], m[4]]);
   assert.deepEqual(menu.map(([href, id]) => [href, id]), [
     ['/work-requirement/#finding', 'finding'], ['/work-requirement/#how', 'how'], ['/work-requirement/#states', 'states'],
     ['/work-requirement/#hospital', 'hospital'], ['/work-requirement/#both', 'both'], ['/work-requirement/methods/', 'methods'],
   ]);
   assert.deepEqual(menu.map(([, , n]) => n), ['1', '2', '3', '4', '5', '6']);
-  assert.doesNotMatch(header, /aria-current="true"/, 'no section current on the program page');
+  assert.doesNotMatch(header, /data-nav="[^"]+" aria-current/, 'no section current on the program page');
   assert.deepEqual(SECTIONS, ['finding', 'how', 'states', 'hospital', 'both']);
 });
 
@@ -116,7 +117,7 @@ test('the Methods page: its heading under the section menu with Methods current,
   assert.ok(methods.includes('<meta name="robots" content="noindex">'));
   const header = headerOf(methods);
   assert.ok(header.includes('<a href="/work-requirement/methods/" data-nav="methods" aria-current="true">'));
-  assert.ok(header.includes('aria-current="page" title="Work requirement, Medicaid">Work requirement'));
+  assert.ok(header.includes('data-program="work-requirement" aria-current="page">Medicaid Work Requirement'));
   assert.ok(methods.includes(`<link rel="canonical" href="${SITE.origin}${METHODS_PATH}">`));
 });
 

@@ -11,14 +11,14 @@ import { cmsNamed } from '../../pipeline/master.js';
 import { build } from '../../pipeline/site/build.js';
 import { createContext } from '../../pipeline/site/context.js';
 import { textOf } from '../../pipeline/site/html.js';
-import { ASSETS, chipOf, headerOf, withTemp } from '../../pipeline/test/helpers.js';
+import { ASSETS, chipOf, headerOf, mapOf, tabLinks, withTemp } from '../../pipeline/test/helpers.js';
 import { COPY as REASON_COPY } from '../../web/medicaid/copy.js';
 import { caseShareTexts, shareRange } from '../../web/medicaid/format.js';
 import { HAC_CUT_PCT } from '../../web/programs.js';
 import { decimal, dollars, money, moneyRange, pct } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { BUDGETS, pageWeight } from '../../tools/ci/size-budget.js';
-import { LISTED_PROGRAMS, SITE, hospitalPathOf } from '../../web/site.js';
+import { SITE, hospitalPathOf, navGroups } from '../../web/site.js';
 import { hubModel, loadHub } from '../data.js';
 import { COPY as BANDS } from '../hospital/bands-copy.js';
 import { COPY } from '../hospital/copy.js';
@@ -210,9 +210,9 @@ test('the what-if section: a row per program with its value, pill, why and deep 
   const outside = whatifRow(block(mainOf(render(NOT_IN_TDR)), 'id="whatif"', '</section>'), 'hrrp');
   assert.ok(outside.includes('<a class="hh__deep" href="/hrrp/">Readmissions: program page<span class="ico ico--arrow" aria-hidden="true"></span></a>'), 'Readmissions: the program page for a hospital with none of its own');
   assert.ok(!/hrrp\/hospital\//.test(outside), 'and no hospital page link');
-  assert.ok(whatifRow(whatif, 'hacrp').includes(`<a class="hh__deep" href="${hospitalPathOf('hacrp', CUT.ccn)}">Hospital-acquired conditions for this hospital<span class="ico ico--arrow" aria-hidden="true"></span></a>`), 'HACRP: its hospital page');
+  assert.ok(whatifRow(whatif, 'hacrp').includes(`<a class="hh__deep" href="${hospitalPathOf('hacrp', CUT.ccn)}">Hospital-Acquired Conditions for this hospital<span class="ico ico--arrow" aria-hidden="true"></span></a>`), 'HACRP: its hospital page');
   assert.ok(whatifRow(whatif, 'hacrp').includes(`CMS’s FY${FY} decision: the flat ${pct(HAC_CUT_PCT / 100, 0)} cut.`), 'HACRP: CMS\'s decision');
-  assert.ok(whatifRow(whatif, 'hvbp').includes('<a class="hh__deep hh__deep--soon" href="/hvbp/">Value-based purchasing: page under construction</a>'), 'HVBP: its placeholder page');
+  assert.ok(whatifRow(whatif, 'hvbp').includes('<a class="hh__deep hh__deep--soon" href="/hvbp/">Value-Based Purchasing: page under construction</a>'), 'HVBP: its placeholder page');
   // No empty row waits for another program: the net's row follows the last program's.
   assert.ok(!whatif.includes('hh__row--next') && !whatif.includes('hh__nextbox'), 'no empty row for another program');
   assert.match(whatif, /data-row="hvbp">[\s\S]*?<\/div>\n<\/div>\n<div class="hh__row hh__row--net" data-row="net">/, 'the net\'s row comes straight after the last program\'s');
@@ -349,11 +349,13 @@ test('the header follows the hospital: All programs is this page, the chip names
   const header = headerOf(page);
   assert.ok(header.includes(`data-hospital="${CUT.ccn}"`), 'the header names the hospital');
   const own = hospitalPathOf('hub', CUT.ccn);
-  const tabs = [...header.matchAll(/<a class="tab[^"]*" href="([^"]*)"( aria-current="page")?(?: title="[^"]*")?>/g)].map((m) => [m[1] === own ? 'own' : m[1] === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : m[1], Boolean(m[2])]);
+  // The program map's links: All Programs, then each shown program.
+  const tabs = tabLinks(mapOf(header)).map(([href, current]) => [href === own ? 'own' : href === hospitalPathOf('hacrp', CUT.ccn) ? 'hacrp page' : href, current]);
   const readmissions = hospitalPathOf('hrrp', CUT.ccn, { inHrrp: true });
   const named = tabs.map(([href, current]) => [href === readmissions ? 'its Readmissions page' : href, current]);
-  assert.deepEqual(named, [['own', true], ['its Readmissions page', false], ['hacrp page', false], ...LISTED_PROGRAMS.slice(2).map((p) => [p.path, false])]);
-  const outside = [...headerOf(render(NOT_IN_TDR)).matchAll(/<a class="tab[^"]*" href="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(named, [['own', true], ['its Readmissions page', false], ['hacrp page', false], ...navGroups().flatMap((g) => g.programs).slice(2).map((p) => [p.path, false])]);
+  assert.match(header, /<a class="tab" href="[^"]+" aria-current="page">All Programs<\/a>/, 'All Programs is the current tab');
+  const outside = tabLinks(mapOf(headerOf(render(NOT_IN_TDR)))).map(([href]) => href);
   assert.equal(outside[1] === '/hrrp/', true, 'Readmissions opens its folder for a hospital without a Readmissions page');
   assert.ok(chipOf(header).includes(`<a class="chip__n" href="${own}">`), 'the chip\'s name links this page');
   assert.ok(page.includes(`<link rel="canonical" href="${SITE.origin}${own}">`), 'the canonical address');

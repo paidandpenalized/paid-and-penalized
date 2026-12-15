@@ -169,7 +169,7 @@ export const COPY = typesetCopy({
   // Under a factor field whose typed value was refused (the field shows the factor in force again).
   wiInvalid: 'Enter a factor from {min} to {max}.',
   wiMedian: 'Use peer median',
-  wiHacGroup: 'Hospital-acquired conditions, what-if',
+  wiHacGroup: 'Hospital-Acquired Conditions, what-if',
   wiHacCut: '{rate} cut',
   wiHacNone: 'No cut',
   // The handle's aria-valuetext: the factor (or the cut) and the estimated dollars it gives; ", hypothetical" once moved.

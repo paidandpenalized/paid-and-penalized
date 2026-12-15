@@ -20,7 +20,7 @@ import { METHODS_PATH as WR_METHODS, PROGRAM_PATH as WR_PROGRAM } from '../../si
 import { checkLinks } from '../../tools/ci/link-check.js';
 import { sliceBuild } from '../../sites/hacrp/test/fixtures.js';
 import { loadHacrp } from '../../sites/hacrp/web/data.js';
-import { CLASSIC_ENTRIES, SHARED_ENTRIES, SITES, build, buildContext, distStats, mergeEntries, summaryLine } from '../site/build.js';
+import { CLASSIC_ENTRIES, SHARED_ENTRIES, SITES, build, buildContext, distStats, mergeEntries, siteStyles, summaryLine } from '../site/build.js';
 import { buildEnv, createContext, robotsFor, siteDates } from '../site/context.js';
 import { headersFile, headersFor, parseHeaders } from '../site/headers.js';
 import { addressOf, fileFor, filesAt, lookup } from '../site/address.js';
@@ -52,6 +52,13 @@ test('build writes hashed CSS holding the tokens and the dark copy, the six font
     assert.equal(fonts.filter((f) => f.startsWith('OFL-')).length, 3);
     assert.ok(existsSync(join(out, 'favicon.svg')));
   }));
+
+test('siteStyles: each site\'s own sheet by its id, then the page-only sheets it names; one name twice fails', () => {
+  const hub = { id: 'hub', styles: ['a.css'], sheets: { 'hub-home': ['b.css'] } };
+  assert.deepEqual(siteStyles([{ id: 'x', styles: [] }, hub]), { hub: ['a.css'], 'hub-home': ['b.css'] });
+  assert.deepEqual(siteStyles(SITES)['hub-home'], ['hub/home/styles.css'], 'the home page\'s sheet');
+  assert.throws(() => siteStyles([hub, { id: 'hub-home', styles: ['c.css'] }]), /"hub-home" is defined twice/);
+});
 
 test('two sites (or a site and the shared shell script) naming one JS entry fail the build', () =>
   withTemp(async (dir) => {
@@ -419,6 +426,20 @@ test('the work-requirement site builds its program page and Methods, released: i
   assert.ok(corrections.includes(`<time datetime="${loadMedicaid().meta.cmsReleased}">`), 'the newest date CMS gives one of its inputs');
 });
 
+// The header's "you are here" line (web/render/shell.js) goes with the section menu: every built page that has one has
+// the line, naming its program, and no other page has it (the front page, a hospital's own page, the policy pages).
+test('the "you are here" line is on every built page with a section menu and on no other', async () => {
+  const out = await builtSlice();
+  const lineOf = (path) => /<p class="fam__here">([\s\S]*?)<\/p>/.exec(readFileSync(join(out, path), 'utf8'))?.[1] ?? null;
+  const pages = htmlPages(out);
+  const menus = pages.filter((f) => readFileSync(join(out, f), 'utf8').includes('class="wrap fam__sub"'));
+  assert.ok(menus.length > 5, `${menus.length} pages with a section menu`);
+  for (const f of pages) assert.equal(lineOf(f) !== null, menus.includes(f), f);
+  assert.match(lineOf('hrrp/index.html'), /Penalties &amp; Bonuses[\s\S]*>Readmissions</);
+  assert.match(lineOf('work-requirement/index.html'), /Models &amp; What-Ifs[\s\S]*>Medicaid Work Requirement</);
+  for (const f of ['index.html', `hospital/${EXAMPLE_CCN}/index.html`, 'about/index.html']) assert.equal(lineOf(f), null, f);
+});
+
 test('HACRP gives the build its two dates, which /corrections/ shows', async () => {
   const out = await builtSlice();
   // The dates: CMS's release of the file the site uses, and the newest built_at of the emitted files it reads.
@@ -431,7 +452,7 @@ test('HACRP gives the build its two dates, which /corrections/ shows', async () 
 // masthead (.rd), as a selector names it (minified: followed by a combinator, another selector or the block).
 const HUB_RULE = /\.(hh|story|rd)(__[\w-]+|--[\w-]+)?(?=[\s,{.:>+~[)])/;
 
-test('each page links the shared stylesheet and then its own site\'s alone: a HACRP page HACRP\'s, a hub page the hub\'s; the shared one holds neither\'s rules', async () => {
+test('each page links the shared stylesheet and then its own site\'s alone: a HACRP page HACRP\'s, a hub page the hub\'s (the home page then its own); the shared one holds neither\'s rules', async () => {
   const out = await builtSlice();
   const sheetsOf = (file) => [...tags(readFileSync(join(out, file), 'utf8'), { names: ['link'] })]
     .filter(({ attrs }) => attrs.rel === 'stylesheet').map(({ attrs }) => attrs.href);
@@ -440,14 +461,21 @@ test('each page links the shared stylesheet and then its own site\'s alone: a HA
   const shared = new Set();
   const siteIds = [...Object.keys(SITE.sites), 'hub'];
   const own = Object.fromEntries(siteIds.map((id) => [id, new Set()]));
+  const homeOwn = new Set();
   for (const file of htmlPages(out)) {
     const type = pageType(addressOf(file));
     const links = sheetsOf(file);
     seen.add(type);
-    assert.equal(links.length, 2, file);
+    // The home page alone links a third: its own rules (HUB's sheets), after the hub's.
+    const home = addressOf(file) === '/';
+    assert.equal(links.length, home ? 3 : 2, file);
     shared.add(links[0]);
     own[pageProgram(addressOf(file)) ?? 'hub'].add(links[1]);
+    if (home) homeOwn.add(links[2]);
   }
+  assert.equal(homeOwn.size, 1, 'the slice built the home page');
+  const [homeSheet] = homeOwn;
+  assert.match(homeSheet, /^\/assets\/hub-home\.[0-9a-f]{8}\.css$/);
   for (const type of [...PROGRAM_TYPES, 'hub', 'policy', 'coming', 'hubHospital', 'notFound']) assert.ok(seen.has(type), `the slice built a ${type} page`);
   assert.equal(shared.size, 1, 'one shared stylesheet');
   assert.deepEqual(siteIds.map((id) => own[id].size), siteIds.map(() => 1), 'one stylesheet for each site');
@@ -465,7 +493,11 @@ test('each page links the shared stylesheet and then its own site\'s alone: a HA
     assert.ok(css(hacrp).includes(root), `HACRP's stylesheet holds ${root}`);
     assert.ok(!css(site).includes(root) && !css(hub).includes(root) && !css(hrrp).includes(root), `only HACRP's stylesheet holds ${root}`);
   }
-  for (const root of ['.hh__', '.story', '.rd__']) assert.ok(css(hub).includes(root), `the hub's stylesheet holds ${root}`);
+  for (const root of ['.hh__', '.rd__']) assert.ok(css(hub).includes(root), `the hub's stylesheet holds ${root}`);
+  // The home page's own rules (its masthead and story) ride in its sheet alone, so a hospital's page never loads them.
+  for (const root of ['.story', '.hero__mark', '.sbar']) {
+    assert.ok(css(homeSheet).includes(root) && !css(hub).includes(root) && !css(site).includes(root), `only the home page's stylesheet holds ${root}`);
+  }
   // The map kit (charts-map.css) rides in HACRP's sheet and the hub's (the area map on a page outside the programs), never
   // the shared one; its dot rules draw the hub's scale bar too. The rest of the chart kit (charts.css) and the what-if kit
   // ride in HACRP's alone: the hub's every page loads its sheet, and a hospital page's weight has a budget.

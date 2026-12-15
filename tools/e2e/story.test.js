@@ -168,6 +168,28 @@ for (const [width, height] of [[320, 640], [375, 667], [390, 844], [414, 896]]) 
   });
 }
 
+// A tall phone's first screen, on load: the masthead, then the pinned chart; the first step's words start behind the chart
+// (they rise from behind it on scroll), never a half-cut heading over the chart's top (hub/home/styles.css, the hero's
+// floor). Before the script runs the layout is the same (the phone story before its script, below).
+for (const [width, height] of [[390, 844], [430, 932]]) {
+  describe(`the phone's first screen at ${width}×${height}`, () => {
+    const tabs = useContext(shared, { width, height });
+    it('shows no part of the first step\'s words over the chart', () => withPage(tabs, { path: '/', watched: true }, async (page, { seen }) => {
+      await drawn(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await settle(page);
+      const at = await page.evaluate(() => ({
+        stage: document.querySelector('.stage').getBoundingClientRect().top,
+        words: document.querySelector('#step-scale .step__in').getBoundingClientRect().top,
+        window: window.innerHeight,
+      }));
+      assert.ok(at.stage < at.window - 200, `the chart is pinned in the window (its top at ${Math.round(at.stage)} px)`);
+      assert.ok(at.words >= at.stage - 0.5, `the first step's words start at ${Math.round(at.words)} px, behind the chart from ${Math.round(at.stage)} px`);
+      await assertQuiet(seen, `the phone's first screen at ${width}×${height}`);
+    }));
+  });
+}
+
 // The CCN of the first hospital in the hub's asset (the header names it) whose columns equal where's values ({ status: 'e', teach: null }).
 const ccnWhere = (page, where) => page.evaluate(async (w) => {
   const { cols, rows } = await (await fetch(document.querySelector('.topbar').dataset.hubSrc)).json();
@@ -797,16 +819,16 @@ describe('the worksheet on a narrow phone', () => {
   }));
 });
 
-// Below the story, the directory: each card (the programs with data, the payment models live here, then the scenarios')
-// ends in a way to its page whose words sit on one line, as its neighbours' do; and the programs under consideration: at
-// every layout each group's name sits on one line inside its row, each slip's band holds its words on one line, and
-// slips in one row are one height with their bands on one bottom edge (from 1200 px they share one row). The counts come
-// from the registry by the directory's rule, written out here (not hub/home/below.js's own split, so a fault there
-// fails): a card for each program with data, each scenario, and each payment model live here; a slip for each program
-// under consideration, under its group's name.
-const CARDS = SITE.programs.filter((p) => p.inData || p.scenario || p.stage === 'live').length;
-const SOON = SITE.programs.filter((p) => !p.inData && !p.scenario && p.stage === 'soon');
-const [SLIPS, GROUPS] = [SOON.length, new Set(SOON.map((p) => p.group)).size];
+// Below the story, the directory, in the header's groups: each card (the programs with data, those live here outside
+// them, the scenarios') ends in a way to its page whose words sit on one line, as its neighbours' do; at every layout each
+// group's name sits on one line inside its row; and the programs with no figure (under construction or under
+// consideration): each slip's band holds its words on one line, and slips in one row are one height with their bands
+// on one bottom edge. The counts come from the registry by the directory's rule, written out here (not
+// hub/home/below.js's own split, so a fault there fails): a card for each program with data and each one live here; a
+// slip for each other; a heading for each group with a program.
+const CARDS = SITE.programs.filter((p) => p.inData || p.stage === 'live').length;
+const SLIPS = SITE.programs.filter((p) => !p.inData && p.stage === 'soon').length;
+const GROUPS = new Set(SITE.programs.map((p) => p.group)).size;
 describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
   const tabs = useContext(shared, { width: 1024 });
   it('fit their rows and bands, and line up, at 1024, 1100, 1199, 1200, 1280, 1440 and 390 px', () => withPage(tabs, { path: '/' }, async (page) => {
@@ -817,7 +839,7 @@ describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
         const box = (el) => el.getBoundingClientRect();
         const inside = (el, outer) => box(el).left >= box(outer).left - 0.5 && box(el).right <= box(outer).right + 0.5;
         const oneLine = (el) => box(el).height <= parseFloat(getComputedStyle(el).lineHeight) * 1.5;
-        const names = [...document.querySelectorAll('.sg .grp > span')];
+        const names = [...document.querySelectorAll('.dg > .grp > span:first-child')];
         const slips = [...document.querySelectorAll('.slip')];
         // The slips by row (their tops within a pixel), each row's slip heights and band bottoms.
         const rows = [];
@@ -851,7 +873,6 @@ describe('the directory\'s slips', { concurrency: CONCURRENCY }, () => {
       assert.equal(f.namesOk, true, `${width} px: each group's name on one line, inside its row`);
       assert.equal(f.bands, SLIPS, `${width} px: ${SLIPS} slips`);
       assert.equal(f.bandsOk, true, `${width} px: each band's words on one line, inside it`);
-      if (width >= 1200) assert.equal(f.rows, 1, `${width} px: the ${SLIPS} slips share one row`);
       assert.ok(f.heightSpread <= 1, `${width} px: slips in one row are one height (spread ${f.heightSpread} px)`);
       assert.ok(f.bandSpread <= 1, `${width} px: bands in one row share a bottom edge (spread ${f.bandSpread} px)`);
     }

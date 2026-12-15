@@ -13,7 +13,7 @@ import { copyText } from '../../web/render/components.js';
 import { count, factorText, fractionWord, money, moneyRange, numberWord, pct } from '../../web/render/format.js';
 import { escapeHtml } from '../../web/render/html.js';
 import { feedbackFor } from '../../web/render/layout.js';
-import { SITE, hospitalPathOf, underConstruction } from '../../web/site.js';
+import { NAV_GROUPS, SITE, abBeside, hospitalPathOf, underConstruction } from '../../web/site.js';
 import { paintWorksheet, worksheetModel } from '../client/story/worksheet.js';
 import { loadHub } from '../data.js';
 import { BIN_POINTS, directory, programBins } from '../home/below.js';
@@ -43,23 +43,25 @@ test('the directory: #programs with its kicker, a heading that counts the progra
   const section = element(out, '<section class="bsec" id="programs"', 'section');
   assert.match(section, /^<section class="bsec" id="programs" aria-labelledby="programs-h">/);
   assert.ok(words(section).startsWith('The programs'), 'the kicker');
-  const withData = SITE.programs.filter((p) => p.inData);
-  const building = withData.filter(underConstruction).length;
-  assert.ok(building > 0, 'the heading\'s under-construction clause shows (none: dirHeadAll)');
-  // A scenario (no payment) is neither live nor under consideration: it has a card of its own. A payment model live here
-  // outside the estimates (TEAM) counts as live; the rest without data are under consideration (stage soon).
-  const models = SITE.programs.filter((p) => !p.inData && !p.scenario && p.stage === 'live').length;
-  const considered = SITE.programs.filter((p) => !p.inData && !p.scenario && p.stage === 'soon').length;
-  assert.equal(words(element(section, '<h2 id="programs-h"', 'h2')), `${numberWord(withData.length - building + models).replace(/^./, (c) => c.toUpperCase())} live, ${numberWord(building)} under construction, ${numberWord(considered)} under consideration.`);
+  // A scenario (no payment) is neither live nor under consideration: it has a card of its own. Under construction: the
+  // programs on their way (HVBP, in the estimates, and Local Wages, the next built), as the header's map says; under
+  // consideration: the rest with no page here.
+  const live = SITE.programs.filter((p) => p.stage === 'live' && !p.scenario).length;
+  const building = SITE.programs.filter(underConstruction).length;
+  assert.equal(building, 2, 'HVBP and Local Wages');
+  const considered = SITE.programs.filter((p) => p.stage === 'soon' && !underConstruction(p)).length;
+  assert.equal(words(element(section, '<h2 id="programs-h"', 'h2')), `${numberWord(live).replace(/^./, (c) => c.toUpperCase())} live, ${numberWord(building)} under construction, ${numberWord(considered)} under consideration.`);
   const lede = words(element(section, '<p class="bsec__lede"', 'p'));
   assert.ok(lede.includes(money(facts.gross)), lede);
   assert.ok(lede.includes(`FY${fy}`) && lede.includes('estimated'), lede);
-  // The estimate is the quality programs' alone (TEAM, live here, is outside it): the lede names their group, never a
-  // count of programs (a count goes stale, and "three" next to "four live" reads as taking TEAM in), and never TEAM.
+  // The estimate is the penalty and bonus programs' alone (TEAM, live here, is outside it): the lede names their group by
+  // its tab label, never a count of programs (a count goes stale, and "three" next to "four live" reads as taking TEAM
+  // in), never TEAM, and never "quality program(s)" (round 2: the group is Penalties & Bonuses).
   const number = '(?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+)';
   assert.doesNotMatch(lede, new RegExp(`\\bthese\\s+${number}\\b|\\b(?:${number}|both)\\s+(?:\\w+\\s+)?(?:programs|cards)\\b`, 'i'), `the lede counts no programs: ${lede}`);
   assert.doesNotMatch(lede, /TEAM|surgical|episode/i, 'TEAM is outside the estimate sentence');
-  assert.match(lede, /quality programs/i, 'the estimate is the quality programs\'');
+  assert.ok(lede.startsWith(`Under ${NAV_GROUPS.find((g) => g.id === 'penalties').label},`), `the lede names the group: ${lede}`);
+  assert.doesNotMatch(words(section), /quality programs?/i, 'the directory never says "quality program(s)"');
   assert.ok(SITE.programs.some((p) => !p.inData && p.stage === 'live' && !p.scenario), 'a live program outside the estimates (TEAM) is on the page');
   // It sits below the story, in the page's main.
   assert.ok(out.indexOf('id="programs"') > out.indexOf('<div class="story" data-story>'));
@@ -159,52 +161,83 @@ test('each card\'s histogram: bins of 0.2 points whose counts add to the program
   }
 });
 
-test('the programs under consideration: five dashed slips in two named groups, each with its abbreviation, name, dek and "under consideration"', () => {
-  const section = element(out, '<section class="bsec" id="programs"', 'section');
-  const groups = elements(section, '<div class="sg"', 'div');
-  const want = [['price', 'Price adjustments'], ['reporting', 'Reporting rules']];
-  assert.deepEqual(groups.map((g) => element(g, '<p class="grp cap"', 'p')), want.map(([, name]) => `<p class="grp cap"><span>${name}</span></p>`));
-  const slips = [];
+// The directory's grouping is the header's: one heading per group, the four tab labels in order, each over its
+// programs in the registry's order, every program in exactly one (the cards first, then the slips).
+const section = element(out, '<section class="bsec" id="programs"', 'section');
+const groupsOf = (html) => elements(html, '<div class="dg"', 'div');
+const hrefsOf = (html, open, name) => elements(html, open, name).map((x) => /<a class="(?:go|slip)" href="([^"]+)"/.exec(x)[1]);
+
+test('the directory\'s groups are the header\'s: the four tab labels in order, each over its programs in registry order, cards then slips', () => {
+  const groups = groupsOf(section);
+  assert.deepEqual(groups.map((g) => words(element(g, '<p class="grp cap"', 'p'))), [`${NAV_GROUPS[0].label} Estimated FY${fy}`, ...NAV_GROUPS.slice(1).map((g) => g.label)]);
+  assert.ok(groups[0].includes('<p class="grp cap"><span>Penalties &amp; Bonuses</span><span>Estimated FY'), 'the estimates\' year beside the group that holds them');
   groups.forEach((g, i) => {
-    const members = SITE.programs.filter((p) => p.group === want[i][0] && !p.inData && p.stage === 'soon');
-    assert.match(g, new RegExp(`^<div class="sg" style="--n:${members.length}">`));
-    const found = elements(g, '<a class="slip"', 'a');
-    assert.deepEqual(found.map((s) => /href="([^"]+)"/.exec(s)[1]), members.map((p) => p.path));
-    found.forEach((s, j) => {
-      const p = members[j];
-      assert.ok(s.includes(`<abbr class="ab" title="${escapeHtml(p.long)}">${escapeHtml(p.ab)}</abbr><b>${escapeHtml(p.name)}</b>`), p.id);
-      assert.ok(words(s).includes(programDek(p.id)), p.id);
-      assert.match(s, /<span class="hh__nextbox slip__none"><span>under consideration<\/span><\/span><\/a>$/, p.id);
-    });
-    slips.push(...found);
+    const { id } = NAV_GROUPS[i];
+    const members = SITE.programs.filter((p) => p.group === id);
+    assert.match(g, new RegExp(`^<div class="dg" data-group="${id}">`));
+    const cards = hrefsOf(g, '<article class="pc', 'article');
+    const slips = hrefsOf(g, '<a class="slip"', 'a');
+    const order = (paths) => members.map((p) => p.path).filter((path) => paths.includes(path));
+    assert.deepEqual(cards, order(cards), `${id}: cards in registry order`);
+    assert.deepEqual(slips, order(slips), `${id}: slips in registry order`);
+    assert.deepEqual([...cards, ...slips].sort(), members.map((p) => p.path).sort(), `${id}: every member, once`);
+    if (slips.length && cards.length) assert.ok(g.indexOf('<a class="slip"') > g.lastIndexOf('<article'), `${id}: the slips after the cards`);
   });
-  assert.equal(slips.length, 5);
-  assert.match(section, /<div class="soon" style="--slips:5">/);
+  assert.doesNotMatch(section, /Quality programs<|Measures, not payments|Scenarios, not payments|Episode payment|Price adjustments|Reporting rules/, 'no second grouping');
 });
 
-// The home page and the shell agree on every program's stage: a program the footer lists (a tab and a figure) has a card
-// in the directory and no slip; one the footer puts under consideration has a slip and no card.
-test('the directory and the footer agree on every program: listed means a card, under consideration a slip', () => {
-  const section = element(out, '<section class="bsec" id="programs"', 'section');
+test('a program in a group the header has no tab for fails the directory, naming the program and the group, rather than dropping it', () => {
+  const programs = SITE.programs.map((p) => (p.id === 'dsh' ? { ...p, group: 'elsewhere' } : p));
+  assert.throws(() => directory({ programs, figures: assets.shell.programs, facts, fy, hospitals }), (e) => e instanceof RangeError && e.message.includes('"dsh"') && e.message.includes('"elsewhere"'));
+});
+
+test('a registry with no program in the dollar estimates fails the directory with a named error, rather than a TypeError in its lede', () => {
+  const programs = SITE.programs.map((p) => ({ ...p, inData: false }));
+  assert.throws(() => directory({ programs, figures: assets.shell.programs, facts, fy, hospitals }), (e) => e instanceof RangeError && /dollar estimates/.test(e.message));
+});
+
+test('a slip for each program with no figure: its abbreviation, name and dek over a band that says under construction (Local Wages, as the map says) or under consideration', () => {
+  const slips = elements(section, '<a class="slip"', 'a');
+  const unlisted = SITE.programs.filter((p) => !p.inData && p.stage === 'soon');
+  assert.equal(slips.length, unlisted.length);
+  for (const p of unlisted) {
+    const s = slips.find((x) => x.includes(`href="${p.path}"`));
+    assert.ok(s.includes(`<abbr class="ab" title="${escapeHtml(p.long)}">${escapeHtml(p.ab)}</abbr><b>${escapeHtml(p.name)}</b>`), p.id);
+    assert.ok(words(s).includes(programDek(p.id)), p.id);
+    const band = underConstruction(p) ? 'under construction' : 'under consideration';
+    assert.match(s, new RegExp(`<span class="hh__nextbox slip__none"><span>${band}</span></span></a>$`), p.id);
+  }
+  assert.ok(slips.find((x) => x.includes('href="/wage-index/"')).includes('<span>under construction</span>'), 'Local Wages');
+});
+
+// The home page and the shell agree on every program: one the footer lists with a figure has a card in the directory
+// and no slip; one under its figures (under construction or under consideration) has a slip saying the same, and no card.
+test('the directory and the footer agree on every program: a figure means a card; under construction or consideration, a slip that says so', () => {
   const foot = footerOf(out);
-  const listedInFoot = new Set([...element(foot, '<ul class="ft__list"', 'ul').matchAll(/<a href="([^"]+)">/g)].map((m) => m[1]));
-  const consideredInFoot = new Set([...element(foot, '<p class="ft__soon"', 'p').matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]));
-  const slipHrefs = new Set(elements(section, '<a class="slip"', 'a').map((s) => /href="([^"]+)"/.exec(s)[1]));
-  const cardHrefs = new Set(elements(section, '<article class="pc', 'article').map((c) => /<a class="go" href="([^"]+)"/.exec(c)[1]));
+  // The footer's programs sit in a column per group (round 2): its lists, and its lines by their words, across them all.
+  const hrefs = (part) => [...part.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+  const listedInFoot = new Set(elements(foot, '<ul class="ft__list"', 'ul').flatMap(hrefs));
+  const lines = elements(foot, '<p class="ft__soon"', 'p').flatMap((p) => p.split('<br>'));
+  const linesOf = (words) => new Set(lines.filter((line) => line.includes(words)).flatMap(hrefs));
+  const [building, considered] = [linesOf('Under construction:'), linesOf('Under consideration:')];
+  assert.ok(building.size > 0 && considered.size > 0, 'the footer has programs under construction and under consideration');
+  const slips = elements(section, '<a class="slip"', 'a');
+  const cardHrefs = new Set(hrefsOf(section, '<article class="pc', 'article'));
   for (const p of SITE.programs) {
     const listed = listedInFoot.has(p.path);
-    assert.equal(listed, !consideredInFoot.has(p.path), `${p.id}: the footer has it once`);
+    assert.equal([listed, building.has(p.path), considered.has(p.path)].filter(Boolean).length, 1, `${p.id}: the footer has it once`);
     assert.equal(cardHrefs.has(p.path), listed, `${p.id}: a card exactly when the footer lists it`);
-    assert.equal(slipHrefs.has(p.path), !listed, `${p.id}: a slip exactly when the footer puts it under consideration`);
+    const slip = slips.find((x) => x.includes(`href="${p.path}"`));
+    assert.equal(Boolean(slip), !listed, `${p.id}: a slip exactly when the footer has no figure for it`);
+    if (slip) assert.ok(slip.includes(building.has(p.path) ? '<span>under construction</span>' : '<span>under consideration</span>'), `${p.id}: the slip says what the footer says`);
   }
 });
 
 test('a payment model live here outside the estimates (TEAM): a card under its group with the footer\'s count, its dek and the way to its page', () => {
-  const section = element(out, '<section class="bsec" id="programs"', 'section');
-  const block = elements(section, '<div class="dir dir--model"', 'div').find((b) => b.includes('href="/team/"'));
-  assert.ok(block, 'the TEAM card sits in a model block of its own');
-  const card = element(block, '<article class="pc pc--model"', 'article');
-  assert.ok(section.indexOf('<p class="grp cap"><span>Episode payment</span></p>') < section.indexOf(block));
+  const group = groupsOf(section).find((g) => g.includes('data-group="models"'));
+  const card = elements(group, '<article class="pc pc--model"', 'article').find((c) => c.includes('href="/team/"'));
+  assert.ok(card, 'the TEAM card sits under Models & What-Ifs');
+  assert.ok(group.startsWith('<div class="dg" data-group="models">\n<p class="grp cap"><span>Models &amp; What-Ifs</span></p>'));
   assert.ok(card.includes(`<p class="pc__big">${count(assets.shell.programs.team.count)} hospitals</p>`));
   assert.ok(words(card).includes(programDek('team')));
   assert.match(card, /<a class="go" href="\/team\/"/);
@@ -212,12 +245,11 @@ test('a payment model live here outside the estimates (TEAM): a card under its g
   assert.throws(() => directory({ programs: SITE.programs, figures: { ...assets.shell.programs, team: undefined }, facts, fy, hospitals }), /team/);
 });
 
-test('the infection measures (SIR), live here outside the estimates: a card under "Measures, not payments" with the hospitals that have a result, the file\'s year, its dek and the way to its page', () => {
-  const section = element(out, '<section class="bsec" id="programs"', 'section');
-  const block = elements(section, '<div class="dir dir--model"', 'div').find((b) => b.includes('href="/infections/"'));
-  assert.ok(block, 'the infections card sits in a model block of its own');
-  const card = element(block, '<article class="pc pc--model"', 'article');
-  assert.ok(section.indexOf('<p class="grp cap"><span>Measures, not payments</span></p>') < section.indexOf(block), 'its group heading comes before it');
+test('the infection measures (SIR), live here outside the estimates: a card under "Quality Measures" with the hospitals that have a result, the file\'s year, its dek and the way to its page', () => {
+  const group = groupsOf(section).find((g) => g.includes('data-group="measures"'));
+  const card = element(group, '<article class="pc pc--model"', 'article');
+  assert.ok(card.includes('href="/infections/"'), 'the infections card sits under Quality Measures');
+  assert.ok(group.startsWith('<div class="dg" data-group="measures">\n<p class="grp cap"><span>Quality Measures</span></p>'));
   const { count: results, values: { cy } } = assets.shell.programs.infections;
   assert.ok(card.includes(`<p class="pc__big">${count(results)} hospitals</p>`));
   assert.ok(words(card).includes(`With an infection result for CY${cy}.`), 'the file\'s calendar year');
@@ -225,23 +257,21 @@ test('the infection measures (SIR), live here outside the estimates: a card unde
   assert.match(card, /<a class="go" href="\/infections\/"/);
   assert.doesNotMatch(card, /est-tag|histogram|<figure/, 'no estimate and no histogram');
   assert.ok(!words(card).includes('Its dollar figures on this site are scenarios'), 'not TEAM\'s sub-line');
-  // Registry order: the measures group before the episode-payment one.
-  assert.ok(section.indexOf('Measures, not payments') < section.indexOf('Episode payment'));
   assert.throws(() => directory({ programs: SITE.programs, figures: { ...assets.shell.programs, infections: undefined }, facts, fy, hospitals }), /infections/);
 });
 
-test('the scenarios, not payments: under their own sub-head, a card per scenario with its name, statutory name, dek, national range of revenue lost with its tag, and the way to its page; never a slip', () => {
-  const section = element(out, '<section class="bsec" id="programs"', 'section');
+test('the scenarios, not payments: under Models & What-Ifs, a card per scenario with its name, statutory name, dek, national range of revenue lost with its tag, and the way to its page; never a slip', () => {
   const scenarios = SITE.programs.filter((p) => p.scenario);
   assert.deepEqual(scenarios.map((p) => p.id), ['work-requirement']);
-  const block = element(section, '<div class="dir dir--scen"', 'div');
-  assert.ok(section.indexOf('<p class="grp cap"><span>Scenarios, not payments</span>') < section.indexOf(block), 'the sub-head, then the cards');
-  const cards = elements(block, '<article class="pc pc--scen"', 'article');
+  const group = groupsOf(section).find((g) => g.includes('data-group="models"'));
+  const cards = elements(group, '<article class="pc pc--scen"', 'article');
   assert.equal(cards.length, scenarios.length);
   cards.forEach((card, i) => {
     const p = scenarios[i];
     const { year, lost } = assets.shell.programs[p.id].scenario;
-    assert.ok(card.includes(`<h3><span>${escapeHtml(p.name)}</span> <abbr class="ab" title="${escapeHtml(p.long)}">${escapeHtml(p.ab)}</abbr></h3>`), p.id);
+    // Its name already holds its abbreviation ("Medicaid Work Requirement"), so none follows it (web/site.js abBeside).
+    assert.equal(abBeside(p), null, p.id);
+    assert.ok(card.includes(`<h3><span>${escapeHtml(p.name)}</span></h3>`), p.id);
     assert.ok(words(card).includes(programDek(p.id)), p.id);
     assert.ok(card.includes(`<p class="pc__big">${moneyRange(lost.low, lost.high)} <span class="scen-tag">SCENARIO · ${year} $</span></p>`), p.id);
     assert.match(card, new RegExp(`<a class="go" href="${p.path}"`), p.id);
@@ -301,6 +331,8 @@ test('the worksheet adds up the example\'s estimate: line 6 = 3 + 4 + 5 = its ne
   assert.equal(v.base, example.est.base);
   for (const k of ['hrrp', 'hac', 'hvbp', 'net']) assert.equal(v[k], d[k], k);
   assert.equal(v.hrrp + v.hac + v.hvbp, v.net, 'line 6 = 3 + 4 + 5');
+  // Lines 3 to 5 are named as the header, the footer and the directory name their programs (the registry's names).
+  for (const id of ['hrrp', 'hacrp', 'hvbp']) assert.ok(ws.includes(`<th scope="row" role="rowheader">${SITE.programs.find((p) => p.id === id).name}<small`), id);
   assert.equal(v.net, example.est.net);
   // Its words: the year and "estimated", the hospital, the estimate tag on the net, the stamp, the find line, its page.
   const said = words(ws);

@@ -98,19 +98,19 @@ test('a site whose numbers appear on released pages has a line (TEAM\'s, release
   const list = (text) => /<ul class="pol__list">[\s\S]*?<\/ul>/.exec(text)[0];
   // TEAM's site is released: its line has the multi-file wording.
   const now = list(page({ updated }));
-  assert.ok(now.includes('Surgical episodes: built from several CMS files; the newest it uses is dated <time datetime="2026-11-12">'), 'the multi-file wording');
+  assert.ok(now.includes('Surgical Episodes: built from several CMS files; the newest it uses is dated <time datetime="2026-11-12">'), 'the multi-file wording');
   assert.match(now, /Hospital-Acquired Conditions: CMS/, 'the released site keeps its line');
   // A site not yet released but on the hub's hospital pages (synthetic: TEAM before its release) still has its line.
   const unreleased = { ...SITE.sites.team, released: false };
   const onHub = list(page({ updated, sites: { ...SITE.sites, team: unreleased } }));
-  assert.ok(onHub.includes('Surgical episodes: built from several CMS files; the newest it uses is dated <time datetime="2026-11-12">'), 'unreleased but on the hub: its line');
+  assert.ok(onHub.includes('Surgical Episodes: built from several CMS files; the newest it uses is dated <time datetime="2026-11-12">'), 'unreleased but on the hub: its line');
   // An unreleased site whose numbers no released page shows: no line.
   const hidden = list(page({ updated, sites: { ...SITE.sites, team: { ...unreleased, onHub: false } } }));
-  assert.doesNotMatch(hidden, /Surgical episodes/, 'unreleased and on no released page: no line');
+  assert.doesNotMatch(hidden, /Surgical Episodes/, 'unreleased and on no released page: no line');
   // Only unreleased sites drop out: none of the others do.
   const all = page({ updated: new Map([...SITE_DATES, ['hrrp', dates], ['work-requirement', dates]]) });
   assert.match(all, /Readmissions: CMS/);
-  assert.match(all, /Medicaid work requirement: a scenario built from many files/);
+  assert.match(all, /Medicaid Work Requirement: a scenario built from many files/);
   assert.throws(() => page({ updated: new Map([['nope', dates]]) }), /"nope" is not a site/);
 });
 

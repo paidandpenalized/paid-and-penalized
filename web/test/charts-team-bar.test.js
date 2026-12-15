@@ -216,7 +216,7 @@ test('limitRuler: the map kit every page that can draw it carries (charts-map.cs
   // The frame's and the marks' own classes need no rule, nor the wall (its fill is the hatch, set on the element).
   const drawn = new Set([...String(limitRuler({ ...RULER, width: WIDTH })).matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' ')));
   for (const cls of drawn) if (!['chart', 'chart-mark', 'chart-ruler__wall'].includes(cls) && !cls.startsWith('chart--')) assert.ok(kit.includes(`.${cls} `) || kit.includes(`.${cls},`), `the map kit styles .${cls}`);
-  const hub = readFileSync(`${REPO_ROOT}hub/styles.css`, 'utf8');
+  const hub = ['hub/styles.css', 'hub/home/styles.css'].map((f) => readFileSync(`${REPO_ROOT}${f}`, 'utf8')).join('\n');
   assert.doesNotMatch(hub, /\.chart-ruler__|\.hh__tmr \.chart-/, 'the hub sheet keeps no copy of the ruler\'s or the kit\'s rules');
 });
 

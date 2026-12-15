@@ -4,7 +4,7 @@ import { CHIP } from './chip-copy.js';
 import { typesetCopy } from './render/components.js';
 
 // Typeset once (straight apostrophes and quotes to curly), as every page shows them.
-export const COPY = typesetCopy({
+export const COPY = /* @__PURE__ */ (() => typesetCopy({
   skip: 'Skip to content',
   // The family bar (render/shell.js): the wordmark, and the compact mark a phone shows in its place ("P&" in ink, the
   // last "P" in the penalty red, as the wordmark's "Penalized"; a screen reader hears it, then markSep, then the words);
@@ -20,9 +20,11 @@ export const COPY = typesetCopy({
   themeToggle: 'Dark mode',
   // The followed hospital's chip (key, net, stop link): chip-copy.js, which the shell's script reads too.
   ...CHIP,
-  // The program tabs (and the footer's first field): their name and the first tab.
+  // The group tabs (and the footer's first field): their name and the first tab.
   programs: 'Programs',
-  allPrograms: 'All programs',
+  allPrograms: 'All Programs',
+  // The program map's and the bar's extras' words: nav-copy.js (render/shell.js alone reads them, so no page script
+  // carries them).
   // A program's numbered section menu.
   navLabel: 'Sections',
   // The footer, the back of the form: its four fields, their words, then the signature lines.
@@ -43,6 +45,8 @@ export const COPY = typesetCopy({
   footTeamRest: "on CMS's TEAM list; its dollar figures on this site are scenarios, never part of the family's estimates.",
   // The tag every scenario number carries (the base year of its dollars).
   scenarioTag: 'SCENARIO · {year} $',
+  // The footer's lines under its figures: the programs with no figure, on their way, then the rest.
+  footBuilding: 'Under construction:',
   footConsidered: 'Under consideration:',
   footHospitals: '{n} hospitals',
   // The infections tab's footer figure, after the count: what it counts.
@@ -129,4 +133,4 @@ export const COPY = typesetCopy({
     text: 'States must make many adults in Medicaid’s expansion group show work or other community engagement to stay eligible. What that could cost each hospital, as a scenario, not a payment.',
     claim: ['WR-01', 'WR-02'],
   },
-});
+}))();

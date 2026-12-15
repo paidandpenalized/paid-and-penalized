@@ -12,8 +12,8 @@ export const COPY = typesetCopy({
   railScale: 'Scale',
   railStart: 'Start at {zero}',
   railHrrp: 'Readmissions',
-  railHac: 'Hospital-acquired',
-  railVbp: 'Value-based',
+  railHac: 'Hospital-Acquired',
+  railVbp: 'Value-Based',
   railNet: 'Net result',
   railMap: 'On the map',
   railStates: 'By state',
@@ -43,13 +43,13 @@ export const COPY = typesetCopy({
   // without a score ({n}, in words: "one"), else nothing; {onlyN} on the chart with no Readmissions cut (value-based
   // purchasing, the next step, still cuts some of them, so not "whose only cut"). Short enough to fit above the chart on
   // a phone.
-  hacHead: { text: 'Hospital-acquired conditions: a flat {cut} off one quarter.', claim: ['HACRP-01', 'HACRP-02'] },
+  hacHead: { text: 'Hospital-Acquired Conditions: a flat {cut} off one quarter.', claim: ['HACRP-01', 'HACRP-02'] },
   hacText: { text: 'The HAC program scores infections and other harms; the quarter with the highest scores lose {cut} of their Medicare inpatient pay. CMS cut {cmsN} scored hospitals, {estN} of them with an estimate here{more}. The tall column: {onlyN} with no Readmissions cut.', claim: ['HACRP-17', 'HACRP-02', 'HACRP-01', 'HACRP-75'] },
   hacMore: '; it also cut {n} it didn’t score',
 
   // Step 4: value-based purchasing. {withhold} the share withheld, {bonusN} and {cutN} hospitals ahead and behind,
   // {bonus} the bonuses in FY{fy}.
-  vbpHead: 'Value-based purchasing: some move right.',
+  vbpHead: 'Value-Based Purchasing: some move right.',
   vbpText: { text: 'HVBP withholds {withhold} of each participant’s base payments and pays it back by score, so it is budget-neutral by design. {bonusN} hospitals come out ahead and {cutN} behind; about {bonus} moves between them in FY{fy}, estimated.', claim: ['HUB-01', 'HUB-02', 'HUB-03'] },
 
   // Step 5: the net. {part} and {whole}: the simple fraction nearest the share of hospitals with a net cut, in words
@@ -120,14 +120,15 @@ export const COPY = typesetCopy({
   // ---------- below the story (below.js) ----------
   // The program directory: its heading ({live}: the programs with pages here, {building}: those with data whose pages
   // are not built, {more}: the programs under consideration, in words; it promises no site and no date), the lede
-  // ({gross}: what the quality programs, the ones in the estimates, move in FY{fy}; it counts no programs and leaves out
-  // the cards below theirs, whose dollars are not estimates), the group over the cards.
+  // ({group}: the label of the group whose cards hold the estimates, the header's tab label; {gross}: what those cards'
+  // programs move in FY{fy}; it counts no programs, never says "quality programs" (the group is penalties and bonuses),
+  // and leaves out the other groups' cards, whose dollars are not estimates), and the year beside the heading of the
+  // group that holds the estimates (the groups' headings are the header's tab labels, web/site.js NAV_GROUPS).
   dirKicker: 'The programs',
   dirHead: '{live} live, {building} under construction, {more} under consideration.',
   // With none under construction.
   dirHeadAll: '{live} live, {more} under consideration.',
-  dirLede: 'Each quality program’s card puts its hospitals on one shared scale. Together the quality programs move about {gross} of FY{fy} Medicare inpatient pay, estimated.',
-  dirGroup: 'Quality programs',
+  dirLede: 'Under {group}, each card puts its program’s hospitals on one shared scale. Together the programs’ penalties and bonuses move about {gross} of FY{fy} Medicare inpatient pay, estimated.',
   dirGroupNote: 'Estimated FY{fy}',
   // Each card's takeaway over its histogram. Readmissions: the share of its hospitals at {zero}, as one in {whole} when a
   // simple fraction is near, else as {share}. Hospital-acquired conditions: {quarter} the rule's share ("the quarter"),
@@ -154,30 +155,24 @@ export const COPY = typesetCopy({
   // screen reader hears the name after it ({name}).
   dirOpen: 'Open {ab}',
   dirOpenLabel: 'Open {ab}, {name}',
-  // A scenario (web/site.js `scenario`): no payment, so a card of its own under its own group's heading (GROUP_WORDS):
-  // its national range of Medicaid revenue lost, low case to high, with the scenario tag, and the way to its page.
-  dirScenario: 'Scenarios, not payments',
+  // A scenario (web/site.js `scenario`): no payment, so a card of its own: its national range of Medicaid revenue lost,
+  // low case to high, with the scenario tag, and the way to its page.
   dirScenarioSub: 'Medicaid revenue hospitals could lose a year, low case to high',
   dirOpenScenario: 'Open the scenario',
   dirOpenScenarioLabel: 'Open the scenario, {name}',
-  // A program with a page here outside the dollar estimates, counted in hospitals (below.js countCard): a card under its
-  // group's heading with the count, as the footer gives it, and its line under it (the shell's facts name which).
+  // A program with a page here outside the dollar estimates, counted in hospitals (below.js countCard): a card with the
+  // count, as the footer gives it, and its line under it (the shell's facts name which).
   dirCountBig: '{n} hospitals',
   // TEAM, a payment model: the hospitals on CMS's list for it.
   dirModelSub: "On CMS's list. Its dollar figures on this site are scenarios, never part of these estimates.",
-  // CMS's infection results (web/site.js group `measures`): what programs score, not a payment; the card counts the hospitals
-  // with a result.
-  dirMeasures: 'Measures, not payments',
+  // CMS's infection results: what programs score, not a payment; the card counts the hospitals with a result.
   dirMeasuresSub: "With an infection result for CY{cy}. Medicare's hospital-acquired conditions penalty and value-based purchasing score these ratios; they move no money on their own.",
   // A program whose page here is under construction: its card's link (to the placeholder page) says so.
   dirBuilding: '{ab}: under construction',
   dirBuildingLabel: '{ab}: under construction, {name}',
-  // The programs under consideration, by what they do to payment (web/site.js `group`; the keys keep the registry's
-  // internal stage, soon), and the words in each slip's empty band. Each group's name and each band's words fit one line
-  // in the narrowest group (hub/styles.css).
-  soonPrice: 'Price adjustments',
-  soonReporting: 'Reporting rules',
-  soonEpisode: 'Episode payment',
+  // The words in the empty band of the slip of a program with no figure (the keys keep the registry's internal stage,
+  // soon): one on its way (web/site.js underConstruction), and the rest. Each fits one line in the narrowest slip.
+  soonBuilding: 'under construction',
   soonNone: 'under consideration',
 
   // Methods, in brief: the heading, a paragraph and three points ({fy}), then the worksheet (worksheet.js fills it for a
@@ -205,12 +200,9 @@ export const COPY = typesetCopy({
   wsPay: '{name}, {place}: estimated Medicare inpatient pay',
   wsBase: { text: 'The part of pay the readmissions and value-based factors apply to', claim: ['HACRP-72', 'HACRP-73'] },
   wsBaseNote: { text: 'base operating payments, estimated', claim: 'HRRP-21' },
-  wsHrrp: 'Readmissions',
   wsFactor: { text: '(factor {factor} − {one}) × line {base}', claim: ['HACRP-86', 'HACRP-87'] },
-  wsHac: 'Hospital-acquired conditions',
   wsCut: { text: 'in the {cut} cut: −{cut} × (line {pay} + line {hrrp} + line {vbp})', claim: ['HACRP-74', 'HACRP-75'] },
   wsNoCut: 'not in the {cut} cut',
-  wsVbp: 'Value-based purchasing',
   wsNet: '{net}, lines {a} + {b} + {c}',
   wsNetWord: 'Net',
   // Each line is rounded on its own (line 3 is the factor times the unrounded base), so worked from the printed lines the
@@ -225,7 +217,3 @@ export const COPY = typesetCopy({
   askText: 'Which Medicare program, question or dataset would you want to see explained next? Spotted a number that looks wrong? Say so on the same form.',
   askGo: 'Suggest an idea',
 });
-
-// What a program does to payment (web/site.js `group`), in words, in the order the directory shows the groups: the
-// directory's group headings and the placeholder pages' kickers (hub/coming.js).
-export const GROUP_WORDS = Object.freeze({ quality: COPY.dirGroup, measures: COPY.dirMeasures, scenario: COPY.dirScenario, price: COPY.soonPrice, reporting: COPY.soonReporting, episode: COPY.soonEpisode });

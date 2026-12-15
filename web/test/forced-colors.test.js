@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const FILES = ['web/styles/charts-map.css', 'web/styles/charts.css', 'web/styles/whatif.css', 'web/styles/components.css', 'web/styles/shell.css', 'sites/hacrp/web/styles.css', 'sites/hrrp/web/styles.css', 'sites/team/web/styles.css', 'hub/styles.css'];
+const FILES = ['web/styles/charts-map.css', 'web/styles/charts.css', 'web/styles/whatif.css', 'web/styles/components.css', 'web/styles/shell.css', 'sites/hacrp/web/styles.css', 'sites/hrrp/web/styles.css', 'sites/team/web/styles.css', 'hub/styles.css', 'hub/home/styles.css'];
 const MARKS = [
   // the chart kit's marks and the figure key's swatches
   '.chart-bar', '.chart-bar-na', '.chart-col', '.chart-col--pen', '.chart-this', '.chart-hyp', '.chart-median', '.chart-line',
@@ -47,7 +47,7 @@ const MARKS = [
   // the reader's outline and the labels (sites/team/web/styles.css)
   '.chart-payoff__gain', '.chart-payoff__loss', '.chart-payoff__limit', '.chart-payoff__band', '.chart-div', '.chart-div__borders',
   '.chart-div__reader', '.chart-div__price', '.chart-div__name',
-  // the hub's home page (hub/styles.css): the scale bar, the states map and its key, the small states' buttons
+  // the hub's home page (hub/home/styles.css): the scale bar, the states map and its key, the small states' buttons
   '.sbar__frame', '.sbar__sliver', '.sbar__mag', '.sbar__np', '.sbar__bo', '.smap__land', '.smap__hatch', '.st', '.st--pen', '.st--rew',
   '.st--md', '.dkey__hatch', '.sb',
   // the Readmissions hospital page's area table (sites/hrrp/web/styles.css): the bar under a cut

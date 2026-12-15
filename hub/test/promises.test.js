@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ASSETS, FUTURE_WORDS, readerWords } from '../../pipeline/test/helpers.js';
 import { PLACEHOLDER_PROGRAMS } from '../../web/site.js';
-import { comingPage } from '../coming.js';
+import { advisorsPage, comingPage } from '../coming.js';
 import { loadHub } from '../data.js';
 import { homePage } from '../home/page.js';
 import { hospitalPage } from '../hospital/page.js';
@@ -40,6 +40,7 @@ function assertNoPromise(page, what) {
 
 test('each placeholder page says "under consideration" or "not built yet" and promises nothing', () => {
   for (const program of PLACEHOLDER_PROGRAMS) assertNoPromise(comingPage({ program, facts: FACTS, assets, robots: 'noindex' }), `placeholder page ${program.id}`);
+  assertNoPromise(advisorsPage({ assets, robots: 'noindex' }), 'the physician-advisor page');
 });
 
 test('the front page, its directory\'s slips and its footer promise nothing', () => {

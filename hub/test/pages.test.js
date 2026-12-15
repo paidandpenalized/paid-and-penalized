@@ -32,13 +32,13 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     ctx.emit({ path: '/hacrp/hospital/990002/', robots: 'noindex', text: 'c' });
     await generateHub(ctx, { released: true });
     // The three pages before, the home page, /methods/, the 404 page, the five policy pages, a placeholder per program
-    // still to come, and a page per hospital in the master (the Readmissions site writes /hrrp/ and its pages). The hub
-    // released: its home page, Methods, policy pages and every hospital page (an estimate's, Maryland's and an outside
-    // hospital's) are indexable, but one with no inputs and one for a hospital no CMS file names; the 404 page and the
-    // placeholders never are.
+    // still to come and the physician-advisor page's, and a page per hospital in the master (the Readmissions site
+    // writes /hrrp/ and its pages). The hub released: its home page, Methods, policy pages and every hospital page (an
+    // estimate's, Maryland's and an outside hospital's) are indexable, but one with no inputs and one for a hospital no
+    // CMS file names; the 404 page and the placeholders never are.
     const hub = loadHub();
     const { outside } = hubModel();
-    assert.equal(ctx.pages, 3 + 3 + 5 + PLACEHOLDER_PROGRAMS.length + hub.dollars.hospitals.length + outside.length);
+    assert.equal(ctx.pages, 3 + 3 + 5 + PLACEHOLDER_PROGRAMS.length + 1 + hub.dollars.hospitals.length + outside.length);
     // The program site's pages first (the sitemap's order), then the hub's.
     assert.deepEqual(ctx.indexable.slice(0, 2), ['/hacrp/', '/hacrp/hospital/990001/']);
     const hubIndexable = ctx.indexable.slice(2);
@@ -84,7 +84,7 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     assert.ok(text.includes(`It ran the same estimate for FY${bands.fy} and set each result beside`), 'the back-test year');
     assert.ok(text.includes(`for the ${bands.comparison.hospitals.toLocaleString('en-US')} hospitals whose report covered exactly the federal year`));
     const close = textOf(methods.slice(methods.indexOf('id="close"'), methods.indexOf('id="counts"'))).replace(/\s+/g, ' ');
-    for (const [measure, name] of [['net', COPY.closeNet], ['hrrp', 'Readmissions'], ['hac', 'Hospital-acquired conditions'], ['hvbp', 'Value-based purchasing']]) {
+    for (const [measure, name] of [['net', COPY.closeNet], ['hrrp', 'Readmissions'], ['hac', 'Hospital-Acquired Conditions'], ['hvbp', 'Value-Based Purchasing']]) {
       const o = bands.measures[measure].overall;
       assert.ok(close.includes(`${name} ${o.n.toLocaleString('en-US')} ${miss(o.median)} ${miss(o.p10)} to ${miss(o.p90)}`), measure);
     }
