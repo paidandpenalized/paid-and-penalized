@@ -82,7 +82,8 @@ def enforce_caps(hospital_rows):
 
 
 def hospital_json(row):
-    """One hospital's JSON, a camelCase projection of its `hospital_row`: `{ccn, status, cut, hrrpListed, vbpListed}`,
+    """One hospital's JSON, a camelCase projection of its `hospital_row`: `{ccn, status, cut, hrrpListed, vbpListed,
+    hacListed}`,
     and for an "estimated" row also its cases, Medicare bills, the two factors it took (1 where the program file does
     not list it), the whole-dollar figures, its `stratum` and `parts`."""
     if row["status"] != "estimated":

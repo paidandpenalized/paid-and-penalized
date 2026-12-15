@@ -457,8 +457,8 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 ## dollars methods_version 5 (2026-12-15)
 - **What changed, 1: hospitals the HACRP file doesn't list.** The estimate covered only the hospitals in the HACRP file.
   It now also prices every hospital the same year's Readmissions supplemental file or Table 16B lists that the HACRP
-  file doesn't (`emit_dollars.hac_unlisted_records`): eight on the FY2026 files. Their rows carry `hacListed: false`
-  (no other row has the key) and are never cut by the HAC program. Three have an FY2026 impact-file row and are
+  file doesn't (`emit_dollars.hac_unlisted_records`): eight on the FY2026 files. Every row now carries `hacListed`;
+  theirs is false, and they are never cut by the HAC program. Three have an FY2026 impact-file row and are
   estimated (200041, 330211, 420117); five have none and take the status `no-inputs` (010102, 110153, 200052, 330144,
   450498). A cap (`HAC_UNLISTED_MAX`, 8) stops the build when a later file has more. Effect on the national sums:
   three more estimated hospitals (2,974), $15.1 million more modeled pay, HVBP -$5,600 (420117's cut), HRRP and HAC

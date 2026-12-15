@@ -23,7 +23,7 @@ CENSUS_POINTS = "census-geocodes-2026-10"
 ZCTA_MEMBER = "2024_Gaz_zcta_national.txt"
 CBSA_MEMBER = "FY 2027 FR County to CBSA Crosswalk.txt"  # CMS text: Windows-1252
 # The family dollar estimate's year's Readmissions file and value-based purchasing table: CCNs only (`priced_ccns`).
-PRICED = ("hrrp-supplemental-fy2026", "hvbp-table16b-fy2026")
+PRICED = (ipps_pins.HRRP, ipps_pins.VBP)
 SOURCES = (HGI, HGI_PRIOR, IMPACT, POS, HACRP, TDR, ZCTA, COUNTIES, CBSA, TDR_POINTS, CENSUS_POINTS, *PRICED)
 # Counties the location rules can't check (location.county_label's doubt) across the whole master; more fails the
 # build so a new spelling is looked at before it ships. `make emit` prints them.

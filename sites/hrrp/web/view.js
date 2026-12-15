@@ -98,10 +98,10 @@ function crumbsOf(h, ctx) {
 }
 
 // Whether the hub and the HACRP site have a page for the hospital (web/site.js hospitalPathOf): the hub writes one for
-// every hospital in the newest master, HACRP one for each in the dollar file. Each read from its file; true where the
+// every hospital in the newest master, HACRP one for each the dollar file marks `hacListed`. Each read from its file; true where the
 // context has no such file at all (a test's slice).
 const inHubOf = (h, ctx) => (ctx.master ? ctx.master.has(h.id) : true);
-const inHacrpOf = (h, ctx) => (ctx.dollars ? ctx.dollars.has(h.id) : true);
+const inHacrpOf = (h, ctx) => (ctx.dollars ? ctx.dollars.get(h.id)?.hacListed === true : true);
 
 // The hospital's estimated net from the dollar estimates, as HACRP's pages show it; null without an estimate.
 const netOf = (h, ctx) => {

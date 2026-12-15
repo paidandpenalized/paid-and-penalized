@@ -89,6 +89,8 @@ function closeSection(bands, pool, fy) {
 <tbody>${rows.map(row)}</tbody>
 </table>`);
   const lean = rows.every((r) => r.median > 0) ? ` ${COPY.closeLean}` : '';
+  // closePool reads the modeled pool as the smaller one; a refresh where it isn't needs new copy, not a negative gap.
+  if (!(pool.modeled <= pool.cms)) throw new Error(`modeled value-based purchasing pool ${pool.modeled} exceeds CMS's ${pool.cms}`);
   return html`<section class="block mt" id="close" aria-labelledby="close-h">
 <h2 id="close-h">${COPY.closeHeading}</h2>
 ${para('closeCheck', {}, { fy: String(bands.fy), hospitals: count(bands.comparison.hospitals) })}<p id="${CLOSE_LEAD_ID}">${COPY.closeLead}</p>

@@ -33,8 +33,8 @@ def run_tests():
 
 def emit():
     """Run every emitter, so one that reports a failure does not hide the next; the exit code is the worst of them.
-    (The dollars read the HACRP file and the HACRP site's emitted file, not the master; `make emit` runs that site's
-    emitter first. The HCRIS layer reads only its own pins; the Medicaid scenarios read
+    (The dollars read the HACRP file, the HACRP site's emitted file and the committed master, which `emit_hospital`
+    writes first; `make emit` runs the HACRP site's emitter before these. The HCRIS layer reads only its own pins; the Medicaid scenarios read
     the layer's, the master's and the dollars' emitted files, so they run after them. The TEAM file reads the master;
     the hospital-infections file reads the master and the HACRP site's file.)"""
     from pp_pipeline import emit_dollars, emit_hospital, emit_hrrp, emit_medicaid, emit_sir, emit_team
