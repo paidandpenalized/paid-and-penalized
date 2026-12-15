@@ -42,7 +42,7 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     // The program site's pages first (the sitemap's order), then the hub's.
     assert.deepEqual(ctx.indexable.slice(0, 2), ['/hacrp/', '/hacrp/hospital/990001/']);
     const hubIndexable = ctx.indexable.slice(2);
-    assert.equal(hubIndexable.filter((p) => p.startsWith('/hospital/')).length, hubHospitals(hub).filter((h) => h.status !== 'no-inputs').length + outside.filter((h) => cmsNamed(h.name, h.ccn)).length);
+    assert.equal(hubIndexable.filter((p) => p.startsWith('/hospital/')).length, hubHospitals(hub).filter((h) => h.status !== 'no-inputs' && cmsNamed(h.name, h.ccn)).length + outside.filter((h) => cmsNamed(h.name, h.ccn)).length);
     assert.deepEqual(hubIndexable.filter((p) => !p.startsWith('/hospital/')).sort(), ['/', ...Object.values(SITE.pages)].sort());
     const read = (f) => readFileSync(join(dir, f), 'utf8');
 
@@ -68,7 +68,9 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     // a figure belongs to.
     const c = hacCounts(hubHospitals(hub));
     const { national, headline } = hub.dollars;
-    assert.deepEqual([c.yes, c.decidedYes, c.priced, c.est, c.headline, c.maryland, c.noInputs],
+    // noInputs counts the HACRP file's own; the hospitals only the Readmissions or value-based purchasing file lists
+    // without an estimate are the rest of the file's no-inputs rows.
+    assert.deepEqual([c.yes, c.decidedYes, c.priced, c.est, c.headline, c.maryland, c.noInputs + c.hacUnlisted - c.hacUnlistedEst],
       [national.yes, headline.yes, headline.cut, national.hospitals, headline.hospitals, national.byStatus.maryland, national.byStatus['no-inputs']]);
     const text = textOf(methods).replace(/\s+/g, ' ');
     const n = (k) => c[k].toLocaleString('en-US');

@@ -331,7 +331,7 @@ test('the dollar columns are this site\'s estimates, from each hospital\'s row, 
     assert.deepEqual([total, hrrp, hvbp, atStake, hac, net], [d.total, d.hrrp, d.hvbp, d.atStake, d.hac, d.net]);
     assert.equal(hrrp + hvbp + hac, net, 'a row adds exactly');
   });
-  assert.equal(estimated, DATA.dollars.national.hospitals);
+  assert.equal(estimated, DATA.dollars.estimated);
   // Without the estimates (a synthetic hospital), the dollar cells are blank.
   const [blank] = parseCsv(hospitalsCsv([CASES.yes], masters(master('990001'))));
   assert.equal(blank.dollars_status, '');

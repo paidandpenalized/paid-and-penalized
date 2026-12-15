@@ -34,7 +34,7 @@ const example = hospitals.find((h) => h.ccn === EXAMPLE_CCN);
 
 const words = (html) => textOf(html).trim();
 
-const PROGRAMS = { hrrp: { key: 'hrrp', listed: 'hrrpListed' }, hacrp: { key: 'hac', listed: null }, hvbp: { key: 'hvbp', listed: 'vbpListed' } };
+const PROGRAMS = { hrrp: { key: 'hrrp', listed: 'hrrpListed' }, hacrp: { key: 'hac', listed: 'hacListed' }, hvbp: { key: 'hvbp', listed: 'vbpListed' } };
 // The hospitals with an estimate that are in a program's file, and each one's dollars as a percent of its pay.
 const inProgram = (id) => estimated.filter((h) => !PROGRAMS[id].listed || h.est[PROGRAMS[id].listed]);
 const percentOf = (h, id) => (h.est[PROGRAMS[id].key] * 100) / h.est.total;

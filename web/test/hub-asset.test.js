@@ -7,7 +7,7 @@ import { HUB_COLS, decodeRows, loadHubAsset } from '../client/hub-asset.js';
 const row = (over) => {
   const base = {
     ccn: '990001', name: 'Hospital A', city: 'Town', state: 'ZZ', status: 'e', beds: 150, teach: 'none', x: 100.5, y: 200.1,
-    base: 800, total: 1000, hrrp: -30, hvbp: 20, hac: 0, net: -10, hrrpF: 0.99, vbpF: 1.002, cut: 0, hrrpL: 1, vbpL: 1, inHrrp: 1, decided: 1,
+    base: 800, total: 1000, hrrp: -30, hvbp: 20, hac: 0, net: -10, hrrpF: 0.99, vbpF: 1.002, cut: 0, hrrpL: 1, vbpL: 1, inHrrp: 1, decided: 1, inHacrp: 1,
   };
   return { ...base, ...over };
 };
@@ -26,10 +26,10 @@ test('decodeRows reads columns by name, so the order of the build\'s columns doe
 test('an estimated row decodes to its dollars, the derived after-pay and dollars at stake, the share and the percents of pay', () => {
   const [h] = decodeRows(asset([row({})])).hospitals;
   assert.deepEqual(h, {
-    ccn: '990001', name: 'Hospital A', city: 'Town', state: 'ZZ', status: 'estimated', beds: 150, teach: 'none', x: 100.5, y: 200.1, inHrrp: true, cut: false, decided: true,
+    ccn: '990001', name: 'Hospital A', city: 'Town', state: 'ZZ', status: 'estimated', beds: 150, teach: 'none', x: 100.5, y: 200.1, inHrrp: true, cut: false, decided: true, inHacrp: true,
     est: {
       base: 800, total: 1000, hrrp: -30, hvbp: 20, hac: 0, net: -10, after: 990, atStake: 10, hrrpFactor: 0.99, vbpFactor: 1.002,
-      cut: false, hrrpListed: true, vbpListed: true, share: -0.01,
+      cut: false, hrrpListed: true, vbpListed: true, hacListed: true, share: -0.01,
       pct: { hrrp: -3, hac: 0, hvbp: 2, net: -1 },
     },
   });
@@ -40,6 +40,9 @@ test('a cut hospital\'s dollars at stake are its HAC dollars; an unlisted progra
   assert.equal(h.est.cut, true);
   assert.equal(h.est.hac, -h.est.atStake);
   assert.equal(h.est.vbpListed, false);
+  // A hospital the HACRP file doesn't list (only the Readmissions or value-based purchasing file does).
+  const [u] = decodeRows(asset([row({ inHacrp: 0 })])).hospitals;
+  assert.deepEqual([u.inHacrp, u.est.hacListed], [false, false]);
 });
 
 test('the other statuses decode to their words with no estimate', () => {

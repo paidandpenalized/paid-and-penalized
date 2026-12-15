@@ -91,16 +91,29 @@ class Committed(unittest.TestCase):
         fy = self.committed["fy"]
         self.assertEqual(self.path, EMITTED_DIR / "dollars" / f"fy{fy}" / "dollars.json")
         self.assertEqual({r["Fiscal Year"] for r in hacrp_file()}, {str(fy)})
-        self.assertEqual((self.committed["schema_version"], self.committed["methods_version"]), (3, 4))
-        self.assertEqual(self.committed["assumptions"], {"ratesFy": 2026, "volumeFy": 2024, "mdhEnd": "2026-12-31",
-                                                         "lowVolumeEnd": "2026-12-31", "ntap": "excluded"})
+        self.assertEqual((self.committed["schema_version"], self.committed["methods_version"]), (3, 5))
+        self.assertEqual(self.committed["assumptions"], {"ratesFy": 2026, "volumeFy": 2024, "mdhEnd": "2027-03-31",
+                                                         "lowVolumeEnd": "2027-03-31", "ntap": "excluded"})
+        # CMS's FY2026 pool, from Table 16B's footnote, and the same 2% of the modeled base.
+        pool = self.committed["vbpPool"]
+        self.assertEqual(pool["cms"], 1_790_000_000)
+        self.assertEqual(pool["modeled"], round(0.02 * self.committed["national"]["vbpBase"]))
         self.assertEqual(self.committed["bands"]["fy"], 2024)  # the back-test's year, two before the estimate's
 
     def test_every_hacrp_ccn_has_one_row(self):
         expected = [r["Facility ID"] for r in hacrp_file()]
         self.assertEqual(len(expected), len(set(expected)))
-        self.assertEqual([h["ccn"] for h in self.hospitals], expected)
-        self.assertEqual(sum(self.committed["national"]["byStatus"].values()), len(expected))
+        # The HACRP file's hospitals in its order, then (methods_version 5) the ones only the HRRP file or Table 16B
+        # lists, sorted by CCN and marked hacListed false.
+        listed = [h for h in self.hospitals if h.get("hacListed") is not False]
+        unlisted = [h for h in self.hospitals if h.get("hacListed") is False]
+        self.assertEqual([h["ccn"] for h in listed], expected)
+        self.assertEqual(self.hospitals, listed + unlisted)
+        self.assertEqual([h["ccn"] for h in unlisted], sorted(h["ccn"] for h in unlisted))
+        self.assertEqual(len(unlisted), emit_dollars.HAC_UNLISTED_MAX)
+        self.assertFalse(set(h["ccn"] for h in unlisted) & set(expected))
+        self.assertTrue(all(h["cut"] is False for h in unlisted))
+        self.assertEqual(sum(self.committed["national"]["byStatus"].values()), len(self.hospitals))
 
     def test_every_check_passes(self):
         nat = self.committed["national"]
@@ -155,13 +168,15 @@ class Committed(unittest.TestCase):
         bare = {"ccn", "status", "cut", "hrrpListed", "vbpListed"}
         full = bare | {"cases", "bills", "hrrpFactor", "vbpFactor", "parts", "stratum"} | set(DOLLARS)
         for h in self.hospitals:
-            self.assertEqual(set(h), full if h["status"] == "estimated" else bare, h["ccn"][:2])
+            extra = {"hacListed"} if h.get("hacListed") is False else set()
+            self.assertEqual(set(h), (full if h["status"] == "estimated" else bare) | extra, h["ccn"][:2])
             self.assertIs(type(h["cut"]), bool)
             if h["status"] == "estimated":
                 self.assertEqual(list(h["parts"]), list(PARTS))
         statuses = self.committed["national"]["byStatus"]
         self.assertEqual({s: sum(h["status"] == s for h in self.hospitals) for s in statuses}, statuses)
-        self.assertEqual(statuses["no-inputs"], 41)  # 9 of them cut: yes_unestimated's cap
+        # 9 of the HACRP file's 41 cut (yes_unestimated's cap); 5 more only the HRRP file or Table 16B lists.
+        self.assertEqual(statuses["no-inputs"], 46)
 
     def test_every_row_adds_up_in_whole_dollars(self):
         for h in (h for h in self.hospitals if h["status"] == "estimated"):

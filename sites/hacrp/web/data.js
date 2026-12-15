@@ -120,7 +120,10 @@ export function dollarsData(dollars, hospitals) {
   const { fy, national, headline, checks, assumptions, bands } = dollars;
   if (bands == null) throw new RangeError('HACRP: the dollar estimates have no ranges (bands is missing or null); no page can show them');
   checkNetBands(bands, 'HACRP');
-  const rows = new Map(dollars.hospitals.map((r) => [r.ccn, r]));
+  // The file also prices the few hospitals only the Readmissions or value-based purchasing file lists (hacListed false):
+  // they are not this program's, so these pages leave them out.
+  const rows = new Map(dollars.hospitals.filter((r) => r.hacListed !== false).map((r) => [r.ccn, r]));
+  const estimated = [...rows.values()].filter((r) => r.status === 'estimated').length;
   for (const h of hospitals) if (!rows.has(h.ccn)) throw new RangeError(`HACRP: CCN ${h.ccn} has no row in the dollar estimates`);
   // The cliff and the what-if plot a drop to an estimated hospital's dollars at stake, so they must be above $0.
   for (const r of rows.values()) if (r.status === 'estimated' && !(r.atStake > 0)) throw new RangeError(`HACRP: ${r.ccn} is estimated but its dollars at stake is ${r.atStake}; the cliff and the what-if need an estimated hospital's dollars at stake above $0`);
@@ -131,7 +134,7 @@ export function dollarsData(dollars, hospitals) {
   const byCcn = new Map([...rows].map(([ccn, r]) => [ccn, ranged(r)]));
   // The headline's `yes` (CMS's cut count) also goes by the name every group's rollup gives it (money-data.js), so one
   // formatter says "n of m" for the nation and for a state alike.
-  return { fy, byCcn, national, headline: { ...headline, cmsCut: headline.yes }, checks, assumptions, bands, backtest: { share: rangeShare(bands), fy: bands.fy } };
+  return { fy, byCcn, estimated, national, headline: { ...headline, cmsCut: headline.yes }, checks, assumptions, bands, backtest: { share: rangeShare(bands), fy: bands.fy } };
 }
 
 // The date (YYYY-MM-DD, UTC) the newest of these emitted files was built: the newest built_at among them. files:

@@ -400,6 +400,7 @@ browser.
 
 | URL | status | via |
 |---|---|---|
+| https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm | 200 | direct |
 | https://www.medicare.gov/care-compare/ | 200 | direct |
 | https://www.hospitalsafetygrade.org/ | 200 | direct |
 | https://data.cms.gov/provider-data/dataset/yq43-i98g | 200 | direct |

@@ -220,7 +220,7 @@ test('the as-of line on both pages: the cost reports\' CMS date and settled shar
     assert.ok(t.includes(pct(data.meta.hcris.settled_share, 0)), 'settled share');
     assert.ok(t.includes(isoDate(cms64.datasetModified)), 'CMS-64 date');
     assert.ok(t.includes(`FY${data.meta.penaltyFy}`), 'penalty year');
-    assert.equal(data.meta.penaltiesChanged, '2026-10-23', 'the FY2026 dollar file\'s day');
+    assert.equal(data.meta.penaltiesChanged, '2026-12-15', 'the FY2026 dollar file\'s day');
     assert.ok(t.includes(`estimates, last changed ${isoDate(data.meta.penaltiesChanged)}`), 'the penalty estimates\' date');
     assert.ok(t.includes(isoDate(data.meta.changed)), 'numbers changed');
     assert.match(t, /Table A\.2/);

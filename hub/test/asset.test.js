@@ -18,7 +18,7 @@ const hub = loadHub();
 const hospitals = hubHospitals(hub);
 const asset = hubAsset(hospitals, { shapes: hub.shapes, fy: hub.fy });
 const COLS = ['ccn', 'name', 'city', 'state', 'status', 'beds', 'teach', 'x', 'y', 'base', 'total', 'hrrp', 'hvbp', 'hac', 'net',
-  'hrrpF', 'vbpF', 'cut', 'hrrpL', 'vbpL', 'inHrrp', 'decided'];
+  'hrrpF', 'vbpF', 'cut', 'hrrpL', 'vbpL', 'inHrrp', 'decided', 'inHacrp'];
 
 test('the asset is one row per hospital in the column order the browser reads', () => {
   assert.equal(MAP_WIDTH, 975);

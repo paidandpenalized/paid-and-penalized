@@ -177,6 +177,12 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 - **What moves.** No existing field changes. 884 hospitals carry `sec401` true, 866 of them in an urban area (the 18
   others already read rural); 3,075 carry `bedsCr`, which differs from `beds` for 2,668. No other emitted file copies
   these fields.
+- **Also: five more hospitals.** The master now also takes every CCN in the family dollar estimate's year's
+  Readmissions supplemental file and value-based purchasing Table 16B (FY2026: `hrrp-supplemental-fy2026`,
+  `hvbp-table16b-fy2026`, new sources), because the estimate now prices those hospitals too (dollars methods_version 5)
+  and every priced hospital needs a record. Five were in no other source (010102, 110153, 200052, 330144, 450498): their
+  names, places and status come from the Provider of Services file like any hospital Care Compare doesn't list. The
+  master goes from 5,482 records to 5,487; no existing record changes.
 
 ## dollars methods_version 1 (2026-10-22)
 - `data/emitted/dollars/fy2026/dollars.json` is the first emission of the dollar estimates. It is shared by the sites that
@@ -447,6 +453,25 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   "can only understate the difference". The FY2026 rule pays whichever rate yields "the greatest aggregate payment"
   (90 FR 37231; HACRP-92), and the cost report settles it on the period's totals, so the year's totals are the rule's
   own comparison, not an understatement. The code was already making that comparison; only the description changes.
+
+## dollars methods_version 5 (2026-12-15)
+- **What changed, 1: hospitals the HACRP file doesn't list.** The estimate covered only the hospitals in the HACRP file.
+  It now also prices every hospital the same year's Readmissions supplemental file or Table 16B lists that the HACRP
+  file doesn't (`emit_dollars.hac_unlisted_records`): eight on the FY2026 files. Their rows carry `hacListed: false`
+  (no other row has the key) and are never cut by the HAC program. Three have an FY2026 impact-file row and are
+  estimated (200041, 330211, 420117); five have none and take the status `no-inputs` (010102, 110153, 200052, 330144,
+  450498). A cap (`HAC_UNLISTED_MAX`, 8) stops the build when a later file has more. Effect on the national sums:
+  three more estimated hospitals (2,974), $15.1 million more modeled pay, HVBP -$5,600 (420117's cut), HRRP and HAC
+  unchanged; `VBP_UNLISTED_MAX` rises from 524 to 526 for the two of them Table 16B doesn't list.
+- **What changed, 2: the HVBP pool beside CMS's.** New top-level `vbpPool`: CMS's estimate of the year's value-based
+  incentive pool, read from Table 16B's footnote ($1.79 billion for FY2026, `ipps.read_vbp_pool`), beside the same 2%
+  of the base payments modeled here for the 2,448 estimated hospitals Table 16B lists ($1.64 billion, 8% less). Nothing
+  is fitted to it: the family Methods page states the comparison, so a reader knows the HVBP dollars may run low by
+  about that much. New-technology add-on payments (excluded, about 1.9% of the base) explain part of the gap.
+- **What changed, 3: the end dates.** `assumptions.mdhEnd` and `lowVolumeEnd` move from 2026-12-31 to 2027-03-31
+  (sections 306 and 307 of Division D of H.R. 1520, signed December 12, 2026; hrrp methods_version 4). Both fall after
+  FY2026 ends, so no FY2026 figure moves.
+- **Not changed:** every existing row's figures.
 
 ## hcris methods_version 1 (2026-11-05)
 - `data/emitted/hcris/fy<YYYY>/hcris.json`, FY2011 to FY2026, is the first emission of the HCRIS layer: Medicare

@@ -12,7 +12,7 @@ import { robotsFor } from '../pipeline/site/context.js';
 import { COPY as SHARED } from '../web/copy.js';
 import { counter } from '../web/charts/figure.js';
 import { fillCopy, printout } from '../web/render/components.js';
-import { absLogPct, count, money, pct } from '../web/render/format.js';
+import { absLogPct, count, pct } from '../web/render/format.js';
 import { escapeHtml, html } from '../web/render/html.js';
 import { externalLink } from '../web/render/layout.js';
 import { VBP_WITHHOLD_PCT, rulePercent } from '../web/programs.js';
@@ -67,6 +67,10 @@ const missText = (x) => {
 // How close the dollar estimates are (bands: the dollar file's back-test): the check, a table of each figure's misses
 // with a bar on one scale for all of them (from the lowest 10th percentile to the highest 90th, with the cost report's
 // own value marked), what a hospital page's likely range is, the nation's total and the limits.
+// Dollars in billions to the hundredth, as CMS states the value-based purchasing pool ("$1.79 billion"): money()'s one
+// decimal would print CMS's figure and the modeled one too close to show the gap the sentence gives.
+const billions = (x) => `$${(x / 1e9).toFixed(2)} billion`;
+
 function closeSection(bands, pool, fy) {
   const share = pct(rangeShare(bands), 0);
   const rows = CLOSE_ROWS.map(({ measure, name }) => ({ name, ...bands.measures[measure].overall }));
@@ -91,7 +95,7 @@ ${para('closeCheck', {}, { fy: String(bands.fy), hospitals: count(bands.comparis
 ${table}
 <p class="mt__key">${fillCopy(COPY, 'closeKey', { share })}</p>
 <p>${fillCopy(COPY, 'closeRange', { share })}${lean}</p>
-${para('closeNation', {}, { ratio: pct(bands.national.ratio, 1) })}${para('closePool', {}, { fy: String(fy), cms: money(pool.cms), withhold: rulePercent(VBP_WITHHOLD_PCT), n: count(pool.hospitals), modeled: money(pool.modeled), gap: pct(1 - pool.modeled / pool.cms, 0) })}${para('closeLimits', { dollars: html`<a href="${programMethods('hacrp')}#backtest">${COPY.dollarsLink}</a>` }, { fy: String(bands.fy) })}</section>`;
+${para('closeNation', {}, { ratio: pct(bands.national.ratio, 1) })}${para('closePool', {}, { fy: String(fy), cms: billions(pool.cms), withhold: rulePercent(VBP_WITHHOLD_PCT), n: count(pool.hospitals), modeled: billions(pool.modeled), gap: pct(1 - pool.modeled / pool.cms, 0) })}${para('closeLimits', { dollars: html`<a href="${programMethods('hacrp')}#backtest">${COPY.dollarsLink}</a>` }, { fy: String(bands.fy) })}</section>`;
 }
 
 // The family Methods page: what an estimate is, how close the dollar estimates are (closeSection, from the dollar file's

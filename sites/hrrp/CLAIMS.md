@@ -176,6 +176,8 @@ document's page; no source needed an archive copy.
 
 | URL | status | via |
 |---|---|---|
+| https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm | 200 | direct |
+| https://www.cms.gov/files/document/r25p240i.pdf | 200 | direct |
 | https://www.federalregister.gov/documents/2026/08/04/2026-15833 | 200 | direct (one redirect) |
 | https://www.federalregister.gov/documents/2018/08/17/2018-16766 | 200 | direct (one redirect) |
 | https://www.federalregister.gov/documents/2012/08/31/2012-19079 | 200 | direct (one redirect) |

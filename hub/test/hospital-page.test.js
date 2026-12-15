@@ -432,7 +432,7 @@ test('the hub writes a page for every hospital in the master, each at its addres
     // The hub released: every page is indexed but one with no inputs (it has no figures) and one for a hospital no CMS
     // file names.
     const indexed = ctx.indexable.filter((p) => p.startsWith('/hospital/')).length;
-    assert.equal(indexed, HOSPITALS.filter((h) => h.status !== 'no-inputs').length + OUTSIDE.filter((h) => cmsNamed(h.name, h.ccn)).length, 'hospital pages indexable');
+    assert.equal(indexed, HOSPITALS.filter((h) => h.status !== 'no-inputs' && cmsNamed(h.name, h.ccn)).length + OUTSIDE.filter((h) => cmsNamed(h.name, h.ccn)).length, 'hospital pages indexable');
   }));
 
 test('a hospital whose Medicare agreement ended before or during the year carries the note on its net (no estimate: under its status); one still in Medicare carries none', () => {
