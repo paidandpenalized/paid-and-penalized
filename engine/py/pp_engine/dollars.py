@@ -150,7 +150,7 @@ def _mdh_factor(inp, rates):
 
 def uncompensated_care(inp, uc_pool):
     """The hospital's uncompensated care payment for the year, as CMS defines it: its Factor 3 (`ucp_factor`, the
-    impact file's `UCP_ADJ`) times the year's pool, Factor 1 x Factor 2 (`rates["uc_pool"]`; the rule: "Factor 3 is
+    impact file's `UCP_ADJ`) times the year's pool `uc_pool`, Factor 1 x Factor 2 (`rates["uc_pool"]` at the call site; the rule: "Factor 3 is
     applied to the product of Factor 1 and Factor 2 to determine the amount of the uncompensated care payment that
     each eligible hospital will receive"). That is the amount the cost report carries (Worksheet E Part A line 35.02,
     "multiplying line 35 by line 35.01", the pool by Factor 3; line 36 its total), the one the HAC cut is taken on.
