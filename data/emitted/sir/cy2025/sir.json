@@ -1,7 +1,7 @@
 {
 "schema_version": 1,
 "methods_version": 1,
-"source_manifest": "4ccc3ec2ddc7576d918cb642159d15b61be2e41702dd691ee5c6c8c5be3212b9",
+"source_manifest": "946646fcca833dee1bdf4a55e2891ab186aa222c8861627931baaed8a6023fef",
 "sources": [
 "hai-cy2017",
 "hai-cy2018",
@@ -31,9 +31,11 @@
 "us-atlas-counties-3.0.1",
 "county-cbsa-fy2027",
 "tdr-geocodes",
-"census-geocodes-2026-10"
+"census-geocodes-2026-10",
+"hrrp-supplemental-fy2026",
+"hvbp-table16b-fy2026"
 ],
-"built_at": "2026-12-08T07:07:29Z",
+"built_at": "2026-12-15T14:55:57Z",
 "fy": 2025,
 "meta": {"cy":2025,"baseline":2022,"start":"2025-01-01","end":"2025-12-31","released":"2026-11-12","modified":"2026-10-19","prior":{"cy":2024,"baseline":2015},"ccns":4787,"hacrpFy":2026,"hvbpFy":2026,"methods_version":1},
 "measures": [

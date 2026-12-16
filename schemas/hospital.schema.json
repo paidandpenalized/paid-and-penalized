@@ -58,8 +58,10 @@
         "types",
         "teach",
         "urban",
+        "sec401",
         "beds",
         "bedsSource",
+        "bedsCr",
         "own",
         "ownDetail",
         "inactive",
@@ -227,12 +229,28 @@
           ]
         },
         "urban": {
+          "description": "Geographic: the impact file's URGEO is an urban area.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sec401": {
+          "description": "The impact file's Section 401 Hospital flag: reclassified as rural for payment (42 CFR 412.103), wherever it sits.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "beds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "bedsCr": {
+          "description": "The impact file's bed count (from the cost report), beside the certified count in beds.",
           "type": [
             "integer",
             "null"
@@ -321,7 +339,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 2
+      "const": 3
     },
     "methods_version": {
       "$ref": "common.schema.json#/$defs/methodsVersion"

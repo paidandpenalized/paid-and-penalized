@@ -15,6 +15,7 @@ import { fillCopy, printout } from '../web/render/components.js';
 import { absLogPct, count, pct } from '../web/render/format.js';
 import { escapeHtml, html } from '../web/render/html.js';
 import { externalLink } from '../web/render/layout.js';
+import { VBP_WITHHOLD_PCT, rulePercent } from '../web/programs.js';
 import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf, programById } from '../web/site.js';
 import { rangeShare } from '../engine/js/dollars/ranges.js';
 import { endedBy } from '../web/render/closed.js';
@@ -66,7 +67,11 @@ const missText = (x) => {
 // How close the dollar estimates are (bands: the dollar file's back-test): the check, a table of each figure's misses
 // with a bar on one scale for all of them (from the lowest 10th percentile to the highest 90th, with the cost report's
 // own value marked), what a hospital page's likely range is, the nation's total and the limits.
-function closeSection(bands) {
+// Dollars in billions to the hundredth, as CMS states the value-based purchasing pool ("$1.79 billion"): money()'s one
+// decimal would print CMS's figure and the modeled one too close to show the gap the sentence gives.
+const billions = (x) => `$${(x / 1e9).toFixed(2)} billion`;
+
+function closeSection(bands, pool, fy) {
   const share = pct(rangeShare(bands), 0);
   const rows = CLOSE_ROWS.map(({ measure, name }) => ({ name, ...bands.measures[measure].overall }));
   const lo = Math.min(0, ...rows.map((r) => r.p10));
@@ -84,19 +89,21 @@ function closeSection(bands) {
 <tbody>${rows.map(row)}</tbody>
 </table>`);
   const lean = rows.every((r) => r.median > 0) ? ` ${COPY.closeLean}` : '';
+  // closePool reads the modeled pool as the smaller one; a refresh where it isn't needs new copy, not a negative gap.
+  if (!(pool.modeled <= pool.cms)) throw new Error(`modeled value-based purchasing pool ${pool.modeled} exceeds CMS's ${pool.cms}`);
   return html`<section class="block mt" id="close" aria-labelledby="close-h">
 <h2 id="close-h">${COPY.closeHeading}</h2>
 ${para('closeCheck', {}, { fy: String(bands.fy), hospitals: count(bands.comparison.hospitals) })}<p id="${CLOSE_LEAD_ID}">${COPY.closeLead}</p>
 ${table}
 <p class="mt__key">${fillCopy(COPY, 'closeKey', { share })}</p>
 <p>${fillCopy(COPY, 'closeRange', { share })}${lean}</p>
-${para('closeNation', {}, { ratio: pct(bands.national.ratio, 1) })}${para('closeLimits', { dollars: html`<a href="${programMethods('hacrp')}#backtest">${COPY.dollarsLink}</a>` }, { fy: String(bands.fy) })}</section>`;
+${para('closeNation', {}, { ratio: pct(bands.national.ratio, 1) })}${para('closePool', {}, { fy: String(fy), cms: billions(pool.cms), withhold: rulePercent(VBP_WITHHOLD_PCT), n: count(pool.hospitals), modeled: billions(pool.modeled), gap: pct(1 - pool.modeled / pool.cms, 0) })}${para('closeLimits', { dollars: html`<a href="${programMethods('hacrp')}#backtest">${COPY.dollarsLink}</a>` }, { fy: String(bands.fy) })}</section>`;
 }
 
 // The family Methods page: what an estimate is, how close the dollar estimates are (closeSection, from the dollar file's
 // back-test), how the hospital-acquired conditions and Readmissions counts differ from page to page (model.js hacCounts and
 // hrrpCounts, over every hub hospital), and which hospital a figure belongs to.
-function methods({ hospitals, fy, bands, hrrp, master, outside = [], assets, robots }) {
+function methods({ hospitals, fy, bands, vbpPool, hrrp, master, outside = [], assets, robots }) {
   const counts = hacCounts(hospitals);
   const readmissions = hrrpCounts(hospitals, { fy, hrrpFy: hrrp.fy, national: hrrp.national });
   const closed = hospitals.filter((h) => h.est && endedBy(master.get(h.ccn)?.inactive ?? null, fy)).length;
@@ -113,10 +120,10 @@ function methods({ hospitals, fy, bands, hrrp, master, outside = [], assets, rob
 <p>${COPY.estimateHow}</p>
 <p>${COPY.estimateNot}</p>
 ${para('methodsDollars', { dollars: html`<a href="${programMethods('hacrp')}#dollars">${COPY.dollarsLink}</a>` })}${para('methodsPrograms', { hacrp: html`<a href="${programMethods('hacrp')}">${SITE.sites.hacrp.title}</a>`, hrrp: html`<a href="${programMethods('hrrp')}">${SITE.sites.hrrp.title}</a>` })}</section>
-${closeSection(bands)}
+${closeSection(bands, vbpPool, fy)}
 <section class="block" id="counts" aria-labelledby="counts-h">
 <h2 id="counts-h">${COPY.countsHeading}</h2>
-${para('countsCms', {}, { ...of('yes', 'decidedYes', 'decided'), fy: String(fy) })}${para('countsEstimated', {}, of('est', 'maryland', 'noInputs', 'priced', 'decidedYes'))}${para('countsTotals', {}, of('est', 'headline'))}<p>${fillCopy(COPY, 'countsHrrp', { fy: String(fy), listed: count(readmissions.file.n), cut: count(readmissions.file.cut), est: count(readmissions.est), estCut: count(readmissions.estCut), other: count(readmissions.file.n - readmissions.est) })}${readmissions.newer ? ` ${fillCopy(COPY, 'countsHrrpNewer', { fy: String(hrrp.fy), listed: count(readmissions.newer.n), cut: count(readmissions.newer.cut) })}` : ''}</p>
+${para('countsCms', {}, { ...of('yes', 'decidedYes', 'decided'), fy: String(fy) })}${para('countsEstimated', {}, { ...of('est', 'maryland', 'noInputs', 'priced', 'decidedYes'), unlistedEst: count(counts.hacUnlistedEst) })}${para('countsTotals', {}, of('est', 'headline'))}<p>${fillCopy(COPY, 'countsHrrp', { fy: String(fy), listed: count(readmissions.file.n), cut: count(readmissions.file.cut), est: count(readmissions.est), estCut: count(readmissions.estCut), other: count(readmissions.file.n - readmissions.est) })}${readmissions.newer ? ` ${fillCopy(COPY, 'countsHrrpNewer', { fy: String(hrrp.fy), listed: count(readmissions.newer.n), cut: count(readmissions.newer.cut) })}` : ''}</p>
 ${para('countsPages', {}, { all: count(hospitals.length + outside.length), outside: count(outside.filter((h) => !h.listed).length) })}
 ${closed > 1 ? para('countsClosed', {}, { n: count(closed), fy: String(fy) }) : closed === 1 ? para('countsClosedOne', {}, { fy: String(fy) }) : ''}</section>
 <section class="block" id="ccn" aria-labelledby="ccn-h">
@@ -263,7 +270,7 @@ export async function generateHub(ctx, { updated = new Map(), correctionsDir = R
   const model = hubModel();
   const { hub, hospitals: all, facts } = model;
   ctx.emit({ path: '/', robots, text: home({ hospitals: all, facts, shapes: hub.shapes, bands: hub.dollars.bands, hrrpFy: hub.hrrp.fy, assets, robots }) });
-  ctx.emit({ path: SITE.pages.methods, robots, text: methods({ hospitals: all, fy: hub.fy, bands: hub.dollars.bands, hrrp: hub.hrrp, master: hub.master, // A test passing its own hospitals emits no outside pages, so it counts none.
+  ctx.emit({ path: SITE.pages.methods, robots, text: methods({ hospitals: all, fy: hub.fy, bands: hub.dollars.bands, vbpPool: hub.dollars.vbpPool, hrrp: hub.hrrp, master: hub.master, // A test passing its own hospitals emits no outside pages, so it counts none.
     outside: hospitals ? [] : model.outside, assets, robots }) });
   const deps = { entries: readCorrections(correctionsDir), updated };
   for (const [path, content] of POLICY_PAGES) {

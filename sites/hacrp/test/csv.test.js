@@ -160,12 +160,12 @@ test('dictionaryText fills the fiscal year, the back-test\'s year, dataset id an
   assert.ok(text.includes(`against their FY${backtestFy} cost reports`), 'the back-test\'s year, from the dollars file');
   assert.doesNotMatch(text, /undefined/);
   assert.ok(text.includes(DATA.source.id));
-  assert.ok(text.includes(isoDate(DATA.source.pdcReleased)), 'the date as the pages word it');
+  assert.ok(text.includes(isoDate(DATA.source.pdcModified)), 'the date as the pages word it');
   assert.ok(text.includes(`"${DATA.source.title}"`), "CMS's dataset title, from the manifest (the Markdown file is not typeset)");
   assert.doesNotMatch(text, /\{\w+\}/);
   assert.throws(() => dictionaryText('a {nope} b', { fy: 1, backtestFy: 2, source: DATA.source }), /nope/);
   assert.throws(() => dictionaryText('a {source_title} b', { fy: 1, backtestFy: 2, source: { ...DATA.source, title: undefined } }), /source_title/);
-  assert.throws(() => dictionaryText('{fy} {source_id} {source_title}', { fy: 1, backtestFy: 2, source: DATA.source }), /unused value\(s\) backtest_fy, pdc_released/);
+  assert.throws(() => dictionaryText('{fy} {source_id} {source_title}', { fy: 1, backtestFy: 2, source: DATA.source }), /unused value\(s\) backtest_fy, pdc_modified/);
 });
 
 test('the build writes the CSV and the dictionary beside it (neither a page nor in the sitemap), and the dictionary as a page', () =>
@@ -202,7 +202,7 @@ const hospitalHtml = (h, overrides = {}) => {
   const whatif = view.scored ? { hospital: h, model: DATA.model, estimate: DATA.estimate, range: { low: -0.5, high: 0.8 } } : null;
   return { view, html: hospitalPage({ ...PAGE_CTX, view, source: DATA.source, robots: null, assets: ASSETS, whatif }) };
 };
-const sourceText = `Source: CMS Provider Data Catalog, HACRP FY${DATA.fy} (${DATA.source.id}), released ${isoDate(DATA.source.pdcReleased)}.`;
+const sourceText = `Source: CMS Provider Data Catalog, HACRP FY${DATA.fy} (${DATA.source.id}), last updated ${isoDate(DATA.source.pdcModified)}.`;
 const citeBlock = (page) => /<section class="block cite"[\s\S]*?<\/section>/.exec(page)?.[0];
 // The citation's text, without the span that keeps the dataset id on one line (the copied text is the same).
 const citeText = (block) => /<p class="cite__text"[^>]*>([\s\S]*?)<\/p>/.exec(block)[1].replace(/<\/?span[^>]*>/g, '');
@@ -331,7 +331,7 @@ test('the dollar columns are this site\'s estimates, from each hospital\'s row, 
     assert.deepEqual([total, hrrp, hvbp, atStake, hac, net], [d.total, d.hrrp, d.hvbp, d.atStake, d.hac, d.net]);
     assert.equal(hrrp + hvbp + hac, net, 'a row adds exactly');
   });
-  assert.equal(estimated, DATA.dollars.national.hospitals);
+  assert.equal(estimated, DATA.dollars.estimated);
   // Without the estimates (a synthetic hospital), the dollar cells are blank.
   const [blank] = parseCsv(hospitalsCsv([CASES.yes], masters(master('990001'))));
   assert.equal(blank.dollars_status, '');

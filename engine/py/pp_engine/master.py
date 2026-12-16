@@ -11,8 +11,8 @@ from pp_engine import geo, location, names
 from pp_engine.contract import envelope
 from pp_engine.parse import MARYLAND, POS_TERMINATION, SchemaError
 
-SCHEMA_VERSION = 2
-METHODS_VERSION = 3
+SCHEMA_VERSION = 3
+METHODS_VERSION = 4
 
 # Care Compare's "Hospital Type" -> kind. An unlisted type fails the build rather than guessing.
 KINDS = {
@@ -45,7 +45,7 @@ MAJOR_TEACHING = 0.25  # resident-to-bed ratio at or above which a hospital coun
 
 RECORD_KEYS = ("ccn", "name", "alias", "street", "city", "state", "zip", "county", "fips", "lat", "lon", "geo", "cbsa",
                "cbsaName", "region", "division", "kind", "ipps", "types", "teach", "urban",
-               "beds", "bedsSource", "own", "ownDetail", "inactive", "programs")
+               "sec401", "beds", "bedsSource", "bedsCr", "own", "ownDetail", "inactive", "programs")
 
 
 # The geography a record is placed with: `ref`, a location.Ref; `cbsa_names`, {cbsa code: name}.
@@ -117,11 +117,12 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
     term_reason = POS_TERMINATION.get(p.get("term"))
     inactive = {"date": p.get("termDate"), "reason": term_reason} if term_reason else None
     beds, beds_source = (p["beds"], "pos") if p.get("beds") else (imp["beds"], "cr") if imp.get("beds") else (None, None)
-    types, teach, urban = [], None, None  # IPPS attributes, for hospitals in the impact file only
+    types, teach, urban, sec401 = [], None, None, None  # IPPS attributes, for hospitals in the impact file only
     if ipps:
         types = sorted(set(PTYPES.get(imp["ptype"], [])) | ({"MDH"} if imp["mdh"] else set()))
         teach = "major" if imp["irb"] >= MAJOR_TEACHING else "minor" if imp["irb"] else "none"
-        urban = imp["urgeo"] in ("LURBAN", "OURBAN")
+        urban = imp["urgeo"] in ("LURBAN", "OURBAN")  # where it is; sec401 says whether CMS pays it as rural
+        sec401 = imp["sec401"]
     return {
         "ccn": ccn,
         "name": name,
@@ -144,8 +145,10 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
         "types": types,
         "teach": teach,
         "urban": urban,
+        "sec401": sec401,
         "beds": beds,
         "bedsSource": beds_source,
+        "bedsCr": imp.get("beds") or None,
         "own": _ownership(g.get("ownership"), imp.get("own")),
         "ownDetail": g.get("ownership") or None,
         "inactive": inactive,
@@ -154,22 +157,24 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
     }
 
 
-def universe(hgi, impact, programs):
-    """Every CCN in HGI, the impact file or any program's file (not POS: it lists every certified hospital, open or
-    closed, with no program link)."""
-    ccns = set(hgi) | set(impact)
+def universe(hgi, impact, programs, priced=()):
+    """Every CCN in HGI, the impact file, any program's file or `priced` (not POS: it lists every certified hospital,
+    open or closed, with no program link)."""
+    ccns = set(hgi) | set(impact) | set(priced)
     for prog in programs.values():
         ccns |= set(prog["names"])
     return ccns
 
 
-def build_master(hgi, impact, pos, programs, fy, manifest, sources, built_at, place, hgi_prior=None):
+def build_master(hgi, impact, pos, programs, fy, manifest, sources, built_at, place, hgi_prior=None, priced=()):
     """The master: envelope, each program's file year, and one record per CCN in HGI, the impact file or any
     program's file, sorted by CCN. `programs` maps program id -> {"fy": int, "names": {ccn: the file's name},
     "subject": the CCNs subject to its payment adjustment}; a listed CCN outside `subject` is not in the program.
     `place` is a Place (no_place() for none). `hgi_prior` is the previous Care Compare file: a hospital the current
-    one dropped (most often a closure) keeps its last Care Compare row there, but the prior file adds no CCN."""
-    ccns = universe(hgi, impact, programs)
+    one dropped (most often a closure) keeps its last Care Compare row there, but the prior file adds no CCN.
+    `priced` are the CCNs the family dollar estimate prices beyond these: the hospitals its year's Readmissions file or
+    value-based purchasing table lists (pp_pipeline.emit_dollars), so each has a record to join."""
+    ccns = universe(hgi, impact, programs, priced)
     order = sorted(programs)
     prior = hgi_prior or {}
     hospitals = [build_record(c, hgi.get(c) or prior.get(c), impact.get(c), pos.get(c),

@@ -185,11 +185,11 @@ export function solverRows(answers, model) {
 }
 
 // Plain text for "Copy for a slide". name: the hospital's (null for the median hospital, which gets no name line);
-// fy; source: the dataset's manifest entry (id, pdcReleased); baseline: as for scenarioSentence.
+// fy; source: the dataset's manifest entry (id, pdcModified); baseline: as for scenarioSentence.
 export function slideText(vm, hospital, model, { name, fy, source, baseline }) {
   const r = vm.result;
   if (!r.available) return null;
-  if (!source) throw new TypeError('slideText: source (id, pdcReleased) is required for the source line');
+  if (!source) throw new TypeError('slideText: source (id, pdcModified) is required for the source line');
   const { before, after } = scores(r, hospital);
   const decision = r.before.flag === 'N/A'
     ? fill('slideDecisionOnly', { decision: flagText('N/A') })

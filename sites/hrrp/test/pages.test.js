@@ -139,7 +139,11 @@ test('on the data: no page\'s text has NaN, undefined, null or [object Object]',
 
 test('on the data: the header links the hub page of every hospital in the master and no HACRP page the build lacks', () => {
   const { master, dollars } = DATA;
-  assert.deepEqual(PAGES.filter(([h, , view]) => view.inHub !== master.has(h.id) || view.inHacrp !== dollars.has(h.id)).length, 0, 'the hub follows the master, HACRP the dollar file');
+  const hacListed = (id) => dollars.get(id)?.hacListed === true;
+  assert.deepEqual(PAGES.filter(([h, , view]) => view.inHub !== master.has(h.id) || view.inHacrp !== hacListed(h.id)).length, 0, 'the hub follows the master, HACRP the dollar file\'s HACRP-listed rows');
+  const unlisted = PAGES.find(([h]) => dollars.has(h.id) && !hacListed(h.id));
+  assert.ok(unlisted, 'the data has a priced hospital the HACRP file doesn\'t list');
+  assert.ok(!/href="\/hacrp\/hospital\//.test(headerOf(unlisted[1])), 'and its header links no HACRP page');
   const out = PAGES.find(([h]) => master.has(h.id) && !dollars.has(h.id));
   assert.ok(out, 'the data has a hospital in the master the dollar file lacks');
   const header = headerOf(out[1]);

@@ -12,7 +12,7 @@ import { WHATIF_STANDING as STANDING, inputs } from './fixtures.js';
 
 const { model } = loadHacrp();
 const ESTIMATE = Object.fromEntries(MEASURE_IDS.map((id) => [id, { tagged: false, maxError: 0.0001 }]));
-const SOURCE = { id: 'yq43-i98g', landingPage: 'https://data.cms.gov/provider-data/dataset/yq43-i98g', pdcReleased: '2026-08-13' };
+const SOURCE = { id: 'yq43-i98g', landingPage: 'https://data.cms.gov/provider-data/dataset/yq43-i98g', pdcModified: '2026-01-26' };
 const H = {
   no: modelHospital(model, '990011', { values: V.no }),
   yes: modelHospital(model, '990012', { values: V.yes }),
@@ -184,7 +184,7 @@ test('slide text: name, before -> after, Hypothetical, the sentence, the source 
     'Total HAC Score: 0.2734 → 0.4476 (Hypothetical)',
     'Payment reduction decision: No → Yes (Hypothetical)',
     `With MRSA at 1.400 instead of 0.900, the Total HAC Score would rise from 0.2734 to 0.4476. ${CUT} CMS reports a payment reduction decision of No.`,
-    'Source: CMS Provider Data Catalog, HACRP FY2026 (yq43-i98g), released August 13, 2026.',
+    'Source: CMS Provider Data Catalog, HACRP FY2026 (yq43-i98g), last updated January 26, 2026.',
     STANDING,
   ].join('\n'));
 });
@@ -256,7 +256,7 @@ test('the median hospital: this site\'s hypothetical, never described as CMS\'s 
     'Payment reduction decision: No → Yes (Hypothetical)',
     'With CLABSI at 1.200 instead of 0.559 and MRSA at 1.400 instead of 0.641, the Total HAC Score would rise from −0.1278 to 0.3844. '
       + `${CUT} Before these changes, this site recomputes its decision as No.`,
-    'Source: CMS Provider Data Catalog, HACRP FY2026 (yq43-i98g), released August 13, 2026.',
+    'Source: CMS Provider Data Catalog, HACRP FY2026 (yq43-i98g), last updated January 26, 2026.',
     STANDING,
   ].join('\n'));
 });

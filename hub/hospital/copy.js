@@ -47,8 +47,16 @@ export const COPY = typesetCopy({
   typeTeachNone: 'Not a teaching hospital',
   typeBeds: '{beds} beds',
   typeBed: '{beds} bed',
+  // A teaching status names its year: the impact file's, which can differ from the dollars' year. {teach}: the words above.
+  typeTeachYear: '{teach} (FY{fy})',
   typeUrban: 'Urban',
+  // An urban hospital the impact file flags as reclassified rural (the master's sec401).
+  typeUrbanPaidRural: { text: 'Urban (paid as rural)', claim: 'HUB-40' },
   typeRural: 'Rural',
+  // Under the Type field of a Medicare-dependent hospital whose certified beds are over the status's limit ({limit}:
+  // record.js MDH_MAX_BEDS): the count CMS uses is another one. {fy} {beds}: the impact file's year and its bed count.
+  bedsMdhNote: { text: "Certified beds. A Medicare-dependent hospital qualifies with {limit} or fewer beds as CMS counts them for that status, not certified beds; CMS's FY{fy} impact file lists {beds} from the hospital's cost report.", claim: 'HUB-41' },
+  bedsMdhNoteNoCr: { text: 'Certified beds. A Medicare-dependent hospital qualifies with {limit} or fewer beds as CMS counts them for that status, not certified beds.', claim: 'HUB-41' },
 
   // The net: its label (and the estimate tag, hub/parts.js), the stamp, the common fiscal year's note, then each program's
   // dollars as rows adding to it, each with its peers' median tick, and the key to the tick.
@@ -127,6 +135,7 @@ export const COPY = typesetCopy({
   whyVbpOut: "Not in CMS's FY{fy} value-based purchasing file.",
   whyHacCut: { text: "CMS's FY{fy} decision: the flat {rate} cut.", claim: 'HACRP-01' },
   whyHacNone: "CMS's FY{fy} decision: no cut.",
+  whyHacOut: "Not in CMS's FY{fy} hospital-acquired conditions file.",
   // The peers' counts: "Of the 74 Alabama hospitals: 59 with a cut, 12 with no cut, 3 not in the program." Each part is
   // a count and its words; a count of none drops the parts after the first two.
   whyPeers: 'Of the {n} {group}: {parts}.',

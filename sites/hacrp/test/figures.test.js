@@ -53,20 +53,20 @@ const panelTakes = (body) => Object.fromEntries([...body.matchAll(/<div class="m
 
 test('a figure\'s source line, the citation and the periods keep each date whole', () => {
   const text = render(CASES.yes);
-  const date = isoDate(DATA.source.pdcReleased);
-  for (const [, , body] of figures(text)) assert.ok(body.includes(`released <span class="nw">${date}</span>.`), 'figure source line');
-  assert.match(text, new RegExp(`<p class="cite__text" data-cite-text>[^\\n]*released <span class="nw">${date}</span>\\.</p>`));
+  const date = isoDate(DATA.source.pdcModified);
+  for (const [, , body] of figures(text)) assert.ok(body.includes(`last updated <span class="nw">${date}</span>.`), 'figure source line');
+  assert.match(text, new RegExp(`<p class="cite__text" data-cite-text>[^\\n]*last updated <span class="nw">${date}</span>\\.</p>`));
   // The program page: every figure's source line, its citation, the summary form's data windows and payment year, and the as-of strip.
   const found = figures(PAGE);
   assert.equal(found.length, 18);
-  for (const [, id, body] of found) assert.ok(body.includes(`released <span class="nw">${date}</span>.`), `figure ${id}: source line`);
-  assert.match(PAGE, new RegExp(`<p class="cite__text" data-cite-text>[^\\n]*released <span class="nw">${date}</span>\\.</p>`));
+  for (const [, id, body] of found) assert.ok(body.includes(`last updated <span class="nw">${date}</span>.`), `figure ${id}: source line`);
+  assert.match(PAGE, new RegExp(`<p class="cite__text" data-cite-text>[^\\n]*last updated <span class="nw">${date}</span>\\.</p>`));
   const range = /<span class="nw">[A-Z][a-z]+ \d+, \d{4}<\/span> to <span class="nw">[A-Z][a-z]+ \d+, \d{4}<\/span>/g;
   const asof = /<dl class="asof__list">([\s\S]*?)<\/dl>/.exec(PAGE)[1];
   assert.equal(asof.match(range).length, 2, 'the as-of strip: both periods');
   const summary = /<div class="form prog__summary">([\s\S]*?)<\/div>\n<p class="stamp">/.exec(PAGE)[1];
   assert.equal(summary.match(range).length, 3, 'the summary form: both data windows and the payment year');
-  assert.ok(summary.includes(`CMS data released <span class="nw">${date}</span>`));
+  assert.ok(summary.includes(`CMS last updated this file <span class="nw">${date}</span>`));
 });
 
 test('every table in a scroll box carries a label in the page, which names the box when it scrolls (web/client/figure.js)', () => {
@@ -276,12 +276,14 @@ test('the hospital table section: the controls for client/table.js, the asset, a
   // measure plus about 5%; the limit besides the drawings is as it was (242,000). A change that adds weight raises a limit
   // on purpose, with a reason. Raised to 243,500 on 2026-12-14: each group tab in the shared header now opens its own
   // dropdown, which repeats that group's program links beside the phone's map (+2,010 bytes raw, +34 bytes brotli on every
-  // page; the owner-fixed brotli budgets, tools/ci/size-budget.js, are unchanged).
+  // page; the owner-fixed brotli budgets, tools/ci/size-budget.js, are unchanged). Raised to 244,500 on 2026-12-15: the lede
+  // adds CMS's own count of its decisions, and Figure 12 splits its hospitals by why CMS assigned the worst score (about
+  // +470 bytes).
   const shipped = renderProgram(HISTORY_ARGS);
   const bytes = Buffer.byteLength(shipped);
   const svg = drawingBytes(shipped);
   assert.ok(svg < 1_114_000, `the drawings stay thinned (${svg} bytes)`);
-  assert.ok(bytes - svg < 243_500, `the program page stays small (${bytes - svg} bytes besides its drawings)`);
+  assert.ok(bytes - svg < 244_500, `the program page stays small (${bytes - svg} bytes besides its drawings)`);
   const gzipped = gzipSync(shipped, { level: 9 }).length;
   assert.ok(gzipped < 242_000, `the program page stays light on the wire (${gzipped} bytes gzipped)`);
 });
@@ -318,6 +320,11 @@ function expectedNumbers(hospitals) {
   const drive = Object.values(driver).sort((a, b) => b - a);
   // Figure 12: decided hospitals CMS gave its worst score on a measure, those it cut, and those with no measured result.
   const given = decided.filter((h) => MEASURE_IDS.some((id) => isAssigned(h.measures[id])));
+  // ... split by CMS's footnote on the assigned measures: 11, discrepancies in the data collection (not accepted), or
+  // anything else (not submitted); each with the number cut.
+  const notAccepted = given.filter((h) => MEASURE_IDS.some((id) => isAssigned(h.measures[id]) && [h.measures[id].valueFootnote, h.measures[id].zFootnote].join(',').split(',').map((f) => f.trim()).includes('11')));
+  const notSent = given.filter((h) => !notAccepted.includes(h));
+  const cutOf = (hs) => hs.filter((h) => h.paymentReduction === 'Yes').length;
   // Figure 13: the share cut by state (the places hold every state and DC), nationally and at each end.
   const byState = new Map();
   for (const h of decided) byState.set(DATA.master.get(h.ccn).state, [...(byState.get(DATA.master.get(h.ccn).state) ?? []), h]);
@@ -331,7 +338,7 @@ function expectedNumbers(hospitals) {
     9: [decimal(rho[0], 2), decimal(rho[1], 2)],
     10: [count(drive[0]), count(yes.length), count(drive.at(-1))],
     11: [count(escaped), count(yes.length)],
-    12: [count(given.length), count(given.filter((h) => h.paymentReduction === 'Yes').length), count(given.filter((h) => scoredOn(h).every((id) => isAssigned(h.measures[id]))).length)],
+    12: [count(given.length), count(given.filter((h) => h.paymentReduction === 'Yes').length), count(given.filter((h) => scoredOn(h).every((id) => isAssigned(h.measures[id]))).length), count(notSent.length), count(cutOf(notSent)), count(notAccepted.length), count(cutOf(notAccepted))],
     13: [pct(yes.length / decided.length, 1), pct(Math.min(...stateShares) / 100, 1), pct(Math.max(...stateShares) / 100, 1)],
   };
 }

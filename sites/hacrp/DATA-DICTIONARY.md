@@ -6,7 +6,7 @@ schema_version: 3
 
 ## Source
 
-- CMS Provider Data Catalog, "{source_title}", dataset {source_id}, released {pdc_released}. The site's pages give the same dataset id and release date.
+- CMS Provider Data Catalog, "{source_title}", dataset {source_id}, last updated by CMS {pdc_modified}. The site's pages give the same dataset id and date.
 - CMS's footnote crosswalk, dataset y9us-9xdf, holds the text of each footnote code.
 - Name, city, state and county come from this site's hospital master, built from CMS and U.S. Census Bureau files.
 - The `_modeled` columns are this site's estimates, built from CMS's FY{fy} IPPS final rule files (the impact file, the rate tables and the value-based purchasing factors in Table 16B) and CMS's FY{fy} HRRP supplemental file. They are not CMS's numbers. The site's Methods page gives every assumption.

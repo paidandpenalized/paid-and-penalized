@@ -14,7 +14,7 @@ import re
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from pp_engine.dollars import MDH_END, MDH_SHARE, hsp_payment
+from pp_engine.dollars import FEDERAL_OPERATING, MDH_END, MDH_SHARE, federal_parts, hsp_payment
 from pp_engine.hrrp_read import CONDITIONS
 
 
@@ -82,10 +82,21 @@ def est_base_payment(imp, rates):
     return imp["cases"] * imp["cmi"] * (labor * imp["wi"] + nonlabor * (imp.get("cola") or 1.0))
 
 
+def est_federal_operating(imp, base, uc_pool):
+    """The federal operating payment an MDH's hospital-specific payment is compared with: the family estimate's F
+    (`dollars.federal_parts`: the federal DRG payment `base` plus IME, DSH, operating outliers and uncompensated care on
+    the year's pool `uc_pool`), on this year's impact file; None without a base."""
+    if base is None:
+        return None
+    parts = federal_parts(imp, base, uc_pool)
+    return sum(parts[k] for k in FEDERAL_OPERATING)
+
+
 def est_mdh_addon(imp, federal, share):
     """Medicare-dependent hospital add-on to the base (42 CFR 412.152, 412.108): 75% of the amount by which the
-    hospital-specific-rate payment (`dollars.hsp_payment`, on `cmi_hsp`) exceeds the federal payment, times `share`,
-    the fraction of the fiscal year the hospital keeps MDH status. 0 without an HSP rate or its case mix."""
+    hospital-specific-rate payment (`dollars.hsp_payment`, on `cmi_hsp`) exceeds the federal operating payment
+    (`est_federal_operating`), times `share`, the fraction of the fiscal year the hospital keeps MDH status. 0 without an
+    HSP rate or its case mix."""
     hsp = hsp_payment(imp.get("hsp"), imp) if federal is not None and imp.get("cmi_hsp") is not None else None
     return 0.0 if hsp is None else MDH_SHARE * max(0.0, hsp - federal) * share
 
@@ -322,16 +333,18 @@ def check_dollar_check(rec, fy):
 
 # --- one hospital's HRRP fields -------------------------------------------------------------------------------------
 
-def program_fields(s, imp, types, rates, mdh_share):
+def program_fields(s, imp, types, rates, mdh_share, uc_pool):
     """The HRRP part of one hospital's data-contract record, from its as_stored supplemental record (s), its estimate
-    inputs (imp, {} when the impact file has none), its provider types (types, e.g. ["MDH", "RRC"]) and the standardized
-    amounts (rates). Returns (fields, addon): fields are paf, red, dual, peer, base, pen and c; addon is
-    (federal base, add-on at `mdh_share` of the year, full-year add-on) for an MDH with a base, else None. An MDH's
-    base includes the add-on."""
+    inputs (imp, {} when the impact file has none), its provider types (types, e.g. ["MDH", "RRC"]), the standardized
+    amounts (rates) and the year's uncompensated care pool (uc_pool). Returns (fields, addon): fields are paf, red, dual,
+    peer, base, pen and c; addon is (federal base, add-on at `mdh_share` of the year, full-year add-on) for an MDH with a
+    base, else None. An MDH's base includes the add-on, which compares its hospital-specific payment with the federal
+    operating payment (`est_federal_operating`)."""
     base = est_base_payment(imp, rates)
     addon = None
     if "MDH" in types and base is not None:
-        addon = (base, est_mdh_addon(imp, base, mdh_share), est_mdh_addon(imp, base, 1))
+        federal = est_federal_operating(imp, base, uc_pool)
+        addon = (base, est_mdh_addon(imp, federal, mdh_share), est_mdh_addon(imp, federal, 1))
         base += addon[1]
     pen = est_penalty(base, s["paf"])
     fields = {

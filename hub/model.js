@@ -18,7 +18,7 @@ export const EXAMPLE_CCN = '360174';
 // each program's dollars as a percent of it (pct), the same shape the browser decodes (web/client/hub-asset.js).
 function estimate(row) {
   const { base, total, hrrp, hvbp, hac, net, after, atStake, hrrpFactor, vbpFactor, cut, hrrpListed, vbpListed } = row;
-  return { base, total, hrrp, hvbp, hac, net, after, atStake, hrrpFactor, vbpFactor, cut, hrrpListed, vbpListed, share: netShare(net, total), pct: pctOf(row) };
+  return { base, total, hrrp, hvbp, hac, net, after, atStake, hrrpFactor, vbpFactor, cut, hrrpListed, vbpListed, hacListed: row.hacListed, share: netShare(net, total), pct: pctOf(row) };
 }
 
 // The master's record for a CCN that has one in another file (from: what it has there, as the error names it; a row in
@@ -33,7 +33,8 @@ export function masterRecord(master, ccn, from = 'a dollar row') {
 // Every hospital in the dollar file, in its order, joined to its master record, to whether the Readmissions site has
 // a page for it and to whether the HACRP pages count it (`decided`, from loadHub's Set: hub/data.js). `est` holds the dollars of a
 // hospital with an estimate and is null for the rest (Maryland's all-payer model, and hospitals with no inputs to
-// estimate from); `cut` is CMS's HAC decision (Yes) for every one of them. A missing bed count, teaching status or location stays null, and a null bed count has no size band.
+// estimate from); `cut` is CMS's HAC decision (Yes) for every one of them; `inHacrp` is false for a row the HACRP file
+// doesn't list (the Readmissions or value-based purchasing file does), which has no HACRP page and is never cut. A missing bed count, teaching status or location stays null, and a null bed count has no size band.
 // netRange: an estimated hospital's likely range of its net, [low, high] dollars (engine/js/dollars/ranges.js netRangeOf:
 // the band of the one program that makes the net, else the back-test's net band, as the HACRP pages give it), null for a
 // net of $0 and for one without an estimate. A dollar file with an estimate but without every band a range can take stops
@@ -48,7 +49,7 @@ export function hubHospitals({ dollars, master, hrrp, decided }) {
     return {
       ccn: row.ccn, name: m.name, city: m.city, state: m.state, beds, teach: m.teach ?? null,
       lat: m.lat ?? null, lon: m.lon ?? null, status: row.status, inHrrp: hrrp.hospitals.has(row.ccn),
-      cut: row.cut, decided: decided.has(row.ccn), est: row.status === 'estimated' ? estimate(row) : null,
+      cut: row.cut, decided: decided.has(row.ccn), inHacrp: row.hacListed, est: row.status === 'estimated' ? estimate(row) : null,
       netRange: row.status === 'estimated' ? netRangeOf(dollars.bands, row) : null,
     };
   });
@@ -98,14 +99,15 @@ export function storyFacts(hospitals) {
   };
 }
 
-// The hospital-acquired conditions program's counts over every hub hospital (every hospital in that program's file), as the
+// The hospital-acquired conditions program's counts over every hub hospital (every hospital in that program's file, and
+// the few only the Readmissions or value-based purchasing file lists: hacUnlistedEst, those with an estimate), as the
 // pages that state them count: CMS's cut (yes); the decided hospitals (scored, with a Yes or No: the HACRP pages'
 // population), those it cut (decidedYes, the HACRP pages' count) and those of them with an estimate here (priced); the
 // hospitals with an estimate (est) and the decided ones among them (headline, whose dollars the HACRP pages add up);
 // those with an estimate CMS cut without a score (unscoredCut, on the front page's chart but not the HACRP pages'
 // counts); Maryland's and those with no inputs.
 export function hacCounts(hospitals) {
-  const c = { yes: 0, decidedYes: 0, priced: 0, decided: 0, est: 0, headline: 0, unscoredCut: 0, maryland: 0, noInputs: 0 };
+  const c = { yes: 0, decidedYes: 0, priced: 0, decided: 0, est: 0, headline: 0, unscoredCut: 0, maryland: 0, noInputs: 0, hacUnlistedEst: 0 };
   for (const h of hospitals) {
     if (h.cut) c.yes += 1;
     if (h.decided && h.cut) c.decidedYes += 1;
@@ -115,7 +117,8 @@ export function hacCounts(hospitals) {
     if (h.decided && h.est) c.headline += 1;
     if (!h.decided && h.cut && h.est) c.unscoredCut += 1;
     if (h.status === 'maryland') c.maryland += 1;
-    if (h.status === 'no-inputs') c.noInputs += 1;
+    if (h.status === 'no-inputs' && h.inHacrp !== false) c.noInputs += 1;
+    if (h.inHacrp === false && h.est) c.hacUnlistedEst += 1;
   }
   return c;
 }

@@ -79,13 +79,13 @@ export function hospitalsCsv(hospitals, master, dollars = new Map()) {
 }
 
 // The dictionary file with its fiscal year, the fiscal year of the cost reports the likely ranges were checked against
-// (backtestFy: the dollars file's `bands.fy`), CMS's dataset id and title (from the pinned manifest) and the release
-// date (worded as the pages' source line words it) filled in, so none of them is typed twice. fillCopy's rules hold:
+// (backtestFy: the dollars file's `bands.fy`), CMS's dataset id and title (from the pinned manifest) and the date CMS
+// last updated it (worded as the pages' source line words it) filled in, so none of them is typed twice. fillCopy's rules hold:
 // an unknown placeholder, a missing value, or a value the file doesn't use throws.
 export function dictionaryText(raw, { fy, backtestFy, source }) {
-  const { id, title, pdcReleased } = source;
+  const { id, title, pdcModified } = source;
   return fillCopy({ dictionary: raw }, 'dictionary', {
     fy: String(fy), backtest_fy: String(backtestFy), source_id: id, source_title: title,
-    pdc_released: pdcReleased && isoDate(pdcReleased),
+    pdc_modified: pdcModified && isoDate(pdcModified),
   }, { plain: true });
 }

@@ -35,14 +35,18 @@ export const COPY = typesetCopy({
   closeLean: "Every figure's middle hospital came out above its cost report, so the estimates lean high, and each page's likely range carries that lean: it sits mostly below the estimate.",
   closeRange: "A hospital page's likely range applies its group's misses to the hospital's estimate: the middle {share} of how far the estimates for similar hospitals ran from their cost reports, with hospitals grouped by bed count and by whether they are sole community or Medicare-dependent hospitals. It shows how far off an estimate like it has run, not where the true figure must fall.",
   closeNation: "Added up, the misses largely cancel: the cost reports of the hospitals CMS cut came to {ratio} of what the method estimated for their cut.",
+  // Value-based purchasing's pool (the dollar file's vbpPool): {fy}; {cms}: CMS's estimate of the pool (Table 16B);
+  // {withhold}: the share withheld; {n}: the hospitals priced here that Table 16B lists; {modeled}: the same share of their
+  // modeled base payments; {gap}: how much less that is than CMS's figure.
+  closePool: "One more check, on value-based purchasing. CMS put the FY{fy} pool of incentive payments at about {cms}: the {withhold} withheld from the base payments of the hospitals in the program. The same {withhold} of the base payments estimated here for {n} of them comes to {modeled}, {gap} less. New-technology add-on payments, which are in CMS's base but not public hospital by hospital, explain part of the gap; the rest is not explained. A hospital's value-based purchasing dollars here, and the national figures that add them up, may run low by as much.",
   closeLimits: "The check covers one year, FY{fy}, and only hospitals whose fiscal year starts in October. It is set out in full, group by group, on the {dollars}.",
   // How the hospital-acquired conditions counts differ from page to page (hub/pages.js hacCounts fills them).
   countsHeading: 'How the counts differ',
   countsCms: "In FY{fy}, CMS cut {yes} hospitals under the hospital-acquired conditions program. CMS gave {decidedYes} of them a Total HAC Score, and the program's own pages here count those, among the {decided} scored hospitals with a payment decision.",
-  countsEstimated: { text: "This site estimates dollars for {est} hospitals: every hospital in that program's file except Maryland's {maryland}, paid under the state's own all-payer model, and {noInputs} with no usable row in CMS's payment file. So {priced} of the {decidedYes} scored hospitals CMS cut have an estimate here.", claim: 'HUB-04' },
+  countsEstimated: { text: "This site estimates dollars for {est} hospitals: every hospital in that program's file except Maryland's {maryland}, paid under the state's own all-payer model, and {noInputs} with no usable row in CMS's payment file, plus {unlistedEst} that the program's file doesn't list but CMS's Readmissions or value-based purchasing file does. So {priced} of the {decidedYes} scored hospitals CMS cut have an estimate here.", claim: 'HUB-04' },
   countsTotals: "The front page's charts and totals add up all {est} hospitals with an estimate. The hospital-acquired conditions pages add up the {headline} of them that program scored, so a program's total can differ slightly between the two.",
   // The Readmissions counts (hub/model.js hrrpCounts) and the hospitals whose Medicare agreement ended (web/render/closed.js).
-  countsHrrp: "Readmissions: CMS's FY{fy} file lists {listed} hospitals and cuts {cut} of them. The front page counts the {est} of them with an estimate here, {estCut} of them cut; the other {other} have no usable row in CMS's payment file or aren't in the hospital-acquired conditions program's file, which the estimates start from.",
+  countsHrrp: "Readmissions: CMS's FY{fy} file lists {listed} hospitals and cuts {cut} of them. The front page counts the {est} of them with an estimate here, {estCut} of them cut; the other {other} have no usable row in CMS's payment file.",
   countsHrrpNewer: "The Readmissions pages show CMS's newer FY{fy} file, which lists {listed} hospitals and cuts {cut} of them.",
   countsClosed: "CMS's Provider of Services file lists the Medicare agreement of {n} hospitals with an estimate as ended by the end of FY{fy}. They stay in every total here, and each one's page carries a note saying so.",
   // Every hospital in the hospital master has a page: the dollar file's hospitals and those outside Medicare's penalty programs.
@@ -130,7 +134,7 @@ export const COPY = typesetCopy({
   correctionsCmsHeading: 'When CMS revises its data',
   correctionsCms: "When CMS revises or replaces a file a site uses, the site is updated and the log says so. Until then, each program's pages still name the CMS file they were built from and when CMS released it.",
   correctionsSitesHeading: "Each site's data",
-  correctionsSite: "{site}: CMS's file released {cms}; this site's numbers last changed {changed}.",
+  correctionsSite: "{site}: CMS's file dated {cms}; this site's numbers last changed {changed}.",
   correctionsSiteMany: "{site}: built from several CMS files; the newest it uses is dated {cms}; this site's numbers last changed {changed}.",
   correctionsSiteScenario: "{site}: a scenario built from many files; the newest CMS file it uses is dated {cms}; this site's numbers last changed {changed}.",
   correctionsLogHeading: 'The log',

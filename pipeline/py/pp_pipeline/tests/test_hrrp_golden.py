@@ -1,7 +1,8 @@
 """The Readmissions data's goldens: a fresh build from the pins equals the committed file, and its body equals Thirty Day
 Readmissions' own output (`data/pinned/tdr/hrrp.json`), every hospital and every field. The pinned site file is the
-reference until the FY2028 refresh. Since methods_version 2 the MDHs' base and pen differ by design (MDH case mix;
-`docs/METHODS-LOG.md`), and a test proves that is the only difference. Since 2026-11-09 the dual proportion is stored to
+reference until the FY2028 refresh. Since methods_version 2 the MDHs' base and pen differ by design (MDH case mix; since
+version 4 also the federal side of the MDH comparison and the MDH end date; `docs/METHODS-LOG.md`), and a test proves
+those are the only differences. Since 2026-11-09 the dual proportion is stored to
 more decimals (`hrrp.DUAL_DECIMALS`; corrections/2026-11-09-dual-eligible-share.md): rounded to 4 decimals it is the site
 file's value. The site file was built on an earlier Care Compare file than the master now is, so the comparisons with it
 build on that file (the master from `tdr_inputs` and its star ratings); a test holds that the newer file moves only the
@@ -13,7 +14,7 @@ import json
 import unittest
 from unittest import mock
 
-from pp_engine import hrrp
+from pp_engine import dollars, hrrp
 from pp_engine.parse import SchemaError
 from pp_engine.hrrp_read import read_hgi_stars
 from pp_pipeline import emit_hospital, emit_hrrp
@@ -23,9 +24,14 @@ from pp_pipeline.tests.tdr_inputs import CARE_COMPARE_FIELDS, july_master, unexp
 # meta keys the emitted file sets differently on purpose: `sources` names the manifest's pins; `whatsNew` is page copy,
 # kept with the site's content.
 META_DIFFERS = ("sources", "whatsNew")
-# What the MDH case mix (methods_version 2) moves: an MDH's base and penalty, and the national totals of both.
+# What the MDH method (methods_version 2 and 4) moves: an MDH's base and penalty, the national totals of both, and the
+# meta's MDH end date and shortfall.
 MDH_FIELDS = ("base", "pen")
 TOTALS_DIFFER = ("modelBase", "modelPen")
+# The MDH end date the site file was built on (Consolidated Appropriations Act, 2026), before the 2026-12-12 extension.
+SITES_MDH_END = "2026-12-31"
+# Zeroed, the federal side of the MDH comparison is the federal DRG payment alone, as the site file's is.
+OPERATING_EXTRAS = {"ime_op": 0.0, "dsh_op": 0.0, "outlier_op": 0.0, "ucp_factor": None, "ucp_per_claim": 0.0}
 # A hospital record's fields that come from its Care Compare row: the master's CARE_COMPARE_FIELDS the record copies,
 # and the star rating (and whether it came from an earlier file).
 RECORD_CARE_COMPARE = tuple(emit_hrrp.RENAMED.get(f, f) for f in CARE_COMPARE_FIELDS
@@ -38,18 +44,21 @@ def fresh():
 
 
 @functools.lru_cache(maxsize=None)
-def on_the_sites_care_compare(the_sites_case_mix=False):
+def on_the_sites_care_compare(the_sites_mdh_method=False):
     """A build on the Care Compare file Thirty Day Readmissions used (its master and star ratings); with
-    `the_sites_case_mix`, the MDH add-on also uses the transfer-adjusted case mix, as that site's does."""
+    `the_sites_mdh_method`, the MDH add-on is also that site's: the transfer-adjusted case mix, the federal DRG payment
+    alone on the federal side, and status ending December 31, 2026."""
     real = emit_hrrp.read_inputs
     stars = emit_hrrp.care_compare_stars((emit_hospital.HGI_PRIOR,))
 
     def inputs():
         got = {**real(), "stars": stars}
-        if the_sites_case_mix:
-            got["impact"] = {c: {**r, "cmi_hsp": r["cmi"]} for c, r in got["impact"].items()}
+        if the_sites_mdh_method:
+            got["impact"] = {c: {**r, "cmi_hsp": r["cmi"], **OPERATING_EXTRAS} for c, r in got["impact"].items()}
         return got
-    with mock.patch.object(emit_hrrp, "read_inputs", inputs), mock.patch.object(emit_hrrp, "committed_master", july_master):
+    end = SITES_MDH_END if the_sites_mdh_method else dollars.MDH_END
+    with mock.patch.object(emit_hrrp, "read_inputs", inputs), mock.patch.object(emit_hrrp, "committed_master", july_master), \
+            mock.patch.object(dollars, "MDH_END", end):
         return emit_hrrp.build_from_pins("2000-01-01T00:00:00Z")
 
 
@@ -83,8 +92,8 @@ def assert_none(test, diffs):
     test.assertEqual(diffs, [], f"{len(diffs)} differences:\n" + "\n".join(d[2] for d in diffs[:30]))
 
 
-def without(meta, totals=()):
-    out = {k: v for k, v in meta.items() if k not in META_DIFFERS}
+def without(meta, totals=(), also=()):
+    out = {k: v for k, v in meta.items() if k not in META_DIFFERS + also}
     out["totals"] = {k: v for k, v in out["totals"].items() if k not in totals}
     return out
 
@@ -100,8 +109,10 @@ class Golden(unittest.TestCase):
         self.assertEqual({**fresh(), "built_at": None}, {**committed, "built_at": None},
                          "the committed file is not what the pins build: run `make emit`")
 
-    def test_meta_equals_the_site_file_but_the_totals_the_mdh_case_mix_moves(self):
-        self.assertEqual(without(on_the_sites_care_compare()["meta"], TOTALS_DIFFER), without(site()["meta"], TOTALS_DIFFER))
+    def test_meta_equals_the_site_file_but_what_the_mdh_method_moves(self):
+        self.assertEqual(without(on_the_sites_care_compare()["meta"], TOTALS_DIFFER, ("mdh",)),
+                         without(site()["meta"], TOTALS_DIFFER, ("mdh",)))
+        self.assertEqual(fresh()["meta"]["mdh"]["endDate"], dollars.MDH_END)
 
     def test_conditions_and_history_equal_the_site_file(self):
         self.assertEqual(fresh()["conditions"], site()["conditions"])
@@ -124,18 +135,19 @@ class Golden(unittest.TestCase):
                          {k: v for k, v in then.items() if k not in ("meta", "hospitals")})
 
 
-class MdhCaseMix(unittest.TestCase):
-    """methods_version 2: the MDH case mix is the only difference from the site file."""
+class MdhMethod(unittest.TestCase):
+    """methods_version 2 and 4: the MDH method (case mix, federal side, end date) is the only difference from the site
+    file."""
 
-    def test_with_the_sites_case_mix_every_hospital_and_the_meta_equal_the_site_file(self):
+    def test_with_the_sites_mdh_method_every_hospital_and_the_meta_equal_the_site_file(self):
         theirs = site()
-        mine = on_the_sites_care_compare(the_sites_case_mix=True)
+        mine = on_the_sites_care_compare(the_sites_mdh_method=True)
         assert_none(self, differences(mine["hospitals"], theirs["hospitals"]))
         self.assertEqual(without(mine["meta"]), without(theirs["meta"]))
 
-    def test_the_hsp_case_mix_moves_some_mdhs_and_nothing_else(self):
+    def test_the_mdh_method_moves_some_mdhs_and_nothing_else(self):
         moved = {c for c, _, _ in differences(on_the_sites_care_compare()["hospitals"], site()["hospitals"])}
-        self.assertTrue(moved, "no MDH changed: is the add-on still on the transfer-adjusted case mix?")
+        self.assertTrue(moved, "no MDH changed: is the add-on still the site file's?")
         self.assertLessEqual(moved, mdh_ids())
 
     def test_meta_sources_name_every_pin(self):

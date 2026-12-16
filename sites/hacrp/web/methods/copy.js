@@ -40,7 +40,7 @@ export const COPY = {
   pipeText: { text: "No hospital's number is typed in by hand. A program reads CMS's file, works out what the pages show, checks it, and only then writes the pages. These are the real numbers from the newest year's run.", claim: null },
   pipe1: { text: 'CMS publishes', claim: null },
   pipe1Value: { text: '{rows} rows', claim: null },
-  pipe1Note: { text: 'Provider Data Catalog dataset {id}, released {date}', claim: null },
+  pipe1Note: { text: 'Provider Data Catalog dataset {id}, last updated {date}', claim: null },
   pipe2: { text: 'This site pins it', claim: null },
   pipe2Value: { text: '{bytes} bytes', claim: null },
   pipe2Note: { text: 'Fingerprint ({algo}) {hash} · if one byte changes, the tests fail', claim: null },

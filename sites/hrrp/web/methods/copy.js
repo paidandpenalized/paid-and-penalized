@@ -44,8 +44,8 @@ export const COPY = {
   dollarsFormula: { text: 'cases × case-mix index × (labor amount × wage index + non-labor amount × cost-of-living adjustment)', claim: null },
   // The formula's second line: a Medicare-dependent hospital's add-on (the engine's est_mdh_addon).
   dollarsFormulaMdh: {
-    text: '+ for a Medicare-dependent hospital: {share} × (cases × case-mix index for the hospital-specific rate × hospital-specific rate − the line above, if more than zero) × the part of the year it keeps the status',
-    claim: ['HRRP-25', 'HRRP-29'],
+    text: '+ for a Medicare-dependent hospital: {share} × (cases × case-mix index for the hospital-specific rate × hospital-specific rate − the federal payment, if more than zero) × the part of the year it keeps the status, where the federal payment is the line above plus the hospital’s teaching, low-income (DSH), outlier and uncompensated care payments',
+    claim: ['HRRP-25', 'HRRP-29', 'HRRP-31'],
   },
   dollarsInputs: {
     text: 'Cases and case-mix index are each hospital’s transfer-adjusted traditional-Medicare figures from the {edition} IPPS impact file, which uses claims from two years earlier.',
@@ -240,6 +240,10 @@ export const COPY = {
   changedV3: {
     text: 'Hospital names, addresses, ownership and star ratings come from a newer Care Compare hospital file; a hospital it no longer lists keeps its details from the earlier one. No penalty or dollar estimate moved.',
     claim: null,
+  },
+  changedV4: {
+    text: 'Medicare-dependent hospital status now runs three months longer, to the end of March, under the extension Congress passed in December, so it counts for half of the payment year rather than a quarter. The hospital-specific payment is now compared with the whole federal payment (teaching, low-income, outlier and uncompensated care payments included), as the cost report compares them and as the family’s hospital pages already did. Only those hospitals’ estimates moved.',
+    claim: ['HRRP-22', 'HRRP-31'],
   },
   changedCorrections: { text: 'Corrections of errors are in the family’s dated {log}.', claim: null },
   changedLogLink: { text: 'corrections log', claim: null },

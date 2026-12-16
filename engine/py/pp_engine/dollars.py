@@ -49,10 +49,12 @@ HAC_RATE = 0.01  # the HAC Reduction Program's payment reduction: 1% of the hosp
 # A Medicare-dependent hospital is paid 75% of the excess of its hospital-specific rate over the federal rate
 # (42 CFR 412.108).
 MDH_SHARE = 0.75
-# Medicare-dependent hospital status ends on this date under current law (extended through Dec 31, 2026 by section
-# 6202 of the Consolidated Appropriations Act, 2026). The Readmissions estimate counts the add-on only for the
-# fiscal-year days up to it; move it if Congress extends the program again.
-MDH_END = "2026-12-31"
+# Medicare-dependent hospital status ends on this date under current law: the last day before April 1, 2027, the date
+# section 307 of Division D of the Further Continuing Appropriations, Legislative Branch, Military Construction and
+# Veterans Affairs, and Extensions Act, 2027 (H.R. 1520, signed December 12, 2026) put in SSA 1886(d)(5)(G) in place of
+# January 1, 2027 (section 6202 of the Consolidated Appropriations Act, 2026). The Readmissions estimate counts the
+# add-on only for the fiscal-year days up to it; move it if Congress extends the program again.
+MDH_END = "2027-03-31"
 
 # The national checks. Each is a range the sums must land in; none is fitted to the estimate. If one fails, find the
 # cause; a range is not widened to make a check pass. The ranges that come from a year's final rule (the HRRP share, the
@@ -146,9 +148,9 @@ def _mdh_factor(inp, rates):
         raise ValueError(f"the rates have no MDH rate factor for scenario {key!r}") from None
 
 
-def _uncompensated_care(inp, rates):
+def uncompensated_care(inp, uc_pool):
     """The hospital's uncompensated care payment for the year, as CMS defines it: its Factor 3 (`ucp_factor`, the
-    impact file's `UCP_ADJ`) times the year's pool, Factor 1 x Factor 2 (`rates["uc_pool"]`; the rule: "Factor 3 is
+    impact file's `UCP_ADJ`) times the year's pool `uc_pool`, Factor 1 x Factor 2 (`rates["uc_pool"]` at the call site; the rule: "Factor 3 is
     applied to the product of Factor 1 and Factor 2 to determine the amount of the uncompensated care payment that
     each eligible hospital will receive"). That is the amount the cost report carries (Worksheet E Part A line 35.02,
     "multiplying line 35 by line 35.01", the pool by Factor 3; line 36 its total), the one the HAC cut is taken on.
@@ -161,8 +163,17 @@ def _uncompensated_care(inp, rates):
     both, are not priced)."""
     factor = inp.get("ucp_factor") or 0.0
     if factor > 0:
-        return factor * rates["uc_pool"]
+        return factor * uc_pool
     return inp["ucp_per_claim"] * inp["bills"]
+
+
+def federal_parts(inp, fed, uc_pool):
+    """The parts of F, the federal operating payment (`FEDERAL_OPERATING`), from the federal DRG payment `fed`: IME, DSH
+    and operating outliers as fractions of it, and uncompensated care (`uncompensated_care`, on the year's pool). The
+    family estimate (`_parts`, where each is argued) and the Readmissions MDH add-on (`hrrp.est_federal_operating`)
+    share it. A blank outlier factor is no outlier payments."""
+    return {"fed": fed, "ime": inp["ime_op"] * fed, "dsh": inp["dsh_op"] * fed,
+            "outlier_op": (inp["outlier_op"] or 0.0) * fed, "uc": uncompensated_care(inp, uc_pool)}
 
 
 def _parts(inp, rates):
@@ -185,8 +196,6 @@ def _parts(inp, rates):
     # base IME formula alone, 1.35 x ((1 + resident-to-bed ratio)^0.405 - 1), on every teaching row of the FY2026 and
     # FY2024 files (to within 5e-6), so the section 422 IME add-on (42 CFR 412.105(e)(2); Worksheet E Part A line
     # 28.01) is in no figure, for a hospital's own stays or its Medicare Advantage stays.
-    ime = inp["ime_op"] * fed
-    dsh = inp["dsh_op"] * fed
 
     # Operating outliers: OUTFACT_F is "estimated operating outlier payments as a percentage of the provider's Federal
     # operating IPPS payments" (the impact file's README), and those payments are the DRG payments alone. The FY2026
@@ -194,9 +203,6 @@ def _parts(inp, rates):
     # IME and DSH payments" (90 FR 37214), dividing "total outlier payments by total operating Federal payments plus
     # total outlier payments" (90 FR 37227). Taken on the DRG payment plus IME and DSH, as methods_versions 1 to 3 did,
     # the factors summed to more than the statute's 6% ceiling. A blank factor (70 hospitals) is no outlier payments.
-    outlier_op = (inp["outlier_op"] or 0.0) * fed
-
-    uc = _uncompensated_care(inp, rates)
 
     # F, the federal operating payment, is what the hospital-specific payment is compared with. The FY2026 final rule
     # (90 FR 36536; FR-2025-08-04): a sole community hospital is paid "the higher of the applicable Federal rate, or the
@@ -207,7 +213,7 @@ def _parts(inp, rates):
     # ESRD), with line 48, the hospital-specific payment (PRM-II ch. 40, 4030.1); the rule: "we take into consideration
     # uncompensated care payments in the comparison" (90 FR 37215). ESRD is not modeled. An SCH paid its
     # hospital-specific rate is paid H = F + `sch_diff` in all, with nothing on top of it.
-    parts = {"fed": fed, "ime": ime, "dsh": dsh, "outlier_op": outlier_op, "uc": uc}  # the rest join as they are priced
+    parts = federal_parts(inp, fed, rates["uc_pool"])  # the rest join as they are priced
     federal_operating = _sum(parts, FEDERAL_OPERATING)
 
     # Medicare-dependent hospital: F plus 75% of the amount by which its (updated) hospital-specific payment exceeds F,

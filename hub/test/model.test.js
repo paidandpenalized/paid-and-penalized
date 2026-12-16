@@ -18,18 +18,23 @@ const fake = (ccn, state, est, extra = {}) => ({
   status: est ? 'estimated' : 'no-inputs', inHrrp: true, cut: est?.cut ?? false, decided: true,
   est: est && {
     base: 0, total: 1000, hrrp: 0, hvbp: 0, hac: 0, net: 0, after: 1000, atStake: 10, hrrpFactor: 1, vbpFactor: 1,
-    cut: false, hrrpListed: true, vbpListed: true, share: 0, ...est,
+    cut: false, hrrpListed: true, vbpListed: true, hacListed: true, share: 0, ...est,
   },
   ...extra,
 });
 
 test('the hub lists every hospital of the dollar file, in its order, by status', () => {
-  assert.equal(hospitals.length, 3055);
+  assert.equal(hospitals.length, 3063);
   assert.deepEqual(hospitals.map((h) => h.ccn), hub.dollars.hospitals.map((r) => r.ccn));
   const count = (status) => hospitals.filter((h) => h.status === status).length;
-  assert.equal(count('estimated'), 2971);
+  assert.equal(count('estimated'), 2974);
   assert.equal(count('maryland'), 43);
-  assert.equal(count('no-inputs'), hospitals.length - 2971 - 43);
+  assert.equal(count('no-inputs'), hospitals.length - 2974 - 43);
+  // The hospitals only the Readmissions or value-based purchasing file lists: not in the HACRP file, never cut by it.
+  const unlisted = hospitals.filter((h) => !h.inHacrp);
+  assert.deepEqual([unlisted.length, unlisted.filter((h) => h.est).length], [8, 3]);
+  assert.deepEqual(unlisted.map((h) => h.ccn), hub.dollars.hospitals.filter((r) => !r.hacListed).map((r) => r.ccn));
+  for (const h of unlisted) assert.ok(!h.cut && !h.decided && (h.est === null || !h.est.hacListed), h.ccn);
   assert.deepEqual([count('estimated'), count('maryland'), count('no-inputs')],
     [hub.dollars.national.byStatus.estimated, hub.dollars.national.byStatus.maryland, hub.dollars.national.byStatus['no-inputs']]);
   for (const h of hospitals) assert.equal(h.est === null, h.status !== 'estimated', h.ccn);
@@ -137,7 +142,7 @@ test('storyFacts on invented hospitals: a bonus, a cut, a HAC-only hospital, one
     vbpBonusN: 2, vbpCutN: 1, vbpZero: 1, vbpOut: 1, vbpNet: 25, netCut: 4, netBonus: 1, netZero: 0, vbpMax: 1.004,
   });
   // As the HACRP pages count: CMS cut three, two of them decided (one with an estimate, one without).
-  assert.deepEqual(hacCounts(list), { yes: 3, decidedYes: 2, priced: 1, decided: 5, est: 5, headline: 4, unscoredCut: 1, maryland: 0, noInputs: 1 });
+  assert.deepEqual(hacCounts(list), { yes: 3, decidedYes: 2, priced: 1, decided: 5, est: 5, headline: 4, unscoredCut: 1, maryland: 0, noInputs: 1, hacUnlistedEst: 0 });
   // No hospital in HVBP: no highest factor.
   assert.equal(storyFacts([fake('990006', 'ZZ', { vbpListed: false })]).vbpMax, null);
 });

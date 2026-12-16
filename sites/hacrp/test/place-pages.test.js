@@ -77,7 +77,7 @@ test('the summary form: the place\'s counts against the nation\'s, from the plac
   const share = c.yes / c.decided;
   const peers = of('state').filter((p) => p.counts.decided >= 1);
   const rank = 1 + peers.filter((p) => p.counts.yes / p.counts.decided > share + 1e-12).length;
-  assert.deepEqual(fields['Hospitals cut'], [count(c.yes), `Of ${count(c.decided)} with a payment decision`]);
+  assert.deepEqual(fields['Hospitals cut'], [count(c.yes), `Of ${count(c.decided)} scored, with a payment decision`]);
   assert.deepEqual(fields['Share cut'], [pct(share, 1), `${points(share - NATION)} vs the nation (${pct(NATION, 1)})`]);
   assert.deepEqual(fields.Rank, [`${ordinal(rank)} of ${count(peers.length)}`, 'Share cut, highest first, among the states and DC']);
   assert.deepEqual(fields['Median score'], [cmsText(decimal(c.median, 4)), `Nation: ${cmsText(decimal(PD.medianScore, 4))}`]);
@@ -86,7 +86,7 @@ test('the summary form: the place\'s counts against the nation\'s, from the plac
   assert.equal(fields['Scored without data'][0], count(c.assigned));
   // The deck says the same in a sentence, and the stamp the share.
   const text = renderPlace(STATE);
-  assert.ok(text.includes(`CMS cut ${count(c.yes)} of the ${count(c.decided)} hospitals in ${esc(STATE.name)} with a payment decision for fiscal year ${DATA.fy}: ${pct(share, 1)}, against ${pct(NATION, 1)} nationally.`));
+  assert.ok(text.includes(`CMS cut ${count(c.yes)} of the ${count(c.decided)} scored hospitals in ${esc(STATE.name)} with a payment decision for fiscal year ${DATA.fy}: ${pct(share, 1)}, against ${pct(NATION, 1)} nationally.`));
   assert.ok(text.includes(`<p class="${share <= NATION ? 'stamp stamp--ink' : 'stamp'}">${pct(share, 0)} cut</p>`));
   // The counts are the CMS rows': decided and cut are the pinned file's, state by state.
   const inState = DATA.hospitals.filter((h) => DATA.master.get(h.ccn).state === STATE.key.toUpperCase());
@@ -155,7 +155,7 @@ test('the figures: the map, the scores against the nation\'s, the measures and i
   assert.ok(text.includes(`Every hospital in the nation with a payment decision, lowest score to highest, each as tall as its score (above the rule, worse than average); the solid hairlines are ${esc(STATE.name)}’s, red where CMS cut.`));
   // The map's takeaway and the score figure's name this place's counts and the nation's share.
   const caps = Object.fromEntries([...text.matchAll(/<figcaption class="fig__cap" id="figure-(\d+)-cap"><span class="fig__n">Figure \d+\.<\/span> ([^<]*)<\/figcaption>/g)].map((m) => [m[1], m[2]]));
-  assert.equal(caps[1], `${esc(STATE.name)}: ${count(STATE.counts.yes)} cut of ${count(STATE.counts.decided)} with a payment decision.`);
+  assert.equal(caps[1], `${esc(STATE.name)}: ${count(STATE.counts.yes)} cut of ${count(STATE.counts.decided)} scored hospitals with a payment decision.`);
   assert.ok(caps[2].startsWith(`${pct(STATE.counts.yes / STATE.counts.decided, 1)} of hospitals here scored past CMS’s line, against ${pct(NATION, 1)} nationally; the middle score here is ${cmsText(decimal(STATE.counts.median, 4))}, and nationally ${cmsText(decimal(PD.medianScore, 4))}.`), caps[2]);
   // The measure figure's rows: each measure's hospitals here with a value, and the share above the national median.
   const table = /id="figure-3"[\s\S]*?<\/figure>/.exec(text)[0];

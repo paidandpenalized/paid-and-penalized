@@ -3,7 +3,7 @@
   "def": null,
   "description": "Each case applies its patch to a copy of base (ops as in hacrp.cases.json). Synthetic CCN and invented name.",
   "base": {
-    "schema_version": 2,
+    "schema_version": 3,
     "methods_version": 1,
     "source_manifest": "0000000000000000000000000000000000000000000000000000000000000000",
     "sources": [
@@ -40,8 +40,10 @@
         ],
         "teach": "none",
         "urban": false,
+        "sec401": false,
         "beds": 40,
         "bedsSource": "pos",
+        "bedsCr": 38,
         "own": "Nonprofit",
         "ownDetail": "Voluntary non-profit - Private",
         "inactive": null,
@@ -303,13 +305,56 @@
       ]
     },
     {
-      "name": "schema_version 1",
+      "name": "schema_version 2",
       "valid": false,
       "patch": [
         {
           "path": "/schema_version",
           "op": "set",
-          "value": 1
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "an urban hospital paid as rural, with no cost-report beds",
+      "valid": true,
+      "patch": [
+        {
+          "path": "/hospitals/0/urban",
+          "op": "set",
+          "value": true
+        },
+        {
+          "path": "/hospitals/0/sec401",
+          "op": "set",
+          "value": true
+        },
+        {
+          "path": "/hospitals/0/bedsCr",
+          "op": "set",
+          "value": null
+        }
+      ]
+    },
+    {
+      "name": "a Section 401 flag as text",
+      "valid": false,
+      "patch": [
+        {
+          "path": "/hospitals/0/sec401",
+          "op": "set",
+          "value": "Y"
+        }
+      ]
+    },
+    {
+      "name": "zero cost-report beds",
+      "valid": false,
+      "patch": [
+        {
+          "path": "/hospitals/0/bedsCr",
+          "op": "set",
+          "value": 0
         }
       ]
     }

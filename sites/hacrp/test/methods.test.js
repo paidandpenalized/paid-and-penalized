@@ -397,11 +397,11 @@ test('periodsFigure: every year\'s two data periods and its payment year; a peri
 
 test('pipeline: six numbered stations, the fifth the check, each with the number it is given', () => {
   const check = S.checks.at(-1).check;
-  const out = String(pipeline({ rows: 3055, source: { id: 'abcd-1234', pdcReleased: '2026-08-13' }, pin: { bytes: 595701, sha256: 'a'.repeat(64) }, measures: 6, check, pages: 3500 }));
+  const out = String(pipeline({ rows: 3055, source: { id: 'abcd-1234', pdcModified: '2026-01-26' }, pin: { bytes: 595701, sha256: 'a'.repeat(64) }, measures: 6, check, pages: 3500 }));
   const stations = [...out.matchAll(/<li class="pipe__st( pipe__st--check)?">/g)];
   assert.equal(stations.length, 6);
   assert.equal(stations.findIndex((m) => m[1]), 4);
-  for (const x of ['3,055', '595,701', 'abcd-1234', 'August 13, 2026', `${'a'.repeat(12)}…`, count(check.scored), decimal(check.maxError, 5), count(check.decided), '3,500']) assert.ok(out.includes(x), x);
+  for (const x of ['3,055', '595,701', 'abcd-1234', 'January 26, 2026', `${'a'.repeat(12)}…`, count(check.scored), decimal(check.maxError, 5), count(check.decided), '3,500']) assert.ok(out.includes(x), x);
   assert.deepEqual([...out.matchAll(/<p class="pipe__n">(\d)<\/p>/g)].map((m) => m[1]), ['1', '2', '3', '4', '5', '6']);
 });
 

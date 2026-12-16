@@ -12,6 +12,7 @@ from pp_engine import geo, location
 from pp_engine.master import Place, build_master
 from pp_engine.parse import (MARYLAND, SchemaError, impact_fy, index_by_ccn, read_cbsa_names, read_hgi, read_impact,
                              read_points, read_pos, read_zcta, rows, table)
+from pp_pipeline import ipps_pins
 from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, read_json, read_manifest, read_pinned_bytes, read_zip_member,
                                read_zip_text_cp1252, require_current, write_emitted)
 
@@ -21,7 +22,9 @@ ZCTA, COUNTIES, CBSA, TDR_POINTS = "zcta-2024", "us-atlas-counties-3.0.1", "coun
 CENSUS_POINTS = "census-geocodes-2026-10"
 ZCTA_MEMBER = "2024_Gaz_zcta_national.txt"
 CBSA_MEMBER = "FY 2027 FR County to CBSA Crosswalk.txt"  # CMS text: Windows-1252
-SOURCES = (HGI, HGI_PRIOR, IMPACT, POS, HACRP, TDR, ZCTA, COUNTIES, CBSA, TDR_POINTS, CENSUS_POINTS)
+# The family dollar estimate's year's Readmissions file and value-based purchasing table: CCNs only (`priced_ccns`).
+PRICED = (ipps_pins.HRRP, ipps_pins.VBP)
+SOURCES = (HGI, HGI_PRIOR, IMPACT, POS, HACRP, TDR, ZCTA, COUNTIES, CBSA, TDR_POINTS, CENSUS_POINTS, *PRICED)
 # Counties the location rules can't check (location.county_label's doubt) across the whole master; more fails the
 # build so a new spelling is looked at before it ships. `make emit` prints them.
 MAX_UNCHECKED_COUNTIES = 38  # the 2026-10-20 build (73 listed; the rest have no Care Compare county or no atlas), plus
@@ -149,6 +152,13 @@ def hgi_table(pin):
 
 
 @functools.lru_cache(maxsize=None)
+def priced_ccns():
+    """The CCNs of the family dollar estimate's year's Readmissions file and value-based purchasing table (FY2026's): the
+    estimate prices each (pp_pipeline.emit_dollars), so each needs a record even where no newer file lists it."""
+    return frozenset(ipps_pins.hrrp_factors()) | frozenset(ipps_pins.vbp_factors())
+
+
+@functools.lru_cache(maxsize=None)
 def tables():
     """The parsed CMS tables the master joins: HGI and the previous HGI, the impact file, POS, and each program's
     listing."""
@@ -185,6 +195,7 @@ def build_from_pins(built_at, ref=None, hgi=HGI):
         fy=impact_fy(impact_text()),
         manifest=read_manifest(),
         sources=list(SOURCES),
+        priced=priced_ccns(),
         built_at=built_at,
         place=Place(ref, cbsa_names()),
     )

@@ -13,6 +13,7 @@
     "fy",
     "assumptions",
     "national",
+    "vbpPool",
     "headline",
     "checks",
     "hospitals",
@@ -44,6 +45,27 @@
     "national": {
       "description": "Sums over every estimated hospital.",
       "$ref": "#/$defs/totals"
+    },
+    "vbpPool": {
+      "description": "CMS's estimate of the year's value-based incentive payment pool (Table 16B's footnote, rounded by CMS to hundredths of a billion), the modeled pool (2% of national.vbpBase) and the estimated hospitals in Table 16B.",
+      "type": "object",
+      "required": [
+        "cms",
+        "modeled",
+        "hospitals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cms": {
+          "$ref": "#/$defs/count"
+        },
+        "modeled": {
+          "$ref": "#/$defs/count"
+        },
+        "hospitals": {
+          "$ref": "#/$defs/count"
+        }
+      }
     },
     "headline": {
       "description": "The same sums over the hospitals CMS scored and marked Yes or No: the population the HACRP site's headline counts.",
@@ -305,14 +327,15 @@
       }
     },
     "hospital": {
-      "description": "A row has the five bare keys; an estimated row has every key (the emitter's golden test checks that the dollar keys are on estimated rows only, which this schema's keywords cannot express).",
+      "description": "A row has the six bare keys; an estimated row has every key (the emitter's golden test checks that the dollar keys are on estimated rows only, which this schema's keywords cannot express).",
       "type": "object",
       "required": [
         "ccn",
         "status",
         "cut",
         "hrrpListed",
-        "vbpListed"
+        "vbpListed",
+        "hacListed"
       ],
       "additionalProperties": false,
       "properties": {
@@ -364,6 +387,10 @@
           "type": "boolean"
         },
         "vbpListed": {
+          "type": "boolean"
+        },
+        "hacListed": {
+          "description": "The HACRP file lists the hospital; false for one only the HRRP file or Table 16B lists, which that program never cuts.",
           "type": "boolean"
         },
         "hrrp": {

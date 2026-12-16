@@ -444,7 +444,7 @@ test('HACRP gives the build its two dates, which /corrections/ shows', async () 
   const out = await builtSlice();
   // The dates: CMS's release of the file the site uses, and the newest built_at of the emitted files it reads.
   const text = readFileSync(join(out, 'corrections', 'index.html'), 'utf8');
-  assert.ok(text.includes(`<time datetime="${DATA.source.pdcReleased}">`));
+  assert.ok(text.includes(`<time datetime="${DATA.source.pdcModified}">`));
   assert.ok(text.includes(`<time datetime="${newestBuilt(DATA)}">`));
 });
 

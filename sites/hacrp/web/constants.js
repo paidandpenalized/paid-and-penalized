@@ -48,6 +48,9 @@ export const RAMP_LOW_PCT = 5;
 export const RAMP_HIGH_PCT = 95;
 // The display step from the what-if standard: each measure's leverage is stated per this change in its value.
 export const LEVERAGE_STEP = 0.1;
+// CMS's footnote (its Provider Data Catalog footnote crosswalk) on a measure it assigned its worst score because "there
+// were discrepancies in the data collection process": data CMS did not accept, as against data never submitted.
+export const DISCREPANCY_FOOTNOTE = '11';
 // The state map's shading steps: the share of a state's hospitals with a payment decision that CMS cut, in
 // percent (a share at a step takes the darker shade). Round breaks around the national share.
 export const MAP_STEPS_PCT = Object.freeze([10, 20, 30, 40]);

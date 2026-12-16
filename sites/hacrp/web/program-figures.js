@@ -437,12 +437,20 @@ function assignedFigure(pd, { n, source }) {
   const art = both(draw);
   const yes = list.filter((a) => a.yes).length;
   const none = list.filter((a) => a.measuredNone).length;
+  // Why CMS assigned the score: data it did not accept (its discrepancy footnote), or data never submitted.
+  const bad = list.filter((a) => a.discrepancy);
+  const missing = list.filter((a) => !a.discrepancy);
+  const cut = (rows) => rows.filter((a) => a.yes).length;
+  const why = bad.length ? ` ${fill('assignedWhy', { missing: count(missing.length), missingYes: count(cut(missing)), bad: count(bad.length), badYes: count(cut(bad)) })}` : '';
   return figure({
     n, source, alt: t('assignedAlt'), ...art, csvName: 'hacrp-assigned',
-    takeaway: fill('assignedTakeaway', { n: count(list.length), yes: count(yes), none: count(none) }), note: fill('assignedSlots', { order: MEASURE_IDS.map((id) => SHORT_NAMES[id]).join(' · ') }),
+    takeaway: fill('assignedTakeaway', { n: count(list.length), yes: count(yes), none: count(none) }) + why, note: fill('assignedSlots', { order: MEASURE_IDS.map((id) => SHORT_NAMES[id]).join(' · ') }),
     table: {
-      columns: [{ name: t('assignedColWhat') }, { name: t('figColHospitals'), numeric: true }],
-      rows: [[t('figColDecided'), num(count(list.length), list.length)], [t('figColCut'), num(count(yes), yes)]],
+      columns: [{ name: t('assignedColWhat') }, { name: t('figColHospitals'), numeric: true }, { name: t('figColCut'), numeric: true }],
+      rows: [
+        [t('figColDecided'), num(count(list.length), list.length), num(count(yes), yes)],
+        ...(bad.length ? [[t('assignedRowMissing'), num(count(missing.length), missing.length), num(count(cut(missing)), cut(missing))], [t('assignedRowBad'), num(count(bad.length), bad.length), num(count(cut(bad)), cut(bad))]] : []),
+      ],
     },
   });
 }

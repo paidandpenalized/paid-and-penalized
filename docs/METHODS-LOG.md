@@ -84,6 +84,29 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   this file with that site's on a build from the July file, which must still match as before; and they hold that the
   newer file moves only the fields Care Compare feeds, and only for the hospitals whose row changed.
 
+## hrrp methods_version 4 (2026-12-15)
+- What changed, 1: Medicare-dependent hospital (MDH) status now ends March 31, 2027 (`dollars.MDH_END`), not December
+  31, 2026. Section 307 of Division D of H.R. 1520 (the Further Continuing Appropriations, Legislative Branch, Military
+  Construction and Veterans Affairs, and Extensions Act, 2027, signed December 12, 2026) put "April 1, 2027" in SSA
+  1886(d)(5)(G) in place of "January 1, 2027". The add-on now counts for 182 of FY2027's 365 days, not 92.
+- What changed, 2: the MDH add-on compares the hospital-specific payment with the federal operating payment (the federal
+  DRG payment plus IME, DSH, operating outliers and uncompensated care; `hrrp.est_federal_operating`), not the federal
+  DRG payment alone. That is how the cost report compares them (Worksheet E, Part A, line 47 against line 48; HRRP-31)
+  and how the family dollar estimate has always done it (`dollars._parts`, F), so the two estimates now use one formula.
+  The IME, DSH and outlier fractions and Factor 3 are the FY2027 impact file's (`TCHOP`, `DSHOPP`, `OUTFACT_F`,
+  `UCP_ADJ`, read by `ipps.read_estimate_inputs`); the pool is the FY2027 rule's $7,939,472,850 (91 FR 49821). The
+  federal DRG payment the HRRP cut applies to is unchanged: 42 CFR 412.152 keeps IME, DSH and outliers out of the base;
+  only the size of the MDH difference moves.
+- Size, each against the step before: the new comparison alone moves 95 MDHs' bases, $15.5 million lower in all, and
+  the modeled penalty $53,457 lower (no MDH's by more than $5,934). The later end date then raises the base $31.9
+  million and the penalty $111,176. Together: base $90.962 billion to $90.978 billion, modeled penalty $341.623 million
+  to $341.681 million; 68 of the 164 MDHs get an add-on (101 before). The largest shortfall a full year of status would
+  leave falls from 33% to 19%.
+- Not changed: every ratio, factor and peer value, and every non-MDH hospital. `meta.dollarCheck` is Thirty Day
+  Readmissions' check on version 1's bases and is not rerun. A test still holds that a build with that site's MDH
+  method (the transfer-adjusted case mix, the DRG payment alone on the federal side, the December 31, 2026 end date)
+  equals that site's file on every field.
+
 ## hospital methods_version 1 (2026-10-20)
 - `data/emitted/hospital/fy2027/hospital_master.json` holds one record per CCN listed in Care Compare's Hospital
   General Information, the FY2027 IPPS impact file, or a program file (HACRP FY2026; HRRP FY2027 from Thirty Day
@@ -140,6 +163,26 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   is `cancer`, tried with the other kinds before `federal`.
 - The county gate allows 38 unchecked counties, one more than before: a DC hospital new in the newer file whose county
   "THE DISTRICT" takes the impact file's name, as its DC neighbors' do.
+
+## hospital methods_version 4 (2026-12-15)
+- **What changed.** Every record gains two fields from the FY2027 IPPS impact file, and `schema_version` moves to 3:
+  - `sec401`: the impact file's "Section 401 Hospital" flag (true when Y): a hospital CMS reclassifies as rural for
+    payment under 42 CFR 412.103, wherever it sits. Null for a hospital the impact file doesn't list.
+  - `bedsCr`: the impact file's own bed count, from the cost report (null when absent or zero), kept beside `beds`,
+    which stays the Provider of Services certified count first.
+- **Why.** `urban` is geographic (URGEO), so a hospital in an urban county that CMS pays as rural read as plain
+  "Urban" on its page; with `sec401` the page can say it is paid as rural. Certified beds can exceed the bed count CMS
+  uses for a Medicare-dependent hospital's 100-bed limit (42 CFR 412.108(a)(1)(ii), beds as counted under 412.105(b)),
+  so a page needs the impact file's count to say the two differ.
+- **What moves.** No existing field changes. 884 hospitals carry `sec401` true, 866 of them in an urban area (the 18
+  others already read rural); 3,075 carry `bedsCr`, which differs from `beds` for 2,668. No other emitted file copies
+  these fields.
+- **Also: five more hospitals.** The master now also takes every CCN in the family dollar estimate's year's
+  Readmissions supplemental file and value-based purchasing Table 16B (FY2026: `hrrp-supplemental-fy2026`,
+  `hvbp-table16b-fy2026`, new sources), because the estimate now prices those hospitals too (dollars methods_version 5)
+  and every priced hospital needs a record. Five were in no other source (010102, 110153, 200052, 330144, 450498): their
+  names, places and status come from the Provider of Services file like any hospital Care Compare doesn't list. The
+  master goes from 5,482 records to 5,487; no existing record changes.
 
 ## dollars methods_version 1 (2026-10-22)
 - `data/emitted/dollars/fy2026/dollars.json` is the first emission of the dollar estimates. It is shared by the sites that
@@ -410,6 +453,25 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   "can only understate the difference". The FY2026 rule pays whichever rate yields "the greatest aggregate payment"
   (90 FR 37231; HACRP-92), and the cost report settles it on the period's totals, so the year's totals are the rule's
   own comparison, not an understatement. The code was already making that comparison; only the description changes.
+
+## dollars methods_version 5 (2026-12-15)
+- **What changed, 1: hospitals the HACRP file doesn't list.** The estimate covered only the hospitals in the HACRP file.
+  It now also prices every hospital the same year's Readmissions supplemental file or Table 16B lists that the HACRP
+  file doesn't (`emit_dollars.hac_unlisted_records`): eight on the FY2026 files. Every row now carries `hacListed`;
+  theirs is false, and they are never cut by the HAC program. Three have an FY2026 impact-file row and are
+  estimated (200041, 330211, 420117); five have none and take the status `no-inputs` (010102, 110153, 200052, 330144,
+  450498). A cap (`HAC_UNLISTED_MAX`, 8) stops the build when a later file has more. Effect on the national sums:
+  three more estimated hospitals (2,974), $15.1 million more modeled pay, HVBP -$5,600 (420117's cut), HRRP and HAC
+  unchanged; `VBP_UNLISTED_MAX` rises from 524 to 526 for the two of them Table 16B doesn't list.
+- **What changed, 2: the HVBP pool beside CMS's.** New top-level `vbpPool`: CMS's estimate of the year's value-based
+  incentive pool, read from Table 16B's footnote ($1.79 billion for FY2026, `ipps.read_vbp_pool`), beside the same 2%
+  of the base payments modeled here for the 2,448 estimated hospitals Table 16B lists ($1.64 billion, 8% less). Nothing
+  is fitted to it: the family Methods page states the comparison, so a reader knows the HVBP dollars may run low by
+  about that much. New-technology add-on payments (excluded, about 1.9% of the base) explain part of the gap.
+- **What changed, 3: the end dates.** `assumptions.mdhEnd` and `lowVolumeEnd` move from 2026-12-31 to 2027-03-31
+  (sections 306 and 307 of Division D of H.R. 1520, signed December 12, 2026; hrrp methods_version 4). Both fall after
+  FY2026 ends, so no FY2026 figure moves.
+- **Not changed:** every existing row's figures.
 
 ## hcris methods_version 1 (2026-11-05)
 - `data/emitted/hcris/fy<YYYY>/hcris.json`, FY2011 to FY2026, is the first emission of the HCRIS layer: Medicare

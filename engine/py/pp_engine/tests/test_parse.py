@@ -6,7 +6,7 @@ from pp_engine.parse import (SchemaError, impact_fy, num, read_cbsa_names, read_
 
 HGI_HEADER = ('"Facility ID","Facility Name","Address","City/Town","State","ZIP Code","County/Parish",'
               '"Hospital Type","Hospital Ownership","Hospital overall rating"\n')
-IMPACT_HEADER = "Provider Number\tName\tGeographic Labor Market Area\tFIPS County Code\tFY 2027 Wage Index\tURGEO\tResident to Bed Ratio\tBeds\tOwnership Control Type\tProvider Type\tMDH Flag\n"
+IMPACT_HEADER = "Provider Number\tName\tGeographic Labor Market Area\tFIPS County Code\tFY 2027 Wage Index\tURGEO\tResident to Bed Ratio\tBeds\tOwnership Control Type\tProvider Type\tMDH Flag\tSection 401 Hospital\n"
 POS_HEADER = "PRVDR_NUM,PRVDR_CTGRY_SBTYP_CD,FAC_NAME,ST_ADR,CITY_NAME,STATE_CD,ZIP_CD,CRTFD_BED_CNT,PGM_TRMNTN_CD,TRMNTN_EXPRTN_DT\n"
 
 
@@ -69,14 +69,14 @@ class Hgi(unittest.TestCase):
 
 class Impact(unittest.TestCase):
     def test_a_blank_fips_is_none(self):
-        text = IMPACT_HEADER + "990001\tInvented Hospital\t\t\t1.0\tLURBAN\t0\t10\t3\t1\tN\n"
+        text = IMPACT_HEADER + "990001\tInvented Hospital\t\t\t1.0\tLURBAN\t0\t10\t3\t1\tN\t\n"
         self.assertEqual((read_impact(text)["990001"]["fips"], read_impact(text)["990001"]["cbsa_geo"]), (None, ""))
 
     def test_reads_rows_and_fy(self):
-        text = "Title\n" + IMPACT_HEADER + "990001\tInvented Hospital\t99999\t1001\t1.0\tLURBAN\t0.3\t120\t3\t16\tN\n"
+        text = "Title\n" + IMPACT_HEADER + "990001\tInvented Hospital\t99999\t1001\t1.0\tLURBAN\t0.3\t120\t3\t16\tN\tY\n"
         self.assertEqual(impact_fy(text), 2027)
         self.assertEqual(read_impact(text)["990001"], {"name": "Invented Hospital", "urgeo": "LURBAN", "irb": 0.3, "beds": 120,
-                                                       "own": "3", "ptype": 16, "mdh": False, "fips": "01001",
+                                                       "own": "3", "ptype": 16, "mdh": False, "sec401": True, "fips": "01001",
                                                        "cbsa_geo": "99999"})
 
     def test_fy_needs_exactly_one_year(self):

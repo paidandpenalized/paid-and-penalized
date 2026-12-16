@@ -57,7 +57,7 @@ function programTop({ title, subtitle, fy, counts, boundaryText, periods, source
 <div class="prog__intro stack">
 <p class="cap kicker prog__kicker">${fill('kicker', { subtitle, fy: fyText })}</p>
 <h1 class="prog__title">${at < 0 ? title : html`${title.slice(0, at)} <span class="prog__title-pen">${title.slice(at + 1)}</span>`}</h1>
-<p class="prog__lede">${t('progLedeScore')} ${fill('progLedeCut', { pct: REDUCTION_TEXT })} <strong>${fill('progLedeCount', { fy: fyText, yes: count(counts.yes), decided: count(counts.decided) })}</strong> ${t('progLedeEnd')}</p>
+<p class="prog__lede">${t('progLedeScore')} ${fill('progLedeCut', { pct: REDUCTION_TEXT })} <strong>${fill('progLedeCount', { fy: fyText, yes: count(counts.yes), decided: count(counts.decided) })}</strong> ${t('progLedeEnd')}${counts.allDecided > counts.decided ? ` ${fill('progLedeAll', { unscored: count(counts.allDecided - counts.decided), allYes: count(counts.allYes), allDecided: count(counts.allDecided) })}` : ''}</p>
 ${searchUrl && html`<div class="prog__find stack">
 ${searchBox(searchUrl, { id: 'hero', hero: true })}
 ${tryMarkup && html`<p class="prog__try">${tryMarkup}</p>`}
@@ -65,7 +65,7 @@ ${tryMarkup && html`<p class="prog__try">${tryMarkup}</p>`}
 </div>
 <div class="prog__card stack">
 <div class="form prog__summary">
-${formTitle(fill('summaryTitle', { fy: fyText }), fillKeep('summaryReleased', { date: isoDate(source.pdcReleased) }, ['date']))}
+${formTitle(fill('summaryTitle', { fy: fyText }), fillKeep('summaryReleased', { date: isoDate(source.pdcModified) }, ['date']))}
 ${[
     { label: t('summaryCut'), value: count(counts.yes), size: 'big', note: fill('summaryCutNote', { decided: count(counts.decided) }) },
     { label: t('summaryPct'), value: REDUCTION_TEXT, size: 'big', note: t('summaryPctNote') },
@@ -76,7 +76,7 @@ ${[
     { label: t('summaryPayYear'), value: range('summaryPayYearValue', payYear), size: 'sm', note: fill('summaryPayYearNote', { fy: fyText }) },
   ].filter(Boolean).map((field, i) => html`${formField({ no: i + 1, ...field })}
 `)}</div>
-${stamp({ label: fill('stampReleased', { date: shortIsoDate(source.pdcReleased) }) })}
+${stamp({ label: fill('stampReleased', { date: shortIsoDate(source.pdcModified) }) })}
 </div>
 </header>`;
 }

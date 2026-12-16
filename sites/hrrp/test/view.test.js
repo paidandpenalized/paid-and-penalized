@@ -141,13 +141,16 @@ test('a metro code with no metro name reads as outside the metro areas', () => {
   assert.ok(!v.crumbs.some((c) => c.href.includes('/metro/')));
 });
 
-test('the hub has a page for every hospital in the master; HACRP only for one in the dollar file', () => {
+test('the hub has a page for every hospital in the master; HACRP only for one the dollar file marks HACRP-listed', () => {
   const outside = hospital({ id: '990050' });
-  const master = new Map([[CUT.id, {}], [outside.id, {}]]);
-  const dollars = new Map([[CUT.id, { ccn: CUT.id, status: 'estimated', net: -1000 }]]);
+  const unlisted = hospital({ id: '990052' });
+  const master = new Map([[CUT.id, {}], [outside.id, {}], [unlisted.id, {}]]);
+  const dollars = new Map([[CUT.id, { ccn: CUT.id, status: 'estimated', net: -1000, hacListed: true }],
+    [unlisted.id, { ccn: unlisted.id, status: 'estimated', net: -1000, hacListed: false }]]);
   const both = { ...ctxOf(), master, dollars };
   assert.deepEqual([hospitalView(CUT, both).inHub, hospitalView(CUT, both).inHacrp], [true, true]);
   assert.deepEqual([hospitalView(outside, both).inHub, hospitalView(outside, both).inHacrp], [true, false], 'in the master, not the dollar file');
+  assert.equal(hospitalView(unlisted, both).inHacrp, false, 'priced, but not in the HACRP file: no HACRP page');
   assert.equal(hospitalView(hospital({ id: '990051' }), both).inHub, false, 'in neither file');
   assert.deepEqual([hospitalView(CUT, ctxOf()).inHub, hospitalView(CUT, ctxOf()).inHacrp], [true, true], 'no master or dollar file in the context (a slice): in');
 });

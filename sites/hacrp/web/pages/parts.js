@@ -38,7 +38,7 @@ export const asofBar = lastCall(({ fy, periods, source, typeFy = null, geocoded 
       { label: fillKeep('asofPsiLabel', { short: SHORT_NAMES.PSI90 }, ['short']), value: period('asofPsi', periods.psi90) },
       { label: t('asofHaiLabel'), value: period('asofHai', periods.hai) },
       { label: t('asofLatestLabel'), value: fill('asofLatest', { fy: String(fy) }) },
-      { label: t('asofReleasedLabel'), value: fillKeep('asofReleased', { date: isoDate(source.pdcReleased) }, ['date']) },
+      { label: t('asofReleasedLabel'), value: fillKeep('asofReleased', { date: isoDate(source.pdcModified) }, ['date']) },
       ...(typeFy ? [{ label: t('asofTypeLabel'), value: fill('asofType', { fy: String(typeFy) }) }, { label: t('asofBedsLabel'), value: t('asofBeds') }] : []),
       ...(geocoded ? [{ label: t('asofMapLabel'), value: t('asofMap') }] : []),
     ],
@@ -97,7 +97,7 @@ export function citation({ fy, title, path, source }) {
     source: sourcePlain({ fy, source }),
   });
   // The dataset id would break at its hyphen, and the release date at its spaces; the URL may still break anywhere.
-  return citationShell({ heading: t('citeHeading'), text: keepWhole(text, [`(${source.id})`, isoDate(source.pdcReleased)]), button: t('citeCopy'), copied: t('citeCopied'), failed: t('citeFailed') });
+  return citationShell({ heading: t('citeHeading'), text: keepWhole(text, [`(${source.id})`, isoDate(source.pdcModified)]), button: t('citeCopy'), copied: t('citeCopied'), failed: t('citeFailed') });
 }
 
 // A link that prints its full address after its words. A site path carries the address in data-print-href, which

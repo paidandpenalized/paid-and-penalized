@@ -7,7 +7,7 @@ import { once } from './once.js';
 // The columns of a row, in the order the build writes them. The decoder reads by name through the asset's own `cols`, so
 // it needs only that every one of these is there.
 export const HUB_COLS = Object.freeze(['ccn', 'name', 'city', 'state', 'status', 'beds', 'teach', 'x', 'y', 'base', 'total',
-  'hrrp', 'hvbp', 'hac', 'net', 'hrrpF', 'vbpF', 'cut', 'hrrpL', 'vbpL', 'inHrrp', 'decided']);
+  'hrrp', 'hvbp', 'hac', 'net', 'hrrpF', 'vbpF', 'cut', 'hrrpL', 'vbpL', 'inHrrp', 'decided', 'inHacrp']);
 
 // The one-letter code the asset holds for each status, and the words it decodes to. The build's encoder (hub/asset.js)
 // reads the same map; a test holds its keys to the statuses the pages have words for.
@@ -26,12 +26,13 @@ function flag(ccn, name, value) {
 // An estimated row's figures, as hubHospitals' `est` has them. The asset leaves out `after` and `atStake`, which follow
 // from the rest (the build checks they do): the pay after Readmissions and value-based purchasing, and 1% of it. `pct`
 // is each program's dollars as a percent of the hospital's estimated pay (pctOf).
-function decodeEstimate(ccn, v) {
+function decodeEstimate(ccn, v, hacListed) {
   for (const c of NUMBER_COLS) if (!Number.isFinite(v(c))) throw new RangeError(`hub asset: ${ccn} has no ${c}`);
   const [base, total, hrrp, hvbp, hac, net] = DOLLAR_COLS.map(v);
   return {
     base, total, hrrp, hvbp, hac, net, ...derivedDollars({ total, hrrp, hvbp }),
     hrrpFactor: v('hrrpF'), vbpFactor: v('vbpF'), cut: flag(ccn, 'cut', v('cut')), hrrpListed: flag(ccn, 'hrrpL', v('hrrpL')), vbpListed: flag(ccn, 'vbpL', v('vbpL')),
+    hacListed,
     share: netShare(net, total),
     pct: pctOf({ total, hrrp, hac, hvbp, net }),
   };
@@ -44,7 +45,8 @@ function bedsOf(ccn, value) {
 }
 
 // The asset as `{ fy, mapW, mapH, hospitals, byCcn }`: hospitals in the asset's order, each `{ ccn, name, city, state,
-// status, beds, teach, x, y, inHrrp, cut, decided, est }` (status in words; cut CMS's HAC decision; decided whether CMS
+// status, beds, teach, x, y, inHrrp, cut, decided, inHacrp, est }` (status in words; cut CMS's HAC decision; inHacrp
+// whether the HACRP file lists it (an estimate's hacListed too); decided whether CMS
 // scored it and decided Yes or No, the HACRP pages' population; beds the bed count, whose size band engine/js/peers.js
 // bedBand works out, or null; x and y a place on the map at mapW wide, or null; est null unless the status is
 // 'estimated'), and byCcn a Map. Throws on an asset it cannot read rather than guess.
@@ -59,10 +61,11 @@ export function decodeRows(asset) {
     const status = STATUS.get(v('status'));
     if (!status) throw new RangeError(`hub asset: ${v('ccn')} has the status "${v('status')}"`);
     const beds = bedsOf(v('ccn'), v('beds'));
+    const inHacrp = flag(v('ccn'), 'inHacrp', v('inHacrp'));
     return {
       ccn: v('ccn'), name: v('name'), city: v('city'), state: v('state'), status, beds, teach: v('teach'),
       x: v('x'), y: v('y'), inHrrp: flag(v('ccn'), 'inHrrp', v('inHrrp')), cut: flag(v('ccn'), 'cut', v('cut')), decided: flag(v('ccn'), 'decided', v('decided')),
-      est: status === 'estimated' ? decodeEstimate(v('ccn'), v) : null,
+      inHacrp, est: status === 'estimated' ? decodeEstimate(v('ccn'), v, inHacrp) : null,
     };
   });
   return { fy, mapW, mapH, hospitals, byCcn: new Map(hospitals.map((h) => [h.ccn, h])) };

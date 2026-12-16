@@ -243,7 +243,7 @@ _FY2026_CHECKS = CheckTargets(
     # (`ImpactYear.uc_pool`: $7,713,127,500, 90 FR 36886-36889). The impact file's factors share out the whole pool, so
     # the sum falls short only by the hospitals outside the estimate: Puerto Rico's, those not in the HACRP file and
     # those without inputs. More than 5% short would mean DSH hospitals dropped in the join. It can pass 1 only by the
-    # per-claim supplemental payments of IHS and Tribal hospitals (`dollars._uncompensated_care`), part of the roughly
+    # per-claim supplemental payments of IHS and Tribal hospitals (`dollars.uncompensated_care`), part of the roughly
     # $108 million of supplemental payments in the rule's $7.821 billion total (90 FR 37262), so 2% over is the most it
     # can be. Set before the sum was computed (2026-10-23).
     uc_pool_share=(0.95, 1.02))
@@ -412,7 +412,8 @@ def read_payment_inputs(text, rates):
 
 
 def read_estimate_inputs(text, fy, grouper):
-    """A final-rule IPPS impact file (tab-delimited) -> {ccn: {wi, cola, cases, cmi, cmi_hsp, qual_red, ehr_red, hsp}}:
+    """A final-rule IPPS impact file (tab-delimited) -> {ccn: {wi, cola, cases, cmi, cmi_hsp, qual_red, ehr_red, hsp,
+    ime_op, dsh_op, outlier_op, ucp_factor, ucp_per_claim, bills}}:
     the payment inputs of the HRRP dollar estimate. Ported from Thirty Day Readmissions (pipeline/hrrp/parse.py
     `read_impact` at 33d1959). It is Thirty Day Readmissions' base-payment model's reader, kept separate from
     `read_payment_inputs` (the family estimate's, which reads a year through `IMPACT_YEARS`); retire it when the
@@ -421,15 +422,22 @@ def read_estimate_inputs(text, fy, grouper):
     the file's variable notes call "generally applicable for SCH and MDH providers paid under their Hospital Specific
     Payment rate" (the MDH add-on's hospital-specific side). A blank cost-of-living adjustment is 1.0;
     `qual_red` and `ehr_red` are the proxy reduction flags equal to 1; `wi`, `cases`, `cmi`, `cmi_hsp` and `hsp` are
-    None when blank. MDH status is not read here: it has one source, the hospital master's provider types (`program_fields`)."""
+    None when blank. MDH status is not read here: it has one source, the hospital master's provider types (`program_fields`).
+    The rest price the federal operating payment an MDH's hospital-specific payment is compared with
+    (`hrrp.est_federal_operating`), with the family estimate's columns and meanings (`_SHARED_COLUMNS`): the IME, DSH and
+    operating outlier fractions (`ime_op`, `dsh_op`, `outlier_op`; blank is 0), Factor 3 (`ucp_factor`; blank is None),
+    the per-claim amount (`ucp_per_claim`; blank is 0) and `bills`, an int (blank is 0)."""
+    shared = {k: _SHARED_COLUMNS[k] for k in ("ime_op", "dsh_op", "outlier_op", "ucp_factor", "ucp_per_claim", "bills")}
     columns = {"ccn": "Provider Number", "wi": f"FY {fy} Wage Index", "cola": "Cost of Living Adjustment",
                "cases": f"CASETA{grouper}", "cmi": f"TACMIV{grouper}", "cmi_hsp": f"CMIV{grouper}",
-               "qual_red": "Proxy Quality Reduction", "ehr_red": "Proxy EHR Reduction", "hsp": "HSP Rate"}
+               "qual_red": "Proxy Quality Reduction", "ehr_red": "Proxy EHR Reduction", "hsp": "HSP Rate", **shared}
 
     def build(r):
         return {"wi": num(r["wi"]), "cola": num(r["cola"]) or 1.0, "cases": num(r["cases"]), "cmi": num(r["cmi"]),
                 "cmi_hsp": num(r["cmi_hsp"]), "qual_red": num(r["qual_red"]) == 1, "ehr_red": num(r["ehr_red"]) == 1,
-                "hsp": num(r["hsp"])}
+                "hsp": num(r["hsp"]), "ime_op": num(r["ime_op"]) or 0.0, "dsh_op": num(r["dsh_op"]) or 0.0,
+                "outlier_op": num(r["outlier_op"]) or 0.0, "ucp_factor": num(r["ucp_factor"]),
+                "ucp_per_claim": num(r["ucp_per_claim"]) or 0.0, "bills": to_int(r["bills"]) or 0}
     label = f"FY{fy} impact file"
     return index_by_ccn(table(rows(text, "\t"), columns["ccn"], columns, label), build, label)
 
@@ -467,6 +475,20 @@ def read_hrrp_factors(text):
     .txt`; the headers are the same) -> {ccn: the year's payment adjustment factor}, a multiplier of 1 or less (CMS's
     published figure: the reduction is 1 minus it), 0.97 to 1 (`HRRP_FACTOR_RANGE`). Footer rows are skipped."""
     return _factors(text, "Hospital CCN", "Payment adjustment factor", "HRRP supplemental file", HRRP_FACTOR_RANGE)
+
+
+_VBP_POOL = re.compile(r"estimated amount available for value-based incentive payments to hospitals for FY (\d{4}) is "
+                       r"\$(\d+(?:\.\d+)?) billion")
+
+
+def read_vbp_pool(text, fy=2026):
+    """Table 16B's footnote figure for the year's value-based incentive payment pool, in dollars: "the estimated amount
+    available for value-based incentive payments to hospitals for FY 2026 is $1.79 billion" -> 1_790_000_000. CMS
+    rounds it to hundredths of a billion. A table whose footnote names no pool, more than one or another year raises."""
+    found = _VBP_POOL.findall(text)
+    if len(found) != 1 or int(found[0][0]) != fy:
+        raise SchemaError(f"FY{fy} Table 16B: expected one footnote giving the FY{fy} pool, found {found}")
+    return round(float(found[0][1]) * 1e9)
 
 
 def read_vbp_factors(text, fy=2026):
