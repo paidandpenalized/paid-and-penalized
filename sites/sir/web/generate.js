@@ -16,7 +16,7 @@ import { programView } from './view.js';
 
 // ctx: the build's context (pipeline/site/context.js); sir, atlas: data.js's loads (tests pass their own); released: whether
 // the site's pages may be indexed in a production build; log: where progress lines go. Returns the two dates the hub's
-// corrections page lists: CMS's release date of the file and the day the SIR file was built.
+// corrections page lists: the day CMS last updated the file and the day the SIR file was built.
 export function generateSir(ctx, { sir = loadSir(), atlas = loadAtlas(), released = SITE.sites.sir.released, log = console.log } = {}) {
   const robots = robotsFor({ env: ctx.env, released });
   const { assets } = ctx;
