@@ -17,8 +17,8 @@ import { methodsPage } from './pages/methods.js';
 import { programDescription, programPage, programTitle } from './pages/program.js';
 
 // The newest date of CMS's among the inputs the page shows (the participant and CJR-X lists' as-of dates, the regional
-// prices' date and the quality measures' release): the date the corrections page gives for the site.
-const newestCmsDate = (meta) => [meta.listAsOf, meta.cjrxAsOf, meta.pricesDated, meta.qualityReleased].sort().at(-1);
+// prices' date and the day CMS last updated the quality measures' file): the date the corrections page gives for the site.
+const newestCmsDate = (meta, sources) => [meta.listAsOf, meta.cjrxAsOf, meta.pricesDated, sources.find((e) => e.id === 'team-quality').pdcModified].sort().at(-1);
 
 // The CCNs among the lookup's codes rows ([ccn, code, arg]) that the family search's file (hub/search/asset.js: cols and
 // rows) can't find: no row there, or one with no name. The lookup lists only hospitals that file names, so each of these
@@ -40,6 +40,7 @@ const writtenSearch = (ctx) => readJson(join(ctx.outDir, ctx.assets.shell.search
 export function generateTeam(ctx, { team = loadTeam(), master = loadMaster(), atlas = loadAtlas(), search = writtenSearch(ctx), released = SITE.sites.team.released, log = console.log } = {}) {
   const robots = robotsFor({ env: ctx.env, released });
   const { assets } = ctx;
+  const sources = loadSources(team);
   // The lookup's codes and words: one hashed file, fetched on the box's first focus (client/lookup.js). Every hospital it
   // places must be one the family search names, or the box would never list it: the build stops, saying how many (never
   // which: build logs are public).
@@ -59,9 +60,9 @@ export function generateTeam(ctx, { team = loadTeam(), master = loadMaster(), at
   };
   ctx.dataset(dataset);
   ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ team, master, atlas, robots, assets, lookupUrl, calcUrl, search, dataset }) });
-  ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ team, sources: loadSources(team), shared: loadSharedSources(), robots, assets }) });
+  ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ team, sources, shared: loadSharedSources(), robots, assets }) });
   log(`TEAM: 2 pages under ${PROGRAM_PATH}, ${team.counts.listed} hospitals on CMS's list`);
-  return { updated: { cmsReleased: newestCmsDate(team.meta), changed: builtOn(team.built_at) } };
+  return { updated: { cmsReleased: newestCmsDate(team.meta, sources), changed: builtOn(team.built_at) } };
 }
 
 // The TEAM site's build manifest: the program page's script (client/page.js), beside the figures' (assets.js.figure).

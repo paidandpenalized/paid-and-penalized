@@ -34,8 +34,9 @@ const [TA, TB, TC] = Object.keys(TRACKS);
 
 // ---------- the sections ----------
 
-// The date CMS gives a pin: the list's own as-of date, else a release or change date, else the file's Last-Modified.
-const dateOf = (e) => e.asOf ?? e.pdcReleased ?? e.pdcModified ?? e.datasetModified ?? e.derivedFrom?.lastModified ?? null;
+// The date CMS gives a pin: the list's own as-of date, else the day CMS last changed the file (a catalog
+// release date only when that is missing), else the file's Last-Modified.
+const dateOf = (e) => e.asOf ?? e.pdcModified ?? e.pdcReleased ?? e.datasetModified ?? e.derivedFrom?.lastModified ?? null;
 const hrefOf = (e) => e.landingPage ?? e.downloadUrl ?? e.derivedFrom?.downloadUrl ?? null;
 // Who publishes a pin, by its address. A pin from anywhere else throws, so a new source gets a publisher on purpose.
 const PUBLISHERS = [[/^https:\/\/(www\.|data\.)?cms\.gov\//, 'pubCms'], [/^https:\/\/[\w.]*census\.gov\//, 'pubCensus'],

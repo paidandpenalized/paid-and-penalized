@@ -10,11 +10,11 @@ import { REPO_ROOT, dollarsPath, masterPath, medicaidPath, newestYear, readJson,
 const CMS_HOST = /(^|\.)(cms|medicaid)\.gov$/;
 export const isCms = (entry) => [entry.downloadUrl, entry.derivedFrom?.downloadUrl, entry.memberOf?.downloadUrl]
   .some((url) => typeof url === 'string' && CMS_HOST.test(new URL(url).hostname));
-// The date CMS gives a pinned input, the first of: the Provider Data Catalog's release date (what HACRP's corrections line
-// gives), its modified date, data.medicaid.gov's dataset modified date, and the Last-Modified date CMS's server gave the
+// The date CMS gives a pinned input, the first of: the day the Provider Data Catalog says CMS last updated the file (what the
+// other sites' corrections lines give), the catalog's release date, data.medicaid.gov's dataset modified date, and the Last-Modified date CMS's server gave the
 // file the pin was cut from; null with none. Never `retrieved`: that is the day this site downloaded the file, not a date
 // of CMS's.
-export const cmsDate = (entry) => entry.pdcReleased ?? entry.pdcModified ?? entry.datasetModified ?? entry.derivedFrom?.lastModified ?? null;
+export const cmsDate = (entry) => entry.pdcModified ?? entry.pdcReleased ?? entry.datasetModified ?? entry.derivedFrom?.lastModified ?? null;
 // The newest such date among the given pinned inputs (manifest entries): the scenario is built from many files, so the
 // corrections page gives the newest date CMS put on any of them (hub/copy.js correctionsSiteScenario says so).
 export function newestCmsDate(entries) {

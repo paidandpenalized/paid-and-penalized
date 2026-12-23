@@ -51,7 +51,7 @@ ${asofBar({
       { label: t('asofPrices'), value: isoDate(team.meta.pricesDated) },
       { label: t('asofCjrx'), value: isoDate(team.meta.cjrxAsOf) },
       { label: t('asofEpisodes'), value: fill('asofEpisodesValue', { from, to }) },
-      { label: t('asofQuality'), value: isoDate(team.meta.qualityReleased) },
+      { label: t('asofQuality'), value: fill('asofQualityValue', { date: isoDate(team.meta.qualityReleased) }) },
     ],
   })}
 </div>`;

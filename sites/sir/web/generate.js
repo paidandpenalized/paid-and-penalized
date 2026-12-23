@@ -16,7 +16,7 @@ import { programView } from './view.js';
 
 // ctx: the build's context (pipeline/site/context.js); sir, atlas: data.js's loads (tests pass their own); released: whether
 // the site's pages may be indexed in a production build; log: where progress lines go. Returns the two dates the hub's
-// corrections page lists: CMS's release date of the file and the day the SIR file was built.
+// corrections page lists: the day CMS last updated the file and the day the SIR file was built.
 export function generateSir(ctx, { sir = loadSir(), atlas = loadAtlas(), released = SITE.sites.sir.released, log = console.log } = {}) {
   const robots = robotsFor({ env: ctx.env, released });
   const { assets } = ctx;
@@ -38,7 +38,7 @@ export function generateSir(ctx, { sir = loadSir(), atlas = loadAtlas(), release
   ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view, robots, assets, hospitalsUrl, csvUrl, dataset }) });
   ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ view, sources, robots, assets, searchUrl: hospitalsUrl }) });
   log(`Infections: 2 pages under ${PROGRAM_PATH}, ${count(view.hospitals.length)} hospitals with a result`);
-  return { updated: { cmsReleased: view.meta.released, changed: builtOn(sir.built_at) } };
+  return { updated: { cmsReleased: view.meta.modified, changed: builtOn(sir.built_at) } };
 }
 
 // The infections site's build manifest: the program page's script (client/program.js), beside the figures' (assets.js.figure).

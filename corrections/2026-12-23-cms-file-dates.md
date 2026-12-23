@@ -1,0 +1,3 @@
+# Infections, Surgical Episodes and Medicaid Work Requirement: the dates on CMS's files
+
+This page's "Each site's data" list dated CMS's file for Infections, and the newest CMS file that Surgical Episodes and the Medicaid Work Requirement scenario use, November 12, 2026. That was the day CMS's Provider Data Catalog released the files, not the date on them. The list now gives the day the catalog says CMS last updated the Infections file, October 19, 2026; the date of Surgical Episodes' newest file, the regional prices, November 4, 2026; and the day CMS last updated the scenario's newest file, its list of hospitals, October 26, 2026. The source tables on the Methods pages of Surgical Episodes and the scenario now prefer the same date. No hospital's numbers changed.
