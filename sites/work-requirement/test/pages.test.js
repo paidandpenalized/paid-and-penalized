@@ -126,7 +126,7 @@ test('every page links the shared stylesheet, then the site\'s own', () => {
 });
 
 // /corrections/ lists one date of CMS's per site. The scenario is built from many files, so it gives the newest date CMS
-// put on any of them: a CMS-served input's release or modified date, else the Last-Modified of the CMS file it was cut
+// put on any of them: the day CMS last updated a CMS-served input (its catalog release date only when that is missing), else the Last-Modified of the CMS file it was cut
 // from; never the day this site downloaded it.
 test('the corrections date: the newest date CMS gives any of the scenario file\'s CMS inputs, by a stated rule', () => {
   const manifest = new Map(readJson(REPO_ROOT + 'data/pinned/manifest.json').map((e) => [e.id, e]));
@@ -139,7 +139,8 @@ test('the corrections date: the newest date CMS gives any of the scenario file\'
   assert.ok(entries.some((e) => e.retrieved > data.meta.cmsReleased));
   // The rule on its own: the order of the dates, the hosts, and no date from a download day or another publisher.
   const cms = 'https://data.cms.gov/x.csv';
-  assert.equal(cmsDate({ pdcReleased: '2026-08-13', pdcModified: '2026-01-26' }), '2026-08-13');
+  assert.equal(cmsDate({ pdcReleased: '2026-08-13', pdcModified: '2026-01-26' }), '2026-01-26');
+  assert.equal(cmsDate({ pdcReleased: '2026-08-13' }), '2026-08-13');
   assert.equal(cmsDate({ pdcModified: '2026-01-26', datasetModified: '2026-02-17' }), '2026-01-26');
   assert.equal(cmsDate({ datasetModified: '2026-02-17', derivedFrom: { lastModified: '2026-10-05' } }), '2026-02-17');
   assert.equal(cmsDate({ derivedFrom: { lastModified: '2026-10-05' }, retrieved: '2026-11-04' }), '2026-10-05');
