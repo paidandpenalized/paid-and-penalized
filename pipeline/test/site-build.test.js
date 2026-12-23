@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT, filesUnder, readJson, repoFiles } from '../files.js';
+import { REPO_ROOT, filesUnder, readJson, readManifest, repoFiles } from '../files.js';
 import { COPY_FILE, buildAssets, hash8, stripClaims, stylesheet, withoutClaims } from '../site/assets.js';
 import { build as esbuild } from 'esbuild';
 import { HUB } from '../../hub/pages.js';
@@ -14,6 +14,7 @@ import { loadHrrp } from '../../sites/hrrp/web/data.js';
 import { hospitalPath as hrrpHospitalPath } from '../../sites/hrrp/web/links.js';
 import { loadMedicaid } from '../../sites/work-requirement/web/data.js';
 import { WR, generateWr } from '../../sites/work-requirement/web/generate.js';
+import { loadSir } from '../../sites/sir/web/data.js';
 import { SIR, generateSir } from '../../sites/sir/web/generate.js';
 import { TEAM, generateTeam } from '../../sites/team/web/generate.js';
 import { METHODS_PATH as WR_METHODS, PROGRAM_PATH as WR_PROGRAM } from '../../sites/work-requirement/web/links.js';
@@ -446,6 +447,17 @@ test('HACRP gives the build its two dates, which /corrections/ shows', async () 
   const text = readFileSync(join(out, 'corrections', 'index.html'), 'utf8');
   assert.ok(text.includes(`<time datetime="${DATA.source.pdcModified}">`));
   assert.ok(text.includes(`<time datetime="${newestBuilt(DATA)}">`));
+});
+
+test('/corrections/ dates the Infections and TEAM files by CMS\'s last update, never the catalog\'s release', async () => {
+  const text = readFileSync(join(await builtSlice(), 'corrections', 'index.html'), 'utf8');
+  const manifest = new Map(readManifest().map((e) => [e.id, e]));
+  const lineOf = (id) => [...text.matchAll(/<li>[\s\S]*?<\/li>/g)].map(([li]) => li).find((li) => li.includes(`${SITE.sites[id].title}:`));
+  const sir = loadSir();
+  const pin = manifest.get(`hai-cy${sir.meta.cy}`);
+  assert.notEqual(pin.pdcModified, pin.pdcReleased, 'the two dates differ, so the check means something');
+  assert.ok(lineOf('sir').includes(`<time datetime="${pin.pdcModified}">`));
+  for (const [id, quality] of [['sir', pin], ['team', manifest.get('team-quality')]]) assert.ok(!lineOf(id).includes(`<time datetime="${quality.pdcReleased}">`), id);
 });
 
 // A rule for a hub page's own parts: the hospital page's (.hh), the home page's story (.story) or the placeholder pages'

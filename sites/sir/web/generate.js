@@ -38,7 +38,7 @@ export function generateSir(ctx, { sir = loadSir(), atlas = loadAtlas(), release
   ctx.emit({ path: PROGRAM_PATH, robots, text: programPage({ view, robots, assets, hospitalsUrl, csvUrl, dataset }) });
   ctx.emit({ path: METHODS_PATH, robots, text: methodsPage({ view, sources, robots, assets, searchUrl: hospitalsUrl }) });
   log(`Infections: 2 pages under ${PROGRAM_PATH}, ${count(view.hospitals.length)} hospitals with a result`);
-  return { updated: { cmsReleased: view.meta.released, changed: builtOn(sir.built_at) } };
+  return { updated: { cmsReleased: view.meta.modified, changed: builtOn(sir.built_at) } };
 }
 
 // The infections site's build manifest: the program page's script (client/program.js), beside the figures' (assets.js.figure).

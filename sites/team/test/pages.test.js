@@ -72,8 +72,10 @@ test('the site is registered released: a live program, indexable and in the site
     const named = /data-codes="(\/assets\/team-lookup\.[0-9a-f]{8}\.json)"/.exec(readFileSync(join(dir, PROGRAM_PATH, 'index.html'), 'utf8'));
     assert.ok(named, 'the program page names the lookup\'s file');
     assert.deepEqual(JSON.parse(readFileSync(join(dir, named[1]), 'utf8')), JSON.parse(JSON.stringify(lookupFile(team))));
-    // The newest date of CMS's among the inputs the page shows, and the day the file was built.
-    const dates = [team.meta.listAsOf, team.meta.cjrxAsOf, team.meta.pricesDated, team.meta.qualityReleased].sort();
+    // The newest date of CMS's among the inputs the page shows (the quality file's is its last update, not the catalog's
+    // release), and the day the file was built.
+    const quality = loadSources(team).find((e) => e.id === 'team-quality');
+    const dates = [team.meta.listAsOf, team.meta.cjrxAsOf, team.meta.pricesDated, quality.pdcModified].sort();
     assert.deepEqual(result, { updated: { cmsReleased: dates.at(-1), changed: team.built_at.slice(0, 10) } });
   }));
 

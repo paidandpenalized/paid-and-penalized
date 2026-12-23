@@ -48,7 +48,7 @@ export function programView(file, { atlas }) {
   const byCcn = new Map(hospitals.map((h) => [h.ccn, h]));
   const meta = {
     cy: file.meta.cy, baseline: file.meta.baseline, old: file.meta.prior.baseline, prior: file.meta.prior.cy,
-    released: file.meta.released, releasedText: isoDate(file.meta.released), releasedShort: shortIsoDate(file.meta.released), window: { start: file.meta.start, end: file.meta.end },
+    modified: file.meta.modified, released: file.meta.released, releasedText: isoDate(file.meta.released), releasedShort: shortIsoDate(file.meta.released), window: { start: file.meta.start, end: file.meta.end },
     fileN: file.meta.ccns, historyYears: [file.years[0].cy, file.meta.prior.cy], control: [file.meta.prior.cy - 1, file.meta.prior.cy],
   };
   const withSir = (id) => hospitals.filter((h) => h.m[id] && h.m[id].sir !== null);
