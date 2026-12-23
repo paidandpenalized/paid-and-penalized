@@ -354,6 +354,7 @@ export const COPY = {
   asofEpisodes: { text: 'Medicare discharges', claim: null },
   asofEpisodesValue: { text: '{from} and {to}', claim: null },
   asofQuality: { text: 'Quality measures', claim: null },
+  asofQualityValue: { text: 'released {date}', claim: null },
 
   // The share card's two figures' labels (tools/og/card.js): the hospitals on CMS's list, and the areas CMS drew.
   ogListed: { text: "Hospitals on CMS's TEAM list", claim: null },

@@ -18,6 +18,7 @@ import { CLAIM_PREFIX, EXAMPLE, SECTIONS, TRACKS } from '../web/constants.js';
 import { COPY } from '../web/copy.js';
 import { COPY as LOOKUP, lookupFile } from '../web/lookup-copy.js';
 import { COPY as SEARCH } from '../../../hub/search/copy.js';
+import { isoDate } from '../../../web/render/format.js';
 import { escapeHtml } from '../../../web/render/html.js';
 import { loadAtlas, loadMaster, loadSharedSources, loadSources, loadTeam } from '../web/data.js';
 import { TEAM, generateTeam, lookupMissing } from '../web/generate.js';
@@ -76,6 +77,8 @@ test('the site is registered released: a live program, indexable and in the site
     // release), and the day the file was built.
     const quality = loadSources(team).find((e) => e.id === 'team-quality');
     const dates = [team.meta.listAsOf, team.meta.cjrxAsOf, team.meta.pricesDated, quality.pdcModified].sort();
+    // The page shows the quality file's other date, and calls it the release.
+    assert.ok(words(program).includes(`released ${isoDate(team.meta.qualityReleased)}`));
     assert.deepEqual(result, { updated: { cmsReleased: dates.at(-1), changed: team.built_at.slice(0, 10) } });
   }));
 

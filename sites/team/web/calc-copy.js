@@ -189,7 +189,7 @@ export const COPY = {
   slideHyp: { text: 'Hypothetical · standardized dollars', claim: null },
   slideHypMine: { text: '{hyp} · {mine}', claim: null },
   slideSource: {
-    text: "Sources: CMS's TEAM participant list, as of {list}; CMS's TEAM preliminary regional target prices, {prices}; Medicare inpatient discharges, {from} and {to}; Care Compare quality measures, {quality}; this site's arithmetic.",
+    text: "Sources: CMS's TEAM participant list, as of {list}; CMS's TEAM preliminary regional target prices, {prices}; Medicare inpatient discharges, {from} and {to}; Care Compare quality measures, released {quality}; this site's arithmetic.",
     claim: null,
   },
 
