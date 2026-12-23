@@ -143,6 +143,9 @@ Code for paidandpenalized.org: a family of explainer sites for CMS hospital paym
   installed Google Chrome (the Chromium Playwright installs when `CI` is set); `E2E_ENGINE=firefox` or `webkit` picks
   another engine; `E2E_BASE_URL=<url>` tests a running site instead of serving `dist/` (the build still picks the pages). Not part of
   `make test`.
+  On a Mac, run WebKit (here and in `e2e:launch`) as `caffeinate -u -d -i npm run ...`: Playwright's WebKit since 1.65 sends
+  clicks to the wrong place once the display sleeps and the screen locks, and tests then time out
+  (microsoft/playwright#44960). Drop this when a fixed Playwright is pinned.
 - `E2E_BASE_URL=<site> npm run e2e:launch`: the launch check, run by hand where all three browser engines are installed.
   Compares the site's live response headers with `dist/_headers` first (home, program and hospital pages, a request for
   each `_headers` rule, an unknown path, a missing hashed asset, two redirects with their Location: the program
