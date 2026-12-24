@@ -13,7 +13,7 @@ import { lookupAsset } from './lookup.js';
 export const COPY = {
   in: { text: 'In TEAM.', claim: 'TEAM-01' },
   inVoluntary: { text: 'In TEAM, as a voluntary participant: it chose to join.', claim: ['TEAM-01', 'TEAM-06'] },
-  in27: { text: 'In TEAM from {date}.', claim: ['TEAM-01', 'TEAM-09'] },
+  in27: { text: 'In TEAM since {date}.', claim: ['TEAM-01', 'TEAM-09'] },
   ended: { text: 'Left TEAM. CMS\'s list gives {date} as the end of its participation.', claim: 'TEAM-09' },
   maryland: {
     text: 'A Maryland hospital. Maryland hospitals aren\'t paid under the inpatient system TEAM uses, and CMS left out areas lying wholly in Maryland. Not in TEAM.',

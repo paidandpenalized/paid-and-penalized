@@ -100,7 +100,7 @@ ${right}
   // A mandatory participant's place is the area CMS selected; a voluntary one joined on its own, so its place is only where
   // it is, never "area".
   const voluntary = p.participation === 'voluntary';
-  const status = fill(p.start < PY2_START ? 'tmSince' : 'tmFrom', {
+  const status = fill('tmSince', {
     date: shortIsoDate(p.start), kind: fill(voluntary ? 'tmVoluntary' : 'tmMandatory'), place: voluntary ? p.cbsaName : fill('tmArea', { name: p.cbsaName }),
   });
   const track = fill('tmTrack', { date: shortIsoDate(PY2_START), n: String(s.track) });

@@ -37,7 +37,7 @@ export const COPY = {
   // Part 1, who's in: the line over the title, the dek, the button to the calculator, the record card.
   kicker: { text: 'Medicare · mandatory model · {from} to {to}', claim: ['TEAM-02', 'TEAM-20'] },
   dek: {
-    text: "Medicare's mandatory payment model for surgical episodes. For {n} kinds of surgery, CMS sets each hospital target prices that cover the stay and the {days} days after it. From {date}, a hospital in Track {track} pays Medicare back what its episodes cost over target, and is paid what they come in under, adjusted for quality, up to {limit} of its yearly target either way.",
+    text: "Medicare's mandatory payment model for surgical episodes. For {n} kinds of surgery, CMS sets each hospital target prices that cover the stay and the {days} days after it. Since {date}, a hospital in Track {track} pays Medicare back what its episodes cost over target, and is paid what they come in under, adjusted for quality, up to {limit} of its yearly target either way.",
     claim: ['TEAM-02', 'TEAM-21', 'TEAM-19', 'TEAM-24', 'TEAM-15', 'TEAM-14'],
   },
   toCalc: { text: 'Go to the calculator', claim: null },
@@ -100,7 +100,7 @@ export const COPY = {
     claim: ['TEAM-27', 'TEAM-28'],
   },
   changeYearTwo: {
-    text: "From {date}, CMS puts every hospital in Track {tc} unless it asks for another track and qualifies. Track {tb} is for safety-net, rural, sole community and essential access community hospitals, and for Medicare-dependent hospitals while that program hasn't expired when selections are due; a safety-net hospital may stay in Track {ta} through {last}.",
+    text: "Since {date}, CMS has put every hospital in Track {tc} unless it asked for another track and qualified. Track {tb} is for safety-net, rural, sole community and essential access community hospitals, and for Medicare-dependent hospitals while that program hasn't expired when selections are due; a safety-net hospital may stay in Track {ta} through {last}.",
     claim: ['TEAM-24', 'TEAM-26', 'TEAM-25'],
   },
   changeStamp: { text: 'Track {track}', claim: null },
