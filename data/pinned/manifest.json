@@ -1839,19 +1839,19 @@
     "id": "team-participants",
     "title": "TEAM participant list (CMS)",
     "path": "team-py2/participants.csv",
-    "bytes": 78154,
-    "sha256": "2679a284e0998de4453a1e95bf3183593ed1592a1b833480c345abdff0c535f2",
+    "bytes": 78189,
+    "sha256": "3f3efabd7be25f1a1bd4d2d41d3cc3e0c9b6f103a52b5c5a61fffb85fceeee9a",
     "derivedFrom": {
       "file": "team-participant-list.xlsx",
-      "bytes": 61430,
-      "sha256": "2466478955b9f49642f9676d1d80dc67552c24da294bb89f717ca4cc33317eeb",
+      "bytes": 58702,
+      "sha256": "9fdc2a785cd80c2334522b0a2f08dd2931254395458024f8520c905d4ea0f3be",
       "downloadUrl": "https://www.cms.gov/team-model-participant-list",
-      "lastModified": "2026-09-22"
+      "lastModified": "2026-12-22"
     },
     "derivedBy": "pipeline/py/pp_pipeline/team/derive.py",
     "landingPage": "https://www.cms.gov/priorities/innovation/innovation-models/team-model",
-    "retrieved": "2026-11-19",
-    "asOf": "2026-08-18",
+    "retrieved": "2026-12-24",
+    "asOf": "2026-10-19",
     "counts": {
       "rows": 721,
       "byParticipation": {
