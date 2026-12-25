@@ -81,8 +81,8 @@ export const COPY = {
   patientHeading: { text: "If you're a patient", claim: null },
   patientChoice: { text: "TEAM doesn't limit your choice of hospital, doctor or rehab: a hospital in TEAM must not restrict it.", claim: 'TEAM-33' },
   patientScope: {
-    text: "TEAM covers Original Medicare patients whose main insurance is Medicare, with a few exceptions. It doesn't cover Medicare Advantage.",
-    claim: 'TEAM-83',
+    text: "At hospitals in TEAM, it covers joint replacement, hip and femur fracture, spinal fusion, heart bypass and major bowel surgery for Original Medicare patients whose main insurance is Medicare, with a few exceptions. It doesn't cover Medicare Advantage.",
+    claim: ['TEAM-01', 'TEAM-21', 'TEAM-83'],
   },
   patientHeld: {
     text: 'If it covers you, your hospital is held to a spending target and quality measures for your care, from admission or outpatient surgery through {days} days after you leave.',

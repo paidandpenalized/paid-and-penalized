@@ -278,9 +278,9 @@ test('Part 2 qualifies Track 2 for Medicare-dependent hospitals, and says Track 
   assert.match(words(part('who')), /either way; the default track from Jan 1, 2027/);
 });
 
-test('the patient note says whom TEAM covers first, cites the notice rule and says it comes before the patient goes home after surgery', () => {
+test('the patient note says which hospitals, surgeries and patients TEAM covers first, cites the notice rule and says it comes before the patient goes home after surgery', () => {
   const note = /<aside class="tm-patient"[\s\S]*?<\/aside>/.exec(program)[0];
-  assert.match(words(note), /TEAM covers Original Medicare patients whose main insurance is Medicare.*doesn.t cover Medicare Advantage\. If it covers you, your hospital is held to/);
+  assert.match(words(note), /At hospitals in TEAM, it covers joint replacement, hip and femur fracture, spinal fusion, heart bypass and major bowel surgery for Original Medicare patients whose main insurance is Medicare.*doesn.t cover Medicare Advantage\. If it covers you, your hospital is held to/);
   assert.match(words(note), /Before you leave the hospital after your surgery, it must give you a written notice that explains TEAM/);
   assert.match(words(note), /512\.535\(a\).*512\.582\(b\)\(1\)/);
 });
