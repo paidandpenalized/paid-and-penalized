@@ -57,6 +57,9 @@ PARTICIPANT_COLUMNS = tuple(PARTICIPANT_HEADERS)
 PRICE_COLUMNS = ("category", "drg", "division", "benchmark", "trend", "discount", "price", "average_row")
 CJRX_COLUMNS = ("ccn", "state", "name")
 MUP_COLUMNS = ("ccn", "drg", "discharges")
+# In the Medicare inpatient pins though the build counts none of their cases: spinal fusion MS-DRGs outside TEAM that gave
+# some cases to TEAM's 523-525 in FY2027 (pp_engine.team.episodes says why they are left out).
+UNCOUNTED_DRGS = frozenset({"456", "457", "458"})
 QUALITY_COLUMNS = ("ccn", "measure", "value", "start", "end")
 DELINEATION = "omb-delineation-2023"
 DELINEATION_COLUMNS = ("fips", "cbsa", "cbsa_title", "area", "division")
@@ -218,10 +221,10 @@ def cjrx(data):
 
 
 def mup_drgs(price_rows):
-    """The DRGs the Medicare inpatient pins keep: every priced episode DRG (the price pin's rows, average rows aside)
-    and every retired DRG the build moves to a successor (pp_engine.team.episodes.REMAPS), since the data years still
-    count cases under those."""
-    return {r["drg"] for r in price_rows if r["average_row"] != "1"} | set(REMAPS)
+    """The DRGs the Medicare inpatient pins keep: every priced episode DRG (the price pin's rows, average rows aside),
+    every retired DRG the build moves to a successor (pp_engine.team.episodes.REMAPS), since the data years still
+    count cases under those, and UNCOUNTED_DRGS."""
+    return {r["drg"] for r in price_rows if r["average_row"] != "1"} | set(REMAPS) | UNCOUNTED_DRGS
 
 
 def delineation(data):

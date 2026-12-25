@@ -11,7 +11,7 @@ import { textOf } from '../../../pipeline/site/html.js';
 import { testAssets } from '../../../pipeline/test/helpers.js';
 import { count, isoDate, money, pct } from '../../../web/render/format.js';
 import { SITE } from '../../../web/site.js';
-import { BOTH_QUANTILE, BOTH_SHARE, S10_LINES, SCENARIOS } from '../web/constants.js';
+import { BOTH_QUANTILE, BOTH_SHARE, LAW_DEADLINE, S10_LINES, SCENARIOS } from '../web/constants.js';
 import { loadHubCcns, loadMedicaid, loadSourceGroups, sourceGroups } from '../web/data.js';
 import { methodsFacts } from '../web/methods/facts.js';
 import { COPY as MEDICAID_COPY } from '../../../web/medicaid/copy.js';
@@ -117,6 +117,10 @@ test('who has no scenario: the states by class, Georgia\'s Pathways and Urban\'s
   for (const name of [...names('not_expansion'), ...names('territory'), ...names('no_viii_group')]) assert.ok(s.includes(name), name);
   assert.match(s, /Georgia Pathways/);
   assert.match(s, /covers some adults with incomes up to the poverty line, on the condition that they meet a community engagement requirement/);
+  // Georgia's condition came before the law; three states then began applying the law's own early (WR-24 to WR-26).
+  assert.match(s, /Georgia had that condition before the law\. During \d{4}, Nebraska, Montana and Iowa began applying the law.s own requirement/);
+  assert.ok(s.includes(`ahead of its ${isoDate(LAW_DEADLINE)} deadline`));
+  assert.doesNotMatch(s, /only state/);
   assert.match(s, /equivalent to minimum essential coverage/);
   assert.match(s, /expansion enrollees/);
   for (const name of names('no_viii_group')) assert.match(s, new RegExp(`Urban.s table includes ${name}.s waiver enrollees, but`));

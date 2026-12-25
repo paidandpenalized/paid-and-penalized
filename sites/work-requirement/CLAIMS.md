@@ -26,7 +26,7 @@ A claim marked `unverified` may not be used in copy.
 | WR-12 | Dobson DaVanzo's technical appendix for the Commonwealth Fund (June 2017) estimates, by working back from earlier studies of the uninsured, that a newly uninsured population uses about 44 percent less hospital care. | https://www.commonwealthfund.org/sites/default/files/documents/___media_files_publications_fund_report_2017_jun_dobson_ahca_impact_safety_net_hosps_technical_appendix.pdf | "we reverse engineered the results of those studies" … "a newly uninsured population will reduce utilization of hospital services by about 44 percent" | 2026-11-10 |
 | WR-13 | Urban Institute and RWJF expect the work requirements to apply to Medicaid waiver programs in some states that did not expand Medicaid, and their projections leave out Georgia's Pathways program. | https://www.rwjf.org/content/dam/farm/reports/reports/2026/rwjf485284 | "will also apply to Medicaid waiver programs in some nonexpansion states" … "do not assess potential changes in enrollment in Georgia’s Pathways program" | 2026-11-10 |
 | WR-14 | Georgia Pathways to Coverage, a section 1115 demonstration, extends coverage to Georgians with incomes up to 100% of the federal poverty level. | https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pathway-pa-04282025.pdf | "Under the Georgia Pathways to Coverage® Section 1115 Demonstration" … "extends healthcare coverage to individuals with incomes up to 100% of the Federal Poverty Level" | 2026-11-10 |
-| WR-15 | Georgia is the only state that continues to operate a community engagement program as a condition of Medicaid eligibility for certain adults. | https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals | "Georgia is the only State that continues to operate a community engagement program as a condition of Medicaid eligibility for certain adults" | 2026-11-10 |
+| WR-15 | Georgia made community engagement a condition of Medicaid eligibility for certain adults before the law did, under its own section 1115 demonstration. | https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals | "Georgia is the only State that continues to operate a community engagement program as a condition of Medicaid eligibility for certain adults" | 2026-12-25 |
 | WR-16 | CMS's CMS-64 new adult group dataset reports summary expenditure data for the Affordable Care Act's new adult group (the VIII group), which applies only to states that adopted the expansion. | https://data.medicaid.gov/api/1/metastore/schemas/dataset/items/00505e90-f8ac-5921-b12f-5e23ba7ffcf3 | "summary level expenditure data associated with the new adult group established under the Affordable Care Act" … "applicable for states that have expanded" | 2026-11-10 |
 | WR-17 | CMS's Financial Management Report gives each state's total Medicaid expenditures by program. | https://www.medicaid.gov/medicaid/financial-management/state-expenditure-reporting-for-medicaid-chip/expenditure-reports-mbescbes | "Summary state-by-state total expenditures by program for the Medicaid Program, Medicaid Administration and CHIP are available" | 2026-11-10 |
 | WR-18 | Urban Institute and RWJF's Appendix Table A.2 gives, by state and mitigation scenario, the projected change in average monthly Medicaid expansion enrollment in 2028. | https://www.rwjf.org/content/dam/farm/reports/reports/2026/rwjf485284 | "Projected Changes in Average Monthly Medicaid Expansion Enrollment" … "in 2028" … "by State and Mitigation Scenario" | 2026-11-10 |
@@ -35,6 +35,9 @@ A claim marked `unverified` may not be used in copy.
 | WR-21 | HSCRC estimated the effect of H.R. 1's coverage losses on Maryland hospitals' uncompensated care in FY2027 and expects the inpatient part from the work requirement to be near zero, reasoning that an inpatient stay creates an exemption from it. | https://hscrc.maryland.gov/Documents/DanielaT%20Uploads/5%20-%20Payment%20Models%20Workgroup%20-PayMods/RY27%20(2026)/PMWG040126.pptx.pdf | "Estimated Impact of HR 1 on Medicaid Uncompensated Care in FY 2027" … "near-zero, as inpatient stays create an exemption from work requirements" | 2026-11-10 |
 | WR-22 | Public Law 119-21 lets a state's plan (or waiver), at the person's request, count a month in which a person receives inpatient hospital services as a month of demonstrated community engagement: an optional exception for short-term hardship, not a requirement. | https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm | "may provide" … "upon the request of such individual" … "deem such individual to have demonstrated community engagement" … "receives inpatient hospital services" | 2026-11-10 |
 | WR-23 | Urban Institute and RWJF's projections include waiver enrollment in one state that did not expand Medicaid, Wisconsin, whose section 1115 waiver program they project at about 166,000 enrollees; Appendix Table A.2 has a Wisconsin row. | https://www.rwjf.org/content/dam/farm/reports/reports/2026/rwjf485284 | "we only consider waiver enrollment in one nonexpansion state, Wisconsin" … "enrollment in Wisconsin’s Section 1115 waiver program will be about 166,000" | 2026-11-10 |
+| WR-24 | Nebraska began applying the law's requirement to Medicaid expansion applicants and members on May 1, 2026. | https://dhhs.ne.gov/Pages/WorkRequirements.aspx | "Starting May 1, 2026, members and applicants eligible under Medicaid expansion will have to meet work requirements to keep or get Medicaid coverage." | 2026-12-25 |
+| WR-25 | Montana began applying the law's requirement to its Medicaid expansion on July 1, 2026. | https://dphhs.mt.gov/News/2026/June/MT-Medicaid-Community-Engagement-July-1 | "new Medicaid Expansion community engagement requirements will take effect July 1, 2026" … "implementation of federal mandates under H.R. 1" | 2026-12-25 |
+| WR-26 | Iowa began applying the requirement to people who apply for its Medicaid expansion plan on or after December 1, 2026; for current members it starts with renewals from February 2027. | https://hhs.iowa.gov/medicaid/plans-programs/iowa-health-wellness-plan/ihawp-community-engagement-requirements | "These requirements take effect December 1, 2026, for individuals who apply on or after that date." … "renewal dates on or after February 2027" | 2026-12-25 |
 
 ## Notes on the sources
 
@@ -113,7 +116,10 @@ A claim marked `unverified` may not be used in copy.
   `f092823fac2123313226de384b39a9f379b5c8914379584532582609da5c6209`). The state's own description of its program; CMS's
   rule (WR-15) cites the same document. Methods says "up to the poverty line" and names no percentage.
 - **WR-15.** CMS's interim final rule (WR-04), section I (background), 91 FR 33348 and after; read in the rule's full
-  text (federalregister.gov/documents/full_text/text/2026/06/03/2026-11094.txt, fetched 2026-11-10, 200).
+  text (federalregister.gov/documents/full_text/text/2026/06/03/2026-11094.txt, fetched 2026-11-10, 200). The sentence is
+  about the section 1115 programs approved from 2017 to 2021, not about states applying the law early: the same rule says
+  at 91 FR 33459 that "Nebraska began implementing the community engagement requirement on May 1, 2026". Methods had read
+  it as the only state with any such condition; corrected 2026-12-25 (WR-24 to WR-26).
 - **WR-16.** CMS, "Medicaid CMS-64 New Adult Group Expenditures", the dataset's description in data.medicaid.gov's
   catalog (the metastore record the dataset page, data.medicaid.gov/dataset/00505e90-f8ac-5921-b12f-5e23ba7ffcf3, shows;
   the page itself is drawn by script). The pinned file is the manifest's `cms64-viii-2026-02`. The second quotation is
@@ -148,6 +154,10 @@ A claim marked `unverified` may not be used in copy.
   46, its second page) has a Wisconsin row. Wisconsin's CMS-64 reports show no new adult group (WR-16), so the
   method has no expansion share for it; Methods says Urban's table includes Wisconsin's waiver enrollees but its hospitals
   have no scenario.
+- **WR-24 to WR-26.** Each state agency's own page, read 2026-12-25. Montana denied no one for the requirement before
+  October 2026 (its HELP Act report for the quarter ending June 30, 2026 calls July to September a "hold harmless
+  period", then "denial and disenrollment"). Iowa's provider FAQ (updated December 2026) gives the same two dates as its
+  page. Methods doesn't say these are the only states that started early.
 
 ## Link check (2026-11-10)
 
@@ -167,3 +177,6 @@ Each source above, fetched with `curl -sL`.
 | https://hscrc.maryland.gov/Pages/About-Us.aspx | 200 | direct |
 | https://hscrc.maryland.gov/Pages/UCC.aspx | 200 | direct |
 | https://hscrc.maryland.gov/Documents/DanielaT%20Uploads/5%20-%20Payment%20Models%20Workgroup%20-PayMods/RY27%20(2026)/PMWG040126.pptx.pdf | 200 (the deck PDF; slides 19 to 22 read) | direct |
+| https://dhhs.ne.gov/Pages/WorkRequirements.aspx | 200 on 2026-12-25 (the page; the quoted words found) | direct |
+| https://dphhs.mt.gov/News/2026/June/MT-Medicaid-Community-Engagement-July-1 | 200 on 2026-12-25 (the page; the quoted words found) | direct |
+| https://hhs.iowa.gov/medicaid/plans-programs/iowa-health-wellness-plan/ihawp-community-engagement-requirements | 200 on 2026-12-25 (the page; the quoted words found) | direct |

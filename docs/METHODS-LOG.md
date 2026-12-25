@@ -721,6 +721,36 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   693 rows, 304 within 5% of target (43.9%, against 43.9%; 44% either way on the page) and 499 within 10% (72.0%,
   against 71.0%; 72% against 71%). The page keeps the method above; these figures are recorded here only.
 
+## team methods_version 3 (2026-12-25)
+- Spinal fusion episodes reach CMS's priced MS-DRGs by the national case counts CMS published, in place of three
+  whole-DRG moves that were wrong (`pp_engine/team/episodes.py`: `CASES_FY2025`, `CASES_FY2027`, `EVEN_SPLITS`; the
+  shares, chained as exact fractions, are the file's `method.remaps`). The public file has no procedure codes, so a
+  hospital's true mix can differ from these shares, and Methods says so. `schema_version` stays 2.
+  1. 456-458 are out. They were moved whole to 523-525, but they are still MS-DRGs in FY2027 and outside TEAM (42 CFR
+     512.525(d)(4)). 36% of their cases (2,358 of 6,542 in FY2025 MedPAR; 91 FR 49604), mainly extensive fusions, did
+     move to 523-525, and the file can't show whose, so none is counted: a floor for the hospitals that treat them.
+     Hidden cells no longer count these three MS-DRGs.
+  2. 453-455 split by CMS's FY2023 case counts (89 FR 69046, repeated at 69047-69049), not all to 426-428: 453 to 402 /
+     426 / 429 as 791 / 2,664 / 587; 454 to 402 / 427 / 430 as 6,481 / 12,498 / 1,391; 455 to 402 / 428 / 430 as 8,787 /
+     7,855 / 345. 453 is the MCC level, so its cervical cases are 429's (with MCC) and the other two's are 430's; the rule's
+     table for 429 and 430 (587 and 1,736) agrees. The rule's prose gives 455 as 9,763 / 6,879 / 345. That is an error in
+     the rule: only the table's figures give its totals for 402 (16,059) and 428 (7,855), and its average cost for 455.
+  3. Then 426-428 give up the cases the FY2027 rule moved to 523-525 (FY2025 cases, 91 FR 49603): 426 keeps 2,044 and sends
+     859 to 523 and 220 to 524; 427 keeps 11,359 and sends 2,000 to 524; 428 keeps 7,498 and sends 349 to 525. The rule
+     gives the severity of all but 100 of 426's movers (49605); they go to 524, and its total for 523 (1,613, at 49606) allows at
+     most 33 of them in 523. The same shares apply to 426's cases that came from 453, all of which had an MCC; the
+     average price comes out within about 1% of splitting those apart.
+  4. Not moved: the cases that left 402 (96 of 15,344), 447 (66 of 2,428), 448 (258 of 13,835), 450 (40 of 1,141) and
+     451 (56 of 12,475), because the rule doesn't give their severity by MS-DRG. The average price is slightly low
+     for it: about 87 of the active participants' 17,911 spinal episodes.
+  5. 459 and 460 keep the assumed even split.
+- In this build, of the 715 participants active in PY2, 158 have a new target amount (156 lower, 2 higher), and 27 of
+  them fewer spinal episodes. Spinal episodes go from 18,798 to 17,911 and spinal target dollars from $1,037.5 million to
+  $885.1 million: 456-458 out, -$107.8 million; 453-455 split, -$71.5 million; the FY2027 moves, +$26.9 million. No
+  low-volume flag, no other category and not the default hospital changes.
+- `episodes.episode_count` now refuses a category count that isn't whole. The Medicare inpatient pins keep their 456-458
+  rows (`derive.UNCOUNTED_DRGS`), which the build reads past.
+
 ## sir methods_version 1 (2026-12-07)
 - `data/emitted/sir/cy2025/sir.json` holds the data behind the hospital-infections pages: CMS's standardized infection
   ratios (SIRs) for Care Compare's six healthcare-associated infection measures (CLABSI, CAUTI, SSI after colon surgery,

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { REPO_ROOT } from '../../pipeline/files.js';
 import { ASSETS } from '../../pipeline/test/helpers.js';
 import { fillCopy } from '../../web/render/components.js';
 import { isoDate } from '../../web/render/format.js';
@@ -187,4 +188,8 @@ test('with no site dates the sites section is left out; a site the family does n
   }
   assert.throws(() => page({ updated: new Map([['hacrp', { cmsReleased: '2026-08-13', changed: '2026-02-30' }]]) }), RangeError);
   assert.throws(() => page({ entries: [{ date: '2026-13-01', slug: 'x', body: 'b' }] }), RangeError);
+});
+
+test('the entries on record use no Markdown the page can\'t draw: bold markers would show as asterisks, and a merged entry can\'t be edited', () => {
+  for (const { date, slug, body } of readCorrections(REPO_ROOT + 'corrections')) assert.doesNotMatch(body, /\*\*/, `${date}-${slug}`);
 });

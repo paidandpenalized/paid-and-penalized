@@ -6,6 +6,10 @@ const CFR = '42 CFR';
 const FAQ = 'CMS TEAM FAQ, question';
 export const METHODS_CITES = Object.freeze({
   mup: "CMS, Medicare Inpatient Hospitals methodology",
+  spinalOld: '89 FR 69046–69049, 69060–69061',
+  spinalNew: '91 FR 49603–49606, 49608',
+  spinalOut: `${CFR} 512.525(d)(4); 91 FR 49604, 49608`,
+  spinalFew: '91 FR 49603–49606',
   outpatient: `${CFR} 512.525(d)`,
   lowVolume: `${CFR} 512.550(c)(9)`,
   lowVolumeFaq: `${FAQ} 38`,
@@ -35,6 +39,14 @@ export const METHODS_CITES = Object.freeze({
   areas: `${CFR} 512.505; 512.515`,
   newHospital: `${CFR} 512.508`,
 });
+
+// The MS-DRGs the spinal fusion paragraphs name, by the copy placeholder each fills, and the fiscal years of CMS's two
+// counts (its FY2025 rule counted FY2023 cases, its FY2027 rule FY2025 cases). Names, not numbers, so they sit here.
+export const SPINAL_NAMES = Object.freeze({
+  old: 'MS-DRGs 453 to 455', single: '402', multi: '426–428', neck: '429 and 430', complex: '523–525',
+  even: 'MS-DRGs 459 and 460', outside: 'MS-DRGs 456 to 458', few: 'MS-DRGs 402, 447, 448, 450 and 451',
+});
+export const SPINAL_YEARS = Object.freeze({ splitRule: '2025', splitData: '2023', newData: '2025' });
 
 // The hash's name, which has a digit, so copy writes {hash}.
 export const HASH_NAME = 'SHA-256';

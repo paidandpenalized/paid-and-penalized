@@ -80,12 +80,16 @@ export const COPY = {
   // Part 1's note for patients, under the map.
   patientHeading: { text: "If you're a patient", claim: null },
   patientChoice: { text: "TEAM doesn't limit your choice of hospital, doctor or rehab: a hospital in TEAM must not restrict it.", claim: 'TEAM-33' },
+  patientScope: {
+    text: "At hospitals in TEAM, it covers joint replacement, hip and femur fracture, spinal fusion, heart bypass and major bowel surgery for Original Medicare patients whose main insurance is Medicare, with a few exceptions. It doesn't cover Medicare Advantage.",
+    claim: ['TEAM-01', 'TEAM-21', 'TEAM-83'],
+  },
   patientHeld: {
-    text: 'Your hospital is held to a spending target and quality measures for your care, from the surgery through {days} days after you leave.',
+    text: 'If it covers you, your hospital is held to a spending target and quality measures for your care, from admission or outpatient surgery through {days} days after you leave.',
     claim: ['TEAM-20', 'TEAM-19'],
   },
   patientNotice: {
-    text: 'Before you leave the hospital after your surgery, the hospital must give you a written notice that explains TEAM and says your Medicare protections continue.',
+    text: 'Before you leave the hospital after your surgery, it must give you a written notice that explains TEAM and says your Medicare protections continue.',
     claim: 'TEAM-32',
   },
 
@@ -226,7 +230,7 @@ export const COPY = {
     claim: 'TEAM-57',
   },
   howPrice: {
-    text: "Average target: CMS's preliminary target price for each of those episode types in the hospital's region, averaged by its discharges, before the risk adjustment CMS makes in the hospital's own prices. With no discharges, the region's average for the category.",
+    text: "Average target: CMS's preliminary target price for each of those episode types in the hospital's region, averaged by its discharges, before the risk adjustment CMS makes in the hospital's own prices. With no discharges, the region's average for the category. CMS has redrawn some spinal fusion types since the counts were made, so that row's average uses national shares; a hospital's true mix can differ.",
     claim: ['TEAM-57', 'TEAM-52'],
   },
   howLv: {

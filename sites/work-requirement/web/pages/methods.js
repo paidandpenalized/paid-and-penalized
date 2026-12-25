@@ -11,7 +11,7 @@ import { externalLink, page } from '../../../../web/render/layout.js';
 import { scenarioTag } from '../../../../web/render/shell.js';
 import { SITE } from '../../../../web/site.js';
 import { counter, drawn, figure, num } from '../../../../web/charts/figure.js';
-import { BOTH_QUANTILE, BOTH_SHARE, S10_LINES, SCENARIOS } from '../constants.js';
+import { BOTH_QUANTILE, BOTH_SHARE, EARLY_YEAR, LAW_DEADLINE, S10_LINES, SCENARIOS } from '../constants.js';
 import { cmsDate } from '../data.js';
 import { METHODS_PATH, SOURCE_LINKS } from '../links.js';
 import { methodsFacts } from '../methods/facts.js';
@@ -186,7 +186,7 @@ function noneSection(data, facts) {
   const territories = facts.states.territory ?? [];
   return {
     id: 'none', heading: t('noneHeading'), body: html`${para(fill('noneText', { n: count(notExp.length), list: listText(notExp), h: hospitalsOf('not_expansion') }))}
-${para(t('noneGeorgia'))}
+${para(fill('noneGeorgia', { year: EARLY_YEAR, deadline: isoDate(LAW_DEADLINE) }))}
 ${(facts.states.no_viii_group ?? []).map((state) => para(fill('noneWisconsin', { state, n: hospitalsOf('no_viii_group') })))}
 ${territories.length ? para(fill('noneTerritories', { list: listText(territories), n: hospitalsOf('territory') })) : ''}
 ${para(fill('noneNoReport', { n: hospitalsOf('no_cost_report'), fy }))}

@@ -6,6 +6,7 @@ import math
 import operator
 import unittest
 from collections import Counter
+from fractions import Fraction
 
 from pp_engine.schema import validate
 from pp_engine.team import episodes, quality, status
@@ -26,29 +27,62 @@ def price_rows(cells):
 
 
 class Episodes(unittest.TestCase):
-    DRG_CATEGORY = {"426": "SPINAL", "447": "SPINAL", "450": "SPINAL", "523": "SPINAL", "469": "LEJR"}
+    SPINAL = ("402", "426", "427", "428", "429", "430", "447", "448", "450", "451", "523", "524", "525")
+    DRG_CATEGORY = {**{d: "SPINAL" for d in SPINAL}, "469": "LEJR"}
 
-    def test_retired_drgs_move_to_their_fy2027_successors(self):
-        cells = {"456": 20, "459": 11, "426": 12, "469": 40, "999": 50}
+    def test_redrawn_drgs_move_by_cmss_shares_and_the_count_stays_whole(self):
+        # A hospital with as many cases as CMS counted in 455 (table at 89 FR 69046) gets CMS's own split, its
+        # several-level cases then split again by the FY2027 counts (91 FR 49603).
+        alloc = episodes.allocate({"455": 8787 + 7855 + 345}, self.DRG_CATEGORY)["SPINAL"]
+        self.assertEqual(alloc["402"], 8787)
+        self.assertEqual(alloc["430"], 345)
+        self.assertEqual(alloc["428"], Fraction(7855 * 7498, 7847))
+        self.assertEqual(alloc["525"], Fraction(7855 * 349, 7847))
+        cells = {"453": 11, "454": 13, "455": 17, "459": 11, "426": 12, "427": 19, "469": 40, "999": 50}
         alloc = episodes.allocate(cells, self.DRG_CATEGORY)
-        self.assertEqual(alloc["SPINAL"], {"523": 20, "447": 5.5, "450": 5.5, "426": 12})
         self.assertEqual(alloc["LEJR"], {"469": 40})
-        self.assertEqual(sum(alloc["SPINAL"].values()), 20 + 11 + 12)
+        self.assertEqual(alloc["SPINAL"]["447"], 5.5)
+        self.assertEqual(episodes.episode_count(alloc["SPINAL"]), 11 + 13 + 17 + 11 + 12 + 19)
+        self.assertIsInstance(episodes.episode_count(alloc["SPINAL"]), int)
+        with self.assertRaises(ValueError):
+            episodes.episode_count({"447": 5.5})
+
+    def test_the_case_counts_reconcile_with_cmss_own_totals(self):
+        # FY2025 rule: each DRG's sorted cases (69046), the new DRGs' totals (69047-69049).
+        old = episodes.CASES_FY2025
+        self.assertEqual([sum(old[d].values()) for d in ("453", "454", "455")], [4042, 20370, 16987])
+        into = Counter()
+        for targets in old.values():
+            into.update(targets)
+        self.assertEqual(dict(into), {"402": 16059, "426": 2664, "427": 12498, "428": 7855, "429": 587, "430": 1736})
+        # FY2027 rule: every case in 426-428 (49603), and no more to 523-525 than the rule's totals for them (49606).
+        new = episodes.CASES_FY2027
+        self.assertEqual({d: sum(t.values()) for d, t in new.items()}, {"426": 3123, "427": 13359, "428": 7847})
+        # With what 456-458 sent (671, 1,519 and 168; 49604), what is left is under the 516 cases of the other five.
+        moved = [1613 - 859 - 671, 3997 - 220 - 2000 - 1519, 692 - 349 - 168]
+        self.assertTrue(all(n >= 0 for n in moved))
+        self.assertEqual(sum(moved), 96 + 66 + 258 + 40 + 56)
+
+    def test_456_to_458_are_outside_team(self):
+        for drg in ("456", "457", "458"):
+            self.assertNotIn(drg, episodes.REMAPS)
+            self.assertEqual(episodes.allocate({drg: 30}, self.DRG_CATEGORY), {})
 
     def test_every_remap_target_is_a_priced_drg_of_one_category(self):
         _, _, drg_category, _ = episodes.price_tables(pins().price_rows)
         for source, targets in episodes.REMAPS.items():
-            self.assertAlmostEqual(sum(targets.values()), 1)
+            self.assertEqual(sum(targets.values()), 1)  # exact fractions
             self.assertTrue(set(targets) <= set(drg_category), source)
             self.assertEqual(len({drg_category[t] for t in targets}), 1, source)
+            self.assertIn(drg_category.get(source), (None, *{drg_category[t] for t in targets}), source)
 
     def test_hidden_counts_the_source_cells_absent_from_the_file(self):
         sources = episodes.source_drgs(self.DRG_CATEGORY)
-        self.assertNotIn("523", sources["SPINAL"])  # new in FY2027: no data year counts cases under it
-        self.assertIn("456", sources["SPINAL"])
+        # The priced DRGs but 523-525 (new in FY2027: no data year counts cases under them), and the five deleted or
+        # redefined ones that lead to them; never 456-458, whose cases are not counted.
+        self.assertEqual(set(sources["SPINAL"]), set(self.SPINAL) - {"523", "524", "525"} | {"453", "454", "455", "459", "460"})
         hidden = episodes.hidden_cells({"426": 12, "456": 30}, sources)
-        # SPINAL's sources here: 426, 447, 450 and retired 453, 456, 459 (454 and the rest map outside this table).
-        self.assertEqual(hidden["SPINAL"], 4)
+        self.assertEqual(hidden["SPINAL"], len(sources["SPINAL"]) - 1)
         self.assertEqual(hidden["LEJR"], 1)
 
     def test_low_volume_scales_two_years_to_three(self):
@@ -417,7 +451,7 @@ class WholeBuild(unittest.TestCase):
         # constants), each measure's cohort size and the public file's period, and the list-CBSA check's counts.
         doc, p = fresh(), pins()
         method = doc["method"]
-        self.assertEqual(method["remaps"], episodes.REMAPS)
+        self.assertEqual(method["remaps"], {d: {t: float(x) for t, x in to.items()} for d, to in episodes.REMAPS.items()})
         self.assertEqual(method["baselineScale"], episodes.BASELINE_SCALE)
         # The cohort, recounted: open IPPS hospitals outside Maryland, neither IHS nor tribal.
         cohort = {h["ccn"] for h in p.hospitals if h["ipps"] and not h.get("inactive") and h["state"] != "MD"

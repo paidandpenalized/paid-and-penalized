@@ -87,6 +87,10 @@ in copy.
 | TEAM-77 | Before each performance year CMS tells participants about track selection, its deadline and their safety-net status. | https://www.cms.gov/priorities/innovation/files/team-technical-faqs.pdf | "additional information about the track selection process and deadline, as well as safety net hospital status, prior to each PY" | 2026-11-19 |
 | TEAM-78 | Joint replacement and spinal fusion episodes can also start from an outpatient claim, under the HCPCS codes the rule lists. | https://www.ecfr.gov/current/title-42/part-512/section-512.525 | "(ii) OPPS claim for HCPCS codes 27447, 27130, or 27702" … "(ii) OPPS claim for HCPCS codes 22551, 22554, 22612, 22630, or 22633" | 2026-11-19 |
 | TEAM-79 | CMS's Medicare Inpatient Hospitals file counts fee-for-service inpatient (Part A IPPS) discharges and leaves out any row built from 10 or fewer discharges. | https://data.cms.gov/sites/default/files/2024-06/MUP_INP_RY24_20240523_Methodology_508.pdf | "data on FFS beneficiaries" … "Part A IPPS short term institutional claims" … "records which are derived from 10 or fewer discharges are excluded" | 2026-11-19 |
+| TEAM-80 | CMS deleted MS-DRGs 453 to 455 for fiscal year 2025. By its counts of fiscal year 2023 cases, their single-level fusions went to MS-DRG 402, their multiple-level ones to 426 to 428, and their cervical ones to 429 and 430. | https://www.govinfo.gov/content/pkg/FR-2024-08-28/pdf/2024-17021.pdf | "MS-DRG 455 Cases with multiple level combined anterior and posterior fusion except cervical" … "finalizing our proposal to delete MS–DRGs 453, 454, and 455" | 2026-12-25 |
+| TEAM-81 | For fiscal year 2027 CMS moved extensive spinal fusions out of MS-DRGs 426 to 428 and 456 to 458, and fusions using either of two named devices out of those and 402, 447, 448, 450 and 451, to the new MS-DRGs 523 to 525, and published how many cases that was in each. | https://www.govinfo.gov/content/pkg/FR-2026-08-04/html/2026-15833.htm | "reassign cases reporting an extensive spinal fusion procedure from MS-DRGs 426, 427, 428, 456, 457 and 458" | 2026-12-25 |
+| TEAM-82 | TEAM's inpatient spinal fusion MS-DRGs are 402, 426 to 430, 447, 448, 450, 451 and 471 to 473, and from October 1, 2026 also 523 to 525; 456 to 458 are not among them. | https://www.ecfr.gov/current/title-42/part-512/section-512.525 | "MS-DRG 402, 426, 427, 428, 429, 430, 447, 448, 450, 451, 471, 472, or 473" … "MS-DRG 523, 524, or 525" | 2026-12-25 |
+| TEAM-83 | TEAM's episodes include only patients enrolled in Medicare Parts A and B, with Medicare as their primary payer, who are not in a managed care plan such as Medicare Advantage; those eligible through end-stage renal disease or covered by a United Mine Workers plan are out too. | https://www.ecfr.gov/current/title-42/part-512/section-512.535 | "Are not enrolled in any managed care plan (for example, Medicare Advantage" … "Have Medicare as their primary payer" | 2026-12-25 |
 
 ## Notes on the sources
 
@@ -151,6 +155,19 @@ in copy.
   pinned here; dataset-resources API, checked 2026-11-19) each give this document as the files' methodology, and no
   newer one is posted. Its text names no data year; it describes the calendar-year files in general. The pages cite it
   without the release label.
+- **TEAM-80.** The counts are in the table at 89 FR 69046 (an image; read from the printed page): MS-DRG 453, 791 single
+  level, 2,664 multiple level, 587 cervical; 454, 6,481, 12,498 and 1,391; 455, 8,787, 7,855 and 345. The prose under the
+  table gives 455 as 9,763 and 6,879. The table is right: it adds up to the rule's later totals for 402 (16,059, at
+  69048) and 428 (7,855, at 69047), and only its counts give the rule's own average cost for all of 455. The cervical
+  cases with an MCC (453's) went to 429 and the rest to 430 (587 and 1,736, at 69049). The rule sorts 92 of the 41,491
+  cases to other spinal fusion MS-DRGs without saying which. The deletion is final at 69060, the new MS-DRGs at 69060 to 69061.
+- **TEAM-81.** The counts are in the table at 91 FR 49603 to 49604 (an image; read from the printed pages). Cases that
+  moved: 1,079 of 3,123 in 426, 2,000 of 13,359 in 427, 349 of 7,847 in 428; 671 of 1,571 in 456, 1,519 of 3,706 in 457,
+  168 of 1,265 in 458 (together 2,358 of 6,542, 36%); 96 of 15,344 in 402, 66 of 2,428 in 447, 258 of 13,835 in 448, 40
+  of 1,141 in 450, 56 of 12,475 in 451. They add up to 6,302, the total of the rule's counts for the new MS-DRGs at 49606
+  (1,613 with MCC, 3,997 with CC, 692 without either). How 426's movers divide between 523 and 524 is in
+  `engine/py/pp_engine/team/episodes.py`. The move is final at 49608.
+- **TEAM-82, TEAM-83.** Sections 512.525(d)(4)(i) and 512.535(a), read in the eCFR's text as of 2026-12-22.
 
 ## Link check (2026-11-19)
 
@@ -185,3 +202,5 @@ its newest issue date, 2026-11-17).
 | https://www.govinfo.gov/content/pkg/FR-2026-08-04/html/2026-15833.htm | 200 (the fiscal year 2027 inpatient final rule's text, about 5.9 MB uncompressed; the sentence found on page 50096) | direct |
 | https://www.cms.gov/files/document/team-qualityscoring-fs.pdf | 200 (the PDF, 389,538 bytes; both quotes found in its text) | direct |
 | https://data.cms.gov/sites/default/files/2024-06/MUP_INP_RY24_20240523_Methodology_508.pdf | 200 (the PDF, 304,374 bytes; all three quotes found in its text) | direct |
+| https://www.govinfo.gov/content/pkg/FR-2024-08-28/pdf/2024-17021.pdf | 200 on 2026-12-25 (the fiscal year 2025 inpatient final rule's PDF, 49,612,911 bytes; the tables read on its printed pages 69046 to 69049, both quotes found) | direct |
+| https://www.ecfr.gov/current/title-42/part-512/section-512.535 | 200 on 2026-12-25 (the section's full text through the eCFR versioner API at 2026-12-22; paragraph (a) found) | direct |

@@ -125,11 +125,13 @@ def participant(entry, h, ctx):
 
 def method(participants, tables, placed, mismatches):
     """What the Methods page states about the build's own choices and checks, so it prints them rather than typing
-    them: the DRG remaps and the low-volume scale (episodes' constants), each measure's cohort size (in_quality_cohort's
-    hospitals with a value), and the list-CBSA check: the mandatory participants, how many are placed in a county, and how many of
-    those sit in a county the delineation puts outside their list CBSA (`mismatches`, status.list_cbsa_mismatches)."""
+    them: the DRG remaps (their shares as decimals) and the low-volume scale (episodes' constants), each measure's
+    cohort size (in_quality_cohort's hospitals with a value), and the list-CBSA check: the mandatory participants, how
+    many are placed in a county, and how many of those sit in a county the delineation puts outside their list CBSA
+    (`mismatches`, status.list_cbsa_mismatches)."""
     mandatory = [r for r in participants if r["participation"] == "mandatory"]
-    return {"remaps": episodes.REMAPS, "baselineScale": episodes.BASELINE_SCALE,
+    return {"remaps": {drg: {t: float(x) for t, x in to.items()} for drg, to in episodes.REMAPS.items()},
+            "baselineScale": episodes.BASELINE_SCALE,
             "cohort": {m: len(tables[m][0]) for m in MEASURES},
             "areaCheck": {"mandatory": len(mandatory), "placed": sum(r["ccn"] in placed for r in mandatory),
                           "mismatched": len(mismatches)}}

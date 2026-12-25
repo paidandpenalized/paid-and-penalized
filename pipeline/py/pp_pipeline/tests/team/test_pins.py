@@ -200,7 +200,8 @@ class Derivations(unittest.TestCase):
 
     def test_the_kept_drgs_are_the_priced_ones_and_every_retired_one_the_build_remaps(self):
         rows = [{"drg": "469", "average_row": "0"}, {"drg": derive.ALL_ROWS, "average_row": "1"}]
-        self.assertEqual(derive.mup_drgs(rows), {"469"} | set(episodes.REMAPS))
+        self.assertEqual(derive.mup_drgs(rows), {"469"} | set(episodes.REMAPS) | derive.UNCOUNTED_DRGS)
+        self.assertFalse(derive.UNCOUNTED_DRGS & set(episodes.REMAPS))
         with mock.patch.dict(episodes.REMAPS, {"999": {"469": 1}}):  # a new remap is kept without a second list
             self.assertIn("999", derive.mup_drgs(rows))
 
