@@ -4,8 +4,11 @@
 import { CASES } from '../../../engine/js/medicaid/hospital.js';
 
 export const CLAIM_PREFIX = 'WR';
-export const METHOD_CONSTANTS = Object.freeze({});
-export const CLAIMS = Object.freeze({});
+export const METHOD_CONSTANTS = Object.freeze({ LAW_DEADLINE: 'string', EARLY_YEAR: 'string' });
+export const CLAIMS = Object.freeze({ LAW_DEADLINE: 'WR-01', EARLY_YEAR: 'WR-24' });
+// The day by which the law has states apply the requirement, and the year the states Methods names began ahead of it.
+export const LAW_DEADLINE = '2027-01-01';
+export const EARLY_YEAR = '2026';
 
 // The program page's five steps, in order, by the id each section carries (the section menu links #<id>), then Methods.
 export const SECTIONS = Object.freeze(['finding', 'how', 'states', 'hospital', 'both']);

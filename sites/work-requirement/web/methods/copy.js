@@ -179,8 +179,8 @@ export const COPY = {
     claim: ['WR-02', 'WR-03'],
   },
   noneGeorgia: {
-    text: 'Through Georgia Pathways to Coverage, a waiver demonstration, Georgia covers some adults with incomes up to the poverty line, on the condition that they meet a community engagement requirement; it is the only state that already makes community engagement a condition of Medicaid eligibility for some adults. Urban expects the law to reach waiver programs in some states that did not expand Medicaid, but leaves Pathways out of its projections, so Georgia’s hospitals have no scenario either.',
-    claim: ['WR-13', 'WR-14', 'WR-15'],
+    text: 'Through Georgia Pathways to Coverage, a waiver demonstration, Georgia covers some adults with incomes up to the poverty line, on the condition that they meet a community engagement requirement. Georgia had that condition before the law. During {year}, Nebraska, Montana and Iowa began applying the law’s own requirement, ahead of its {deadline} deadline (Iowa to new applicants first). Urban expects the law to reach waiver programs in some states that did not expand Medicaid, but leaves Pathways out of its projections, so Georgia’s hospitals have no scenario either.',
+    claim: ['WR-13', 'WR-14', 'WR-15', 'WR-24', 'WR-25', 'WR-26'],
   },
   noneWisconsin: {
     text: 'Urban’s table includes {state}’s waiver enrollees, but {state}’s {spendForm} reports show no expansion group, so the method has no expansion share to apply, and its {n} hospitals have no scenario.',
