@@ -102,10 +102,11 @@ ${key}
   });
 }
 
-// The note for patients: TEAM doesn't limit their choice, what the hospital is held to, and the notice they get.
+// The note for patients: whom TEAM covers, what the hospital is held to, the notice they get and that TEAM doesn't limit
+// their choice.
 const patientNote = () => html`<aside class="tm-patient" aria-labelledby="patient-h">
 <h2 class="tm-patient__h" id="patient-h">${t('patientHeading')}</h2>
-<p>${t('patientChoice')}${cite(CITES.choice)} ${fill('patientHeld', { days: String(EPISODE_DAYS) })}${cite(CITES.episode)} ${t('patientNotice')}${cite(CITES.notice)}</p>
+<p>${t('patientScope')} ${fill('patientHeld', { days: String(EPISODE_DAYS) })} ${t('patientNotice')} ${t('patientChoice')}${cite(CITES.patients)}</p>
 </aside>`;
 
 // The record card: CMS's list, the selected areas, the kinds of surgery and Track 3's limit, each a numbered field.

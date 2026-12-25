@@ -87,6 +87,7 @@ in copy.
 | TEAM-77 | Before each performance year CMS tells participants about track selection, its deadline and their safety-net status. | https://www.cms.gov/priorities/innovation/files/team-technical-faqs.pdf | "additional information about the track selection process and deadline, as well as safety net hospital status, prior to each PY" | 2026-11-19 |
 | TEAM-78 | Joint replacement and spinal fusion episodes can also start from an outpatient claim, under the HCPCS codes the rule lists. | https://www.ecfr.gov/current/title-42/part-512/section-512.525 | "(ii) OPPS claim for HCPCS codes 27447, 27130, or 27702" … "(ii) OPPS claim for HCPCS codes 22551, 22554, 22612, 22630, or 22633" | 2026-11-19 |
 | TEAM-79 | CMS's Medicare Inpatient Hospitals file counts fee-for-service inpatient (Part A IPPS) discharges and leaves out any row built from 10 or fewer discharges. | https://data.cms.gov/sites/default/files/2024-06/MUP_INP_RY24_20240523_Methodology_508.pdf | "data on FFS beneficiaries" … "Part A IPPS short term institutional claims" … "records which are derived from 10 or fewer discharges are excluded" | 2026-11-19 |
+| TEAM-83 | TEAM's episodes include only patients enrolled in Medicare Parts A and B, with Medicare as their primary payer, who are not in a managed care plan such as Medicare Advantage; those eligible through end-stage renal disease or covered by a United Mine Workers plan are out too. | https://www.ecfr.gov/current/title-42/part-512/section-512.535 | "Are not enrolled in any managed care plan (for example, Medicare Advantage" … "Have Medicare as their primary payer" | 2026-12-25 |
 
 ## Notes on the sources
 
@@ -151,6 +152,7 @@ in copy.
   pinned here; dataset-resources API, checked 2026-11-19) each give this document as the files' methodology, and no
   newer one is posted. Its text names no data year; it describes the calendar-year files in general. The pages cite it
   without the release label.
+- **TEAM-83.** Section 512.535(a), read in the eCFR's text as of 2026-12-22.
 
 ## Link check (2026-11-19)
 
@@ -185,3 +187,4 @@ its newest issue date, 2026-11-17).
 | https://www.govinfo.gov/content/pkg/FR-2026-08-04/html/2026-15833.htm | 200 (the fiscal year 2027 inpatient final rule's text, about 5.9 MB uncompressed; the sentence found on page 50096) | direct |
 | https://www.cms.gov/files/document/team-qualityscoring-fs.pdf | 200 (the PDF, 389,538 bytes; both quotes found in its text) | direct |
 | https://data.cms.gov/sites/default/files/2024-06/MUP_INP_RY24_20240523_Methodology_508.pdf | 200 (the PDF, 304,374 bytes; all three quotes found in its text) | direct |
+| https://www.ecfr.gov/current/title-42/part-512/section-512.535 | 200 on 2026-12-25 (the section's full text through the eCFR versioner API at 2026-12-22; paragraph (a) found) | direct |
