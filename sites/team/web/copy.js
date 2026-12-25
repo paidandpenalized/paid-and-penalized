@@ -230,7 +230,7 @@ export const COPY = {
     claim: 'TEAM-57',
   },
   howPrice: {
-    text: "Average target: CMS's preliminary target price for each of those episode types in the hospital's region, averaged by its discharges, before the risk adjustment CMS makes in the hospital's own prices. With no discharges, the region's average for the category.",
+    text: "Average target: CMS's preliminary target price for each of those episode types in the hospital's region, averaged by its discharges, before the risk adjustment CMS makes in the hospital's own prices. With no discharges, the region's average for the category. CMS has redrawn some spinal fusion types since the counts were made, so that row's average uses national shares; a hospital's true mix can differ.",
     claim: ['TEAM-57', 'TEAM-52'],
   },
   howLv: {

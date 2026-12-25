@@ -44,6 +44,7 @@ export const COPY = {
   srcRule: { text: 'The TEAM rules: {cite} (eCFR)', claim: null },
   srcFaq: { text: "CMS's TEAM technical FAQs", claim: null },
   srcQuality: { text: "CMS's TEAM Quality Scoring fact sheet", claim: null },
+  srcSplitRule: { text: 'The fiscal year {fy} inpatient final rule (Federal Register), for the spinal fusion counts', claim: null },
   srcFinalRule: { text: 'The fiscal year {fy} inpatient final rule (Federal Register)', claim: null },
   srcMup: { text: "CMS's methodology for its Medicare Inpatient Hospitals files", claim: null },
   srcCjr: { text: "CMS's CJR final reconciliation file", claim: null },
@@ -77,10 +78,34 @@ export const COPY = {
     claim: null,
   },
   epRemap: {
-    text: "The data year counts some cases under MS-DRGs that CMS's performance year {py} prices don't have. This site moves them to the priced MS-DRGs that took them over; where the cases went two ways by procedure code, which the file doesn't carry, it splits them evenly between the two. Both halves of each split stay in one episode type, so every count stays whole; only the mix of MS-DRG prices behind a count is an even guess.",
+    text: "Spinal fusion takes one more step. The data year counts some cases under MS-DRGs that CMS has since deleted or split, and the file has no procedure codes to sort them by. So this site moves each of those MS-DRGs' cases to the ones CMS prices for performance year {py} by the shares in the table. The shares of each add up to all of its cases, so a hospital's episode count stays whole; only the mix of prices behind it is an estimate.",
     claim: null,
   },
-  remapCaption: { text: 'MS-DRGs in the data year, moved to the priced ones', claim: null },
+  epRemapOld: {
+    text: "CMS deleted {old}. When it did, it counted where a year of their cases would go: fusions of one level of the spine to {single}, of several levels to {multi} and of the neck to {neck}. This site uses those counts, from fiscal year {fy}.",
+    claim: 'TEAM-80',
+  },
+  epRemapNew: {
+    text: "For fiscal year {fy}, CMS moved extensive fusions, and those using either of two named devices, out of {multi} to the new {complex}. This site applies CMS's counts of those moves too, from fiscal year {fyData}, after the first step.",
+    claim: 'TEAM-81',
+  },
+  epRemapEven: {
+    text: "{even} split into fusions of several levels and of one. This site divides their cases evenly between the two, which is an assumption.",
+    claim: null,
+  },
+  epRemapNational: {
+    text: "These are national shares, not the hospital's own. A hospital that does more long fusions than most has a higher true average price than the one shown here, and one that does mostly single-level fusions a lower one.",
+    claim: null,
+  },
+  epRemapOut: {
+    text: "{outside} are left out of the counts. They are still in use, outside TEAM, but some of their cases, mainly extensive fusions, moved to {complex} and so into TEAM: just over a third of them nationally. The file can't show which, so a hospital that treats many of these patients has more spinal episodes than the count here.",
+    claim: ['TEAM-81', 'TEAM-82'],
+  },
+  epRemapFew: {
+    text: "A small part of the cases in {few} moved to {complex} too. CMS doesn't say how severe those cases were in each MS-DRG, which decides the price, so they stay where they were. That leaves the average price slightly low.",
+    claim: 'TEAM-81',
+  },
+  remapCaption: { text: 'Where each MS-DRG\'s cases go, by national share', claim: null },
   remapColFrom: { text: 'Counted under, in the data', claim: null },
   remapColTo: { text: 'Moved to', claim: null },
   remapShare: { text: '{share} to {drg}', claim: null },

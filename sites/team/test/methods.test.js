@@ -21,7 +21,7 @@ import {
 import { bandEvidence } from '../web/band.js';
 import { loadSharedSources, loadSources, loadTeam } from '../web/data.js';
 import { SOURCE_LINKS } from '../web/links.js';
-import { HASH_NAME, METHODS_CITES } from '../web/methods/cites.js';
+import { HASH_NAME, METHODS_CITES, SPINAL_NAMES, SPINAL_YEARS } from '../web/methods/cites.js';
 import { COPY } from '../web/methods/copy.js';
 import { methodsFacts, reasonCounts } from '../web/methods/facts.js';
 import { methodsPage } from '../web/pages/methods.js';
@@ -87,6 +87,7 @@ test('every Methods number is from data or a constant', () => {
     count(facts.active), count(facts.noEpisodes),
     ...manifestDates, ...sources.map((e) => e.title), ...sources.map((e) => e.delineated).filter(Boolean),
     CITES.subpart, HASH_NAME, // a citation in a sentence, and the hash's name
+    ...Object.values(SPINAL_NAMES), ...Object.values(SPINAL_YEARS), // MS-DRG names and CMS's data years
   ];
   const allowed = new Set(shown.flatMap(digitRuns));
   // #band is left to its own test below, the one place CJR's count may print (cjrShown).
@@ -133,14 +134,24 @@ test('the episode floor (C16): hidden cells under the file\'s cut-off, no outpat
     assert.ok(map, `remap ${from}`);
     for (const drg of Object.keys(map)) assert.ok(to.includes(drg), `remap ${from} → ${drg}`);
   }
-  // An even split never leaves a half case: both halves land in one episode type (the file's drgCategory), so every
-  // participant's count per type is whole, and the words say so rather than promise halves.
+  // A split never leaves part of a case: a DRG's shares sum to 1 and land in one episode type (the file's drgCategory),
+  // so every participant's count per type is whole, and the words say so rather than promise fractions.
   for (const [from, map] of Object.entries(team.method.remaps)) {
     assert.equal(new Set(Object.keys(map).map((drg) => team.drgCategory[drg])).size, 1, `remap ${from} stays in one episode type`);
+    assert.ok(Math.abs(Object.values(map).reduce((a, b) => a + b, 0) - 1) < 1e-12, `remap ${from} sums to 1`);
   }
   assert.ok(team.participants.every((p) => Object.values(p.cats).every((c) => Number.isInteger(c.n))), 'every count whole');
   assert.doesNotMatch(s, /\bhalf\b/, 'no count ends in a half');
-  assert.match(s, /every count stays whole/);
+  assert.match(s, /a hospital.s episode count stays whole/);
+  // National shares, said so; what is left out and which way each choice leans; the names in the words are the table's.
+  assert.match(s, /national shares, not the hospital.s own/);
+  assert.match(s, /MS-DRGs 456 to 458 are left out of the counts/);
+  assert.match(s, /leaves the average price slightly low/);
+  for (const drg of ['456', '457', '458']) assert.ok(!(drg in team.method.remaps) && !(drg in team.drgCategory), `${drg} is outside TEAM`);
+  const drgs = (text) => text.match(/\d{3}/g);
+  const reached = new Set(Object.values(team.method.remaps).flatMap((map) => Object.keys(map)));
+  for (const key of ['single', 'multi', 'neck', 'complex']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(reached.has(drg), `${key}: ${drg} is a target`);
+  for (const key of ['old', 'even', 'multi']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(drg in team.method.remaps, `${key}: ${drg} is moved`);
 });
 
 test('low volume: the rule, the approximation (two public years times the file\'s scale against the threshold), and its scope', () => {

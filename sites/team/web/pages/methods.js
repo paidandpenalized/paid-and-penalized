@@ -19,7 +19,7 @@ import {
 } from '../constants.js';
 import { bandEvidence } from '../band.js';
 import { METHODS_PATH, PROGRAM_PATH, SOURCE_LINKS } from '../links.js';
-import { HASH_NAME, METHODS_CITES as C } from '../methods/cites.js';
+import { HASH_NAME, METHODS_CITES as C, SPINAL_NAMES, SPINAL_YEARS } from '../methods/cites.js';
 import { fill, t } from '../methods/copy.js';
 import { methodsFacts, reasonCounts } from '../methods/facts.js';
 import { PY2_NUMBER, cite, labelOf, shellOf } from './parts.js';
@@ -64,6 +64,7 @@ ${printout(html`<table class="gb tm-meth__pins" aria-labelledby="tm-src-${key}">
 </table>`)}` : '');
   const published = [
     [SOURCE_LINKS.rule, fill('srcRule', { cite: CITES.subpart })], [SOURCE_LINKS.faq, t('srcFaq')], [SOURCE_LINKS.qualityScoring, t('srcQuality')],
+    [SOURCE_LINKS.fy2025Rule, fill('srcSplitRule', { fy: SPINAL_YEARS.splitRule })],
     [SOURCE_LINKS.fy2027Rule, fill('srcFinalRule', { fy: String(team.fy) })], [SOURCE_LINKS.mupMethod, t('srcMup')],
     [SOURCE_LINKS.cjrRecon, t('srcCjr')], [SOURCE_LINKS.cjrReport, t('srcCjrReport')], [SOURCE_LINKS.bpciEval, t('srcBpci')],
   ];
@@ -82,6 +83,7 @@ function episodesSection(team) {
   const pyYear = yearOf(PY2_START);
   const max = count(SUPPRESSED_MAX);
   const facts = methodsFacts(team);
+  const { old, single, multi, neck, complex, even, outside, few } = SPINAL_NAMES;
   const moved = (to) => {
     const shares = Object.entries(to);
     return shares.length === 1 ? shares[0][0] : listText(shares.map(([drg, share]) => fill('remapShare', { share: pct(share, 0), drg })));
@@ -96,11 +98,17 @@ ${leads([
   ])}
 ${para(fill('epNoBound', { max, pyYear, active: count(facts.active), none: count(facts.noEpisodes) }))}
 ${para(fill('epRemap', { py: PY2_NUMBER }))}
+${para(fill('epRemapOld', { old, single, multi, neck, fy: SPINAL_YEARS.splitData }), C.spinalOld)}
+${para(fill('epRemapNew', { multi, complex, fy: String(team.fy), fyData: SPINAL_YEARS.newData }), C.spinalNew)}
+${para(fill('epRemapEven', { even }))}
 ${printout(html`<table class="gb tm-meth__remap">
 <caption>${t('remapCaption')}</caption>
 <thead><tr><th scope="col">${t('remapColFrom')}</th><th scope="col">${t('remapColTo')}</th></tr></thead>
 <tbody>${Object.entries(team.method.remaps).map(([from, to]) => html`<tr><th scope="row">${from}</th><td>${moved(to)}</td></tr>`)}</tbody>
-</table>`, { fit: true })}`,
+</table>`, { fit: true })}
+${para(t('epRemapNational'))}
+${para(fill('epRemapOut', { outside, complex }), C.spinalOut)}
+${para(fill('epRemapFew', { few, complex }), C.spinalFew)}`,
   };
 }
 

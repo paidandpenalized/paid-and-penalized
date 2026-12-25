@@ -8,29 +8,75 @@ discharges, has no outpatient cases (TEAM also covers outpatient joint replaceme
 discharges, not CMS's attributed episodes.
 
 Every float sum is math.fsum, which is correctly rounded on every Python version: the builtin sum() compensates
-float rounding from Python 3.12 on and adds left to right before it, and half-episode counts put products on half
-cents, where those last bits move a rounded target by a cent.
+float rounding from Python 3.12 on and adds left to right before it, and fractional episode counts put products near
+half cents, where those last bits move a rounded target by a cent. The episode counts themselves are exact fractions.
 """
 from collections import defaultdict
+from fractions import Fraction
 from math import fsum
 
 # Display order of the five episode categories (the price pin's codes).
 CATEGORIES = ("LEJR", "SHFFT", "SPINAL", "CABG", "BOWEL")
 
-# MS-DRGs the data years count cases under that the FY2027 grouper no longer has, each mapped to its FY2027
-# successor DRG(s) with the share of cases sent there. The public file has no procedure codes, so these are
-# DRG-level allocations, not CMS's exact regrouping.
-REMAPS = {
-    # FY2025 IPPS rule: combined anterior/posterior spinal fusion (453-455) folded into 426-428. Some of those
-    # cases went to 402 or 429-430 instead, which the public file cannot split.
-    "453": {"426": 1}, "454": {"427": 1}, "455": {"428": 1},
-    # FY2027 IPPS rule: spinal fusion with curvature, malignancy or infection, or extensive fusion (456-458),
-    # reassigned to the new DRGs 523-525.
-    "456": {"523": 1}, "457": {"524": 1}, "458": {"525": 1},
-    # FY2025 IPPS rule: the remaining spinal fusions (459-460) split between multi-level (447-448) and single-level
-    # (450-451) fusion by procedure code; the public file has none, so an even split is assumed.
-    "459": {"447": 0.5, "450": 0.5}, "460": {"448": 0.5, "451": 0.5},
+# How the data years' spinal fusion cases reach the MS-DRGs CMS prices. The public file has no procedure codes, so each
+# MS-DRG's cases move by a share, not by CMS's grouper: national shares, so one hospital's true mix can differ.
+#
+# FY2025: 453-455 (combined anterior and posterior fusion) were deleted. CMS's counts of FY2023 MedPAR cases, by where
+# each went (FY2025 IPPS final rule, table at 89 FR 69046; the same counts again at 69047-69049): one level, not cervical
+# -> 402; several levels, not cervical -> 426 (with MCC), 427 (with CC), 428 (without); cervical -> 429 (with MCC) or 430
+# (without MCC). 453 was "with MCC", 454 "with CC" and 455 "without", so 453's cervical cases are all of 429 (587) and
+# 454's and 455's all of 430 (1,391 + 345 = 1,736, as the rule's own table has it). For 455 the prose at 69046 prints
+# 9,763 and 6,879 where the table has 8,787 and 7,855; the table's figures are the ones that equal the rule's later
+# totals (16,059 for 402; 7,855 for 428) and its average cost for all of 455, so they are used. The 92 cases of 41,491
+# the rule sorts to other spinal fusion MS-DRGs, without saying which, are left out of the shares.
+CASES_FY2025 = {
+    "453": {"402": 791, "426": 2664, "429": 587},
+    "454": {"402": 6481, "427": 12498, "430": 1391},
+    "455": {"402": 8787, "428": 7855, "430": 345},
 }
+# FY2027: extensive fusions, and fusions with either of two named devices, moved out of 426-428 to the new 523 (with
+# MCC), 524 (with CC) and 525 (without). CMS's counts of FY2025 MedPAR cases (FY2027 IPPS final rule, table at 91 FR
+# 49603): the cases that stay are its "All other cases" rows. 427's movers have a CC and 428's neither. 426 also held
+# cases with a CC and one of the devices (49605): of its 1,079 movers, 837 without that device and 22 with it had an MCC
+# (523) and 120 had a CC (524). The rule does not split the other 100 (the device with a second reason to move); they
+# go to 524, because its MCC total for 523 (1,613, at 49606) leaves room for at most 33 of them.
+CASES_FY2027 = {
+    "426": {"426": 2044, "523": 859, "524": 220},
+    "427": {"427": 11359, "524": 2000},
+    "428": {"428": 7498, "525": 349},
+}
+# FY2025: 459-460 (the other fusions, not cervical) split between several levels (447-448) and one (450-451); an even
+# split is assumed.
+EVEN_SPLITS = {"459": ("447", "450"), "460": ("448", "451")}
+# Left as they are, and said so on the Methods page: the few cases that moved to 523-525 from 402, 447, 448, 450 and 451
+# (96, 66, 258, 40 and 56 cases, 0.4% to 3.5% of each; 91 FR 49603-49604), because the rule does not give their severity
+# by MS-DRG; and 456-458, which are not in REMAPS: they are still MS-DRGs in FY2027 and outside TEAM (42 CFR
+# 512.525(d)(4)). 36% of their cases (2,358 of 6,542; 91 FR 49604) moved to 523-525 and so into TEAM; the file can't
+# show whose, so none is counted.
+
+
+def _remaps():
+    """{data-year DRG: {FY2027 DRG: share of its cases}}: the FY2025 shares, then the FY2027 ones applied to what they
+    give, as exact fractions, so each DRG's shares sum to exactly 1 and a hospital's count stays whole."""
+    second = {drg: _shares(cases) for drg, cases in CASES_FY2027.items()}
+    out = dict(second)
+    for drg, cases in CASES_FY2025.items():
+        chained = defaultdict(Fraction)
+        for mid, share in _shares(cases).items():
+            for target, part in second.get(mid, {mid: Fraction(1)}).items():
+                chained[target] += share * part
+        out[drg] = dict(chained)
+    for drg, targets in EVEN_SPLITS.items():
+        out[drg] = {t: Fraction(1, len(targets)) for t in targets}
+    return {drg: dict(sorted(targets.items())) for drg, targets in sorted(out.items())}
+
+
+def _shares(cases):
+    total = sum(cases.values())
+    return {drg: Fraction(n, total) for drg, n in cases.items()}
+
+
+REMAPS = _remaps()
 # FY2027 DRGs created by the FY2027 rule: no data year counts cases under them, so their cells are not "hidden".
 NEW_DRGS = frozenset({"523", "524", "525"})
 
@@ -70,7 +116,7 @@ def price_tables(rows):
 
 def source_drgs(drg_category):
     """{category: the DRGs a data year counts the category's cases under}: its FY2027 DRGs that existed before FY2027,
-    plus the retired DRGs REMAPS sends into it."""
+    plus the retired DRGs REMAPS sends into it (456-458 are neither: they stay outside TEAM)."""
     out = defaultdict(set)
     for drg, cat in drg_category.items():
         if drg not in NEW_DRGS:
@@ -84,23 +130,22 @@ def source_drgs(drg_category):
 
 def allocate(cells, drg_category):
     """{category: {FY2027 DRG: episodes}} from one hospital's {drg: discharges} in a data year: direct DRGs as they
-    are, retired ones through REMAPS (fractional where a split is assumed). DRGs outside TEAM are ignored."""
-    out = defaultdict(lambda: defaultdict(list))
+    are, the ones CMS has since redrawn through REMAPS (exact fractions). DRGs outside TEAM are ignored."""
+    out = defaultdict(lambda: defaultdict(Fraction))
     for drg, n in cells.items():
         for target, share in (REMAPS.get(drg) or {drg: 1}).items():
             cat = drg_category.get(target)
             if cat is not None:
-                out[cat][target].append(n * share)
-    return {cat: {d: _number(fsum(parts)) for d, parts in alloc.items()} for cat, alloc in out.items()}
-
-
-def _number(x):
-    """An episode count: whole counts as int, split ones (x.5) as float."""
-    return int(x) if float(x).is_integer() else x
+                out[cat][target] += n * share
+    return {cat: dict(alloc) for cat, alloc in out.items()}
 
 
 def episode_count(alloc):
-    return _number(fsum(alloc.values()))
+    """A category's episodes, a whole number: each data-year DRG's shares sum to 1 and land in one category."""
+    n = sum(alloc.values())
+    if n != int(n):
+        raise ValueError("episodes: a category's count is not whole")
+    return int(n)
 
 
 def hidden_cells(cells, sources):

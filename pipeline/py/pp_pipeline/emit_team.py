@@ -27,7 +27,7 @@ from pp_pipeline import emit_hospital
 from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, manifest_entry, read_json, read_manifest, read_pinned_csv,
                                read_zip_text_cp1252, require_current, write_emitted)
 
-SCHEMA_VERSION, METHODS_VERSION = 2, 2
+SCHEMA_VERSION, METHODS_VERSION = 2, 3
 SCHEMA = "team.schema.json"
 FY = 2027  # performance year 2 (calendar 2027), FY2027 MS-DRGs
 
