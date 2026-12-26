@@ -35,6 +35,14 @@ test('changelogEntries: each dated heading with its items, newest first as writt
   assert.deepEqual(changelogEntries('## 2026-10-22 \n- a\n'), [{ date: '2026-10-22', items: ['a'] }], 'trailing space after the date');
 });
 
+test('changelogEntries: an item wrapped over indented lines reads whole; a blank line ends it', () => {
+  const text = '# Title\n\n## 2026-10-22\n- One that\n  runs over\n  three lines.\n- Two.\n\n  Loose words.\n\n## 2026-10-21\n- Older, also\n  wrapped.\n';
+  const want = [{ date: '2026-10-22', items: ['One that runs over three lines.', 'Two.'] }, { date: '2026-10-21', items: ['Older, also wrapped.'] }];
+  assert.deepEqual(changelogEntries(text), want);
+  assert.deepEqual(changelogEntries(text.replaceAll('\n', '\r\n')), want, 'Windows line endings');
+  for (const { items } of loadHacrp().changes) for (const item of items) assert.match(item, /^[^`]*\.$/, 'a whole sentence, no Markdown marks');
+});
+
 test('changelogEntries: an item before the first date, or a date with no item, fails the build', () => {
   assert.throws(() => changelogEntries('- loose item\n## 2026-10-22\n- a\n'), /an item before the first dated heading/);
   assert.throws(() => changelogEntries('## 2026-10-22\n- a\n## 2026-10-21\n\nOnly words.\n'), /a dated heading with no items/);

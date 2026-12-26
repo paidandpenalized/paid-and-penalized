@@ -1,5 +1,5 @@
 // The TEAM Methods page (/team/methods/): every section the page and the calculator need explained (the sources and
-// their dates, the episode floor, low volume, prices, quality percentiles, the composite score, the band's evidence,
+// their dates, the episode counts, low volume, prices, quality percentiles, the composite score, the band's evidence,
 // what can still move the target, what the calculator leaves out, the unknowns and where each real value lives, the
 // area test), every number on it from the TEAM file, the manifest or a named constant, every claim it cites resolving
 // in the register, and every pin the TEAM file names listed with its date and hash. Failures print counts, sections
@@ -119,11 +119,14 @@ test('every claim the Methods copy cites resolves to a checked row of the regist
   }
 });
 
-test('the episode floor (C16): hidden cells under the file\'s cut-off, no outpatient cases, one past year, the DRG remaps as a table', () => {
+test('the episode counts (C16): hidden cells under the file\'s cut-off, no outpatient cases, stays TEAM leaves out, one past year, the DRG remaps as a table', () => {
   const s = sectionOf('episodes');
   assert.ok(s.includes(`${count(SUPPRESSED_MAX)} or fewer discharges`));
   assert.match(s, /outpatient claim/);
   assert.match(s, /inpatient only/);
+  assert.match(s, /They can run low or high/);
+  assert.match(s, /patients who died in the hospital or whose Medicare isn.t the primary payer/);
+  assert.doesNotMatch(s, /\bfloor\b/, 'the counts can run above TEAM.s, so they are no floor');
   assert.ok(s.includes(`${team.meta.mupYears.at(-1)}’s inpatient stays, not a forecast of ${yearOf(PY2_START)}’s`));
   assert.match(s, /no bound on what is missing/, 'hidden cells are never a bound');
   const table = /<table[\s\S]*?<\/table>/.exec(sectionMarkup('episodes'))[0];

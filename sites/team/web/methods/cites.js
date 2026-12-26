@@ -11,6 +11,7 @@ export const METHODS_CITES = Object.freeze({
   spinalOut: `${CFR} 512.525(d)(4); 91 FR 49604, 49608`,
   spinalFew: '91 FR 49603–49606',
   outpatient: `${CFR} 512.525(d)`,
+  extra: `${CFR} 512.535, 512.537(b)`,
   lowVolume: `${CFR} 512.550(c)(9)`,
   lowVolumeFaq: `${FAQ} 38`,
   prices: 'CMS, TEAM PY2 preliminary target prices',

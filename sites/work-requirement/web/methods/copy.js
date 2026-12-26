@@ -104,7 +104,7 @@ export const COPY = {
   // What the method can't tell you.
   limitsHeading: { text: 'What the method can’t tell you', claim: null },
   limWhenHead: { text: 'When, or how much in later years.', claim: null },
-  limWhen: { text: 'It applies a projected decline to the base year’s cost reports, in FY{fy} dollars: no growth, no inflation, and no change in how hospitals or states respond.', claim: null },
+  limWhen: { text: 'It applies a projected decline to the base year’s cost reports, in FY{fy} dollars: no growth, no inflation, and no change in how hospitals or states respond. The declines are Urban’s for {declineYear}. With CMS’s approval, a state may hold off denying or ending coverage under the requirement for applications received and renewals begun through {holdEnd}, so losses may start later there.', claim: ['WR-18', 'WR-29'] },
   limStatesHead: { text: 'What each state will do.', claim: null },
   limStates: { text: 'Urban gives every state the same choices within a case; a state that does more or less to keep people covered will see a smaller or larger decline.', claim: 'WR-09' },
   limWhoHead: { text: 'Who loses coverage.', claim: null },
@@ -126,18 +126,20 @@ export const COPY = {
   limEarlyHead: { text: 'Early cost reports.', claim: null },
   limEarly: { text: '{settled} of the FY{fy} reports were settled when the file was built; the rest are as filed and may change when settled. Each hospital’s record says which.', claim: null },
 
+  limOwnHead: { text: 'Every change of owner.', claim: null },
+
   // Lines 2 + 5.
   linesHeading: { text: 'Counting supplemental payments: lines {a} + {b}', claim: null },
   linesText: {
-    text: 'The scenario’s loss is a share of Medicaid net revenue, {revSheet} line {a}. Adding the hospital’s Medicaid supplemental payments on line {b} raises revenue at risk, and the revenue lost with it; the hospital’s own share scales line {b} as it does line {a}.',
-    claim: null,
+    text: 'The scenario’s loss is a share of Medicaid net revenue, {revSheet} line {a}. Some hospitals already include Medicaid supplemental payments, disproportionate share (DSH) payments among them, in line {a}; any left out of line {a} go on line {b}. Adding line {b} raises revenue at risk, and the revenue lost with it; the hospital’s own share scales line {b} as it does line {a}.',
+    claim: 'WR-30',
   },
   linesNumbers: {
     text: 'With lines {a} + {b}, revenue lost runs {low} to {high} a year, {middle} in the middle case, against {baseLow} to {baseHigh} ({baseMiddle}) on line {a} alone. Added uncompensated care barely moves, {added} against {baseAdded} in the middle case: it is the same patients’ care. {falls} hospitals lose a point or more of operating margin in the middle case, against {baseFalls}.',
     claim: null,
   },
   linesWhy: {
-    text: 'This site keeps line {a} alone as the decided method because it can’t tell how much of a hospital’s supplemental payments would leave with the patients who lose coverage; this version shows the totals if they left in the same share.',
+    text: 'This site keeps line {a} alone as the decided method because it can’t tell how much of the supplemental payments on line {b} would leave with the patients who lose coverage; this version shows the totals if they left in the same share.',
     claim: null,
   },
 
@@ -189,8 +191,16 @@ export const COPY = {
   noneTerritories: { text: 'The territories ({list}) are not in Urban’s state table, so their {n} hospitals have no scenario.', claim: 'WR-18' },
   noneNoReport: { text: '{n} hospitals have no FY{fy} cost report in CMS’s file, so the scenario has nothing to measure; each shows the reason, never a number.', claim: null },
   noneQuarters: {
-    text: '{states}: the pinned {spendForm} file has no complete federal FY{fy} for them, so their latest four quarters stand in, and their next-year and net-of-DSH shares equal the base share.',
+    text: '{states}: the pinned {spendForm} file has no complete federal FY{fy} for them, so their latest four quarters stand in. Their net-of-DSH shares equal the base share, and so does North Carolina’s next-year share.',
     claim: null,
+  },
+  noneLateNc: {
+    text: 'North Carolina expanded Medicaid on {date}, after {before} of its {total} cost reports had ended and partway through the rest. Its figures apply an expansion share to revenue earned mostly before expansion, so read them as a year like FY{fy} with expansion in place.',
+    claim: 'WR-27',
+  },
+  noneLateSd: {
+    text: 'South Dakota expanded Medicaid on {date}; {after} of its {total} reports began on or after that day.',
+    claim: 'WR-28',
   },
   noneMaryland: { text: 'Maryland is left out for another reason, below.', claim: null },
 

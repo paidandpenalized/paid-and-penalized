@@ -284,7 +284,7 @@ ${keysHintFor(NEAR_FIG_ID, fillOutside('nearKeys'))}` : html`<p class="hh__nearc
 function likeSentence(h, c, kinds, years) {
   const state = STATE_NAMES[h.state];
   const values = { kinds, ...(state ? { ns: count(c.byState.get(h.state)), state } : {}) };
-  let key = state ? 'likeText' : 'likeTextNoState';
+  let key = `likeText${h.group === 'long_term' ? 'LongTerm' : ''}${state ? '' : 'NoState'}`;
   if (h.group === 'not_listed') {
     key = `likeTextNotListed${c.listed ? 'Some' : ''}${state ? '' : 'NoState'}`;
     Object.assign(values, { hrrpFy: years.hrrpFy }, c.listed ? { k: count(c.listed) } : {});
@@ -307,7 +307,7 @@ function likeMap(h, g) {
   const label = own ? fillOutside('likeAltPr', { kinds: g.kinds }) : fillOutside('likeAlt', { kinds: g.kinds });
   const caption = own
     ? fillOutside('likeCaptionPr', { ns: count(g.prLike.n), n: count(g.counts.n) })
-    : fillOutside('likeCaption');
+    : h.group === 'long_term' ? fillOutside('likeCaptionLongTerm', { n: count(g.counts.n) }) : fillOutside('likeCaption');
   return {
     caption,
     own,

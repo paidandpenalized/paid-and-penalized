@@ -121,10 +121,15 @@ export const COPY = /* @__PURE__ */ (() => typesetCopy({
   // adjustment), which is more than the yearly update a hospital ends up with.
   dekIqr: { text: "Hospitals that don't report required quality data have {share} of the market-basket increase taken off their yearly payment update.", claim: 'HUB-06' },
   dekPi: { text: 'Hospitals that miss electronic health record requirements have {share} of the market-basket increase taken off their yearly update.', claim: 'HUB-07' },
-  // Who is not in the Readmissions program, and that each such hospital still has a page across the programs: the Readmissions Methods page (claim HRRP-11).
+  // Who is not in the Readmissions program, and which such hospitals still have a page across the programs: the Readmissions Methods page (claim HRRP-11).
   notInHrrp: {
-    text: "The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children's, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico's hospitals are not in it, so they have no Readmissions page here; each has a page across the programs.",
-    claim: ['HRRP-11', 'HRRP-12', 'HRRP-13', 'HRRP-16'],
+    text: "The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children's, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico's hospitals are not in it, so they have no Readmissions page here; most have a page across the programs, but rehabilitation hospitals and nearly all long-term care hospitals don't.",
+    claim: ['HRRP-11', 'HRRP-12', 'HRRP-13', 'HRRP-16', 'HUB-42', 'HUB-43'],
+  },
+  // The one hospital whose ownership this site corrects (web/ownership.js; pp_engine/master.py OWNERSHIP_OVERRIDES).
+  ownershipNote: {
+    text: "A hospital's ownership is as CMS's Care Compare file lists it, except where noted, and can lag a sale. The exception: Memorial Mission Hospital in Asheville, North Carolina (CCN {ccn}), is shown as for-profit. CMS's file still says nonprofit, but HCA, a for-profit company, bought its health system in {year}, and its own cost reports say for-profit.",
+    claim: ['HUB-44', 'HUB-45'],
   },
   dekInfections: { text: 'Each hospital’s infections against the number CDC predicts for it: the ratios Medicare’s hospital-acquired conditions penalty and value-based purchasing score.', claim: ['SIR-01', 'SIR-23'] },
   dekTeam: { text: 'In selected areas, hospitals earn or owe money against a spending target for {surgeries} surgeries.', claim: ['HUB-11', 'HUB-12'] },

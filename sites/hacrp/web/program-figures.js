@@ -115,11 +115,13 @@ function punchFigure(pd, { n, source }) {
   const one = pd.coverage.filter((c) => c.ids.length === 1).reduce((s, c) => s + c.n, 0);
   const all = pd.coverage.find((c) => c.ids.length === MEASURE_IDS.length)?.n ?? 0;
   const tableRows = pd.coverage.map((c) => [c.ids.length ? setName(c.ids) : t('fig1None'), num(count(c.n), c.n), num(count(c.decided), c.decided), num(count(c.yes), c.yes)]);
+  // The table counts scored hospitals' decisions only, so the note gives the others'.
+  const unscored = pd.unscored.no + pd.unscored.yes;
   const art = both((width) => punchCard({ rows, columns, labels, width }));
   return figure({
     n, source, alt: t('fig1Alt'), csvName: 'hacrp-measure-sets',
     takeaway: fill('fig1Takeaway', { all: count(all), file: count(pd.counts.file), measureCount: String(MEASURE_IDS.length), one: count(one), none: count(none?.n ?? 0) }),
-    ...art, note: t('fig1Key'),
+    ...art, note: unscored ? `${t('fig1Key')} ${fill('fig1Unscored', { n: count(unscored), no: count(pd.unscored.no), yes: count(pd.unscored.yes) })}` : t('fig1Key'),
     table: { columns: [{ name: t('fig1ColSet') }, { name: t('fig1ColN'), numeric: true }, { name: t('fig1ColDecided'), numeric: true }, { name: t('fig1ColYes'), numeric: true }], rows: tableRows },
   });
 }

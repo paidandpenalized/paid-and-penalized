@@ -4,14 +4,16 @@
 // safety-net flag, the "exposed on both" rule, the sources with each pin's SHA-256, and changes and corrections; then the
 // citation and the as-of line the program page closes on too. Every number comes from the scenario file (data), the
 // manifest's pins it lists, or step 5's model (both); the words are methods/copy.js's.
-import { citation, docSections, keepWhole, printout, sentenceOf } from '../../../../web/render/components.js';
+import { citation, docSections, fillCopy, keepWhole, printout, sentenceOf } from '../../../../web/render/components.js';
 import { count, decimal, isoDate, listText, money, ordinal, pct } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { externalLink, page } from '../../../../web/render/layout.js';
 import { scenarioTag } from '../../../../web/render/shell.js';
+import { COPY as SHARED } from '../../../../web/copy.js';
+import { OWNERSHIP_EXCEPTION } from '../../../../web/ownership.js';
 import { SITE } from '../../../../web/site.js';
 import { counter, drawn, figure, num } from '../../../../web/charts/figure.js';
-import { BOTH_QUANTILE, BOTH_SHARE, EARLY_YEAR, LAW_DEADLINE, S10_LINES, SCENARIOS } from '../constants.js';
+import { BOTH_QUANTILE, BOTH_SHARE, DECLINE_YEAR, EARLY_YEAR, HOLD_END, LAW_DEADLINE, NC_EXPANDED, S10_LINES, SCENARIOS, SD_EXPANDED } from '../constants.js';
 import { cmsDate } from '../data.js';
 import { METHODS_PATH, SOURCE_LINKS } from '../links.js';
 import { methodsFacts } from '../methods/facts.js';
@@ -115,8 +117,9 @@ ${para(t('casesOfficial'))}`,
 function limitsSection(data) {
   const fy = String(data.meta.fy);
   const items = [
-    ['limWhenHead', fill('limWhen', { fy })], ['limStatesHead', t('limStates')], ['limWhoHead', t('limWho')], ['limServiceHead', t('limService')],
+    ['limWhenHead', fill('limWhen', { fy, declineYear: DECLINE_YEAR, holdEnd: isoDate(HOLD_END) })], ['limStatesHead', t('limStates')], ['limWhoHead', t('limWho')], ['limServiceHead', t('limService')],
     ['limMaternityHead', t('limMaternity')], ['limIncomeHead', t('limIncome')], ['limStayHead', t('limStay')], ['limEarlyHead', fill('limEarly', { settled: pct(data.meta.hcris.settled_share, 0), fy })],
+    ['limOwnHead', fillCopy(SHARED, 'ownershipNote', OWNERSHIP_EXCEPTION)],
   ];
   return { id: 'limits', heading: t('limitsHeading'), body: leadList(items) };
 }
@@ -134,7 +137,7 @@ ${para(fill('linesNumbers', {
     added: money(alt.middle.added_uncompensated), baseAdded: money(base.middle.added_uncompensated),
     falls: count(alt.middle.falls_1pp), baseFalls: count(base.middle.falls_1pp),
   }))}
-${para(fill('linesWhy', { a }))}`,
+${para(fill('linesWhy', { a, b }))}`,
   };
 }
 
@@ -184,6 +187,7 @@ function noneSection(data, facts) {
   const hospitalsOf = (cls) => count(facts.byClass[cls] ?? 0);
   const notExp = facts.states.not_expansion ?? [];
   const territories = facts.states.territory ?? [];
+  const [nc, sd] = ['NC', 'SD'].map(facts.periods);
   return {
     id: 'none', heading: t('noneHeading'), body: html`${para(fill('noneText', { n: count(notExp.length), list: listText(notExp), h: hospitalsOf('not_expansion') }))}
 ${para(fill('noneGeorgia', { year: EARLY_YEAR, deadline: isoDate(LAW_DEADLINE) }))}
@@ -191,6 +195,8 @@ ${(facts.states.no_viii_group ?? []).map((state) => para(fill('noneWisconsin', {
 ${territories.length ? para(fill('noneTerritories', { list: listText(territories), n: hospitalsOf('territory') })) : ''}
 ${para(fill('noneNoReport', { n: hospitalsOf('no_cost_report'), fy }))}
 ${facts.latest4.length ? para(fill('noneQuarters', { states: listText(facts.latest4), fy })) : ''}
+${para(fill('noneLateNc', { date: isoDate(NC_EXPANDED), before: count(nc.filter((r) => r.end < NC_EXPANDED).length), total: count(nc.length), fy }))}
+${para(fill('noneLateSd', { date: isoDate(SD_EXPANDED), after: count(sd.filter((r) => r.begin >= SD_EXPANDED).length), total: count(sd.length) }))}
 ${para(t('noneMaryland'))}`,
   };
 }

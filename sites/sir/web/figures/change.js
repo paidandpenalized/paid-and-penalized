@@ -7,7 +7,7 @@ import { WIDTH } from '../../../../web/charts/svg.js';
 import { count, decimal } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { breakLines, callGrid, sameShare } from '../charts/break.js';
-import { CALLS, LEAD, MEASURE_IDS, MEASURES } from '../constants.js';
+import { CALLS, CDC_HIGHER, LEAD, MEASURE_IDS, MEASURES } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { sub } from '../pages/parts.js';
 import { callLong, callShort, measureName, measureShort, shareText, sirText, unitWord } from '../words.js';
@@ -101,7 +101,7 @@ function linesFigure(view, n) {
     variants,
     fig: figure({
       n,
-      takeaway: switchText('lines', variants.map((v) => ({ key: v.key, text: fill('fig7Takeaway', { measure: measureName(v.key), per: v.per, unit: v.unit, a: decimal(v.first.rate, 1), first: String(v.first.year), b: decimal(v.last.rate, 1), cy: String(meta.cy) }) }))),
+      takeaway: switchText('lines', variants.map((v) => ({ key: v.key, text: fill(CDC_HIGHER.includes(v.key) ? 'fig7Takeaway' : 'fig7TakeawaySame', { measure: measureName(v.key), per: v.per, unit: v.unit, a: decimal(v.first.rate, 1), first: String(v.first.year), b: decimal(v.last.rate, 1), cy: String(meta.cy) }) }))),
       chart: switchChart({ name: 'lines', label: t('mapMeasures'), variants }),
       note: t('fig7Note'),
       source: html`<span class="fig__claim">${t('ownArithmetic')}</span> · ${fill('srcYears', { first: String(variants[0].first.year), cy: String(meta.cy), gap: String(view.gapYear) })}`,
@@ -135,7 +135,7 @@ ${sub({
     fig: same.fig,
   })}
 ${sub({
-    id: 'change-lines', heading: t('linesTitle'),
+    id: 'change-lines', heading: fill('linesTitle', { measure: measureName(LEAD) }),
     text: html`<p>${fill('linesText', { measure: measureName(LEAD), per: leadLines.per, unit: leadLines.unit, a: decimal(leadLines.first.rate, 1), first: String(leadLines.first.year), b: decimal(leadLines.last.rate, 1), cy: String(meta.cy) })}</p>
 <p>${t('linesSir')}</p>`,
     fig: lines.fig,

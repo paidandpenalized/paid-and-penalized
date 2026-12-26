@@ -17,7 +17,7 @@ import { externalLink, page } from '../../../../web/render/layout.js';
 import { SITE } from '../../../../web/site.js';
 import { DEFAULT_SKIP_STATE } from '../../../../web/skip-state.js';
 import {
-  CALENDAR, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_NOT_INFECTION, HACRP_PSI, HERO_CLIP, HVBP_DATA, HVBP_FIRST_NEW,
+  CALENDAR, CDC_HIGHER, CI_LEVEL, EXCESS_REACH, FOOTNOTES, HACRP_CUT, HACRP_FIRST_NEW, HACRP_NOT_INFECTION, HACRP_PSI, HERO_CLIP, HVBP_DATA, HVBP_FIRST_NEW,
   HVBP_MAX_POINTS, LEAD, MAP_OVER, MAP_UNDER, MEASURE_IDS, MEASURES, MIN_PREDICTED, NEW_BASELINE, OLD_BASELINE, PEER_MAX, SAFETY_WEIGHT, TPS_MAX, WITHIN, calendarRow, iso,
 } from '../constants.js';
 import { COPY as SITE_COPY } from '../copy.js';
@@ -34,8 +34,6 @@ const sentence = sentenceOf(fill);
 const S = String;
 // The Part number of a program page section (parts.js SECTIONS), as the page labels it.
 const partOf = (id) => S(SECTIONS.indexOf(id) + 1);
-// CDC's same-data comparison of the two baselines (SIR-11, SIR-33): the measures whose SIRs came out generally higher.
-const CDC_HIGHER = Object.freeze(['cauti', 'clabsi', 'cdiff']);
 // The code the Methods page points to, by its path in the repository.
 const CODE = Object.freeze({ emitter: 'pipeline/py/pp_pipeline/emit_sir.py', engine: 'engine/py/pp_engine/sir.py', site: 'sites/sir/', log: 'docs/METHODS-LOG.md' });
 const codeHref = (path) => `${SITE.repo}/${path.endsWith('/') ? 'tree' : 'blob'}/main/${path}`;

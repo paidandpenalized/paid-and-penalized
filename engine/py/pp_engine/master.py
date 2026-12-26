@@ -12,7 +12,7 @@ from pp_engine.contract import envelope
 from pp_engine.parse import MARYLAND, POS_TERMINATION, SchemaError
 
 SCHEMA_VERSION = 3
-METHODS_VERSION = 4
+METHODS_VERSION = 5
 
 # Care Compare's "Hospital Type" -> kind. An unlisted type fails the build rather than guessing.
 KINDS = {
@@ -41,6 +41,18 @@ PTYPES = {7: ["RRC"], 8: ["IHS"], 14: ["MDH"], 15: ["MDH", "RRC"], 16: ["SCH"], 
 OWN = {"G": "Government", "P": "For-profit", "V": "Nonprofit", "X": "Unknown"}
 OWN_PREFIX = (("Government", "Government"), ("Voluntary", "Nonprofit"), ("Proprietary", "For-profit"),
               ("Physician", "For-profit"), ("Tribal", "Government"), ("Veterans", "Government"))
+# Hospitals whose Care Compare ownership is out of date: CCN -> `listed`, the value Care Compare still gives, and
+# `ownership`, the Care Compare value that is right. Each needs two public sources that agree, cited here. The build
+# fails once Care Compare gives anything but `listed` (`care_compare_ownership`), so an override goes when CMS catches up.
+OWNERSHIP_OVERRIDES = {
+    # HCA, a for-profit company, bought the nonprofit Mission Health System, this hospital's owner, in 2019: North
+    # Carolina Department of Justice, December 14, 2023,
+    # https://ncdoj.gov/attorney-general-josh-stein-sues-hca-healthcare/ and the fact sheet it links,
+    # https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf. The hospital's own cost reports agree: type of
+    # control (Form CMS-2552-10, Worksheet S-2 Part I, line 21) is 4, "Proprietary, Corporation", every year from FY2019
+    # (data/emitted/hcris/, `control`).
+    "340002": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
+}
 MAJOR_TEACHING = 0.25  # resident-to-bed ratio at or above which a hospital counts as a major teaching hospital
 
 RECORD_KEYS = ("ccn", "name", "alias", "street", "city", "state", "zip", "county", "fips", "lat", "lon", "geo", "cbsa",
@@ -84,6 +96,18 @@ def reason_for(subject, kind, state, inactive):
     return "inactive" if inactive else "not_listed"
 
 
+def care_compare_ownership(ccn, listed):
+    """Care Compare's ownership value for a hospital, or its documented override (OWNERSHIP_OVERRIDES). Raises when Care
+    Compare no longer gives the value the override corrects: check the hospital again and remove the override."""
+    override = OWNERSHIP_OVERRIDES.get(ccn)
+    if override is None:
+        return listed or None
+    if listed != override["listed"]:
+        raise SchemaError(f"HGI: {ccn}'s ownership is now {listed!r}, not {override['listed']!r}: check it and remove its "
+                          "entry in OWNERSHIP_OVERRIDES (pp_engine/master.py)")
+    return override["ownership"]
+
+
 def _ownership(detail, own_code):
     """Broad ownership class: Care Compare's current value first, the cost-report code as fallback."""
     for prefix, label in OWN_PREFIX:
@@ -117,6 +141,7 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
     term_reason = POS_TERMINATION.get(p.get("term"))
     inactive = {"date": p.get("termDate"), "reason": term_reason} if term_reason else None
     beds, beds_source = (p["beds"], "pos") if p.get("beds") else (imp["beds"], "cr") if imp.get("beds") else (None, None)
+    own_detail = care_compare_ownership(ccn, g.get("ownership"))
     types, teach, urban, sec401 = [], None, None, None  # IPPS attributes, for hospitals in the impact file only
     if ipps:
         types = sorted(set(PTYPES.get(imp["ptype"], [])) | ({"MDH"} if imp["mdh"] else set()))
@@ -149,8 +174,8 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
         "beds": beds,
         "bedsSource": beds_source,
         "bedsCr": imp.get("beds") or None,
-        "own": _ownership(g.get("ownership"), imp.get("own")),
-        "ownDetail": g.get("ownership") or None,
+        "own": _ownership(own_detail, imp.get("own")),
+        "ownDetail": own_detail,
         "inactive": inactive,
         "programs": {pid: {"inProgram": on, "reason": reason_for(on, kind, state, inactive is not None)}
                      for pid, on in subject.items()},

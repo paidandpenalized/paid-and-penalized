@@ -252,7 +252,7 @@ export const COPY = {
   fig6Then: { text: 'CY{ctlFrom} to CY{ctlTo}, same baseline', claim: null },
   fig6Now: { text: 'CY{prior} to CY{cy}, new baseline', claim: null },
   fig6Tip: { text: '{measure}: same rating for {now} across the change, {then} the year before', claim: null },
-  linesTitle: { text: 'Fewer infections, not more', claim: null },
+  linesTitle: { text: 'Fewer {measure} infections, not more', claim: null },
   linesText: {
     text: 'The new baseline didn’t change how infections are counted, so reported infections are the one number that runs unbroken across the change. Reported {measure} infections per {per} {unit} went from {a} in CY{first} to {b} in CY{cy}.',
     claim: 'SIR-05',
@@ -262,6 +262,8 @@ export const COPY = {
     claim: 'SIR-10',
   },
   fig7Takeaway: { text: 'Reported {measure} infections per {per} {unit} went from {a} in CY{first} to {b} in CY{cy}. The SIR jumped in CY{cy} because the yardstick moved.', claim: null },
+  // A measure whose SIRs CDC found about the same on both baselines: no jump to explain, and no comparing them.
+  fig7TakeawaySame: { text: 'Reported {measure} infections per {per} {unit} went from {a} in CY{first} to {b} in CY{cy}. The SIRs before CY{cy} use a different baseline, so they can’t be compared with CY{cy}’s.', claim: 'SIR-10' },
   fig7Alt: { text: 'Above, the reported rate by year, CY{first} to CY{cy}, one line. Below, two separate panels of the pooled SIR, one per baseline.', claim: null },
   fig7Rate: { text: 'Reported {measure} per {per} {unit}', claim: null },
   fig7RateSub: { text: 'counting not changed by the new baseline; not risk-adjusted', claim: 'SIR-05' },

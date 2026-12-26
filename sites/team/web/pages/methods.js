@@ -1,6 +1,6 @@
 // The TEAM Methods page (/team/methods/): for hospital staff, how every number on the program page and in its
 // calculator is made. The head (kicker, title and lede), then beside a contents column the sections: the sources and their
-// dates (every pin the TEAM file names, TEAM's own first, then the hospital list's), the episode counts as a floor (with
+// dates (every pin the TEAM file names, TEAM's own first, then the hospital list's), the episode counts and why they run low or high (with
 // the DRG remaps), low volume, prices and the target amount, quality percentiles, the composite quality score, the
 // calculator's band (#band, which the calculator's "why?" links), standardized dollars and what can still move the
 // target, what the calculator leaves out, the unknowns and where each real value lives, the area test, the map and
@@ -77,7 +77,7 @@ ${table('srcShared', sources.filter((e) => shared.has(e.id)))}
   };
 }
 
-// The episode counts: what they are, why they are a floor (C16), and the DRG remaps as a table.
+// The episode counts: what they are, why they run low or high (C16), and the DRG remaps as a table.
 function episodesSection(team) {
   const year = String(team.meta.mupYears.at(-1));
   const pyYear = yearOf(PY2_START);
@@ -90,10 +90,11 @@ function episodesSection(team) {
   };
   return {
     id: 'episodes', heading: t('epHeading'), body: html`${para(fill('epWhat', { year }), C.mup)}
-${para(t('epFloor'))}
+${para(t('epEither'))}
 ${leads([
     ['epHiddenHead', fill('epHidden', { max }), C.mup],
     ['epOutpatientHead', t('epOutpatient'), C.outpatient],
+    ['epExtraHead', t('epExtra'), C.extra],
     ['epYearHead', fill('epYear', { year, pyYear })],
   ])}
 ${para(fill('epNoBound', { max, pyYear, active: count(facts.active), none: count(facts.noEpisodes) }))}

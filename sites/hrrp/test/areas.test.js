@@ -146,7 +146,7 @@ test('every place page names the CMS file and the day CMS posted it, in the size
 });
 
 test('the Readmissions Methods not-in-program line points to the page across the programs, with no digit', () => {
-  assert.equal(fillCopy(SHARED, 'notInHrrp'), 'The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children’s, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico’s hospitals are not in it, so they have no Readmissions page here; each has a page across the programs.');
+  assert.equal(fillCopy(SHARED, 'notInHrrp'), 'The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children’s, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico’s hospitals are not in it, so they have no Readmissions page here; most have a page across the programs, but rehabilitation hospitals and nearly all long-term care hospitals don’t.');
 });
 
 // On the data.

@@ -114,7 +114,7 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     const allPages = hubHospitals(hub).length + outsideHospitals.length;
     const listedOutside = outsideHospitals.filter((h) => { const { hacrp, hrrp } = hub.master.get(h.ccn).programs; return hacrp.inProgram || hrrp.inProgram; }).length;
     assert.equal(allPages, hub.master.size, 'a page for every master hospital');
-    assert.ok(text.includes(`Every hospital on Medicare’s hospital list has a page here: ${k(allPages)} in all, ${k(outsideHospitals.length - listedOutside)} of them outside Medicare’s penalty programs.`), 'the hospital pages count');
+    assert.ok(text.includes(`Every hospital in CMS’s newest Care Compare hospital file, its inpatient payment impact file or the penalty program files this site uses has a page here: ${k(allPages)} in all, ${k(outsideHospitals.length - listedOutside)} of them outside Medicare’s penalty programs.`), 'the hospital pages count');
     // Outside the penalty programs: no program's file lists it, recounted from the master's own program flags.
     assert.ok(listedOutside > 0 && listedOutside < outsideHospitals.length, 'some outside pages are for hospitals a program file lists');
 
@@ -122,9 +122,8 @@ test('the hub writes the home page, /methods/, the policy pages, the 404 page, r
     assert.match(notFound, /href="\/"/);
     assert.match(notFound, /href="\/hacrp\/"/);
     assert.ok(notFound.includes(escapeHtml(fillCopy(COPY, 'notFoundHospitals'))), 'the line on which hospitals have pages here');
-    assert.ok(!/have none|no page here/.test(textOf(notFound)), '404 no longer says these hospitals have no page');
     assert.ok(!/Hospital pages here are for the hospitals in CMS.s program files/.test(textOf(notFound)), '404 no longer limits the pages to the program files\' hospitals');
-    assert.match(textOf(notFound), /Every hospital on Medicare.s hospital list has a page here/);
+    assert.match(textOf(notFound), /Most hospitals have a page here, but rehabilitation hospitals and most long-term care hospitals don.t/);
     assert.ok(!notFound.includes(escapeHtml(fillCopy(SHARED, 'notInHrrp'))), 'not the Readmissions-only line');
     // Served at every missing address, it has none of its own: no canonical link, no og:url, no page in the feedback link.
     assert.doesNotMatch(notFound, /rel="canonical"|og:url/);

@@ -4,6 +4,7 @@
 //                 territory, no_cost_report), each a count
 //   states        state and territory names by class, in name order (no_cost_report is a hospital's class, not a state's)
 //   latest4       the names of the states whose expansion share reads CMS-64's latest four quarters (viii_basis 'latest4')
+//   periods(code) a state's scenario hospitals' cost report periods, [{ begin, end }] (ISO dates)
 //   flagged(f)    the scenario hospitals whose flags include f
 //   filingErrors  the scenario hospitals screened out as filing errors: Medicaid revenue below zero, or above the
 //                 hospital's patient revenue (engine: exposure.py hospital_base, `scored` false)
@@ -25,6 +26,7 @@ export function methodsFacts(data) {
     byClass,
     states,
     latest4: Object.values(data.states).filter((st) => st.viii_basis === 'latest4').map((st) => st.name).sort((a, b) => a.localeCompare(b, 'en-US')),
+    periods: (code) => scenario.filter((r) => r[col.state] === code).map((r) => ({ begin: r[col.period_begin], end: r[col.period_end] })),
     flagged,
     filingErrors: scenario.filter((r) => !r[col.scored]).length,
     safetyNet: { all: rows.filter(isSafetyNet).length, scenario: scenario.filter(isSafetyNet).length },

@@ -61,7 +61,7 @@ export const CITES = Object.freeze({
   snf: `${CFR} 512.580(b)`,
   quality: 'CMS TEAM FAQ, question 72',
   trackAsk: `${CFR} 512.520(b)(2), (5); CMS TEAM FAQ, question 16`,
-  data: `${CFR} 512.562(b)(2), (e)(1); CMS TEAM FAQ, question 66`,
+  data: `${CFR} 512.562(b)(2), (e)(1); CMS TEAM FAQ, questions 64 and 66`,
   aapm: `${CFR} 512.522(a)(1)`,
   recon: `${CFR} 512.550(b)`,
   error: `${CFR} 512.560(a)`,

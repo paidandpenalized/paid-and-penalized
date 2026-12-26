@@ -17,6 +17,7 @@ from unittest import mock
 from pp_engine import dollars, hrrp
 from pp_engine.parse import SchemaError
 from pp_engine.hrrp_read import read_hgi_stars
+from pp_engine.master import OWNERSHIP_OVERRIDES
 from pp_pipeline import emit_hospital, emit_hrrp
 from pp_pipeline.files import read_json, read_manifest, read_pinned_bytes, require_current
 from pp_pipeline.tests.tdr_inputs import CARE_COMPARE_FIELDS, july_master, unexplained
@@ -76,12 +77,18 @@ def as_the_site_file_rounds(h):
 ONLY_HERE = ("careCompareUnlisted",)
 
 
+# The fields a corrected ownership changes. Thirty Day Readmissions' file has Care Compare's ownership, uncorrected.
+OWNERSHIP_FIELDS = ("own", "ownDetail")
+
+
 def differences(mine, theirs):
-    """[(ccn, key, 'ccn key: mine vs theirs')] for every hospital field that differs (ONLY_HERE aside), the dual
-    proportion compared at the site file's 4 decimals."""
+    """[(ccn, key, 'ccn key: mine vs theirs')] for every hospital field that differs (ONLY_HERE aside, and the
+    ownership of the hospitals in the master's OWNERSHIP_OVERRIDES), the dual proportion compared at the site file's 4
+    decimals."""
     a, b = {h["id"]: as_the_site_file_rounds(h) for h in mine}, {h["id"]: h for h in theirs}
     return [(c, k, f"{c} {k}: {a[c].get(k)!r} vs {h.get(k)!r}") for c, h in sorted(b.items())
-            for k in sorted((set(h) | set(a[c])) - set(ONLY_HERE)) if a[c].get(k, "absent") != h.get(k, "absent")]
+            for k in sorted((set(h) | set(a[c])) - set(ONLY_HERE)) if a[c].get(k, "absent") != h.get(k, "absent")
+            and not (c in OWNERSHIP_OVERRIDES and k in OWNERSHIP_FIELDS)]
 
 
 def by_id(data):

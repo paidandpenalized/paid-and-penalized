@@ -87,7 +87,7 @@ test('range equals bandOf at Track 3, BAND_DEFAULT, and the calculator\'s openin
     const calc = calcView({ hosp, state: initialState(hosp), team: meta });
     assert.equal(textOf(b).includes(calc.result.range), true, 'the calculator\'s opening range');
     assert.ok(b.includes(plotted(low, high)), 'the ruler\'s range is the same two numbers');
-    assert.ok(textOf(b).includes(`a year, Track 3 · at least ${count(episodes(p))} Medicare episodes a year · target amount ${money(r.target)}, in standardized dollars`), 'the line under it');
+    assert.ok(textOf(b).includes(`a year, Track 3 · about ${count(episodes(p))} Medicare episodes a year · target amount ${money(r.target)}, in standardized dollars`), 'the line under it');
     assert.ok(textOf(b).includes(`Hatched: past Track 3’s limits, ${money(-r.limits.loss)} and ${signed(r.limits.gain)}`), 'the limits named');
     assert.ok(b.includes('SCENARIO · PUBLIC DATA'), 'the scenario tag');
     assert.ok(b.includes(`href="/team/?h=${p.ccn}#calc"`), 'the link into the calculator');
@@ -139,9 +139,10 @@ test('a participant with no public episodes: the status, the sentence sending th
   for (const p of FIVE) assert.equal(kicker(band(p)), 'Surgical Episodes (a scenario)');
 });
 
-test('where the numbers come from: the counts a floor, for both reasons (hidden small counts, no outpatient cases)', () => {
+test('where the numbers come from: the counts an approximation, for all three reasons (hidden small counts, no outpatient cases, stays TEAM leaves out)', () => {
   const words = textOf(band(FIVE[0]));
-  assert.ok(words.includes('a floor (counts under 11 are hidden, and the public file has no outpatient cases)'), 'both reasons');
+  assert.ok(words.includes(esc("an approximation (the public file hides counts under 11, has no outpatient cases and includes some stays TEAM doesn’t count, such as those of patients who died in the hospital)")), 'all three reasons');
+  assert.doesNotMatch(words, /\bfloor\b|at least \d/, 'the counts can run above TEAM\'s, so they are no floor');
 });
 
 test('never a forecast or a penalty: "would" and "scenario", never "will", "loses", "should" or "penalty"; the note keeps it out of the net', () => {

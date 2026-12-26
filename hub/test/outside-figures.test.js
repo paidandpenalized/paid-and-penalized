@@ -213,6 +213,8 @@ function expectedLike(h) {
   const c = RECOUNT.get(h.group);
   const state = STATE_NAMES[h.state];
   const values = { n: count(c.n), kinds: kindsOf(h.group), ...(state ? { ns: count(c.byState.get(h.state)), state } : {}) };
+  // CMS lists most long-term care hospitals outside the file these pages come from, so theirs counts the pages.
+  if (h.group === 'long_term') return fillOutside(state ? 'likeTextLongTerm' : 'likeTextLongTermNoState', values);
   if (h.group !== 'not_listed') return fillOutside(state ? 'likeText' : 'likeTextNoState', values);
   const some = c.listed > 0;
   return fillOutside(`likeTextNotListed${some ? 'Some' : ''}${state ? '' : 'NoState'}`, { ...values, hrrpFy: YEARS.hrrpFy, ...(some ? { k: count(c.listed) } : {}) });
@@ -226,6 +228,7 @@ test('likeBlock: the count and state count equal a recount from the master', () 
     assert.ok(block.includes(esc(fillOutside('likeHeading'))), `${group}: the heading`);
     assert.ok(block.includes(`<span class="hh__likek">${count(RECOUNT.get(group).n)}</span>`), `${group}: the big count is the group's national count`);
     assert.ok(textOf(block).includes(esc(expectedLike(h))), `${group}: the sentence names the national and state counts from the master`);
+    if (group === 'long_term') assert.ok(block.includes(esc(fillOutside('likeCaptionLongTerm', { n: count(RECOUNT.get(group).n) }))), 'long_term: the map caption counts the ones with a page');
     const own = `own.${group}`;
     assert.ok(hasOutside(own) ? block.includes(esc(fillOutside(own))) : !block.includes('class="hh__likeown"'), `${group}: its own program's line where it has one`);
   }
