@@ -29,10 +29,22 @@ CATEGORIES = ("LEJR", "SHFFT", "SPINAL", "CABG", "BOWEL")
 # 9,763 and 6,879 where the table has 8,787 and 7,855; the table's figures are the ones that equal the rule's later
 # totals (16,059 for 402; 7,855 for 428) and its average cost for all of 455, so they are used. The 92 cases of 41,491
 # the rule sorts to other spinal fusion MS-DRGs, without saying which, are left out of the shares.
+#
+# FY2025 also deleted 459 (with MCC) and 460 (without MCC), the other fusions, not cervical: several levels -> 447 (with
+# MCC) or 448 (without), one level -> 450 (with MCC) or 451 (without). CMS's counts of FY2023 cases are in the table at
+# 89 FR 69050 (again in the prose at 69051). 459: 3,152 cases, 2,069 reporting several levels and 1,098 one. 460:
+# 28,698 cases, 14,677 and 14,058. Those parts are 15 and 37 more than the whole, the cases that report both. A case with
+# both goes to several levels: 447-448 sit above 450-451 in the surgical hierarchy (69097), and the rule's totals for 447
+# and 448 (2,069 and 14,677; 69051-69052) are the full several-level counts. So one level gets the rest, 1,083 and 14,021.
+# The final rule also raised the few 460 cases with a named custom-made device to the "with MCC" MS-DRGs (26 cases of
+# several levels and at most 38 of one; 69058-69060). FY2027 moved cases with that device on to 523-525, so that step is
+# left out here.
 CASES_FY2025 = {
     "453": {"402": 791, "426": 2664, "429": 587},
     "454": {"402": 6481, "427": 12498, "430": 1391},
     "455": {"402": 8787, "428": 7855, "430": 345},
+    "459": {"447": 2069, "450": 3152 - 2069},
+    "460": {"448": 14677, "451": 28698 - 14677},
 }
 # FY2027: extensive fusions, and fusions with either of two named devices, moved out of 426-428 to the new 523 (with
 # MCC), 524 (with CC) and 525 (without). CMS's counts of FY2025 MedPAR cases (FY2027 IPPS final rule, table at 91 FR
@@ -45,9 +57,6 @@ CASES_FY2027 = {
     "427": {"427": 11359, "524": 2000},
     "428": {"428": 7498, "525": 349},
 }
-# FY2025: 459-460 (the other fusions, not cervical) split between several levels (447-448) and one (450-451); an even
-# split is assumed.
-EVEN_SPLITS = {"459": ("447", "450"), "460": ("448", "451")}
 # Left as they are, and said so on the Methods page: the few cases that moved to 523-525 from 402, 447, 448, 450 and 451
 # (96, 66, 258, 40 and 56 cases, 0.4% to 3.5% of each; 91 FR 49603-49604), because the rule does not give their severity
 # by MS-DRG; and 456-458, which are not in REMAPS: they are still MS-DRGs in FY2027 and outside TEAM (42 CFR
@@ -66,8 +75,6 @@ def _remaps():
             for target, part in second.get(mid, {mid: Fraction(1)}).items():
                 chained[target] += share * part
         out[drg] = dict(chained)
-    for drg, targets in EVEN_SPLITS.items():
-        out[drg] = {t: Fraction(1, len(targets)) for t in targets}
     return {drg: dict(sorted(targets.items())) for drg, targets in sorted(out.items())}
 
 

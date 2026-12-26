@@ -38,10 +38,13 @@ class Episodes(unittest.TestCase):
         self.assertEqual(alloc["430"], 345)
         self.assertEqual(alloc["428"], Fraction(7855 * 7498, 7847))
         self.assertEqual(alloc["525"], Fraction(7855 * 349, 7847))
+        # The same for 459 (89 FR 69050): several levels, then the rest, none of it moved again.
+        alloc = episodes.allocate({"459": 3152, "460": 28698}, self.DRG_CATEGORY)["SPINAL"]
+        self.assertEqual(alloc, {"447": 2069, "450": 1083, "448": 14677, "451": 14021})
         cells = {"453": 11, "454": 13, "455": 17, "459": 11, "426": 12, "427": 19, "469": 40, "999": 50}
         alloc = episodes.allocate(cells, self.DRG_CATEGORY)
         self.assertEqual(alloc["LEJR"], {"469": 40})
-        self.assertEqual(alloc["SPINAL"]["447"], 5.5)
+        self.assertEqual(alloc["SPINAL"]["447"], Fraction(11 * 2069, 3152))
         self.assertEqual(episodes.episode_count(alloc["SPINAL"]), 11 + 13 + 17 + 11 + 12 + 19)
         self.assertIsInstance(episodes.episode_count(alloc["SPINAL"]), int)
         with self.assertRaises(ValueError):
@@ -52,9 +55,22 @@ class Episodes(unittest.TestCase):
         old = episodes.CASES_FY2025
         self.assertEqual([sum(old[d].values()) for d in ("453", "454", "455")], [4042, 20370, 16987])
         into = Counter()
-        for targets in old.values():
-            into.update(targets)
+        for drg in ("453", "454", "455"):
+            into.update(old[drg])
         self.assertEqual(dict(into), {"402": 16059, "426": 2664, "427": 12498, "428": 7855, "429": 587, "430": 1736})
+        # 459 and 460: all their cases (69050); 447 and 448 by severity (2,069 with MCC, 8,695 with CC and 5,982 without)
+        # and together (16,746), both at 69051.
+        self.assertEqual([sum(old[d].values()) for d in ("459", "460")], [3152, 28698])
+        self.assertEqual((old["459"]["447"], old["460"]["448"]), (2069, 8695 + 5982))
+        self.assertEqual(old["459"]["447"] + old["460"]["448"], 16746)
+        # The one-level share is what the several-level one leaves: CMS's own one-level counts (1,098 and 14,058) also hold
+        # the cases that report both. Those cases' average cost, solved from the table's averages, is a plausible one.
+        for whole, avg, several, avg_several, one, avg_one in ((3152, 53192, 2069, 57209, 1098, 46031),
+                                                               (28698, 32586, 14677, 36932, 14058, 28110)):
+            both = several + one - whole
+            self.assertIn(both, (15, 37))
+            cost = (several * avg_several + one * avg_one - whole * avg) / both
+            self.assertTrue(avg < cost < 2 * avg, cost)
         # FY2027 rule: every case in 426-428 (49603), and no more to 523-525 than the rule's totals for them (49606).
         new = episodes.CASES_FY2027
         self.assertEqual({d: sum(t.values()) for d, t in new.items()}, {"426": 3123, "427": 13359, "428": 7847})

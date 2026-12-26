@@ -146,6 +146,8 @@ test('the episode counts (C16): hidden cells under the file\'s cut-off, no outpa
   assert.ok(team.participants.every((p) => Object.values(p.cats).every((c) => Number.isInteger(c.n))), 'every count whole');
   assert.doesNotMatch(s, /\bhalf\b/, 'no count ends in a half');
   assert.match(s, /a hospital.s episode count stays whole/);
+  assert.match(s, /MS-DRGs 459 and 460 at the same time/);
+  assert.doesNotMatch(s, /evenly|an assumption/, 'every split comes from CMS.s counts');
   // National shares, said so; what is left out and which way each choice leans; the names in the words are the table's.
   assert.match(s, /national shares, not the hospital.s own/);
   assert.match(s, /MS-DRGs 456 to 458 are left out of the counts/);
@@ -154,7 +156,7 @@ test('the episode counts (C16): hidden cells under the file\'s cut-off, no outpa
   const drgs = (text) => text.match(/\d{3}/g);
   const reached = new Set(Object.values(team.method.remaps).flatMap((map) => Object.keys(map)));
   for (const key of ['single', 'multi', 'neck', 'complex']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(reached.has(drg), `${key}: ${drg} is a target`);
-  for (const key of ['old', 'even', 'multi']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(drg in team.method.remaps, `${key}: ${drg} is moved`);
+  for (const key of ['old', 'other', 'multi']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(drg in team.method.remaps, `${key}: ${drg} is moved`);
 });
 
 test('low volume: the rule, the approximation (two public years times the file\'s scale against the threshold), and its scope', () => {

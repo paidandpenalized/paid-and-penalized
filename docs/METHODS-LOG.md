@@ -764,6 +764,23 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 - `episodes.episode_count` now refuses a category count that isn't whole. The Medicare inpatient pins keep their 456-458
   rows (`derive.UNCOUNTED_DRGS`), which the build reads past.
 
+## team methods_version 4 (2026-12-26)
+- Spinal fusion cases under MS-DRGs 459 and 460 split by the national case counts CMS published, in place of the assumed
+  even split (version 3, item 5). `pp_engine/team/episodes.py` `CASES_FY2025` holds them; `EVEN_SPLITS` is gone, so every
+  share now comes from CMS's counts. `schema_version` stays 2.
+  1. The counts are FY2023 cases, in the table at 89 FR 69050 (again in the prose at 69051). 459 (with MCC): 3,152 cases,
+     2,069 of several levels and 1,098 of one. 460 (without MCC): 28,698, 14,677 and 14,058. The several-level counts are
+     the rule's totals for 447 and 448 (69051-69052). It prints no such total for 450 or 451.
+  2. The two kinds add to 15 and 37 more than all the cases, so that many cases report both. They go to several levels,
+     which rank higher in the surgical hierarchy (69097). So 459 goes to 447 / 450 as 2,069 / 1,083 (65.6% / 34.4%) and
+     460 to 448 / 451 as 14,677 / 14,021 (51.1% / 48.9%).
+  3. Not applied: the rule also raised 460's cases with a custom-made interbody device to 447 and 450 (26 of several
+     levels and at most 38 of one, of 28,698; 69058-69060). FY2027 moved cases with that device to 523-525. The same
+     step for 454 (its 101 cases of several levels with that device, to 426) is not applied either, in version 3 or here.
+- In this build, of the 715 participants active in PY2, 170 have a new target amount, all higher. Spinal target dollars go from
+  $885.1 million to $886.6 million (+$1.48 million) on the same 17,911 spinal episodes. No episode count, hidden cell, low-volume
+  flag or other category changes.
+
 ## sir methods_version 1 (2026-12-07)
 - `data/emitted/sir/cy2025/sir.json` holds the data behind the hospital-infections pages: CMS's standardized infection
   ratios (SIRs) for Care Compare's six healthcare-associated infection measures (CLABSI, CAUTI, SSI after colon surgery,

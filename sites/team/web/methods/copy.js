@@ -94,9 +94,9 @@ export const COPY = {
     text: "For fiscal year {fy}, CMS moved extensive fusions, and those using either of two named devices, out of {multi} to the new {complex}. This site applies CMS's counts of those moves too, from fiscal year {fyData}, after the first step.",
     claim: 'TEAM-81',
   },
-  epRemapEven: {
-    text: "{even} split into fusions of several levels and of one. This site divides their cases evenly between the two, which is an assumption.",
-    claim: null,
+  epRemapOther: {
+    text: "CMS deleted {other} at the same time and split their cases into fusions of several levels and fusions of one. This site uses its counts of those too.",
+    claim: 'TEAM-87',
   },
   epRemapNational: {
     text: "These are national shares, not the hospital's own. A hospital that does more long fusions than most has a higher true average price than the one shown here, and one that does mostly single-level fusions a lower one.",
