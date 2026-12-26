@@ -126,10 +126,10 @@ export const COPY = /* @__PURE__ */ (() => typesetCopy({
     text: "The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children's, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico's hospitals are not in it, so they have no Readmissions page here; most have a page across the programs, but rehabilitation hospitals and nearly all long-term care hospitals don't.",
     claim: ['HRRP-11', 'HRRP-12', 'HRRP-13', 'HRRP-16', 'HUB-42', 'HUB-43'],
   },
-  // The one hospital whose ownership this site corrects (web/ownership.js; pp_engine/master.py OWNERSHIP_OVERRIDES).
+  // The hospitals whose ownership this site corrects (web/ownership.js; pp_engine/master.py OWNERSHIP_OVERRIDES).
   ownershipNote: {
-    text: "A hospital's ownership is as CMS's Care Compare file lists it, except where noted, and can lag a sale. The exception: Memorial Mission Hospital in Asheville, North Carolina (CCN {ccn}), is shown as for-profit. CMS's file still says nonprofit, but HCA, a for-profit company, bought its health system in {year}, and its own cost reports say for-profit.",
-    claim: ['HUB-44', 'HUB-45'],
+    text: "A hospital's ownership is as CMS's Care Compare file lists it, except where noted, and can lag a sale. The exceptions are North Carolina hospitals that HCA, a for-profit company, bought in {year}: {hospitals}. They are shown as for-profit. CMS's file still says nonprofit, but their own cost reports say for-profit.",
+    claim: ['HUB-44', 'HUB-45', 'HUB-46'],
   },
   dekInfections: { text: 'Each hospital’s infections against the number CDC predicts for it: the ratios Medicare’s hospital-acquired conditions penalty and value-based purchasing score.', claim: ['SIR-01', 'SIR-23'] },
   dekTeam: { text: 'In selected areas, hospitals earn or owe money against a spending target for {surgeries} surgeries.', claim: ['HUB-11', 'HUB-12'] },

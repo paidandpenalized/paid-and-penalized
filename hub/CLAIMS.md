@@ -61,7 +61,8 @@ A claim marked `unverified` may not be used in copy.
 | HUB-42 | CMS lists long-term care hospitals in a dataset of their own. | https://data.cms.gov/provider-data/dataset/azum-44iv | "A list of long-term care hospitals with information such as address, phone number, ownership data and more." | 2026-12-26 |
 | HUB-43 | CMS lists inpatient rehabilitation facilities in a dataset of their own. | https://data.cms.gov/provider-data/dataset/7t8x-u3ir | "This dataset shows characteristics of the inpatient rehabilitation facilities" | 2026-12-26 |
 | HUB-44 | HCA, a for-profit company, bought the nonprofit Mission Health System, which includes Mission Hospital in Asheville (CCN 340002), in 2019. | https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf | "When HCA purchased Mission Hospital in 2019" … "for-profit HCA was purchasing nonprofit Mission Health System" | 2026-12-26 |
-| HUB-45 | A hospital's cost report gives its type of control on Worksheet S-2, Part I, line 21; code 4 is a for-profit corporation (CCN 340002's code every year from FY2019). | https://www.cms.gov/files/document/r17p240i.pdf | "Indicate the type of control under which the hospital operates" … "4 = Proprietary, Corporation" | 2026-12-26 |
+| HUB-45 | A hospital's cost report gives its type of control on Worksheet S-2, Part I, line 21; code 4 is a for-profit corporation (the code every year from FY2019 for CCNs 340002, 340087, 341316, 341319, 341326 and 341329). | https://www.cms.gov/files/document/r17p240i.pdf | "Indicate the type of control under which the hospital operates" … "4 = Proprietary, Corporation" | 2026-12-26 |
+| HUB-46 | HCA has owned six North Carolina hospitals (CCNs 340002, 340087, 341316, 341319, 341326 and 341329) since February 1, 2019: CMS's change of ownership file gives each a new owner that day, and its file of all owners gives HCA Healthcare Inc 100 percent of each new owner. | https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-all-owners | "HCA HEALTHCARE INC" … "5% OR GREATER INDIRECT OWNERSHIP INTEREST" … "02/01/2019" | 2026-12-26 |
 
 ## Program rows the hub cites
 
@@ -265,6 +266,7 @@ Each source above, fetched with `curl -sIL` (at most two requests a second per h
 | https://data.cms.gov/provider-data/dataset/7t8x-u3ir | 200 on 2026-12-26 (the page is built by script; the quoted words read in CMS's dataset API) | direct |
 | https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf | 200 on 2026-12-26 (a PDF; the quoted words found) | direct |
 | https://www.cms.gov/files/document/r17p240i.pdf | 200 on 2026-12-26 (a PDF; the quoted words found) | direct |
+| https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities/hospital-all-owners | 200 on 2026-12-26 (the page is built by script; the quoted words read in CMS's file of 2026-07-31) | direct |
 
 
 ## Where each claim is used

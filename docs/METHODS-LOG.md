@@ -197,6 +197,19 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   hospitals, from 2,635; 741 for-profit, from 740). No penalty, factor, dollar estimate or scenario result of any
   hospital moves.
 
+## hospital methods_version 6 (2026-12-26)
+- **What changed.** Five more hospitals' ownership is now For-profit, not Nonprofit: 340087 (McDowell, Marion), 341316
+  (Highlands-Cashiers), 341319 (Transylvania Regional, Brevard), 341326 (Angel, Franklin) and 341329 (Blue Ridge Regional,
+  Spruce Pine), all in North Carolina. Care Compare's file still lists each as "Voluntary non-profit - Private". HCA bought
+  them with 340002 (version 5) on February 1, 2019.
+- **How.** Five entries in the same table (`pp_engine/master.py` OWNERSHIP_OVERRIDES), with the sources beside it: CMS's
+  Hospital Change of Ownership file gives each a new owner on that date, its Hospital All Owners file gives HCA Healthcare
+  Inc 100% of each new owner, and each hospital's type of control in its cost reports is 4 every year from FY2019.
+- **What moves.** The records' `own` and `ownDetail`; the same fields of 340087 in the Readmissions file (the other four are
+  critical access hospitals, in neither penalty program); and in the Medicaid scenario file the five hospitals' `own` and the
+  nonprofit and for-profit roll-ups (2,629 nonprofit hospitals, from 2,634; 746 for-profit, from 741). No penalty, factor,
+  dollar estimate or scenario result of any hospital moves.
+
 ## dollars methods_version 1 (2026-10-22)
 - `data/emitted/dollars/fy2026/dollars.json` is the first emission of the dollar estimates. It is shared by the sites that
   show dollars, so it sits beside the sites' folders, not under one. For every hospital in the HACRP file it holds a

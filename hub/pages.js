@@ -15,7 +15,7 @@ import { fillCopy, printout } from '../web/render/components.js';
 import { absLogPct, count, pct } from '../web/render/format.js';
 import { escapeHtml, html } from '../web/render/html.js';
 import { externalLink } from '../web/render/layout.js';
-import { OWNERSHIP_EXCEPTION } from '../web/ownership.js';
+import { OWNERSHIP_NOTE } from '../web/ownership.js';
 import { VBP_WITHHOLD_PCT, rulePercent } from '../web/programs.js';
 import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf, programById } from '../web/site.js';
 import { rangeShare } from '../engine/js/dollars/ranges.js';
@@ -130,7 +130,7 @@ ${closed > 1 ? para('countsClosed', {}, { n: count(closed), fy: String(fy) }) : 
 <section class="block" id="ccn" aria-labelledby="ccn-h">
 <h2 id="ccn-h">${COPY.ccnHeading}</h2>
 ${para('ccnText')}
-<p>${fillCopy(SHARED, 'ownershipNote', OWNERSHIP_EXCEPTION)}</p></section>
+<p>${fillCopy(SHARED, 'ownershipNote', OWNERSHIP_NOTE)}</p></section>
 ${para('methodsAiPointer', { about: LINKS.ai })}</article>`;
   return hubPage({ title: `${SHARED.methods} · ${SITE.name}`, description: COPY.methodsDescription, path: SITE.pages.methods, robots, body, assets });
 }
