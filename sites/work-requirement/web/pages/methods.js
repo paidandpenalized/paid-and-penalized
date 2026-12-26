@@ -10,7 +10,7 @@ import { html } from '../../../../web/render/html.js';
 import { externalLink, page } from '../../../../web/render/layout.js';
 import { scenarioTag } from '../../../../web/render/shell.js';
 import { COPY as SHARED } from '../../../../web/copy.js';
-import { OWNERSHIP_NOTE } from '../../../../web/ownership.js';
+import { ownershipNote } from '../../../../web/ownership.js';
 import { SITE } from '../../../../web/site.js';
 import { counter, drawn, figure, num } from '../../../../web/charts/figure.js';
 import { BOTH_QUANTILE, BOTH_SHARE, DECLINE_YEAR, EARLY_YEAR, HOLD_END, LAW_DEADLINE, NC_EXPANDED, S10_LINES, SCENARIOS, SD_EXPANDED } from '../constants.js';
@@ -119,7 +119,7 @@ function limitsSection(data) {
   const items = [
     ['limWhenHead', fill('limWhen', { fy, declineYear: DECLINE_YEAR, holdEnd: isoDate(HOLD_END) })], ['limStatesHead', t('limStates')], ['limWhoHead', t('limWho')], ['limServiceHead', t('limService')],
     ['limMaternityHead', t('limMaternity')], ['limIncomeHead', t('limIncome')], ['limStayHead', t('limStay')], ['limEarlyHead', fill('limEarly', { settled: pct(data.meta.hcris.settled_share, 0), fy })],
-    ['limOwnHead', fillCopy(SHARED, 'ownershipNote', OWNERSHIP_NOTE)],
+    ['limOwnHead', ownershipNote(data.ownership)],
   ];
   return { id: 'limits', heading: t('limitsHeading'), body: leadList(items) };
 }

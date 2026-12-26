@@ -146,7 +146,7 @@ export const COPY = {
 
   typesHeading: { text: 'Who lands past the line', claim: null },
   typesText: { text: "If the cut fell on hospitals at random, every kind of hospital would sit near the national share, {nation}. Some sit far from it. A stem to the right of the dashed line marks a group cut more often than hospitals overall.", claim: null },
-  typesText2: { text: "The size of each dot is the number of hospitals in the group; a stem is red only where a group sits more than {band} points past the national share. These are differences in who was cut, not explanations of why. Each hospital’s kind is as CMS’s newest files list it.", claim: null },
+  typesText2: { text: "The size of each dot is the number of hospitals in the group; a stem is red only where a group sits more than {band} points past the national share. These are differences in who was cut, not explanations of why. Each hospital’s kind comes from CMS’s newest files.", claim: null },
   typesSize: { text: 'Dot size: hospitals in the group. Red: more than {band} points above the reference.', claim: null },
   typesTakeaway: { text: '{high} hospitals were cut most often ({highShare}); {low} hospitals, least ({lowShare}). Nationally: {nation}.', claim: null },
   typesAlt: { text: 'The share of hospitals CMS cut in each group, by teaching status, size, ownership, location and special status, against the national share.', claim: null },

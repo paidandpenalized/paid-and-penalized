@@ -8,6 +8,7 @@ import { fillCopy, formField, formTitle } from '../../web/render/components.js';
 import { closedNoteMarkup } from '../../web/render/closed.js';
 import { count, dotList, placeText, unbroken } from '../../web/render/format.js';
 import { html } from '../../web/render/html.js';
+import { ownershipFieldNote } from '../../web/ownership.js';
 import { hospitalPathOf, programById, underConstruction } from '../../web/site.js';
 import { arrow } from '../parts.js';
 import { COPY } from './copy.js';
@@ -72,10 +73,11 @@ export const shownName = (h) => (cmsNamed(h.name, h.ccn) ? h.name : fill('nameSt
 // teach, beds } (the hub hospital, or the same fields from the master); master: its master record, or null.
 function recordSpecs(h, master) {
   const type = typeText(h, master);
+  const notes = [bedsNote(h, master), ownershipFieldNote(master?.ownListed)].filter(Boolean);
   return [
     { label: fill('fieldHospital'), value: shownName(h), note: cmsNamed(h.name, h.ccn) ? null : fill('nameNotInCms'), as: 'h1', cls: 'hh__name', wide: true },
     { label: fill('fieldLocation'), value: placeText(h), wide: !type },
-    type && { label: fill('fieldType'), value: type, note: bedsNote(h, master), size: 'sm' },
+    type && { label: fill('fieldType'), value: type, note: notes.length ? html`${notes.map((n, i) => html`${i ? ' ' : ''}${n}`)}` : null, size: 'sm' },
   ].filter(Boolean);
 }
 

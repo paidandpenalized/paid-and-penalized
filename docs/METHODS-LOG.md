@@ -210,6 +210,21 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   nonprofit and for-profit roll-ups (2,629 nonprofit hospitals, from 2,634; 746 for-profit, from 741). No penalty, factor,
   dollar estimate or scenario result of any hospital moves.
 
+## hospital methods_version 7 (2026-12-26)
+- **What changed.** 181 more hospitals' ownership is no longer Care Compare's: 97 from For-profit to Nonprofit, 61 from Nonprofit
+  to For-profit, 11 from Government to Nonprofit, 7 from For-profit to Government, 4 from Nonprofit to Government and 1 from
+  Government to For-profit. For each, CMS's Hospital Enrollments file (or, for 490107, its Hospital All Owners file) and the
+  hospital's newest cost report agree with each other and not with Care Compare; a third public source backs those with a
+  recent sale, a joint venture or a government owner.
+- **How.** The corrections move out of `pp_engine/master.py` to `data/curated/ownership.json`, a row per hospital with Care
+  Compare's value, the value used, the date of the change where one is known, and its sources
+  (`schemas/ownership.schema.json`). The six earlier ones (versions 5 and 6) are in it, now citing CMS's 2026-11-12 files. As
+  before, the build stops when Care Compare gives anything but the value a row replaces. The pages link the list
+  (`/methods/owner-types.csv`), and each listed hospital's pages say Care Compare differs.
+- **What moves.** The records' `own` and `ownDetail`; the same fields of 147 of them in the Readmissions file; and in the
+  Medicaid scenario file the `own` of 180 and the roll-ups by owner (2,671 nonprofit hospitals, from 2,629; 706
+  for-profit, from 746; 950 government, from 952). No penalty, factor, dollar estimate or scenario result of any hospital moves.
+
 ## dollars methods_version 1 (2026-10-22)
 - `data/emitted/dollars/fy2026/dollars.json` is the first emission of the dollar estimates. It is shared by the sites that
   show dollars, so it sits beside the sites' folders, not under one. For every hospital in the HACRP file it holds a

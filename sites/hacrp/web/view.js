@@ -104,6 +104,8 @@ export function hospitalView({ hospital: h, model, estimate, footnotes, master, 
     // What the master knows of the hospital (from CMS's IPPS impact file and Provider of Services file); a field
     // the master lacks is null.
     profile: { teach: master.teach ?? null, beds: master.beds ?? null, own: master.own ?? null, urban: master.urban ?? null, types: master.types ?? [] },
+    // Care Compare's owner type, where this site's differs (pipeline/master.js ownListed); null for every other hospital.
+    ownListed: master.ownListed ?? null,
     careCompare,
     path: hospitalHref(HOSPITALS_PATH, h.ccn),
     fy,

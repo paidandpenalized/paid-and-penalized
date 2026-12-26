@@ -1,0 +1,2476 @@
+{
+  "description": "Hospitals whose owner type this site shows differently from CMS's Care Compare, because CMS's own enrollment or ownership file and the hospital's cost report agree against it. listed: Care Compare's value; ownership: the Care Compare value this site uses instead; since: when the owner changed, where that is dated (else null); sources: what says so. The build stops when Care Compare gives anything but listed.",
+  "hospitals": [
+    {
+      "ccn": "010022",
+      "name": "Floyd Cherokee Medical Center",
+      "state": "AL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2018-06-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180618001665, FLOYD CHEROKEE MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner FLOYD CHEROKEE MEDICAL CENTER LLC, effective 2018-06-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): FLOYD HEALTHCARE MANAGEMENT INC, EIN 581973570, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "010158",
+      "name": "Russellville Hospital",
+      "state": "AL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20150330001278, RUSSELLVILLE HOSPITAL INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): RUSSELLVILLE HOSPITAL INC, EIN 472378825, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "020006",
+      "name": "Mat-Su Regional Medical Center",
+      "state": "AK",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20030722000037, MAT SU VALLEY MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.healthymatsu.org/about/medical-center"
+      ]
+    },
+    {
+      "ccn": "030010",
+      "name": "St. Mary's Hospital",
+      "state": "AZ",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20151028002838, SMSJ TUCSON HOLDINGS LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.sec.gov/Archives/edgar/data/70318/000119312525079162/d929742dars.pdf"
+      ]
+    },
+    {
+      "ccn": "030011",
+      "name": "St Joseph's Hospital",
+      "state": "AZ",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20151123002911, SMSJ TUCSON HOLDINGS LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.sec.gov/Archives/edgar/data/70318/000119312525079162/d929742dars.pdf"
+      ]
+    },
+    {
+      "ccn": "030037",
+      "name": "HonorHealth Tempe Medical Center",
+      "state": "AZ",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-10-03",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20241111002188, HONORHEALTH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner HONORHEALTH, effective 2024-10-03",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): HONORHEALTH, EIN 860181654, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "030038",
+      "name": "HonorHealth Scottsdale Osborn Medical Center",
+      "state": "AZ",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080207000586, HONORHEALTH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): HONORHEALTH, EIN 860181654, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "030043",
+      "name": "Canyon Vista Medical Center",
+      "state": "AZ",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20130725000860, RCHP-SIERRA VISTA INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "030087",
+      "name": "HonorHealth Scottsdale Shea Medical Center",
+      "state": "AZ",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20051114001259, HONORHEALTH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): HONORHEALTH, EIN 860181654, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "030121",
+      "name": "HonorHealth Four Peaks Medical Center",
+      "state": "AZ",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-10-03",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20241112003016, HONORHEALTH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner HONORHEALTH, effective 2024-10-03",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): HONORHEALTH, EIN 860181654, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "030136",
+      "name": "Dignity Health - Arizona General Hospital",
+      "state": "AZ",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20140912001647, AGH LAVEEN LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): COMMONSPIRIT HEALTH, EIN 470617373, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "030148",
+      "name": "Northwest Medical Center Sahuarita",
+      "state": "AZ",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20200915002307, NORTHWEST SAHUARITA HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "050025",
+      "name": "UC San Diego Health Hillcrest - Hillcrest Med Ctr",
+      "state": "CA",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Government - State",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071128000310, REGENTS OF THE UNIVERSITY OF CALIFORNIA, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner REGENTS OF THE UNIVERSITY OF CALIFORNIA, effective 2023-12-11",
+        "https://today.ucsd.edu/story/uc-san-diego-breaks-ground-on-revitalization-of-hillcrest-campus"
+      ]
+    },
+    {
+      "ccn": "050118",
+      "name": "Doctors Hospital of Manteca",
+      "state": "CA",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20051122000236, DOCTORS HOSPITAL OF MANTECA, INC., PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "050158",
+      "name": "Encino Hospital Medical Center",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2009",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20081114000619, PRIME HEALTHCARE SERVICES - ENCINO LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): PRIME HEALTHCARE FOUNDATION INC, EIN 208065139, a 501(c)(3)",
+        "https://www.primehealthcare.com/advocacy-community-partnerships-and-giving-back/prime-healthcare-foundation/",
+        "https://www.primehealthcare.com/timeline/"
+      ]
+    },
+    {
+      "ccn": "050222",
+      "name": "Sharp Chula Vista Medical Center",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071128000475, SHARP CHULA VISTA MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SHARP CHULA VISTA MEDICAL CENTER, EIN 952367304, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050226",
+      "name": "AHMC Anaheim Regional Medical Center",
+      "state": "CA",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20090521000018, AHMC ANAHEIM REGIONAL MEDICAL, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "050234",
+      "name": "Sharp Coronado Hospital and Hlthcr Ctr",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20120606000334, SHARP CORONADO HOSPITAL AND HEALTHCARE CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SHARP CORONADO HOSPITAL AND HEALTHCARE CENTER, EIN 950651579, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050313",
+      "name": "Sutter Tracy Community Hospital",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20170209001771, SUTTER VALLEY HOSPITALS, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner SUTTER VALLEY HOSPITALS, effective 2017-05-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SUTTER VALLEY HOSPITALS, EIN 941156621, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050324",
+      "name": "Scripps Memorial Hospital La Jolla",
+      "state": "CA",
+      "listed": "Physician",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070201000394, SCRIPPS HEALTH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SCRIPPS HEALTH, EIN 951684089, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050382",
+      "name": "Emanate Health Inter-Community Hospital",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071102000637, EMANATE HEALTH MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): EMANATE HEALTH MEDICAL CENTER, EIN 956006469, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050471",
+      "name": "PIH Health Good Samaritan Hospital",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20101022000694, PIH HEALTH GOOD SAMARITAN HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): PIH HEALTH GOOD SAMARITAN HOSPITAL, EIN 951656366, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050481",
+      "name": "UCLA West Valley Medical Center",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Government - State",
+      "since": "2024-03-29",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240517003609, REGENTS UNIV OF CALIF LOS ANGELES, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner REGENTS UNIV OF CALIF LOS ANGELES, effective 2024-03-29",
+        "https://newsroom.ucla.edu/releases/ucla-health-acquires-west-hills-hospital-and-medical-center"
+      ]
+    },
+    {
+      "ccn": "050517",
+      "name": "Victor Valley Global Medical Center",
+      "state": "CA",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20130102000024, VICTOR VALLEY HOSPITAL ACQUISITION INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "050551",
+      "name": "UCI Health - Los Alamitos",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Government - State",
+      "since": "2024-03-27",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240624000630, UNIVERSITY OF CALIFORNIA IRVINE, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner UNIVERSITY OF CALIFORNIA IRVINE, effective 2024-03-27",
+        "https://www.ucihealth.org/about-us/news/2024/03/uci-health-acquisition"
+      ]
+    },
+    {
+      "ccn": "050573",
+      "name": "Eisenhower Medical Center",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071212000757, EISENHOWER MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): EISENHOWER MEDICAL CENTER, EIN 956130458, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050580",
+      "name": "La Palma Intercommunity Hospital",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2014",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20060922000498, PRIME HEALTHCARE LA PALMA LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "https://www.ocbj.com/healthcare/prime-converts-la-palma-hospital-nonprofit/",
+        "https://www.primehealthcare.com/timeline/"
+      ]
+    },
+    {
+      "ccn": "050608",
+      "name": "Adventist Health Delano",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070712000619, ADVENTIST HEALTH DELANO, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ADVENTIST HEALTH DELANO, EIN 770258013, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050678",
+      "name": "Memorialcare Orange Coast Medical Center",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20100211000241, ORANGE COAST MEMORIAL MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): MEMORIAL HEALTH SERVICES, EIN 330687414, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050704",
+      "name": "Mission Community Hospital",
+      "state": "CA",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20130802000468, DEANCO HEALTHCARE LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "050738",
+      "name": "Greater El Monte Community Hospital",
+      "state": "CA",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20041029000160, AHMC GREATER EL MONTE COMMUNITY HOSPITAL LP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "050740",
+      "name": "Cedar-Sinai Marina Del Rey Hospital",
+      "state": "CA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20041105000205, CEDARS-SINAI MARINA HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): CEDARS-SINAI MARINA HOSPITAL, EIN 201645949, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "050766",
+      "name": "Sutter Surgical Hospital - North Valley",
+      "state": "CA",
+      "listed": "Physician",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20260408002087, SUTTER VALLEY HOSPITALS, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2026 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner SUTTER VALLEY HOSPITALS, effective 2026-04-12",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SUTTER VALLEY HOSPITALS, EIN 941156621, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "060065",
+      "name": "HCA Healthone Mountain Ridge",
+      "state": "CO",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070606000190, HCA HEALTHONE LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "060112",
+      "name": "Sky Ridge Medical Center",
+      "state": "CO",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070608000169, HCA HEALTHONE LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "060129",
+      "name": "UCHealth Broomfield Hospital",
+      "state": "CO",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160503002274, UCHEALTH BROOMFIELD HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): UCHEALTH BROOMFIELD HOSPITAL, EIN 473393862, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "061301",
+      "name": "Rio Grande Hospital",
+      "state": "CO",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071219000231, VALLEY CITIZENS' FOUNDATION FOR HEALTH CARE INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): VALLEY CITIZENS FOUNDATION FOR HEALTH CARE INC, EIN 841276376, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "070004",
+      "name": "Sharon Hospital",
+      "state": "CT",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2017-08-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20170801000403, VASSAR HEALTH CONNECTICUT INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner VASSAR HEALTH CONNECTICUT INC, effective 2017-08-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo1.csv): VASSAR HEALTH CONNECTICUT INC, EIN 815056290, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "090004",
+      "name": "MedStar Georgetown University Hospital",
+      "state": "DC",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20121010000195, MEDSTAR GEORGETOWN MEDICAL CENTER, INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): MEDSTAR-GEORGETOWN MEDICAL CENTER INC, EIN 522218584, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100012",
+      "name": "Lee Memorial Hospital",
+      "state": "FL",
+      "listed": "Government - Hospital District or Authority",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-11-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20241218001994, LEE HEALTH SYSTEM INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner LEE HEALTH SYSTEM INC, effective 2024-11-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): LEE HEALTH SYSTEM INC, EIN 992646504, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100050",
+      "name": "Larkin Community Hospital Palm Springs Campus",
+      "state": "FL",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160316000407, LARKIN COMMUNITY HOSPITAL PALM SPRINGS CAMPUS, LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner LARKIN COMMUNITY HOSPITAL PALM SPRINGS CAMPUS, LLC, effective 2016-02-01"
+      ]
+    },
+    {
+      "ccn": "100099",
+      "name": "AdventHealth Lake Wales",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": "2019-09-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190930001761, ADVENTHEALTH POLK SOUTH INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ADVENTHEALTH POLK SOUTH INC, effective 2019-09-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ADVENTHEALTH POLK SOUTH INC, EIN 834672945, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100121",
+      "name": "Bartow Regional Medical Center",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2016-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160302000707, BARTOW REGIONAL MEDICAL CENTER INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner BARTOW REGIONAL MEDICAL CENTER INC, effective 2016-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): BARTOW REGIONAL MEDICAL CENTER INC, EIN 475387418, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100122",
+      "name": "North Okaloosa Medical Center",
+      "state": "FL",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070910000373, CRESTVIEW HOSPITAL COMPANY LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "100131",
+      "name": "HCA Florida Aventura Hospital",
+      "state": "FL",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080303000823, MIAMI BEACH HEALTHCARE GROUP LTD, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.hcafloridahealthcare.com/locations/aventura-hospital/about-us"
+      ]
+    },
+    {
+      "ccn": "100137",
+      "name": "AdventHealth Heart of Florida",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": "2019-09-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20191001000156, ADVENTHEALTH POLK NORTH INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ADVENTHEALTH POLK NORTH INC, effective 2019-09-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ADVENTIST HEALTH SYSTEM SUNBELT HEALTHCARE CORPORATION, EIN 592170012, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100167",
+      "name": "HCA Florida Mercy Hospital",
+      "state": "FL",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070920000906, PLANTATION GENERAL HOSPITAL LP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.hcafloridahealthcare.com/locations/mercy-hospital/about-us"
+      ]
+    },
+    {
+      "ccn": "100211",
+      "name": "AdventHealth Dade City",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2018-04-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180411000854, FLORIDA HOSPITAL DADE CITY INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner FLORIDA HOSPITAL DADE CITY INC, effective 2018-04-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): FLORIDA HOSPITAL DADE CITY INC, EIN 822567308, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100220",
+      "name": "Gulf Coast Medical Center Lee Health",
+      "state": "FL",
+      "listed": "Government - Hospital District or Authority",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-11-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20241105002949, LEE HEALTH SYSTEM INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner LEE HEALTH SYSTEM INC, effective 2024-11-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): LEE HEALTH SYSTEM INC, EIN 992646504, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100226",
+      "name": "HCA Florida Orange Park Hospital",
+      "state": "FL",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070813000627, ORANGE PARK MEDICAL CENTER INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.hcafloridahealthcare.com/locations/orange-park-hospital/about-us"
+      ]
+    },
+    {
+      "ccn": "100302",
+      "name": "Orlando Health St Cloud Hospital",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20060125000410, OSCEOLASC LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ORLANDO HEALTH INC, EIN 591726273, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100316",
+      "name": "Palm Bay Hospital",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20110210000869, HOLMES REGIONAL MEDICAL CENTER, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): HOLMES REGIONAL MEDICAL CENTER, EIN 590624371, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "100362",
+      "name": "BayCare Hospital Wesley Chapel",
+      "state": "FL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230315000770, BAYCARE PASCO INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): BAYCARE PASCO INC, EIN 832099849, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110045",
+      "name": "NGMC Barrow, LLC",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2017-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20170224000752, NGMC BARROW LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner NGMC BARROW LLC, effective 2017-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): NORTHEAST GEORGIA HEALTH SYSTEM INC, EIN 581694090, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110046",
+      "name": "Piedmont Walton Hospital",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180410000224, PIEDMONT WALTON HOSPITAL INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): PIEDMONT WALTON HOSPITAL INC, EIN 824194264, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110168",
+      "name": "AdventHealth Redmond",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040823000769, REDMOND PARK HOSPITAL LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): REDMOND PARK HOSPITAL LLC, EIN 581123037, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110192",
+      "name": "Piedmont Eastside Medical Center",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20060508000751, EASTSIDE MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): PIEDMONT EASTSIDE HOSPITAL INC, EIN 870982886, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110198",
+      "name": "Wellstar North Fulton Medical Center",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2016-04-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160513001113, WELLSTAR NORTH FULTON HOSPITAL INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner WELLSTAR NORTH FULTON HOSPITAL INC, effective 2016-04-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): WELLSTAR NORTH FULTON HOSPITAL INC, EIN 810851756, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110200",
+      "name": "Piedmont Columbus Regional Northside",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20090904000184, HUGHSTON HOSPITAL, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): HUGHSTON HOSPITAL INC, EIN 331216751, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110201",
+      "name": "Piedmont Macon North Hospital",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20041109000994, MACON NORTHSIDE HOSPITAL, LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): MACON NORTHSIDE HOSPITAL INC, EIN 621736985, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "110230",
+      "name": "Emory Johns Creek Hospital",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20220428001366, EHCA JOHNS CREEK, LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "https://www.emoryhealthcare.org/-/media/Project/EH/Emory/ui/pdfs/financial-information/03-annual-hospital-questionnaire/emory-johns-creek-hospital/EJC_AHQ_2025.pdf"
+      ]
+    },
+    {
+      "ccn": "111329",
+      "name": "St Marys Good Samaritan Hospital",
+      "state": "GA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080729000347, ST. MARY'S GOOD SAMARITAN HOSPITAL, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): TRINITY HEALTH GEORGIA INC, EIN 880878641, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "120022",
+      "name": "Straub Clinic and Hospital",
+      "state": "HI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20050906000883, STRAUB CLINIC & HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): STRAUB CLINIC & HOSPITAL, EIN 912151670, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "120026",
+      "name": "Pali Momi Medical Center",
+      "state": "HI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040607000824, PALI MOMI MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): PALI MOMI MEDICAL CENTER, EIN 990274038, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "130003",
+      "name": "St Joseph Regional Medical Center",
+      "state": "ID",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2017-05-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20170510002487, ST JOSEPH HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ST JOSEPH HOSPITAL LLC, effective 2017-05-01"
+      ]
+    },
+    {
+      "ccn": "130049",
+      "name": "Kootenai Health",
+      "state": "ID",
+      "listed": "Government - Hospital District or Authority",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240104003340, KOOTENAI HEALTH INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner KOOTENAI HEALTH INC, effective 2024-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): KOOTENAI HEALTH INC, EIN 820380784, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "131309",
+      "name": "Caribou Medical Center",
+      "state": "ID",
+      "listed": "Government - Local",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2021-08-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20211021002404, CARIBOU MEDICAL CENTER, INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner CARIBOU MEDICAL CENTER, INC, effective 2021-08-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): CARIBOU MEDICAL CENTER INC, EIN 863190906, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "131312",
+      "name": "St Luke's McCall",
+      "state": "ID",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20101116000149, ST LUKES MCCALL, LTD, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ST LUKES MCCALL LTD, EIN 273311774, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "140007",
+      "name": "Saint Joseph Medical Center",
+      "state": "IL",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": "2025-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250313002741, SAINT JOSEPH MEDICAL CENTER - JOLIET LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner SAINT JOSEPH MEDICAL CENTER - JOLIET LLC, effective 2025-03-01",
+        "https://www.primehealthcare.com/prime-healthcare-completes-historic-acquisition-of-ascension-hospitals-and-care-sites-in-illinois/"
+      ]
+    },
+    {
+      "ccn": "140054",
+      "name": "Macneal Hospital",
+      "state": "IL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180328000144, GOTTLIEB COMMUNITY HEALTH SERVICES CORPORATION, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): GOTTLIEB COMMUNITY HEALTH SERVICES CORPORATION, EIN 363332852, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "140117",
+      "name": "Amita Health Resurrection Medical Center",
+      "state": "IL",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": "2025-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250324000049, RESURRECTION MEDICAL CENTER - CHICAGO LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner RESURRECTION MEDICAL CENTER - CHICAGO LLC, effective 2025-03-01",
+        "https://www.primehealthcare.com/prime-healthcare-completes-historic-acquisition-of-ascension-hospitals-and-care-sites-in-illinois/"
+      ]
+    },
+    {
+      "ccn": "140174",
+      "name": "Presence Mercy Medical Center",
+      "state": "IL",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2025-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250315000016, MERCY MEDICAL CENTER - AURORA LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MERCY MEDICAL CENTER - AURORA LLC, effective 2025-03-01",
+        "https://www.primehealthcare.com/prime-healthcare-completes-historic-acquisition-of-ascension-hospitals-and-care-sites-in-illinois/"
+      ]
+    },
+    {
+      "ccn": "140180",
+      "name": "Presence Saints Mary and Elizabeth Medical Center",
+      "state": "IL",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": "2025-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250404002895, SAINT MARY OF NAZARETH HOSPITAL - CHICAGO LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner SAINT MARY OF NAZARETH HOSPITAL - CHICAGO LLC, effective 2025-03-01",
+        "https://www.primehealthcare.com/prime-healthcare-completes-historic-acquisition-of-ascension-hospitals-and-care-sites-in-illinois/"
+      ]
+    },
+    {
+      "ccn": "140184",
+      "name": "Heartland Regional Medical Center",
+      "state": "IL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-01-14",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230320002572, DEACONESS REGIONAL HEALTHCARE SERVICES ILLINOIS INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner DEACONESS REGIONAL HEALTHCARE SERVICES ILLINOIS INC, effective 2023-01-14",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): DEACONESS REGIONAL HEALTHCARE SERVICES ILLINOIS INC, EIN 810693478, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "140191",
+      "name": "Ingalls Memorial Hospital",
+      "state": "IL",
+      "listed": "Physician",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20060510000586, INGALLS MEMORIAL HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): INGALLS MEMORIAL HOSPITAL, EIN 362170866, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "140200",
+      "name": "Elmhurst Memorial Hospital",
+      "state": "IL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080111000655, ELMHURST MEMORIAL HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): EDWARD-ELMHURST HEALTHCARE, EIN 363513954, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "140217",
+      "name": "Saint Joseph Hospital-Elgin",
+      "state": "IL",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": "2025-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250317000025, SAINT JOSEPH HOSPITAL - ELGIN LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner SAINT JOSEPH HOSPITAL - ELGIN LLC, effective 2025-03-01",
+        "https://www.primehealthcare.com/prime-healthcare-completes-historic-acquisition-of-ascension-hospitals-and-care-sites-in-illinois/"
+      ]
+    },
+    {
+      "ccn": "140294",
+      "name": "Deaconess Illinois Crossroads",
+      "state": "IL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-01-14",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230301002192, DEACONESS ILLINOIS CROSSROADS INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner DEACONESS ILLINOIS CROSSROADS INC, effective 2023-01-14",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): DEACONESS ILLINOIS CROSSROADS INC, EIN 920573933, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "141342",
+      "name": "Deaconess Illinois Union County",
+      "state": "IL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-01-14",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230303001631, DEACONESS ILLINOIS UNION COUNTY HOSPITAL INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner DEACONESS ILLINOIS UNION COUNTY HOSPITAL INC, effective 2023-01-14",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): DEACONESS ILLINOIS UNION COUNTY HOSPITAL INC, EIN 920574426, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "141348",
+      "name": "Red Bud Regional Hospital",
+      "state": "IL",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-01-14",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230313000598, DEACONESS ILLINOIS RED BUD REGIONAL HOSPITAL INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner DEACONESS ILLINOIS RED BUD REGIONAL HOSPITAL INC, effective 2023-01-14",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): DEACONESS ILLINOIS RED BUD REGIONAL HOSPITAL INC, EIN 884142509, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "150006",
+      "name": "Northwest Health-La Porte",
+      "state": "IN",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160211000059, LA PORTE HOSPITAL COMPANY LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "150072",
+      "name": "Memorial Hospital",
+      "state": "IN",
+      "listed": "Government - Local",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2025-07-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20251115000030, PARKVIEW LOGANSPORT HOSPITAL INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner PARKVIEW LOGANSPORT HOSPITAL INC, effective 2025-07-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): PARKVIEW LOGANSPORT HOSPITAL INC, EIN 334188855, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "151320",
+      "name": "Indiana University Health Jay, Inc.",
+      "state": "IN",
+      "listed": "Government - Local",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2018-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180306000057, INDIANA UNIVERSITY HEALTH JAY INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner INDIANA UNIVERSITY HEALTH JAY INC, effective 2018-03-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): INDIANA UNIVERSITY HEALTH JAY INC, EIN 822736786, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "160029",
+      "name": "University of Iowa Health Care Medical Center Down",
+      "state": "IA",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Government - State",
+      "since": "2024-01-31",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240228000654, STATE UNIVERSITY OF IOWA, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner STATE UNIVERSITY OF IOWA, effective 2024-01-31",
+        "https://uihc.org/news/mercy-iowa-city-officially-transitioned-university-iowa-health-care"
+      ]
+    },
+    {
+      "ccn": "170009",
+      "name": "Saint John Hospital",
+      "state": "KS",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20130328000056, PRIME HEALTHCARE SERVICES - SAINT JOHN LEAVENWORTH LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "170027",
+      "name": "Pratt Regional Medical Center",
+      "state": "KS",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040719001213, PRATT REGIONAL MEDICAL CENTER CORPORATION, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): PRATT REGIONAL MEDICAL CENTER CORPORATION, EIN 481058737, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "170146",
+      "name": "Providence Medical Center",
+      "state": "KS",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20130327000636, PRIME HEALTHCARE SERVICES-PROVIDENCE, LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.prnewswire.com/news-releases/prime-healthcare-announces-acquisition-of-providence-medical-center-in-kansas-city-kan-and-saint-john-hospital-in-leavenworth-kan-200941031.html"
+      ]
+    },
+    {
+      "ccn": "170175",
+      "name": "Centura St. Catherine-Dodge City",
+      "state": "KS",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2022-05-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20220624001647, COMMONSPIRIT KANSAS INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner COMMONSPIRIT KANSAS INC, effective 2022-05-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): COMMONSPIRIT HEALTH, EIN 470617373, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "180005",
+      "name": "Highlands ARH Regional Medical Center",
+      "state": "KY",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190909002877, ARH TUG VALLEY HEALTH SERVICES INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ARH TUG VALLEY HEALTH SERVICES INC, effective 2019-08-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): ARH TUG VALLEY HEALTH SERVICES INC, EIN 822577178, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "180066",
+      "name": "The Medical Center at Russellville",
+      "state": "KY",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-07-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240830000111, BOWLING GREEN-WARREN COUNTY COMMUNITY HOSPITAL CORPORATION, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner BOWLING GREEN-WARREN COUNTY COMMUNITY HOSPITAL CORPORATION, effective 2024-07-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BOWLING GREEN-WARREN COUNTY COMMUNITY HOSPITAL CORPORATION, EIN 610920842, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "180069",
+      "name": "Tug Valley ARH Regional Medical Center",
+      "state": "KY",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071201000146, APPALACHIAN REGIONAL HEALTHCARE INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): APPALACHIAN REGIONAL HEALTHCARE INC, EIN 520795508, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "180078",
+      "name": "Paintsville ARH Hospital",
+      "state": "KY",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2021-12-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20211202000997, ARH TUG VALLEY HEALTH SERVICES INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ARH TUG VALLEY HEALTH SERVICES INC, effective 2021-12-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): ARH TUG VALLEY HEALTH SERVICES INC, EIN 822577178, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "181323",
+      "name": "Ohio County Hospital",
+      "state": "KY",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071214000272, OHIO COUNTY HOSPITAL CORPORATION, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): OHIO COUNTY HOSPITAL CORPORATION, EIN 311131099, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "201306",
+      "name": "Rumford Hospital",
+      "state": "ME",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20061104000363, RUMFORD HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo1.csv): RUMFORD HOSPITAL, EIN 010215227, a 501(c)(3)",
+        "https://www.primehealthcare.com/advocacy-community-partnerships-and-giving-back/prime-healthcare-foundation/",
+        "https://www.primehealthcare.com/timeline/"
+      ]
+    },
+    {
+      "ccn": "201309",
+      "name": "Northern Light Mayo Hospital",
+      "state": "ME",
+      "listed": "Government - Hospital District or Authority",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2020-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20200918001401, MRH CORP, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MRH CORP, effective 2020-03-01",
+        "https://northernlighthealth.org/Northern-Light-Mayo-Hospital"
+      ]
+    },
+    {
+      "ccn": "210051",
+      "name": "Luminis Health Doctors Community Medical Ctr, Inc",
+      "state": "MD",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080103000244, LUMINIS HEALTH DOCTORS COMMUNITY MEDICAL CENTER, INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): LUMINIS HEALTH DOCTORS COMMUNITY MEDICAL CENTER INC, EIN 521638026, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "220080",
+      "name": "Holy Family Hospital",
+      "state": "MA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-10-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20241016002123, LG NEWCORP INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner LG NEWCORP INC., effective 2024-10-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo1.csv): LG NEWCORP INC, EIN 994230642, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "220175",
+      "name": "Metrowest Medical Center",
+      "state": "MA",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20041228000511, VHS ACQUISITION SUBSIDIARY NUMBER 9, INC., PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "230031",
+      "name": "Lake Huron Medical Center",
+      "state": "MI",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20150924000667, PRIME HEALTHCARE SERVICES-PORT HURON LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "230036",
+      "name": "Mymichigan Medical Center Alpena",
+      "state": "MI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040423001282, MYMICHIGAN MEDICAL CENTER ALPENA, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): MYMICHIGAN MEDICAL CENTER ALPENA, EIN 386000029, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "230075",
+      "name": "Bronson Battle Creek Hospital",
+      "state": "MI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071210000679, BRONSON BATTLE CREEK HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BRONSON BATTLE CREEK HOSPITAL, EIN 382776791, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "230244",
+      "name": "Garden City Hospital",
+      "state": "MI",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20140806000880, PRIME HEALTHCARE SERVICES - GARDEN CITY LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "230264",
+      "name": "Southeast Michigan Surgical Hospital LLC",
+      "state": "MI",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20030828000026, SOUTHEAST MICHIGAN SURGICAL HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "230297",
+      "name": "Karmanos Cancer Center",
+      "state": "MI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20050111000191, BARBARA ANN KARMANOS CANCER HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BARBARA ANN KARMANOS CANCER HOSPITAL, EIN 201649466, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "231326",
+      "name": "University of Michigan Health- Sparrow Clinton",
+      "state": "MI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20111222000366, SPARROW CLINTON HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): SPARROW CLINTON HOSPITAL, EIN 381358172, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "241335",
+      "name": "St Elizabeth Medical Center",
+      "state": "MN",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20061104000570, SAINT ELIZABETHS HOSPITAL OF WABASHA INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): SAINT ELIZABETHS HOSPITAL OF WABASHA INC, EIN 410693877, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "241351",
+      "name": "Centracare - Redwood",
+      "state": "MN",
+      "listed": "Government - Local",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2019-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20181029001543, CARRIS HEALTH - REDWOOD LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner CARRIS HEALTH - REDWOOD LLC, effective 2019-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): CENTRACARE HEALTH SYSTEM, EIN 411813221, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "250025",
+      "name": "North Mississippi Medical Center-Gilmore Amory",
+      "state": "MS",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190213000207, MONROE HEALTH SERVICES INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MONROE HEALTH SERVICES INC, effective 2019-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): MONROE HEALTH SERVICES INC, EIN 320583236, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "250038",
+      "name": "Merit Health Madison",
+      "state": "MS",
+      "listed": "Proprietary",
+      "ownership": "Government - State",
+      "since": "2025-05-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250828003960, STATE OF MISSISSIPPI - UNIVERSITY OF MISSISSIPPI MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner STATE OF MISSISSIPPI - UNIVERSITY OF MISSISSIPPI MEDICAL CENTER, effective 2025-05-01",
+        "https://www.wlbt.com/2025/06/10/ummc-expanding-with-canton-based-hospital/"
+      ]
+    },
+    {
+      "ccn": "250042",
+      "name": "Northwest Missississippi Regional Medical Center",
+      "state": "MS",
+      "listed": "Proprietary",
+      "ownership": "Government - Local",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240313001271, NORTHWEST MISS REGIONAL MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 9, Governmental, County",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner NORTHWEST MISS REGIONAL MEDICAL CENTER, effective 2024-02-01",
+        "https://medc.ms/news/article/one-million-dollar-gift-made-to-northwest-mississippi-regional-medical-center-in-clarksdale-mississippi"
+      ]
+    },
+    {
+      "ccn": "250081",
+      "name": "Anderson Regional Medical Center South Campus",
+      "state": "MS",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20110322000241, ANDERSON REGIONAL MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ANDERSON REGIONAL MEDICAL CENTER, EIN 640362400, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "250094",
+      "name": "Merit Health Wesley",
+      "state": "MS",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070827000213, WESLEY HEALTH SYSTEM LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "250141",
+      "name": "Baptist Memorial Hospital Desoto",
+      "state": "MS",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080618000185, BAPTIST MEMORIAL HOSPITAL-DESOTO, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): BAPTIST MEMORIAL HOSPITAL-DESOTO INC, EIN 640682111, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "260011",
+      "name": "SSM Health St. Mary's Hospital - Jefferson City",
+      "state": "MO",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20030305000035, SSM REGIONAL HEALTH SERVICES, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SSM REGIONAL HEALTH SERVICES, EIN 440579850, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "260214",
+      "name": "Belton Regional Medical Center",
+      "state": "MO",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20041215000910, MIDWEST DIVISION - RBH LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "270023",
+      "name": "Community Medical Center",
+      "state": "MT",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20141219001418, RCHP BILLINGS - MISSOULA LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.lifepointhealth.net/locations"
+      ]
+    },
+    {
+      "ccn": "271317",
+      "name": "Livingston Healthcare",
+      "state": "MT",
+      "listed": "Physician",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20061104000158, LIVINGSTON HEALTHCARE, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): LIVINGSTON HEALTHCARE, EIN 810378200, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "280134",
+      "name": "Kearney Regional Medical Center",
+      "state": "NE",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2022-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20211223000221, BRYAN HOSPITAL KEARNEY, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner BRYAN HOSPITAL KEARNEY, effective 2022-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BRYAN HOSPITAL KEARNEY, EIN 873486516, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "290005",
+      "name": "North Vista Hospital",
+      "state": "NV",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040423001045, NORTH VISTA HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "290032",
+      "name": "Northern Nevada Medical Center",
+      "state": "NV",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070626000336, SPARKS FAMILY HOSPITAL INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "300034",
+      "name": "Catholic Medical Center",
+      "state": "NH",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250402002994, MANCHESTER HEALTH SERVICES LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://manchester.inklink.news/cmc-joins-hca-healthcare-family-as-of-feb-1/",
+        "https://www.healthcaredive.com/news/hca-finalizes-acquisition-catholic-medical-center/739109/"
+      ]
+    },
+    {
+      "ccn": "310096",
+      "name": "Saint Michael's Medical Center",
+      "state": "NJ",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160720001094, PRIME HEALTHCARE SERVICES - ST MICHAELS LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "320063",
+      "name": "Carlsbad Medical Center",
+      "state": "NM",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190920000650, CARLSBAD MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "330103",
+      "name": "Olean General Hospital",
+      "state": "NY",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20051114000562, OLEAN GENERAL HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo1.csv): OLEAN GENERAL HOSPITAL, EIN 160743102, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "340002",
+      "name": "Memorial Mission Hospital and Asheville Surgery Ce",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2019-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190409003518, MH MISSION HOSPITAL, LLLP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MH MISSION HOSPITAL, LLLP, effective 2019-02-01",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2019-02-01",
+        "https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf"
+      ]
+    },
+    {
+      "ccn": "340020",
+      "name": "Central Carolina Hospital",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20160324000964, DLP CENTRAL CAROLINA MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "340030",
+      "name": "Duke University Hospital",
+      "state": "NC",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040213000152, DUKE UNIVERSITY HEALTH SYSTEM INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): DUKE UNIVERSITY HEALTH SYSTEM INC, EIN 562070036, a 501(c)(3)",
+        "https://corporate.dukehealth.org/sites/default/files/2025-10/FY25DUHSIssuedConsolidatedFinancialStatementsADA.pdf"
+      ]
+    },
+    {
+      "ccn": "340075",
+      "name": "Blue Ridge Healthcare Hospitals, Inc",
+      "state": "NC",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20031015000025, BLUE RIDGE HEALTHCARE HOSPITALS INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BLUE RIDGE HEALTHCARE HOSPITALS INC, EIN 560529976, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "340087",
+      "name": "The McDowell Hospital",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2019-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190415000504, MH MISSION HOSPITAL MCDOWELL, LLLP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MH MISSION HOSPITAL MCDOWELL, LLLP, effective 2019-02-01",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2019-02-01"
+      ]
+    },
+    {
+      "ccn": "340129",
+      "name": "Duke Health Lake Norman Hospital",
+      "state": "NC",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2025-04-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250619001385, DUKE HEALTH LAKE NORMAN REGIONAL MEDICAL CENTER, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner DUKE HEALTH LAKE NORMAN REGIONAL MEDICAL CENTER, INC., effective 2025-04-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): DUKE HEALTH LAKE NORMAN REGIONAL MEDICAL CENTER INC, EIN 332476324, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "340141",
+      "name": "Novant Health New Hanover Regional Medical Center",
+      "state": "NC",
+      "listed": "Government - Local",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2021-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20210219002570, NOVANT HEALTH NEW HANOVER REGIONAL MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner NOVANT HEALTH NEW HANOVER REGIONAL MEDICAL CENTER LLC, effective 2021-02-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): NOVANT HEALTH INC, EIN 561376950, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "340168",
+      "name": "Wilmington Treatment Center",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20031106000604, WILMINGTON TREATMENT CENTER, LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "341305",
+      "name": "DLP Swain County Hospital LLC",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230204000330, DLP SWAIN COUNTY HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "341314",
+      "name": "Washington County Hosp Inc",
+      "state": "NC",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20201110000289, CENTENNIAL HOUSING & COMMUNITY SERVICES CORPORATION, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner CENTENNIAL HOUSING & COMMUNITY SERVICES CORPORATION, effective 2020-10-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): CENTENNIAL HOUSING & COMMUNITY SERVICES CORPORATION, EIN 842516855, a 501(c)(3)",
+        "https://nchealthcare.org/rural-hospital-resiliency-how-washington-regional-medical-center-is-bouncing-back/"
+      ]
+    },
+    {
+      "ccn": "341316",
+      "name": "Highlands Cashiers Hospital",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2019-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190627001146, MH HIGHLANDS-CASHIERS MEDICAL CENTER, LLLP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MH HIGHLANDS-CASHIERS MEDICAL CENTER, LLLP, effective 2019-02-01",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2019-02-01"
+      ]
+    },
+    {
+      "ccn": "341319",
+      "name": "Transylvania Regional Hospital, Inc",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2019-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190625001041, MH TRANSYLVANIA REGIONAL HOSPITAL, LLLP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MH TRANSYLVANIA REGIONAL HOSPITAL, LLLP, effective 2019-02-01",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2019-02-01"
+      ]
+    },
+    {
+      "ccn": "341326",
+      "name": "Angel Medical Center",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2019-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190414000000, MH ANGEL MEDICAL CENTER, LLLP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MH ANGEL MEDICAL CENTER, LLLP, effective 2019-02-01",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2019-02-01"
+      ]
+    },
+    {
+      "ccn": "341329",
+      "name": "Blue Ridge Regional Hospital",
+      "state": "NC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": "2019-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190625001210, MH BLUE RIDGE MEDICAL CENTER, LLLP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MH BLUE RIDGE MEDICAL CENTER, LLLP, effective 2019-02-01",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2019-02-01"
+      ]
+    },
+    {
+      "ccn": "360075",
+      "name": "UH Regional Hospitals",
+      "state": "OH",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20110104000003, UH REGIONAL HOSPITALS, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): UNIVERSITY HOSPITALS HEALTH SYSTEM INC, EIN 204881619, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "360245",
+      "name": "Glenbeigh Health Sources",
+      "state": "OH",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20080822000169, GLENBEIGH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): GLENBEIGH, EIN 341789783, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "360266",
+      "name": "Mount Carmel New Albany Surgical Hospital",
+      "state": "OH",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20120809000857, MOUNT CARMEL HEALTH SYSTEM, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): MOUNT CARMEL HEALTH SYSTEM, EIN 311439334, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "360270",
+      "name": "Mercy Health - Defiance Hospital",
+      "state": "OH",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040907000767, MERCY HEALTH - DEFIANCE HOSPITAL LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BON SECOURS MERCY HEALTH INC, EIN 521301088, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "361331",
+      "name": "Adena Fayette Medical Center",
+      "state": "OH",
+      "listed": "Government - Local",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2021-05-02",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20210610002685, ADENA FAYETTE MEDICAL CENTER, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ADENA FAYETTE MEDICAL CENTER, effective 2021-05-02",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): ADENA FAYETTE MEDICAL CENTER, EIN 852985806, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "371326",
+      "name": "Alliancehealth Madill",
+      "state": "OK",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20120504000331, MARSHALL COUNTY HMA, LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "371338",
+      "name": "Harmon Memorial Hospital",
+      "state": "OK",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Government - Hospital District or Authority",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190603002585, JACKSON COUNTY MEMORIAL HOSPITAL AUTHORITY, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 13, Governmental, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner JACKSON COUNTY MEMORIAL HOSPITAL AUTHORITY, effective 2019-03-01",
+        "https://www.southwestledger.news/news/hospital-closures-bankruptcies-challenge-system"
+      ]
+    },
+    {
+      "ccn": "380071",
+      "name": "Willamette Valley Medical Center",
+      "state": "OR",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20031110000405, WILLAMETTE VALLEY MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "381320",
+      "name": "Columbia Memorial Hospital",
+      "state": "OR",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20021217000028, COLUMBIA LUTHERAN CHARITIES, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): COLUMBIA LUTHERAN CHARITIES, EIN 930583856, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "390035",
+      "name": "St Luke's Hospital - Upper Bucks Campus",
+      "state": "PA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071126000192, ST. LUKE'S QUAKERTOWN HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): ST LUKES QUAKERTOWN HOSPITAL, EIN 231352203, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "390062",
+      "name": "Conemaugh Nason Medical Center",
+      "state": "PA",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20150227000818, NASON MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "400011",
+      "name": "Hospital Menonita Humacao, Inc",
+      "state": "PR",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2020-02-29",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20200605000738, HOSPITAL MENONITA HUMACAO, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner HOSPITAL MENONITA HUMACAO, INC., effective 2020-02-29",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo_pr.csv): HOSPITAL MENONITA HUMACAO INC, EIN 660938154, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "400114",
+      "name": "Manati Medical Center Dr Otero Lopez",
+      "state": "PR",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20031104000354, DORADO HEALTH INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "400117",
+      "name": "Hospital Metropolitano Dr Susoni",
+      "state": "PR",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040909000551, HOSPITAL DR. SUSONI. INC., PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "400123",
+      "name": "Hospital Perea",
+      "state": "PR",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070806000647, METRO MAYAGUEZ INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "410009",
+      "name": "Kent County Memorial Hospital",
+      "state": "RI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071201000206, KENT COUNTY MEMORIAL HOSPITAL, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo1.csv): KENT COUNTY MEMORIAL HOSPITAL, EIN 050258896, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "420019",
+      "name": "MUSC Health Chester Medical Center",
+      "state": "SC",
+      "listed": "Proprietary",
+      "ownership": "Government - State",
+      "since": "2019-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20190304000409, MEDICAL UNIVERSITY HOSPITAL AUTHORITY, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MEDICAL UNIVERSITY HOSPITAL AUTHORITY, effective 2019-03-01",
+        "https://www.musc.edu/content-hub/News/2021/08/03/MUSCs-Midlands-expansion-links-more-sites-to-number-one-hospital-in-state",
+        "https://muschealth.org/-/sm/health/about-us/growth/f/expansion-fact-sheet.ashx?la=en"
+      ]
+    },
+    {
+      "ccn": "420026",
+      "name": "MUSC Health Columbia Medical Center Downtown",
+      "state": "SC",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Government - State",
+      "since": "2021-08-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20210830003580, MEDICAL UNIVERSITY HOSPITAL AUTHORITY, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MEDICAL UNIVERSITY HOSPITAL AUTHORITY, effective 2021-08-01",
+        "https://www.musc.edu/content-hub/News/2021/08/03/MUSCs-Midlands-expansion-links-more-sites-to-number-one-hospital-in-state",
+        "https://muschealth.org/-/sm/health/about-us/growth/f/expansion-fact-sheet.ashx?la=en"
+      ]
+    },
+    {
+      "ccn": "420048",
+      "name": "Kershawhealth",
+      "state": "SC",
+      "listed": "Proprietary",
+      "ownership": "Government - State",
+      "since": "2021-08-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20210826000619, MEDICAL UNIVERSITY HOSPITAL AUTHORITY, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 10, Governmental, State",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MEDICAL UNIVERSITY HOSPITAL AUTHORITY, effective 2021-08-01",
+        "https://www.musc.edu/content-hub/News/2021/08/03/MUSCs-Midlands-expansion-links-more-sites-to-number-one-hospital-in-state",
+        "https://muschealth.org/-/sm/health/about-us/growth/f/expansion-fact-sheet.ashx?la=en"
+      ]
+    },
+    {
+      "ccn": "420089",
+      "name": "Novant Health East Cooper Medical Center",
+      "state": "SC",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2024-02-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240627003844, EAST COOPER MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner EAST COOPER MEDICAL CENTER LLC, effective 2024-02-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): NOVANT HEALTH INC, EIN 561376950, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "440006",
+      "name": "Tristar Skyline Medical Center",
+      "state": "TN",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20021115000002, HTI MEMORIAL HOSPITAL CORPORATION, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.tristarhealth.com/locations/tristar-skyline-medical-center"
+      ]
+    },
+    {
+      "ccn": "440033",
+      "name": "Lafollette Medical Center",
+      "state": "TN",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20111121000361, CAMPBELL COUNTY HMA LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "440065",
+      "name": "Tristar Northcrest Medical Center",
+      "state": "TN",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": "2021-09-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20211214000285, SPRINGFIELD HEALTH SERVICES, LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner SPRINGFIELD HEALTH SERVICES, LLC, effective 2021-09-01"
+      ]
+    },
+    {
+      "ccn": "440104",
+      "name": "Erlanger Medical Center",
+      "state": "TN",
+      "listed": "Government - Hospital District or Authority",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-07-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230712002140, ERLANGER HEALTH, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner ERLANGER HEALTH, effective 2023-07-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): ERLANGER HEALTH, EIN 883616696, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "440137",
+      "name": "Vanderbilt Bedford Hospital",
+      "state": "TN",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2021-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20210114002679, VANDERBILT BEDFORD HOSPITAL LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner VANDERBILT BEDFORD HOSPITAL LLC, effective 2021-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): VANDERBILT UNIVERSITY MEDICAL CENTER, EIN 352528741, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "440175",
+      "name": "Southern Tennessee Regional Health System Lawrence",
+      "state": "TN",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040814000037, CROCKETT HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "440192",
+      "name": "Saint Thomas Highlands Hospital",
+      "state": "TN",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20150904000453, SAINT THOMAS HIGHLANDS HOSPITAL LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SAINT THOMAS HEALTH, EIN 581716804, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "440200",
+      "name": "Stones River Hospital",
+      "state": "TN",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20150903003034, SAINT THOMAS STONES RIVER HOSPITAL LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): SAINT THOMAS HEALTH, EIN 581716804, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "450209",
+      "name": "Northwest Texas Hospital",
+      "state": "TX",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040927001051, NORTHWEST TEXAS HEALTHCARE SYSTEM INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://nwths.com/careers/info/"
+      ]
+    },
+    {
+      "ccn": "450656",
+      "name": "Nacogdoches Medical Center",
+      "state": "TX",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070607000455, TH HEALTHCARE ,LTD., PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "450669",
+      "name": "Medical City Lewisville",
+      "state": "TX",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070629000172, COLUMBIA MEDICAL CENTER OF LEWISVILLE SUBSIDIARY LP, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "450788",
+      "name": "Corpus Christi Medical Center,the",
+      "state": "TX",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20040809000739, BAY AREA HEALTHCARE GROUP, LTD., PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.ccmedicalcenter.com/about-us"
+      ]
+    },
+    {
+      "ccn": "451372",
+      "name": "Muleshoe Area Medical Center",
+      "state": "TX",
+      "listed": "Proprietary",
+      "ownership": "Government - Hospital District or Authority",
+      "since": "2024-03-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20240309000467, MULESHOE AREA HOSPITAL DISTRICT, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 11, Governmental, Hospital District",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MULESHOE AREA HOSPITAL DISTRICT, effective 2024-03-01",
+        "https://muleshoehospital.com/"
+      ]
+    },
+    {
+      "ccn": "451395",
+      "name": "Hill Regional Hospital",
+      "state": "TX",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20181010000339, NHCI OF HILLSBORO INC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "460003",
+      "name": "Holy Cross Hospital - Salt Lake",
+      "state": "UT",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-05-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20230706000254, CATHOLIC HEALTH INITIATIVES COLORADO, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner CATHOLIC HEALTH INITIATIVES COLORADO, effective 2023-05-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): COMMONSPIRIT HEALTH, EIN 470617373, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "460042",
+      "name": "Lakeview Hospital",
+      "state": "UT",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070531000219, HOSPITAL CORPORATION OF UTAH, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "460057",
+      "name": "Intermountain Health Park City Hospital",
+      "state": "UT",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20090824000446, IHC HEALTH SERVICES INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo3.csv): IHC HEALTH SERVICES INC, EIN 942854057, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "490067",
+      "name": "Bon Secours Southside Medical Center",
+      "state": "VA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": "2020-01-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20200106001446, BON SECOURS MERCY HEALTH PETERSBURG LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner BON SECOURS MERCY HEALTH PETERSBURG LLC, effective 2020-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BON SECOURS MERCY HEALTH INC, EIN 521301088, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "490097",
+      "name": "Bon Secours Southern Virginia Medical Center",
+      "state": "VA",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Church",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20200106000278, BON SECOURS MERCY HEALTH EMPORIA LLC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 1, Voluntary Nonprofit, Church",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner BON SECOURS MERCY HEALTH EMPORIA LLC, effective 2020-01-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): BON SECOURS MERCY HEALTH INC, EIN 521301088, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "490107",
+      "name": "Reston Hospital Center",
+      "state": "VA",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital All Owners, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/937b8468-6c43-423e-bdd0-853e3e969020/Hospital_Owners_2026.11.12.csv): HCA HEALTHCARE, INC., for profit, 100% indirect ownership since 2011-01-28"
+      ]
+    },
+    {
+      "ccn": "490118",
+      "name": "Henrico Doctors' Hospital",
+      "state": "VA",
+      "listed": "Voluntary non-profit - Other",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20070508000532, HCA HEALTH SERVICES OF VIRGINIA, INC., PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation"
+      ]
+    },
+    {
+      "ccn": "500053",
+      "name": "Trios Health",
+      "state": "WA",
+      "listed": "Government - Hospital District or Authority",
+      "ownership": "Proprietary",
+      "since": "2018-08-04",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180919003873, RCCH TRIOS HEALTH LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner RCCH TRIOS HEALTH LLC, effective 2018-08-04",
+        "https://www.lifepointhealth.net/locations"
+      ]
+    },
+    {
+      "ccn": "501337",
+      "name": "Lourdes Medical Center",
+      "state": "WA",
+      "listed": "Voluntary non-profit - Church",
+      "ownership": "Proprietary",
+      "since": "2018-09-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20180919002474, LOURDES HOSPITAL LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner LOURDES HOSPITAL LLC, effective 2018-09-01"
+      ]
+    },
+    {
+      "ccn": "511304",
+      "name": "Sistersville General Hospital",
+      "state": "WV",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2020-10-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20201211002702, MARIETTA MEMORIAL HOSPITAL OF TYLER COUNTY INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner MARIETTA MEMORIAL HOSPITAL OF TYLER COUNTY INC, effective 2020-10-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): MARIETTA MEMORIAL HOSPITAL OF TYLER COUNTY INC, EIN 852862205, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "511312",
+      "name": "Preston Memorial Hospital",
+      "state": "WV",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20100917001091, PRESTON MEMORIAL HOSPITAL CORPORATION, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): PRESTON MEMORIAL HOSPITAL CORPORATION, EIN 311097818, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "511317",
+      "name": "CAMC Plateau Medical Center, Inc",
+      "state": "WV",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": "2023-04-01",
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20250917003861, CAMC PLATEAU MEDICAL CENTER, INC., PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "CMS, Hospital Change of Ownership, 2026-09-29 (https://data.cms.gov/sites/default/files/2026-10/f94c78c7-c3b0-4935-bc54-a1f4126703c0/Hospital_CHOW_2026.09.29.csv): new owner CAMC PLATEAU MEDICAL CENTER, INC., effective 2023-04-01",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): CAMC PLATEAU MEDICAL CENTER INC, EIN 921715117, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "520030",
+      "name": "Aspirus Wausau Hospital",
+      "state": "WI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20041111000135, ASPIRUS WAUSAU HOSPITAL INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): ASPIRUS WAUSAU HOSPITAL INC, EIN 391138241, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "520109",
+      "name": "Mile Bluff Medical Center",
+      "state": "WI",
+      "listed": "Proprietary",
+      "ownership": "Voluntary non-profit - Private",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20071210000254, MILE BLUFF MEDICAL CENTER INC, PROPRIETARY NONPROFIT = N",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2025 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 2, Voluntary Nonprofit, Other",
+        "IRS, Exempt Organizations Business Master File (https://www.irs.gov/pub/irs-soi/eo2.csv): MILE BLUFF MEDICAL CENTER INC, EIN 390992883, a 501(c)(3)"
+      ]
+    },
+    {
+      "ccn": "520116",
+      "name": "Watertown Memorial Hospital",
+      "state": "WI",
+      "listed": "Voluntary non-profit - Private",
+      "ownership": "Proprietary",
+      "since": null,
+      "sources": [
+        "CMS, Hospital Enrollments, 2026-11-12 (https://data.cms.gov/sites/default/files/2026-11/68a679e0-ec3c-4c6f-98cf-566084547755/Hospital_Enrollments_2026.11.12.csv): enrollment O20151005000894, WATERTOWN MEDICAL CENTER LLC, PROPRIETARY NONPROFIT = P",
+        "CMS, hospital cost reports (HCRIS), fiscal year 2024 (https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports): type of control (Form CMS-2552-10, Worksheet S-2, Part I, line 21) = 4, Proprietary, Corporation",
+        "https://www.lifepointhealth.net/locations"
+      ]
+    }
+  ]
+}

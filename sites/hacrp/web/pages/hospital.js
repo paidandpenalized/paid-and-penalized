@@ -13,6 +13,7 @@ import { cmsText, count, decimal, dotList, isoDate, ordinal, placeText, unbroken
 import { closedNote } from '../../../../web/render/closed.js';
 import { html } from '../../../../web/render/html.js';
 import { externalLink, page } from '../../../../web/render/layout.js';
+import { ownershipFieldNote } from '../../../../web/ownership.js';
 import { SITE } from '../../../../web/site.js';
 import { CARE_COMPARE_STARS, CUTOFF_PERCENTILE, REDUCTION_TEXT, SIR_BASE_YEAR } from '../constants.js';
 import { biggestLever } from '../compare.js';
@@ -135,7 +136,7 @@ function recordCard(view, { careSource, map, money }) {
   const specs = [
     { label: t('fieldHospital'), value: view.name, as: 'h1', cls: 'hosp__name', wide: true },
     { label: t('fieldLocation'), value: locationText(view), note: view.county, fieldCls: 'f-loc' },
-    type && { label: t('fieldType'), value: type, size: 'sm', fieldCls: 'f-type' },
+    type && { label: t('fieldType'), value: type, note: ownershipFieldNote(view.ownListed), size: 'sm', fieldCls: 'f-type' },
     starsSpec(view, careSource),
     view.scored
       ? { label: t('fieldScore'), value: heroNumber(view.score.text), size: 'big', cls: 'cms hosp__score', note: t('scoreNote'), fieldCls: 'f-score' }

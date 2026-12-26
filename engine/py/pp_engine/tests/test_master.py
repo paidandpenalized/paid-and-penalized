@@ -31,6 +31,11 @@ def pos_row(term="00", **kw):
             "beds": 50, "term": term, "termDate": "2025-01-31" if term != "00" else None, **kw}
 
 
+def owner_row(c, listed, ownership):
+    return {"ccn": c, "name": "Invented General", "state": "ZZ", "listed": listed, "ownership": ownership, "since": None,
+            "sources": ["https://example.org/a", "https://example.org/b"]}
+
+
 def ccn(rng):
     return "".join(rng.choice("0123456789") for _ in range(2)) + "".join(rng.choice("0123456789ABCDEFZ") for _ in range(4))
 
@@ -189,14 +194,31 @@ class Attributes(unittest.TestCase):
         self.assertEqual((r["own"], r["ownDetail"]), ("Government", None))
 
     def test_ownership_override(self):
-        # The override holds only while Care Compare gives the value it corrects; any other value stops the build.
-        for c, o in master.OWNERSHIP_OVERRIDES.items():
-            r = build_record(c, hgi_row(ownership=o["listed"]), impact_row(), None, {})
-            self.assertEqual(r["ownDetail"], o["ownership"])
-            self.assertNotEqual(r["own"], master._ownership(o["listed"], None), "an override that changes nothing")
-            for now in (o["ownership"], "Government - Local", "", None):
-                with self.assertRaisesRegex(master.SchemaError, "remove its entry in OWNERSHIP_OVERRIDES"):
-                    build_record(c, hgi_row(ownership=now), impact_row(), None, {})
+        # The correction holds only while Care Compare gives the value it replaces; any other value stops the build.
+        owners = {"000001": owner_row("000001", "Voluntary non-profit - Private", "Proprietary")}
+        r = build_record("000001", hgi_row(ownership="Voluntary non-profit - Private"), impact_row(), None, {}, owners=owners)
+        self.assertEqual((r["own"], r["ownDetail"]), ("For-profit", "Proprietary"))
+        for now in ("Proprietary", "Government - Local", "Voluntary non-profit - Other", "", None):
+            with self.assertRaisesRegex(master.SchemaError, "remove its row in data/curated/ownership.json"):
+                build_record("000001", hgi_row(ownership=now), impact_row(), None, {}, owners=owners)
+        # Another hospital keeps Care Compare's value, corrections or not.
+        r = build_record("000002", hgi_row(ownership="Physician"), impact_row(), None, {}, owners=owners)
+        self.assertEqual((r["own"], r["ownDetail"]), ("For-profit", "Physician"))
+
+    def test_the_ownership_file(self):
+        a = owner_row("000001", "Voluntary non-profit - Private", "Proprietary")
+        b = owner_row("000002", "Physician", "Government - State")
+        self.assertEqual(master.read_ownership({"hospitals": [a, b]}), {"000001": a, "000002": b})
+        for bad in ([b, a], [a, a]):
+            with self.assertRaisesRegex(master.SchemaError, "in order, each once"):
+                master.read_ownership({"hospitals": bad})
+        with self.assertRaisesRegex(master.SchemaError, "change no hospital's class: \\['000003'\\]"):
+            master.read_ownership({"hospitals": [owner_row("000003", "Physician", "Proprietary")]})
+
+    def test_a_corrected_ownership_with_no_record_stops_the_build(self):
+        with self.assertRaisesRegex(master.SchemaError, r"no record for \['000009'\]"):
+            build_master({}, {}, {}, {}, 2027, [], [], "2026-01-01T00:00:00Z", no_place(),
+                         owners={"000009": owner_row("000009", "Physician", "Government - State")})
 
     def test_inactive_codes(self):
         for code in ("00", "80"):

@@ -140,6 +140,8 @@ export function hospitalView(h, ctx) {
       ? { value: h.cbsaName, linkText: t('seeMetro'), href: placePath('metro', h.cbsa) }
       : { value: t('outsideMetro'), linkText: fill('seeState', { state: stateName }), href: placePath('state', h.st) },
     type: typeText(h),
+    // Care Compare's owner type, where this site's differs (pipeline/master.js ownListed); null for every other hospital.
+    ownListed: ctx.master?.get(h.id)?.ownListed ?? null,
     peer: {
       value: fill('peerValue', { peer: String(h.peer), n: String(PEERS.length) }),
       note: fill('peerNote', { pct: fmtShare(h.dual, 1) }),

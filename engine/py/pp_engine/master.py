@@ -12,7 +12,7 @@ from pp_engine.contract import envelope
 from pp_engine.parse import MARYLAND, POS_TERMINATION, SchemaError
 
 SCHEMA_VERSION = 3
-METHODS_VERSION = 6
+METHODS_VERSION = 7
 
 # Care Compare's "Hospital Type" -> kind. An unlisted type fails the build rather than guessing.
 KINDS = {
@@ -41,27 +41,6 @@ PTYPES = {7: ["RRC"], 8: ["IHS"], 14: ["MDH"], 15: ["MDH", "RRC"], 16: ["SCH"], 
 OWN = {"G": "Government", "P": "For-profit", "V": "Nonprofit", "X": "Unknown"}
 OWN_PREFIX = (("Government", "Government"), ("Voluntary", "Nonprofit"), ("Proprietary", "For-profit"),
               ("Physician", "For-profit"), ("Tribal", "Government"), ("Veterans", "Government"))
-# Hospitals whose Care Compare ownership is out of date: CCN -> `listed`, the value Care Compare still gives, and
-# `ownership`, the Care Compare value that is right. Each needs two public sources that agree, cited here. The build
-# fails once Care Compare gives anything but `listed` (`care_compare_ownership`), so an override goes when CMS catches up.
-OWNERSHIP_OVERRIDES = {
-    # HCA, a for-profit company, bought the nonprofit Mission Health System in North Carolina on February 1, 2019. The
-    # sources, for every hospital below unless noted:
-    # - The sale: North Carolina Department of Justice, December 14, 2023,
-    #   https://ncdoj.gov/attorney-general-josh-stein-sues-hca-healthcare/ and the fact sheet it links,
-    #   https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf (it names only 340002).
-    # - Each hospital's sale: CMS's Hospital Change of Ownership file (Hospital_CHOW_2026.09.29.csv) gives a new owner,
-    #   an "MH ... LLLP", effective 02/01/2019; CMS's Hospital All Owners file (Hospital_All_Owners_2026.07.31_update.csv)
-    #   gives HCA Healthcare Inc 100% of each of those from that date. Both are on data.cms.gov.
-    # - Its cost reports: type of control (Form CMS-2552-10, Worksheet S-2 Part I, line 21) is 4, "Proprietary,
-    #   Corporation", every year from FY2019 (data/emitted/hcris/, `control`).
-    "340002": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
-    "340087": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
-    "341316": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
-    "341319": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
-    "341326": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
-    "341329": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
-}
 MAJOR_TEACHING = 0.25  # resident-to-bed ratio at or above which a hospital counts as a major teaching hospital
 
 RECORD_KEYS = ("ccn", "name", "alias", "street", "city", "state", "zip", "county", "fips", "lat", "lon", "geo", "cbsa",
@@ -105,15 +84,30 @@ def reason_for(subject, kind, state, inactive):
     return "inactive" if inactive else "not_listed"
 
 
-def care_compare_ownership(ccn, listed):
-    """Care Compare's ownership value for a hospital, or its documented override (OWNERSHIP_OVERRIDES). Raises when Care
-    Compare no longer gives the value the override corrects: check the hospital again and remove the override."""
-    override = OWNERSHIP_OVERRIDES.get(ccn)
+def read_ownership(doc):
+    """{ccn: row} from data/curated/ownership.json, parsed (its shape and ownership values are its schema's,
+    schemas/ownership.schema.json): the hospitals whose Care Compare ownership CMS's other files and the hospital's cost
+    reports disagree with. Raises on a CCN given twice or out of order, and on a row that wouldn't move the hospital's
+    broad class (`_ownership`), the only thing a page shows."""
+    rows = doc["hospitals"]
+    ccns = [r["ccn"] for r in rows]
+    if ccns != sorted(set(ccns)):
+        raise SchemaError("ownership.json: the CCNs must be in order, each once")
+    same = [r["ccn"] for r in rows if _ownership(r["listed"], None) == _ownership(r["ownership"], None)]
+    if same:
+        raise SchemaError(f"ownership.json: these rows change no hospital's class: {same}")
+    return {r["ccn"]: r for r in rows}
+
+
+def care_compare_ownership(ccn, listed, owners):
+    """Care Compare's ownership value for a hospital, or its documented correction (`owners`, read_ownership's). Raises
+    when Care Compare no longer gives the value the correction replaces: check the hospital again and remove its row."""
+    override = owners.get(ccn)
     if override is None:
         return listed or None
     if listed != override["listed"]:
         raise SchemaError(f"HGI: {ccn}'s ownership is now {listed!r}, not {override['listed']!r}: check it and remove its "
-                          "entry in OWNERSHIP_OVERRIDES (pp_engine/master.py)")
+                          "row in data/curated/ownership.json")
     return override["ownership"]
 
 
@@ -129,10 +123,11 @@ def _first(*values):
     return next((v for v in values if v), None)
 
 
-def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
+def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None, owners=None):
     """One hospital's record from its HGI, impact and POS rows (each a dict or None), `subject` (program id -> whether
     the hospital is subject to that program's adjustment), `program_names` (names the program files give it, a
-    last-resort name) and `place` (a Place; none: no location)."""
+    last-resort name), `place` (a Place; none: no location) and `owners` (read_ownership's rows; none: every ownership is
+    Care Compare's)."""
     g, imp, p = hgi or {}, impact or {}, pos or {}
     name = (names.display_name(g.get("name"), imp.get("name")) or names.smart_title(p.get("name"))
             or _first(*(names.display_name(n, None) for n in program_names))
@@ -150,7 +145,7 @@ def build_record(ccn, hgi, impact, pos, subject, program_names=(), place=None):
     term_reason = POS_TERMINATION.get(p.get("term"))
     inactive = {"date": p.get("termDate"), "reason": term_reason} if term_reason else None
     beds, beds_source = (p["beds"], "pos") if p.get("beds") else (imp["beds"], "cr") if imp.get("beds") else (None, None)
-    own_detail = care_compare_ownership(ccn, g.get("ownership"))
+    own_detail = care_compare_ownership(ccn, g.get("ownership"), owners or {})
     types, teach, urban, sec401 = [], None, None, None  # IPPS attributes, for hospitals in the impact file only
     if ipps:
         types = sorted(set(PTYPES.get(imp["ptype"], [])) | ({"MDH"} if imp["mdh"] else set()))
@@ -200,20 +195,25 @@ def universe(hgi, impact, programs, priced=()):
     return ccns
 
 
-def build_master(hgi, impact, pos, programs, fy, manifest, sources, built_at, place, hgi_prior=None, priced=()):
+def build_master(hgi, impact, pos, programs, fy, manifest, sources, built_at, place, hgi_prior=None, priced=(),
+                 owners=None):
     """The master: envelope, each program's file year, and one record per CCN in HGI, the impact file or any
     program's file, sorted by CCN. `programs` maps program id -> {"fy": int, "names": {ccn: the file's name},
     "subject": the CCNs subject to its payment adjustment}; a listed CCN outside `subject` is not in the program.
     `place` is a Place (no_place() for none). `hgi_prior` is the previous Care Compare file: a hospital the current
     one dropped (most often a closure) keeps its last Care Compare row there, but the prior file adds no CCN.
     `priced` are the CCNs the family dollar estimate prices beyond these: the hospitals its year's Readmissions file or
-    value-based purchasing table lists (pp_pipeline.emit_dollars), so each has a record to join."""
+    value-based purchasing table lists (pp_pipeline.emit_dollars), so each has a record to join.
+    `owners` are the corrected ownerships (read_ownership); one for a hospital with no record raises."""
     ccns = universe(hgi, impact, programs, priced)
+    strays = sorted(set(owners or {}) - ccns)
+    if strays:
+        raise SchemaError(f"ownership.json: no record for {strays}")
     order = sorted(programs)
     prior = hgi_prior or {}
     hospitals = [build_record(c, hgi.get(c) or prior.get(c), impact.get(c), pos.get(c),
                               {pid: c in programs[pid]["subject"] for pid in order},
-                              [programs[pid]["names"][c] for pid in order if c in programs[pid]["names"]], place)
+                              [programs[pid]["names"][c] for pid in order if c in programs[pid]["names"]], place, owners)
                  for c in sorted(ccns)]
     return {
         **envelope(SCHEMA_VERSION, METHODS_VERSION, sources, manifest, built_at, fy),

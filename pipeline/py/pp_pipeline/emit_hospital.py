@@ -9,12 +9,12 @@ import re
 from datetime import datetime, timezone
 
 from pp_engine import geo, location
-from pp_engine.master import Place, build_master
+from pp_engine.master import Place, build_master, read_ownership
 from pp_engine.parse import (MARYLAND, SchemaError, impact_fy, index_by_ccn, read_cbsa_names, read_hgi, read_impact,
                              read_points, read_pos, read_zcta, rows, table)
 from pp_pipeline import ipps_pins
-from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, read_json, read_manifest, read_pinned_bytes, read_zip_member,
-                               read_zip_text_cp1252, require_current, write_emitted)
+from pp_pipeline.files import (EMITTED_DIR, REPO_ROOT, read_curated, read_json, read_manifest, read_pinned_bytes,
+                               read_zip_member, read_zip_text_cp1252, require_current, write_emitted)
 
 HGI, IMPACT, POS, HACRP, TDR = "hgi-2026-11", "ipps-impact-fy2027", "pos-q2-2026", "yq43-i98g", "tdr-hrrp-fy2027"
 HGI_PRIOR = "hgi-2026-07"  # the previous Care Compare file: the last row of a hospital the current one dropped
@@ -146,6 +146,12 @@ def cbsa_names():
 
 
 @functools.lru_cache(maxsize=None)
+def owners():
+    """The corrected ownerships, by CCN (data/curated/ownership.json)."""
+    return read_ownership(read_curated("ownership"))
+
+
+@functools.lru_cache(maxsize=None)
 def hgi_table(pin):
     """A Care Compare Hospital General Information pin, parsed (read_hgi)."""
     return read_hgi(read_pinned_bytes(pin).decode("utf-8"))
@@ -198,6 +204,7 @@ def build_from_pins(built_at, ref=None, hgi=HGI):
         priced=priced_ccns(),
         built_at=built_at,
         place=Place(ref, cbsa_names()),
+        owners=owners(),
     )
     location.county_gate(ref.unchecked, MAX_UNCHECKED_COUNTIES, atlas_states(master))
     return master

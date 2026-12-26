@@ -4,6 +4,7 @@
 import { builtOn } from '../../../engine/js/dates.js';
 import { rowsByCcn } from '../../../engine/js/medicaid/hospital.js';
 import { REPO_ROOT, dollarsPath, masterPath, medicaidPath, newestYear, readJson, readManifest } from '../../../pipeline/files.js';
+import { ownershipRows } from '../../../pipeline/ownership.js';
 
 // A pinned input is CMS's when CMS serves it: its download, or the download of the file it was cut from or is a member
 // of, is on a cms.gov or medicaid.gov host.
@@ -37,6 +38,7 @@ let loaded = null;
 //   columns     the hospital rows' column names, in order (engine/js/medicaid/scenario.js rowToBase reads a row by them)
 //   hospitals   each hospital's row (an array in columns' order), by CCN, in the file's order
 //   states, national, groups, scenarios, params, sensitivities   as the file gives them (schemas/medicaid.schema.json)
+//   ownership   the hospitals whose owner type is not Care Compare's (pipeline/ownership.js)
 export function loadMedicaid() {
   if (loaded) return loaded;
   const path = medicaidPath(newestYear('data/emitted/medicaid'));
@@ -61,6 +63,7 @@ export function loadMedicaid() {
     scenarios: file.scenarios,
     params: file.params,
     sensitivities: file.sensitivities,
+    ownership: ownershipRows(),
   };
   return loaded;
 }

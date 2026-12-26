@@ -12,7 +12,9 @@ exactly.
 ## Layout
 
 - `data/pinned/`: source files, byte-for-byte, with SHA-256s in `manifest.json`.
-- `data/emitted/`: the data each site is built from, rebuilt from the pinned files and committed.
+- `data/curated/`: this site's own tables, each row with its sources: `ownership.json`, the hospitals whose owner type
+  differs from Care Compare's.
+- `data/emitted/`: the data each site is built from, rebuilt from those files and committed.
 - `schemas/`: the JSON Schemas every emitted file must pass, plus shared test cases.
 - `engine/js/`: the formulas, shared by the build and the browser. `engine/py/pp_engine/`, `pipeline/py/pp_pipeline/`:
   the Python side (standard library only): the hospital master, one record per hospital (CCN) shared by every site,
