@@ -108,7 +108,7 @@ test('Part 1 walks the formula in five steps, each beside its own figure, then t
   assert.ok(part.includes(`CMS scores hospitals on ${MEASURE_IDS.length} measures`));
   assert.ok(part.includes(`The measures are ${MEASURE_IDS.filter(isSir).length} kinds of infection and a patient-safety composite called ${SHORT_NAMES.PSI90}.`));
   const window = (period) => `<span class="nw">${isoShort(period.start)}</span> to <span class="nw">${isoShort(period.end)}</span>`;
-  assert.ok(part.includes(`This year’s data cover ${window(DATA.periods.psi90)} for ${SHORT_NAMES.PSI90}, and ${window(DATA.periods.hai)} for infections.`));
+  assert.ok(part.includes(`Fiscal year ${DATA.fy}’s data cover ${window(DATA.periods.psi90)} for ${SHORT_NAMES.PSI90}, and ${window(DATA.periods.hai)} for infections.`));
   // The constants CMS publishes: the winsorizing percentiles, the cutoff percentile and the size of the cut.
   assert.ok(part.includes(`floor at the ${ordinal(WINSOR_LOW)} percentile of each measure’s results and a cap at the ${ordinal(WINSOR_HIGH)}`));
   assert.ok(part.includes(`above the ${ordinal(CUTOFF_PERCENTILE)} percentile of the scores of hospitals outside Maryland. A hospital it cuts is paid ${REDUCTION_TEXT} less`));
@@ -363,7 +363,7 @@ function drawFrom(hospitals) {
   const pd = programData({ hospitals, master: DATA.master, model });
   const places = buildPlaces({ hospitals, master: DATA.master, rows: pd.rows });
   const figure = counter();
-  return String(part1({ pd, model, periods: DATA.periods, median: MEDIAN, source: 's', figure, step: counter() })) + String(part2({ pd, model, source: 's', figure })) + String(mapFigure({ pd, places, shapes: DATA.shapes, n: figure(), source: 's' }));
+  return String(part1({ fy: DATA.fy, pd, model, periods: DATA.periods, median: MEDIAN, source: 's', figure, step: counter() })) + String(part2({ pd, model, source: 's', figure })) + String(mapFigure({ pd, places, shapes: DATA.shapes, n: figure(), source: 's' }));
 }
 
 test('no figure takeaway holds a hand-typed number: every number in it comes from the data it was built from', () => {

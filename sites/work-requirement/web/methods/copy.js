@@ -95,7 +95,7 @@ export const COPY = {
     text: 'Mitigation is the choices a state makes to keep covered the people who meet the requirement or are exempt from it, so Urban’s high mitigation is this page’s low case.',
     claim: ['WR-03', 'WR-05'],
   },
-  casesSame: { text: 'Within a case every state makes the same choices; states differ only in who their expansion enrollees are.', claim: 'WR-09' },
+  casesSame: { text: 'Within a case every state makes the same choices; states differ in who their expansion enrollees are and in whether their SNAP and Medicaid systems share data.', claim: 'WR-09' },
   casesOfficial: {
     text: 'CMS’s rule projects an enrollment decline about the size of the low case’s in each year after the first, so the page marks it on the low case as a small note. Middle is the page’s default, not a forecast of what is most likely.',
     claim: ['WR-03', 'WR-04'],

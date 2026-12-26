@@ -232,7 +232,7 @@ export function moneyWorksheet(m) {
 // The statement as the page's figure n: the takeaway, the statement, and its lines as the figure's table.
 export function statementFigure(view, m, { n, source, backtest }) {
   const s = statementLines(m);
-  const takeaway = fill(m.cut ? 'stmtTakeawayYes' : 'stmtTakeawayNo', { pct: REDUCTION_TEXT, amount: money(m.atStake), hrrp: money(m.hrrp), hvbp: money(m.hvbp, { sign: true }) });
+  const takeaway = fill(m.cut ? 'stmtTakeawayYes' : 'stmtTakeawayNo', { ...(m.cut ? {} : { fy: String(view.fy) }), pct: REDUCTION_TEXT, amount: money(m.atStake), hrrp: money(m.hrrp), hvbp: money(m.hvbp, { sign: true }) });
   return figure({
     n,
     takeaway,

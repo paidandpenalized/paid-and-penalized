@@ -221,7 +221,7 @@ ${imagePair(art, fill('fig5Alt', { short }))}
 
 // Part 1: the five steps, each beside its figure. median: medianHospital(model) (the sandbox's hospital); figure and
 // step: the page's counters (web/charts/figure.js counter), so the sandbox after them takes the next step's number.
-export function part1({ pd, model, periods, median, source, figure: fig, step: stepNo }) {
+export function part1({ fy, pd, model, periods, median, source, figure: fig, step: stepNo }) {
   const psi = SHORT_NAMES.PSI90;
   const haiCount = MEASURE_IDS.filter(isSir).length;
   const one = SIR_EXPECTED_TEXT;
@@ -230,9 +230,9 @@ export function part1({ pd, model, periods, median, source, figure: fig, step: s
     return step({ n, id: `step-${n}`, heading, text, figure: draw(fig()) });
   };
   return html`${each(fill('step1Heading', { measureCount: String(MEASURE_IDS.length) }),
-    html`${para('step1a', { haiCount: String(haiCount), short: psi })}${para('step1Who')}${para('step1b', { short: psi })}<p>${fillKeep('step1c', { short: psi, psiStart: shortDate(periods.psi90.start), psiEnd: shortDate(periods.psi90.end), haiStart: shortDate(periods.hai.start), haiEnd: shortDate(periods.hai.end) }, ['psiStart', 'psiEnd', 'haiStart', 'haiEnd'])}</p>`,
+    html`${para('step1a', { haiCount: String(haiCount), short: psi })}${para('step1Who')}${para('step1b', { short: psi })}<p>${fillKeep('step1c', { fy: String(fy), short: psi, psiStart: shortDate(periods.psi90.start), psiEnd: shortDate(periods.psi90.end), haiStart: shortDate(periods.hai.start), haiEnd: shortDate(periods.hai.end) }, ['psiStart', 'psiEnd', 'haiStart', 'haiEnd'])}</p>`,
     (n) => punchFigure(pd, { n, source }))}
-${each(t('step2Heading'), html`${sirPara(one)}${para('step2b', { short: psi, one })}${para('step2c')}`, (n) => stackFigure(pd, model, { n, source }))}
+${each(t('step2Heading'), html`${sirPara(one, fy)}${para('step2b', { short: psi, one })}${para('step2c')}`, (n) => stackFigure(pd, model, { n, source }))}
 ${each(t('step3Heading'), html`${para('step3a', { low: ordinal(WINSOR_LOW), high: ordinal(WINSOR_HIGH) })}${para('step3b')}`, (n) => pullFigure(pd, model, { n, source }))}
 ${each(t('step4Heading'), html`${para('step4a')}${para('step4b')}${para('step4c')}`, (n) => slideFigure(pd, model, median, { n, source }))}
 ${each(t('step5Heading'), html`${para('step5a', { percentile: ordinal(CUTOFF_PERCENTILE), pct: REDUCTION_TEXT })}${para('step5b')}<p>${t('step5c')} ${t('step5d')}</p>`, (n) => halveFigure(pd, model, { n, source }))}`;
@@ -243,9 +243,9 @@ const para = paraOf(fill, t);
 
 // Step 2's first paragraph, its term a box that opens on a click or tap (no script) with the SIR's arithmetic and
 // baseline year. A <details> can't sit inside a <p>, so the paragraph is a div that reads as one.
-function sirPara(one) {
+function sirPara(one, fy) {
   const base = String(SIR_BASE_YEAR);
-  const box = html`<details class="def def--inline"><summary>${t('sirTerm')}<span class="def__mark" aria-hidden="true">?</span><span class="vh"> ${t('sirMore')}</span></summary><span class="def__box"><strong class="def__math">${t('sirBoxMath')}</strong> ${fill('sirBoxPredicted', { base })} ${fill('sirBoxBaseline', { base, next: String(SIR_NEXT_BASE_YEAR), nextFy: String(SIR_NEXT_FY) })}</span></details>`;
+  const box = html`<details class="def def--inline"><summary>${t('sirTerm')}<span class="def__mark" aria-hidden="true">?</span><span class="vh"> ${t('sirMore')}</span></summary><span class="def__box"><strong class="def__math">${t('sirBoxMath')}</strong> ${fill('sirBoxPredicted', { base })} ${fill('sirBoxBaseline', { fy: String(fy), base, next: String(SIR_NEXT_BASE_YEAR), nextFy: String(SIR_NEXT_FY) })}</span></details>`;
   return html`<div class="step__p">${fillAround((marks) => fill('step2a', { ...marks, one }), { sir: box })}</div>`;
 }
 

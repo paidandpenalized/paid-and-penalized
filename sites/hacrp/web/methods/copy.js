@@ -246,7 +246,7 @@ export const COPY = {
   glPeriod: { text: 'Performance period', claim: null },
   glPeriodIs: { text: "The stretch of care a measure covers, usually two years. It moves forward a year each program year.", claim: 'HACRP-49' },
   glAssigned: { text: 'CMS-assigned score', claim: null },
-  glAssignedIs: { text: 'When a hospital did not submit an infection measure, or its data failed CMS’s validation, CMS gives it the worst possible z-score on that measure. It is not a measured result.', claim: 'HACRP-05' },
+  glAssignedIs: { text: 'When a hospital did not submit an infection measure, or its data failed CMS’s validation, CMS gives it the worst possible z-score on that measure, unless the hospital is new or CMS excused it from the measure. It is not a measured result.', claim: 'HACRP-05' },
   glMaryland: { text: 'Maryland', claim: null },
   glMarylandIs: { text: "Medicare pays Maryland’s hospitals under the state’s own arrangement with Medicare, and under an agreement between CMS and the state, CMS exempts them from the cut. They are scored but not cut.", claim: ['HACRP-22', 'HACRP-26', 'HACRP-13'] },
   glCcn: { text: 'CCN', claim: null },

@@ -75,7 +75,7 @@ test('every number in the steps\' words is the data\'s, as the page formats it',
   if (hac.unscoredCut) expect(3, `with an estimate here; it also cut ${numberWord(hac.unscoredCut)} it didn’t score.`);
   assert.deepEqual([hac.priced, hac.decidedYes], [hub.dollars.headline.cut, hub.dollars.headline.yes]);
   // The scale line says what this site does: it estimates the pay.
-  assert.ok(words(0).trim().startsWith(`This site estimates Medicare’s FY${hub.fy} inpatient pay to ${count(facts.n)} hospitals`), words(0));
+  assert.ok(words(0).trim().startsWith(`This site estimates traditional Medicare’s FY${hub.fy} inpatient pay to ${count(facts.n)} hospitals`), words(0));
   expect(4, count(facts.vbpBonusN), count(facts.vbpCutN), money(facts.vbpBonus), '2%');
   expect(5, count(facts.netCut), count(facts.netBonus), count(facts.netZero), money(facts.notPaid));
   // By state: the lowest and highest state by share, and the states whose hospitals come out ahead.

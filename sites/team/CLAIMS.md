@@ -113,7 +113,8 @@ in copy.
   serves the workbook itself.
 - **TEAM-12, TEAM-13.** CMS's CJR-X model page. The start date moved from the proposal's October 1, 2027 to January 1,
   2028 in the final rule (FR Doc 2026-15833, 91 FR 49570).
-- **TEAM-61 and TEAM-62** (the calculator). Sections 512.547(b)(2) and 512.550(e)(1)(iv) and (f), read from the eCFR's subpart E
+- **TEAM-61 and TEAM-62** (the calculator). The total across the measures, and the joint replacement survey's count of
+  inpatient episodes only, are CMS's Quality Scoring fact sheet's (step 3 and Table 2), which the Methods page cites with the rule. Sections 512.547(b)(2) and 512.550(e)(1)(iv) and (f), read from the eCFR's subpart E
   text at its 2026-11-17 issue date; each quote was found in that text by script on 2026-11-19.
 - **TEAM-14 to TEAM-19.** Sections 512.550, 512.547 and 512.537 (TEAM-19, paragraph (a)(1)), read from the eCFR's text at its newest issue date (2026-11-17).
   TEAM-14 joins the gain limit of each track (paragraph (e)(2)(i) to (iii)), Track 3's loss limit ((e)(1)) and Track 2's

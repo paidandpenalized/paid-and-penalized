@@ -24,7 +24,7 @@ export const COPY = {
   formulaCut: { text: 'neutrality modifier × payment weight × (ratio − peer median)', claim: null },
   formulaBelow: { text: 'A condition at or below its peer group’s median adds nothing.', claim: 'HRRP-04' },
   formulaCap: {
-    text: 'The contributions are added, capped at {cap}%, and subtracted from one to give the payment adjustment factor. This year the neutrality modifier is {nm}. The cut applies to every traditional-Medicare base inpatient payment the hospital receives from {pay}.',
+    text: 'The contributions are added, capped at {cap}%, and subtracted from one to give the payment adjustment factor. This year the neutrality modifier is {nm}. The cut applies to the base inpatient payment for every traditional-Medicare discharge from {pay}.',
     claim: ['HRRP-06', 'HRRP-09', 'HRRP-10'],
   },
   replicationAll: {

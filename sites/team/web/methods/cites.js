@@ -21,7 +21,7 @@ export const METHODS_CITES = Object.freeze({
   cohort: `${CFR} 512.547(b)(1)`,
   periods: `${CFR} 512.547(a)(2); 91 FR 50096`,
   missing: `${CFR} 512.547(b)(1)(i)(D)`,
-  weights: `${CFR} 512.547(a)(2), (b)(2)`,
+  weights: `CMS, TEAM Quality Scoring fact sheet; ${CFR} 512.547(a)(2), (b)(2)`,
   cqs: 'CMS, TEAM Quality Scoring fact sheet; 42 CFR 512.547(b)',
   cqsAdjust: `CMS, TEAM Quality Scoring fact sheet; ${CFR} 512.550(d)`,
   track2: `${CFR} 512.550(e)`,
