@@ -302,7 +302,7 @@ export const COPY = {
   },
   termIpps: { text: 'IPPS', claim: null },
   defIpps: {
-    text: 'The Inpatient Prospective Payment System, which sets Medicare payments to general acute-care hospitals each fiscal year. The program covers the hospitals it pays in the fifty states and the District of Columbia; it also pays Puerto Rico’s hospitals, which are not in the program.',
+    text: 'The Inpatient Prospective Payment System, which sets Medicare payments to general acute-care hospitals each fiscal year. The program covers the hospitals it pays in the fifty states and the District of Columbia; the system also pays Puerto Rico’s hospitals, which are not in the program.',
     claim: ['HRRP-11', 'HRRP-16', 'HRRP-32'],
   },
   termTeach: { text: 'Teaching level', claim: null },
