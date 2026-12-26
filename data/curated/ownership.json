@@ -1,5 +1,5 @@
 {
-  "description": "Hospitals whose owner type this site shows differently from CMS's Care Compare, because CMS's own enrollment or ownership file and the hospital's cost report agree against it. listed: Care Compare's value; ownership: the Care Compare value this site uses instead; since: when the owner changed, where that is dated (else null); sources: what says so. The build stops when Care Compare gives anything but listed.",
+  "description": "Hospitals whose owner type this site shows differently from CMS's Care Compare, because the hospital's own filings with CMS (its enrollment or ownership record, and its cost report) point to a different owner type. An enrollment record marks a hospital only as for-profit or nonprofit, so for a government owner the owner it names and the cost report decide. listed: Care Compare's value; ownership: the Care Compare value this site uses instead; since: when the owner changed, where that is dated (else null); sources: what says so. The build stops when Care Compare gives anything but listed.",
   "hospitals": [
     {
       "ccn": "010022",

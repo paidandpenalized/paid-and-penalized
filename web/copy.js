@@ -129,7 +129,7 @@ export const COPY = /* @__PURE__ */ (() => typesetCopy({
   // The hospitals whose owner type is not Care Compare's (web/ownership.js; data/curated/ownership.json): the Methods pages'
   // sentence, its link's words, and the note under the owner type on such a hospital's page.
   ownershipNote: {
-    text: "A hospital's owner type comes from CMS's Care Compare, except at {n} hospitals. There, CMS's own ownership records and the hospital's cost report both disagree with Care Compare, and this site follows them ({list}). Other listings can also be out of date or arguable: a sale can take years to show. Every year here uses today's owner type.",
+    text: "A hospital's owner type comes from CMS's Care Compare, except at {n} hospitals. There, the hospital's own filings with CMS (its enrollment or ownership record, and its cost report) point to a different owner type, and this site follows them ({list}). Other listings can also be out of date or arguable: a sale can take years to show. Every year here uses today's owner type.",
     claim: ['HUB-44', 'HUB-45', 'HUB-46'],
   },
   ownershipList: 'the list, with sources, as a CSV',

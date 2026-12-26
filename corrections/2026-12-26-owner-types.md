@@ -1,6 +1,6 @@
 # Owner type corrected for 181 more hospitals
 
-This site takes each hospital's owner type (nonprofit, for-profit or government) from CMS's Care Compare. For 181 more hospitals, two other public records disagree with Care Compare: CMS's own ownership records, and the cost report the hospital files with Medicare. The site now shows what those two say. With six North Carolina hospitals corrected earlier, that makes 187.
+This site takes each hospital's owner type (nonprofit, for-profit or government) from CMS's Care Compare. For 181 more hospitals, the hospital's own filings with CMS point to a different owner type: its enrollment or ownership record, and its cost report. The site now follows those. With six North Carolina hospitals corrected earlier, that makes 187.
 
 - 97 change from for-profit to nonprofit.
 - 61 change from nonprofit to for-profit.

@@ -213,9 +213,10 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 ## hospital methods_version 7 (2026-12-26)
 - **What changed.** 181 more hospitals' ownership is no longer Care Compare's: 97 from For-profit to Nonprofit, 61 from Nonprofit
   to For-profit, 11 from Government to Nonprofit, 7 from For-profit to Government, 4 from Nonprofit to Government and 1 from
-  Government to For-profit. For each, CMS's Hospital Enrollments file (or, for 490107, its Hospital All Owners file) and the
-  hospital's newest cost report agree with each other and not with Care Compare; a third public source backs those with a
-  recent sale, a joint venture or a government owner.
+  Government to For-profit. For each, the hospital's own filings with CMS point to a type other than Care Compare's: its
+  record in the Hospital Enrollments file (for 490107, the Hospital All Owners file) and its newest cost report. The
+  enrollment file marks a hospital only as for-profit or nonprofit, and government hospitals carry the nonprofit mark, so
+  where either type is Government the owner named in CMS's file and the cost report decide.
 - **How.** The corrections move out of `pp_engine/master.py` to `data/curated/ownership.json`, a row per hospital with Care
   Compare's value, the value used, the date of the change where one is known, and its sources
   (`schemas/ownership.schema.json`). The six earlier ones (versions 5 and 6) are in it, now citing CMS's 2026-11-12 files. As

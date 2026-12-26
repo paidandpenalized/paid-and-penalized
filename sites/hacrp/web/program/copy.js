@@ -198,7 +198,7 @@ export const COPY = {
   driversTip: { text: '{short}: the largest part for {n} cut hospitals', claim: null },
 
   assignedHeading: { text: 'Scored without data', claim: 'HACRP-05' },
-  assignedText: { text: "A hospital whose infection data were not submitted or not accepted gets CMS's worst z-score on that measure, not a gap. One such measure can carry a score past the line.", claim: 'HACRP-05' },
+  assignedText: { text: "A hospital whose infection data were not submitted or not accepted gets CMS's worst z-score on that measure, not a gap, unless it is new or CMS excused it. One such measure can carry a score past the line.", claim: 'HACRP-05' },
   assignedText2: { text: 'Each card is one hospital: a box per measure, filled for a measured result, hatched where CMS assigned its worst score. A red frame: CMS cut it.', claim: null },
   assignedSlots: { text: 'Boxes, left to right: {order}.', claim: null },
   assignedTakeaway: { text: 'CMS assigned {n} hospitals its worst score on at least one measure and cut {yes} of them, including all {none} with no measured result at all.', claim: null },
