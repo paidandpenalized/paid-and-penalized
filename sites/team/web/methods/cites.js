@@ -7,10 +7,11 @@ const FAQ = 'CMS TEAM FAQ, question';
 export const METHODS_CITES = Object.freeze({
   mup: "CMS, Medicare Inpatient Hospitals methodology",
   spinalOld: '89 FR 69046–69049, 69060–69061',
-  spinalOther: '89 FR 69050–69052, 69060–69061',
+  spinalOther: '89 FR 69050–69052, 69060–69061, 69100',
   spinalNew: '91 FR 49603–49606, 49608',
   spinalOut: `${CFR} 512.525(d)(4); 91 FR 49604, 49608`,
   spinalFew: '91 FR 49603–49606',
+  spinalDevice: '89 FR 69058–69060',
   outpatient: `${CFR} 512.525(d)`,
   extra: `${CFR} 512.535, 512.537(b)`,
   lowVolume: `${CFR} 512.550(c)(9)`,

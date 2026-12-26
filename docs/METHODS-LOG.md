@@ -781,15 +781,19 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
 - Spinal fusion cases under MS-DRGs 459 and 460 split by the national case counts CMS published, in place of the assumed
   even split (version 3, item 5). `pp_engine/team/episodes.py` `CASES_FY2025` holds them; `EVEN_SPLITS` is gone, so every
   share now comes from CMS's counts. `schema_version` stays 2.
-  1. The counts are FY2023 cases, in the table at 89 FR 69050 (again in the prose at 69051). 459 (with MCC): 3,152 cases,
-     2,069 of several levels and 1,098 of one. 460 (without MCC): 28,698, 14,677 and 14,058. The several-level counts are
-     the rule's totals for 447 and 448 (69051-69052). It prints no such total for 450 or 451.
+  1. The counts are FY2023 cases, in the table at 89 FR 69050. 459 (with MCC): 3,152 cases, 2,069 of several levels and
+     1,098 of one. 460 (without MCC): 28,698, 14,677 and 14,058. The prose at 69051 repeats the counts by levels, not the
+     3,152 and 28,698. The several-level counts are the rule's totals for 447 and 448 (69051-69052). It prints no such
+     total for 450 or 451.
   2. The two kinds add to 15 and 37 more than all the cases, so that many cases report both. They go to several levels,
-     which rank higher in the surgical hierarchy (69097). So 459 goes to 447 / 450 as 2,069 / 1,083 (65.6% / 34.4%) and
-     460 to 448 / 451 as 14,677 / 14,021 (51.1% / 48.9%).
-  3. Not applied: the rule also raised 460's cases with a custom-made interbody device to 447 and 450 (26 of several
-     levels and at most 38 of one, of 28,698; 69058-69060). FY2027 moved cases with that device to 523-525. The same
-     step for 454 (its 101 cases of several levels with that device, to 426) is not applied either, in version 3 or here.
+     which rank higher in the final surgical hierarchy (table at 69100). So 459 goes to 447 / 450 as 2,069 /
+     1,083 (65.6% / 34.4%) and 460 to 448 / 451 as 14,677 / 14,021 (51.1% / 48.9%).
+  3. Not applied, in version 3 or here, and now said on the Methods page: the rule also raised cases with a named
+     custom-made interbody device to higher-priced MS-DRGs (table at 69058, final at 69060). They are 460's (26 of several
+     levels to 447 and at most 38 of one to 450, of 28,698) and 454's of several levels (101 of 20,370, from 427 to 426).
+     FY2027 then moved that device's cases on to 523-525, and this site doesn't move them there from these MS-DRGs, so the
+     average price is slightly low. With every one priced as 524, the highest they could reach (none had an MCC), spinal
+     target dollars would be $1.54 million (0.17%) higher.
 - In this build, of the 715 participants active in PY2, 170 have a new target amount, all higher. Spinal target dollars go from
   $885.1 million to $886.6 million (+$1.48 million) on the same 17,911 spinal episodes. No episode count, hidden cell, low-volume
   flag or other category changes.

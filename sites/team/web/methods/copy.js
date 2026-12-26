@@ -110,6 +110,10 @@ export const COPY = {
     text: "A small part of the cases in {few} moved to {complex} too. CMS doesn't say how severe those cases were in each MS-DRG, which decides the price, so they stay where they were. That leaves the average price slightly low.",
     claim: 'TEAM-81',
   },
+  epRemapDevice: {
+    text: "This site also leaves out a small move CMS made for fiscal year {fy}: a few cases with a custom-made spinal device went to higher-priced MS-DRGs. That too leaves the average price slightly low.",
+    claim: 'TEAM-88',
+  },
   remapCaption: { text: 'Where each MS-DRG\'s cases go, by national share', claim: null },
   remapColFrom: { text: 'Counted under, in the data', claim: null },
   remapColTo: { text: 'Moved to', claim: null },

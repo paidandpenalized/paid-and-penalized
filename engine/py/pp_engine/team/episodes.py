@@ -30,15 +30,19 @@ CATEGORIES = ("LEJR", "SHFFT", "SPINAL", "CABG", "BOWEL")
 # totals (16,059 for 402; 7,855 for 428) and its average cost for all of 455, so they are used. The 92 cases of 41,491
 # the rule sorts to other spinal fusion MS-DRGs, without saying which, are left out of the shares.
 #
-# FY2025 also deleted 459 (with MCC) and 460 (without MCC), the other fusions, not cervical: several levels -> 447 (with
-# MCC) or 448 (without), one level -> 450 (with MCC) or 451 (without). CMS's counts of FY2023 cases are in the table at
-# 89 FR 69050 (again in the prose at 69051). 459: 3,152 cases, 2,069 reporting several levels and 1,098 one. 460:
-# 28,698 cases, 14,677 and 14,058. Those parts are 15 and 37 more than the whole, the cases that report both. A case with
-# both goes to several levels: 447-448 sit above 450-451 in the surgical hierarchy (69097), and the rule's totals for 447
-# and 448 (2,069 and 14,677; 69051-69052) are the full several-level counts. So one level gets the rest, 1,083 and 14,021.
-# The final rule also raised the few 460 cases with a named custom-made device to the "with MCC" MS-DRGs (26 cases of
-# several levels and at most 38 of one; 69058-69060). FY2027 moved cases with that device on to 523-525, so that step is
-# left out here.
+# FY2025 also deleted 459 (with MCC) and 460 (without MCC), the other fusions, not cervical: several levels -> 447
+# (with MCC) or 448 (without), one level -> 450 (with MCC) or 451 (without). CMS's counts of FY2023 cases are in the
+# table at 89 FR 69050 (the prose at 69051 repeats those by levels, not the totals). 459: 3,152 cases, 2,069 reporting
+# several levels and 1,098 one. 460: 28,698 cases, 14,677 and 14,058. Those parts are 15 and 37 more than the whole,
+# the cases that report both. A case with both goes to several levels: 447-448 sit above 450-451 in the final surgical
+# hierarchy (table at 69100), and the rule's totals for 447 and 448 (2,069 and 14,677; 69051-69052) are the full
+# several-level counts. So one level gets the rest, 1,083 and 14,021.
+#
+# Left out, and said so on the Methods page: the final rule also raised cases with a named custom-made device, 427's
+# (454's with several levels, 101 cases) to 426 and 460's (26 of several levels, at most 38 of one) to the "with MCC"
+# 447 and 450 (69058-69060). FY2027 then moved that device's cases to 523-525, priced above the 427, 448 and 451 used
+# here, so the average price is slightly low: by at most 0.17% of spinal target dollars, with every one of them priced
+# as 524 (none had an MCC).
 CASES_FY2025 = {
     "453": {"402": 791, "426": 2664, "429": 587},
     "454": {"402": 6481, "427": 12498, "430": 1391},

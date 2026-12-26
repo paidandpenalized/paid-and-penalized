@@ -109,7 +109,8 @@ ${printout(html`<table class="gb tm-meth__remap">
 </table>`, { fit: true })}
 ${para(t('epRemapNational'))}
 ${para(fill('epRemapOut', { outside, complex }), C.spinalOut)}
-${para(fill('epRemapFew', { few, complex }), C.spinalFew)}`,
+${para(fill('epRemapFew', { few, complex }), C.spinalFew)}
+${para(fill('epRemapDevice', { fy: SPINAL_YEARS.splitRule }), C.spinalDevice)}`,
   };
 }
 
