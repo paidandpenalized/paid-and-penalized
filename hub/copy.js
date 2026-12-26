@@ -50,7 +50,10 @@ export const COPY = typesetCopy({
   countsHrrpNewer: "The Readmissions pages show CMS's newer FY{fy} file, which lists {listed} hospitals and cuts {cut} of them.",
   countsClosed: "CMS's Provider of Services file lists the Medicare agreement of {n} hospitals with an estimate as ended by the end of FY{fy}. They stay in every total here, and each one's page carries a note saying so.",
   // Every hospital in the hospital master has a page: the dollar file's hospitals and those outside Medicare's penalty programs.
-  countsPages: 'Every hospital on Medicare’s hospital list has a page here: {all} in all, {outside} of them outside Medicare’s penalty programs.',
+  countsPages: {
+    text: 'Every hospital in CMS’s newest Care Compare hospital file, its inpatient payment impact file or the penalty program files this site uses has a page here: {all} in all, {outside} of them outside Medicare’s penalty programs. CMS lists rehabilitation hospitals and nearly all long-term care hospitals in separate files, so most of those have no page.',
+    claim: ['HUB-42', 'HUB-43'],
+  },
   countsClosedOne: "CMS's Provider of Services file lists the Medicare agreement of one hospital with an estimate as ended by the end of FY{fy}. It stays in every total here, and its page carries a note saying so.",
   // Which hospital a figure belongs to.
   ccnHeading: 'Hospitals as CMS listed them',
@@ -186,7 +189,11 @@ export const COPY = typesetCopy({
 
   notFoundTitle: 'Page not found',
   notFoundBody: 'There is no page at this address.',
-  // Every hospital in Medicare's hospital master has a hub page (hub/pages.js), so a missing address is a mistyped one.
-  notFoundHospitals: 'Every hospital on Medicare’s hospital list has a page here. If you typed a CCN, check it, or search for the hospital by name.',
+  // Every hospital in the hospital master has a hub page (hub/pages.js), so a missing address is a mistyped one or a
+  // hospital of a kind the master's files leave out.
+  notFoundHospitals: {
+    text: 'Most hospitals have a page here, but rehabilitation hospitals and most long-term care hospitals don’t. If you typed a CCN, check it, or search for the hospital by name.',
+    claim: ['HUB-42', 'HUB-43'],
+  },
   notFoundHome: 'Go to the home page',
 });

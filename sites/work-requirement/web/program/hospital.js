@@ -20,13 +20,13 @@ import { frame, r2 } from '../../../../web/charts/svg.js';
 import { textWidth } from '../../../../web/charts/text.js';
 import { COPY as SHARED } from '../../../../web/copy.js';
 import { estTag, fillCopy, formField, formTitle, stamp } from '../../../../web/render/components.js';
-import { count, dotList, money, pct, pctExact, placeText, shortIsoDate } from '../../../../web/render/format.js';
+import { count, dotList, isoDate, money, pct, pctExact, placeText, shortIsoDate } from '../../../../web/render/format.js';
 import { html } from '../../../../web/render/html.js';
 import { scenarioTag } from '../../../../web/render/shell.js';
 import { caseShareTexts } from '../../../../web/medicaid/format.js';
 import { reasonStamp, reasonWhy } from '../../../../web/medicaid/reasons.js';
 import { SITE, hospitalPathOf } from '../../../../web/site.js';
-import { DEFAULT_SCENARIO, DEFAULT_SKIP_STATE, SCENARIOS } from '../constants.js';
+import { DEFAULT_SCENARIO, DEFAULT_SKIP_STATE, NC_EXPANDED, SCENARIOS } from '../constants.js';
 import { fill, t } from '../copy.js';
 import { scenWord } from './ranges.js';
 import { placeAt } from './strips.js';
@@ -363,7 +363,7 @@ export function figureParts(s, { k, use }) {
     wide: barBody(barLayout(n, { k, use, drawing: 'wide', status })),
     facs: factorsHtml(s, n, { k, use }),
     none: null,
-    note: fill(peers === 0 ? 'hNoteAlone' : peers === 1 ? 'hNoteOne' : 'hNote', noteWords),
+    note: [fill(peers === 0 ? 'hNoteAlone' : peers === 1 ? 'hNoteOne' : 'hNote', noteWords), s.state === 'NC' ? fill('hNoteLate', { date: isoDate(NC_EXPANDED), fy: String(s.chunk.fy) }) : ''].filter(Boolean).join(' '),
     cells: TABLE_ROWS.flatMap((row) => SCENARIOS.map((_, j) => {
       const v = value[row](j);
       return [row, j, num(text[row](v, j), v)];

@@ -336,7 +336,7 @@ export const COPY = {
   assumeMaImeE: { text: "That volume is two years old, and in this site's check against FY{fy} cost reports these payments came out lower than hospitals recorded, for reasons the check can't separate. So a large teaching hospital's estimate can run a little low.", claim: null },
   assumeSlots: { text: "Teaching payments leave out the second teaching factor for resident-cap slots CMS awards under its redistribution programs, which CMS's impact file doesn't carry.", claim: 'HACRP-90' },
   assumeSlotsE: { text: 'Hospitals that received those slots run a little low.', claim: null },
-  assumeSch: { text: "A sole community or Medicare-dependent hospital is paid on its own rate or the federal one, whichever gives the greater total for the year; this site compares the year's totals, as the rule does.", claim: 'HACRP-92' },
+  assumeSch: { text: "A sole community hospital is paid on its own rate or the federal one, whichever gives the greater total for the year. A Medicare-dependent hospital is paid the federal rate plus three quarters of any amount by which its own rate exceeds it. This site compares the year's totals, as the cost report does.", claim: 'HACRP-92' },
   assumeSchE: { text: 'None beyond the volume and case mix those totals rest on.', claim: null },
   assumeHsp: { text: "A Medicare-dependent hospital's own rate, which CMS's file gives for the year before, is brought to FY{fy} with the year's update and the rule's budget-neutrality factors for its DRG changes.", claim: 'HACRP-82' },
   assumeHspE: { text: "Its add-on is a little smaller than with the update alone.", claim: null },

@@ -54,7 +54,7 @@ export const COPY = {
 
   // Part 1's lookup box (client/lookup.js fills the mount; without a script it says so).
   lookupHeading: { text: 'Is a hospital in TEAM?', claim: null },
-  lookupNote: { text: "Every hospital on Medicare's hospital list. CMS's TEAM list as of {date}; CMS updates it each quarter.", claim: 'TEAM-09' },
+  lookupNote: { text: "Every hospital with a page on this site. CMS's TEAM list as of {date}; CMS updates it each quarter.", claim: 'TEAM-09' },
   lookupNoScript: { text: 'The search runs in your browser and needs JavaScript.', claim: null },
   lookupPlaceholder: { text: 'Name, city or CCN', claim: null },
 
@@ -226,8 +226,8 @@ export const COPY = {
   calcAway: { text: "The hospital you're following isn't in TEAM, so the calculator shows one that is. The lookup above says why.", claim: null },
   howSummary: { text: 'How each line works', claim: null },
   howEpisodes: {
-    text: "Episodes: the hospital's Medicare inpatient discharges in {year} for each type, a floor. The public file hides an episode type with too few discharges at a hospital (a hidden cell), and it has no outpatient cases, which TEAM also counts for joint replacement and spinal fusion.",
-    claim: 'TEAM-57',
+    text: "Episodes: the hospital's Medicare inpatient discharges in {year} for each type, an approximation. The public file hides an episode type with too few discharges at a hospital (a hidden cell) and has no outpatient cases, which TEAM also counts for joint replacement and spinal fusion; it includes some stays TEAM doesn't count, such as those of patients who died in the hospital.",
+    claim: ['TEAM-57', 'TEAM-85'],
   },
   howPrice: {
     text: "Average target: CMS's preliminary target price for each of those episode types in the hospital's region, averaged by its discharges, before the risk adjustment CMS makes in the hospital's own prices. With no discharges, the region's average for the category. CMS has redrawn some spinal fusion types since the counts were made, so that row's average uses national shares; a hospital's true mix can differ.",
@@ -264,7 +264,7 @@ export const COPY = {
   doTrackTitle: { text: 'Ask for Track\u00a0{ta} or\u00a0{tb}, if it qualifies', claim: 'TEAM-41' },
   doTrackText: { text: 'Before each year, by the date CMS sets and sends to participants. A hospital that doesn\'t ask, or doesn\'t qualify, is in Track {tc}.', claim: ['TEAM-41', 'TEAM-42', 'TEAM-24'] },
   doDataTitle: { text: 'Request the data and sign the data sharing agreement, every year', claim: 'TEAM-43' },
-  doDataText: { text: "Without them CMS shares no claims data on the hospital's patients. For {year}, both were due {date}.", claim: ['TEAM-43', 'TEAM-44'] },
+  doDataText: { text: "Without them CMS shares no claims data on the hospital's patients. For {year}'s target prices and baseline data, both were due {date}; for each month's data during the year, they must be in by the first of that month.", claim: ['TEAM-43', 'TEAM-44', 'TEAM-84'] },
   doAapmTitle: { text: 'If it wants the Advanced APM option, attest to certified EHR use', claim: 'TEAM-45' },
   doAapmText: { text: 'Track {tb} or {tc} only, before each year.', claim: 'TEAM-45' },
   doNoticeTitle: { text: 'Give every TEAM patient the written notice before discharge', claim: 'TEAM-32' },
@@ -301,7 +301,7 @@ export const COPY = {
   // Figure 5, TEAM's clock.
   clockTakeaway: { text: "TEAM's clock: what falls when, {from} to {to}.", claim: 'TEAM-20' },
   clockStart: { text: 'The model starts; Track {ta} for any hospital that didn\'t choose', claim: ['TEAM-07', 'TEAM-27'] },
-  clockData: { text: 'Data request and agreement for {year} due', claim: 'TEAM-44' },
+  clockData: { text: "Data request and agreement due for {year}'s prices and baseline data", claim: 'TEAM-44' },
   clockPrices: { text: "{year}'s regional target prices posted", claim: 'TEAM-53' },
   clockTrack3: { text: 'Track {tc} unless approved for another, limits of {limit} either way', claim: ['TEAM-24', 'TEAM-14'] },
   clockRecon: { text: 'Reconciliation of {year} starts, {months}\u00a0months after the year', claim: 'TEAM-29' },

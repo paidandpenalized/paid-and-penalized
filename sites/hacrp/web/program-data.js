@@ -171,9 +171,13 @@ export function programData({ hospitals, master, model }) {
     drivers[MEASURE_IDS[best]] += 1;
   }
 
+  // The hospitals CMS decided without a Total HAC Score: how many it cut, and how many not.
+  const noScore = (answer) => hospitals.filter((h) => h.total === null && h.paymentReduction === answer).length;
+
   return {
     rows,
     decidedRows,
+    unscored: { no: noScore('No'), yes: noScore('Yes') },
     counts: { file: hospitals.length, scored: rows.length, decided: decidedRows.length, yes: yesRows.length },
     coverage,
     measures,

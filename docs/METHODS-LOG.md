@@ -184,6 +184,19 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   names, places and status come from the Provider of Services file like any hospital Care Compare doesn't list. The
   master goes from 5,482 records to 5,487; no existing record changes.
 
+## hospital methods_version 5 (2026-12-26)
+- **What changed.** One hospital's ownership, 340002 (Memorial Mission Hospital, Asheville), is now For-profit, not
+  Nonprofit. Care Compare's file still lists it as "Voluntary non-profit - Private". HCA, a for-profit company, bought
+  its health system in 2019 (North Carolina Department of Justice, December 14, 2023), and the hospital's own cost
+  reports give a for-profit corporation as its type of control every year from FY2019.
+- **How.** A documented override keyed by CCN (`pp_engine/master.py` OWNERSHIP_OVERRIDES), with its sources beside it.
+  The pinned Care Compare file is untouched. The build fails when Care Compare's value for the hospital changes, so the
+  override is removed then. Every other hospital's ownership is still Care Compare's, which can lag a sale.
+- **What moves.** The record's `own` and `ownDetail`, here and in the Readmissions file; the hospital's `own` in the
+  Medicaid scenario file, and that file's nonprofit and for-profit roll-ups, by this one hospital (2,634 nonprofit
+  hospitals, from 2,635; 741 for-profit, from 740). No penalty, factor, dollar estimate or scenario result of any
+  hospital moves.
+
 ## dollars methods_version 1 (2026-10-22)
 - `data/emitted/dollars/fy2026/dollars.json` is the first emission of the dollar estimates. It is shared by the sites that
   show dollars, so it sits beside the sites' folders, not under one. For every hospital in the HACRP file it holds a

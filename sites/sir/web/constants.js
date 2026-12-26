@@ -44,3 +44,7 @@ export const CLAIMS = Object.freeze({
   OLD_BASELINE: 'SIR-04', NEW_BASELINE: 'SIR-03', MIN_PREDICTED: 'SIR-06', CI_LEVEL: 'SIR-08', HACRP_CUT: 'SIR-15', TPS_MAX: 'SIR-17',
   SAFETY_WEIGHT: 'SIR-17', HVBP_MAX_POINTS: 'SIR-18', CALENDAR: 'SIR-22', FOOTNOTES: 'SIR-07', MEASURES: 'SIR-09',
 });
+
+// CDC's same-data comparison of the two baselines (SIR-11, SIR-33): the measures whose SIRs came out generally higher on
+// the new one. For the others CDC found them about the same.
+export const CDC_HIGHER = Object.freeze(['cauti', 'clabsi', 'cdiff']);

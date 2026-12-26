@@ -188,6 +188,16 @@ class Attributes(unittest.TestCase):
         r = build_record("000001", None, impact_row(own="G"), None, {})
         self.assertEqual((r["own"], r["ownDetail"]), ("Government", None))
 
+    def test_ownership_override(self):
+        # The override holds only while Care Compare gives the value it corrects; any other value stops the build.
+        for c, o in master.OWNERSHIP_OVERRIDES.items():
+            r = build_record(c, hgi_row(ownership=o["listed"]), impact_row(), None, {})
+            self.assertEqual(r["ownDetail"], o["ownership"])
+            self.assertNotEqual(r["own"], master._ownership(o["listed"], None), "an override that changes nothing")
+            for now in (o["ownership"], "Government - Local", "", None):
+                with self.assertRaisesRegex(master.SchemaError, "remove its entry in OWNERSHIP_OVERRIDES"):
+                    build_record(c, hgi_row(ownership=now), impact_row(), None, {})
+
     def test_inactive_codes(self):
         for code in ("00", "80"):
             self.assertIsNone(build_record("000001", hgi_row(), None, pos_row(term=code), {})["inactive"])

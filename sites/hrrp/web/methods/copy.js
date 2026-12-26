@@ -261,7 +261,7 @@ export const COPY = {
   glossaryHeading: { text: 'Glossary', claim: null },
   termPeer: { text: 'Peer group', claim: null },
   defPeer: {
-    text: 'One of five groups of hospitals, sorted by the share of their patients who are dually eligible for Medicare and full Medicaid.',
+    text: 'One of five groups of hospitals, sorted by the share of their Medicare stays in which the patient was dually eligible for Medicare and full Medicaid.',
     claim: 'HRRP-05',
   },
   termDual: { text: 'Dual-eligible', claim: null },
@@ -297,13 +297,13 @@ export const COPY = {
   },
   termBase: { text: 'Base operating DRG payment', claim: null },
   defBase: {
-    text: 'The standard Medicare inpatient payment for a stay, plus any new-technology add-on, before teaching, low-income-patient, low-volume and outlier payments. The cut applies only to this amount.',
-    claim: ['HRRP-21', 'HRRP-24'],
+    text: 'The standard Medicare inpatient payment for a stay, plus any new-technology add-on, before teaching, low-income-patient, low-volume and outlier payments. For a Medicare-dependent hospital it also includes the extra paid under its hospital-specific rate; for a sole community hospital it does not. The cut applies only to this amount.',
+    claim: ['HRRP-21', 'HRRP-24', 'HRRP-25'],
   },
   termIpps: { text: 'IPPS', claim: null },
   defIpps: {
-    text: 'The Inpatient Prospective Payment System, which sets Medicare payments to general acute-care hospitals each fiscal year. The hospitals it pays are the ones in the program.',
-    claim: 'HRRP-11',
+    text: 'The Inpatient Prospective Payment System, which sets Medicare payments to general acute-care hospitals each fiscal year. The program covers the hospitals it pays in the fifty states and the District of Columbia; it also pays Puerto Rico’s hospitals, which are not in the program.',
+    claim: ['HRRP-11', 'HRRP-16', 'HRRP-32'],
   },
   termTeach: { text: 'Teaching level', claim: null },
   defTeach: {

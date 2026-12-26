@@ -364,6 +364,8 @@ export const COPY = {
   hBarZoom: { text: '×{z}', claim: null },
   hNote: { text: 'Rugs: the other {n} hospitals in {state} with a loss to draw; the mark is this one.', claim: null },
   hNoteOne: { text: 'Rugs: the one other hospital in {state} with a loss to draw; the mark is this one.', claim: null },
+  // North Carolina's hospitals, after the note above: the state expanded after or during these cost reports.
+  hNoteLate: { text: 'North Carolina expanded Medicaid on {date}, so this shows a year like FY{fy} with expansion in place.', claim: 'WR-27' },
   hNoteAlone: { text: 'No other hospital in {state} has a loss to draw.', claim: null },
   hFac1: { text: 'Medicaid share of patient revenue', claim: null },
   hFac1Note: { text: 'Measured.', claim: null },

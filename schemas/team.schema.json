@@ -83,7 +83,7 @@
       ],
       "properties": {
         "n": {
-          "description": "Episodes: the latest data year's Medicare inpatient discharges under the category's DRGs, spinal fusion DRGs CMS has since redrawn moved to their FY2027 successors by share (a DRG's shares all stay in the category, so the count is whole). A floor: cells under 11 discharges are hidden and outpatient cases are not public.",
+          "description": "Episodes: the latest data year's Medicare inpatient discharges under the category's DRGs, spinal fusion DRGs CMS has since redrawn moved to their FY2027 successors by share (a DRG's shares all stay in the category, so the count is whole). An approximation: cells under 11 discharges are hidden and outpatient cases are not public, but some stays counted are not TEAM episodes (a patient who died in the hospital, Medicare not the primary payer).",
           "type": "integer",
           "minimum": 0
         },

@@ -98,6 +98,9 @@ export const COPY = typesetCopy({
   'likeCount.long_term': 'long-term care hospitals',
   likeText: "{n} {kinds} are on Medicare's hospital list, {ns} of them in {state}. Medicare's penalty programs adjust none of them.",
   likeTextNoState: "{n} {kinds} are on Medicare's hospital list. Medicare's penalty programs adjust none of them.",
+  // Long-term care hospitals: CMS lists nearly all of them in a file of their own, so the count is of the pages here.
+  likeTextLongTerm: { text: "{n} of Medicare's {kinds} have a page here, {ns} of them in {state}. CMS lists the others in a separate file. Medicare's penalty programs adjust none of them.", claim: 'HUB-42' },
+  likeTextLongTermNoState: { text: "{n} of Medicare's {kinds} have a page here. CMS lists the others in a separate file. Medicare's penalty programs adjust none of them.", claim: 'HUB-42' },
   likeTextNotListed: "{n} {kinds} are on Medicare's hospital list, {ns} of them in {state}. CMS's FY{hrrpFy} Readmissions file doesn't list them either.",
   likeTextNotListedNoState: "{n} {kinds} are on Medicare's hospital list. CMS's FY{hrrpFy} Readmissions file doesn't list them either.",
   likeTextNotListedSome: "{n} {kinds} are on Medicare's hospital list, {ns} of them in {state}. CMS's FY{hrrpFy} Readmissions file lists {k} of them.",
@@ -108,6 +111,7 @@ export const COPY = typesetCopy({
   // of {n}). "Ringed" says how this one is marked in any colors. likeAltPr: that map's name; keyLike: the dots in both
   // maps' keys.
   likeCaption: 'Where they are; this one ringed in red.',
+  likeCaptionLongTerm: 'The {n} with a page here; this one ringed in red.',
   likeCaptionPr: 'The {ns} in Puerto Rico, of {n} nationally; this one ringed in red.',
   likeAltPr: 'A map of Puerto Rico with this hospital ringed and a dot for each of the other {kinds} there.',
   keyLike: 'Other hospitals like this one',

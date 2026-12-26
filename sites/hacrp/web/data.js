@@ -44,16 +44,22 @@ const DICTIONARY_FILE = 'sites/hacrp/DATA-DICTIONARY.md';
 const CHANGELOG_FILE = 'sites/hacrp/CHANGELOG.md';
 
 // The changelog's entries, newest first: [{ date (YYYY-MM-DD), items }], from its "## YYYY-MM-DD" headings and "- "
-// lines. Anything else (its title and opening paragraph) is for readers of the file itself.
+// lines, each with the indented lines that continue it. Anything else (its title and opening paragraph) is for readers of the file itself.
 export function changelogEntries(text) {
   const out = [];
+  let open = false; // the last line was an item's, so an indented one continues it
   for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
     const date = /^## (\d{4}-\d{2}-\d{2})\s*$/.exec(line);
     if (date) out.push({ date: date[1], items: [] });
     else if (line.startsWith('- ')) {
       if (!out.length) throw new RangeError('changelog: an item before the first dated heading');
       out[out.length - 1].items.push(line.slice(2).trim());
+    } else if (open && /^\s+\S/.test(line)) {
+      const { items } = out[out.length - 1];
+      items.push(`${items.pop()} ${line.trim()}`);
+      continue;
     }
+    open = line.startsWith('- ');
   }
   if (out.some((e) => !e.items.length)) throw new RangeError('changelog: a dated heading with no items');
   return out;

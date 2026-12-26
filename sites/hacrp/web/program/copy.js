@@ -64,8 +64,9 @@ export const COPY = {
   fig1Key: { text: 'Bar: hospitals with that set of measures. Red: the ones CMS cut.', claim: null },
   fig1ColSet: { text: 'Measures scored', claim: null },
   fig1ColN: { text: 'Hospitals', claim: null },
-  fig1ColDecided: { text: 'With a decision', claim: null },
-  fig1ColYes: { text: 'Cut', claim: null },
+  fig1ColDecided: { text: 'Scored, with a decision', claim: null },
+  fig1ColYes: { text: 'Scored and cut', claim: null },
+  fig1Unscored: { text: 'CMS also decided {n} hospitals without a score: {no} not cut, {yes} cut.', claim: null },
 
   step2Heading: { text: 'Each result is compared with an expected number', claim: null },
   step2a: { text: "Each infection measure is a {sir}: the infections a hospital reported divided by the number CDC's model predicted for it. An SIR of {one} means as many as predicted; higher means more.", claim: 'HACRP-14' },

@@ -52,14 +52,15 @@ export const COPY = {
   srcBpci: { text: "BPCI Advanced's final evaluation, appendices", claim: null },
 
   // The episode counts (C16).
-  epHeading: { text: 'Episode counts: a floor, not a forecast', claim: null },
+  epHeading: { text: 'Episode counts: an approximation, not a forecast', claim: null },
   epWhat: {
     text: "A hospital's episodes are its Medicare fee-for-service inpatient discharges in {year} under each category's MS-DRGs, from CMS's Medicare Inpatient Hospitals by Provider and Service file.",
     claim: 'TEAM-79',
   },
-  epFloor: { text: 'They are a floor:', claim: null },
+  epEither: { text: 'They can run low or high:', claim: null },
   epHiddenHead: { text: 'Hidden cells.', claim: null },
   epOutpatientHead: { text: 'No outpatient cases.', claim: null },
+  epExtraHead: { text: "Stays TEAM doesn't count.", claim: null },
   epYearHead: { text: 'One past year.', claim: null },
   epHidden: {
     text: 'CMS leaves out of the file any hospital and MS-DRG row built from {max} or fewer discharges, so each missing row of an episode MS-DRG is none to {max} discharges, counted here as none.',
@@ -68,6 +69,10 @@ export const COPY = {
   epOutpatient: {
     text: "Joint replacement and spinal fusion episodes can also start from an outpatient claim, and the file has none; the calculator marks both rows inpatient only.",
     claim: 'TEAM-78',
+  },
+  epExtra: {
+    text: "The file includes some, such as those of patients who died in the hospital or whose Medicare isn't the primary payer.",
+    claim: ['TEAM-83', 'TEAM-85'],
   },
   epYear: {
     text: "The counts are {year}'s inpatient stays, not a forecast of {pyYear}'s.",
@@ -147,8 +152,8 @@ export const COPY = {
   // Quality percentiles.
   qHeading: { text: 'Quality percentiles', claim: null },
   qRule: {
-    text: "CMS scores each quality measure as a percentile: where the hospital's value falls among a national cohort of TEAM participants and hospitals not in TEAM, with the higher percentile on a tie. For these measures a lower value is better.",
-    claim: ['TEAM-66', 'TEAM-67', 'TEAM-68'],
+    text: "CMS scores each quality measure as a percentile: where the hospital's value falls among a national cohort of TEAM participants and hospitals not in TEAM, with the higher percentile on a tie. For four of the five a lower value is better; for the joint replacement survey, a higher one is.",
+    claim: ['TEAM-66', 'TEAM-67', 'TEAM-68', 'TEAM-86'],
   },
   qHere: {
     text: "This site prefills the two measures Care Compare publishes for each hospital: {hwrName} ({hwr} hospitals with a value) and {iscmrName} ({iscmr}). Its cohort is every open hospital the inpatient system pays that has a value, outside Maryland and other than Indian Health Service and tribal hospitals. That stands in for CMS's cohort, so the percentiles are near CMS's, not the same.",
@@ -251,7 +256,7 @@ export const COPY = {
   },
   leftPostHead: { text: 'The post-episode spending adjustment.', claim: null },
   leftPost: {
-    text: "CMS subtracts what a hospital's patients cost in the days after their episodes when it runs far above its region's average, outside the track's limits. It needs CMS's own data, so it is zero here.",
+    text: "When a hospital's patients cost, on average, more than three standard deviations above its region's average in the days after their episodes, CMS subtracts the part above that line, outside the track's limits. It needs CMS's own data, so it is zero here.",
     claim: 'TEAM-62',
   },
   leftCapHead: { text: 'The high-cost cap.', claim: null },

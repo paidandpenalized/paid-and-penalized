@@ -7,7 +7,7 @@
    "finding": "Hospitals that were later penalized cut readmissions faster than others after the program was announced. The improvement leveled off once penalties began in October 2012."},
   {"theme": "Did readmissions fall?", "cite": "MedPAC, June 2018",
    "title": "Mandated report: The effects of the Hospital Readmissions Reduction Program", "url": "https://www.medpac.gov/wp-content/uploads/import_data/scrape_files/docs/default-source/reports/jun18_ch1_medpacreport_rev_nov2019_v2_note_sec.pdf",
-   "finding": "Congress's advisers concluded the program lowered readmissions without a material rise in ER visits, observation stays, or deaths, saving Medicare roughly $1.5 billion a year by 2016. They suggested accounting for hospitals' low-income patient share."},
+   "finding": "Congress's advisers concluded the program contributed to lower readmissions without a material rise in ER visits or observation stays, or a net rise in deaths. The drop in readmissions across all conditions saved Medicare roughly $1.5 billion a year by 2016; how much of that was due to the program is not clear, they said. They suggested accounting for hospitals' low-income patient share."},
   {"theme": "Was the drop real?", "cite": "Ibrahim et al., JAMA Intern Med 2018",
    "title": "Association of Coded Severity With Readmission Reduction After the HRRP", "url": "https://doi.org/10.1001/jamainternmed.2017.6148",
    "finding": "In this research letter, about 63% of the risk-adjusted decline was statistically attributable to rising coded severity at exposed hospitals. The authors could not tell whether the coding change was appropriate."},
@@ -43,5 +43,5 @@
    "finding": "When Medicare Advantage patients were added to the measures, about one in four top-ranked hospitals dropped to a lower rank, while a similar share of the lowest-ranked rose. Hospitals with more Medicare Advantage patients tended to improve. Under CMS's FY2026 rule, FY2027 is the first payment year built this way."},
   {"theme": "What changes with Medicare Advantage?", "cite": "Chopra et al., JAMA Netw Open 2026",
    "title": "Hospital Readmission Reduction Program Penalties for Hospitals With High Medicare Advantage Penetration", "url": "https://doi.org/10.1001/jamanetworkopen.2025.54972",
-   "finding": "Using FY2019–FY2022 data, adjusting for local Medicare Advantage enrollment would have shifted roughly $284–297 million a year in penalties among hospitals."}
+   "finding": "Using FY2019–FY2022 data, adjusting for each hospital's share of Medicare Advantage admissions would have shifted roughly $284–297 million a year in penalties among hospitals."}
 ]

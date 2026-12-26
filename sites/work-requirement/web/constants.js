@@ -4,11 +4,17 @@
 import { CASES } from '../../../engine/js/medicaid/hospital.js';
 
 export const CLAIM_PREFIX = 'WR';
-export const METHOD_CONSTANTS = Object.freeze({ LAW_DEADLINE: 'string', EARLY_YEAR: 'string' });
-export const CLAIMS = Object.freeze({ LAW_DEADLINE: 'WR-01', EARLY_YEAR: 'WR-24' });
+export const METHOD_CONSTANTS = Object.freeze({ LAW_DEADLINE: 'string', EARLY_YEAR: 'string', NC_EXPANDED: 'string', SD_EXPANDED: 'string', HOLD_END: 'string', DECLINE_YEAR: 'string' });
+export const CLAIMS = Object.freeze({ LAW_DEADLINE: 'WR-01', EARLY_YEAR: 'WR-24', NC_EXPANDED: 'WR-27', SD_EXPANDED: 'WR-28', HOLD_END: 'WR-29', DECLINE_YEAR: 'WR-18' });
 // The day by which the law has states apply the requirement, and the year the states Methods names began ahead of it.
 export const LAW_DEADLINE = '2027-01-01';
 export const EARLY_YEAR = '2026';
+// The days North Carolina and South Dakota expanded Medicaid, during or after the base year's cost reports; the last day
+// of the period in which CMS lets a state hold off on denials; the year Urban's declines are for.
+export const NC_EXPANDED = '2023-12-01';
+export const SD_EXPANDED = '2023-07-01';
+export const HOLD_END = '2027-06-30';
+export const DECLINE_YEAR = '2028';
 
 // The program page's five steps, in order, by the id each section carries (the section menu links #<id>), then Methods.
 export const SECTIONS = Object.freeze(['finding', 'how', 'states', 'hospital', 'both']);
@@ -56,7 +62,8 @@ export const BOTH_QUANTILE = 0.75;
 export const NAMED_FIRST = 10;
 
 // The cost report's lines Methods names (Form CMS-2552-10, Worksheet S-10 Part I): Medicaid net revenue, the line the
-// scenario takes its loss from; Medicaid supplemental payments (DSH and other), which the lines 2 + 5 version adds; and
+// scenario takes its loss from (some hospitals' supplemental payments are already in it); the Medicaid DSH and supplemental
+// payments not in line 2, which the lines 2 + 5 version adds; and
 // Medicaid cost. The form's own line numbers, not method constants.
 export const S10_LINES = Object.freeze({ revenue: 2, supplemental: 5, cost: 7 });
 
