@@ -83,7 +83,7 @@ function episodesSection(team) {
   const pyYear = yearOf(PY2_START);
   const max = count(SUPPRESSED_MAX);
   const facts = methodsFacts(team);
-  const { old, single, multi, neck, complex, even, outside, few } = SPINAL_NAMES;
+  const { old, single, multi, neck, complex, other, outside, few } = SPINAL_NAMES;
   const moved = (to) => {
     const shares = Object.entries(to);
     return shares.length === 1 ? shares[0][0] : listText(shares.map(([drg, share]) => fill('remapShare', { share: pct(share, 0), drg })));
@@ -100,8 +100,8 @@ ${leads([
 ${para(fill('epNoBound', { max, pyYear, active: count(facts.active), none: count(facts.noEpisodes) }))}
 ${para(fill('epRemap', { py: PY2_NUMBER }))}
 ${para(fill('epRemapOld', { old, single, multi, neck, fy: SPINAL_YEARS.splitData }), C.spinalOld)}
+${para(fill('epRemapOther', { other }), C.spinalOther)}
 ${para(fill('epRemapNew', { multi, complex, fy: String(team.fy), fyData: SPINAL_YEARS.newData }), C.spinalNew)}
-${para(fill('epRemapEven', { even }))}
 ${printout(html`<table class="gb tm-meth__remap">
 <caption>${t('remapCaption')}</caption>
 <thead><tr><th scope="col">${t('remapColFrom')}</th><th scope="col">${t('remapColTo')}</th></tr></thead>
@@ -109,7 +109,8 @@ ${printout(html`<table class="gb tm-meth__remap">
 </table>`, { fit: true })}
 ${para(t('epRemapNational'))}
 ${para(fill('epRemapOut', { outside, complex }), C.spinalOut)}
-${para(fill('epRemapFew', { few, complex }), C.spinalFew)}`,
+${para(fill('epRemapFew', { few, complex }), C.spinalFew)}
+${para(fill('epRemapDevice', { fy: SPINAL_YEARS.splitRule }), C.spinalDevice)}`,
   };
 }
 

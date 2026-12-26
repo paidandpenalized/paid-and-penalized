@@ -146,15 +146,26 @@ test('the episode counts (C16): hidden cells under the file\'s cut-off, no outpa
   assert.ok(team.participants.every((p) => Object.values(p.cats).every((c) => Number.isInteger(c.n))), 'every count whole');
   assert.doesNotMatch(s, /\bhalf\b/, 'no count ends in a half');
   assert.match(s, /a hospital.s episode count stays whole/);
+  assert.ok(s.includes('CMS deleted MS-DRGs 459 and 460 at the same time and split their cases into fusions of several levels and fusions of one. This site uses its counts of those too.'));
+  assert.doesNotMatch(s, /even(ly)?\b|equal|assum/, 'every split comes from CMS.s counts');
+  // And the table prints those shares: the two kinds are not the same size in the file.
+  for (const from of ['459', '460']) {
+    const shares = Object.entries(team.method.remaps[from]);
+    assert.equal(shares.length, 2, from);
+    assert.ok(Math.abs(shares[0][1] - shares[1][1]) > 0.01, `${from}'s two shares differ`);
+    const to = rows.find((r) => r[1] === from)[2];
+    for (const [drg, share] of shares) assert.ok(to.includes(`${pct(share, 0)} to ${drg}`), `${from} → ${drg}: ${to}`);
+  }
   // National shares, said so; what is left out and which way each choice leans; the names in the words are the table's.
   assert.match(s, /national shares, not the hospital.s own/);
   assert.match(s, /MS-DRGs 456 to 458 are left out of the counts/);
   assert.match(s, /leaves the average price slightly low/);
+  assert.match(s, /a small move CMS made for fiscal year 2025: a few cases with a custom-made spinal device went to higher-priced MS-DRGs\. That too leaves the average price slightly low/);
   for (const drg of ['456', '457', '458']) assert.ok(!(drg in team.method.remaps) && !(drg in team.drgCategory), `${drg} is outside TEAM`);
   const drgs = (text) => text.match(/\d{3}/g);
   const reached = new Set(Object.values(team.method.remaps).flatMap((map) => Object.keys(map)));
   for (const key of ['single', 'multi', 'neck', 'complex']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(reached.has(drg), `${key}: ${drg} is a target`);
-  for (const key of ['old', 'even', 'multi']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(drg in team.method.remaps, `${key}: ${drg} is moved`);
+  for (const key of ['old', 'other', 'multi']) for (const drg of drgs(SPINAL_NAMES[key])) assert.ok(drg in team.method.remaps, `${key}: ${drg} is moved`);
 });
 
 test('low volume: the rule, the approximation (two public years times the file\'s scale against the threshold), and its scope', () => {

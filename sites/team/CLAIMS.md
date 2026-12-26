@@ -94,6 +94,8 @@ in copy.
 | TEAM-84 | To get a month's performance-year reports and claims data, a participant's data request and data sharing agreement must be in by the 1st of that month. | https://www.cms.gov/priorities/innovation/files/team-technical-faqs.pdf | "DRA form and DSA submissions by the 1st of each month, to be eligible to receive the corresponding monthly release" | 2026-12-26 |
 | TEAM-85 | An episode is canceled, and left out of reconciliation, when the patient dies during the anchor hospital stay. | https://www.ecfr.gov/current/title-42/part-512/section-512.537 | "The beneficiary dies during the anchor hospitalization or the outpatient stay for the anchor procedure" | 2026-12-26 |
 | TEAM-86 | For the hip and knee replacement patient-reported outcome measure a higher raw score is better: a score above the cohort's highest scales to 100. | https://www.ecfr.gov/current/title-42/part-512/section-512.547 | "CMS assigns a scaled quality measure score of 100 if the TEAM participant's raw quality measure score is greater than the maximum" | 2026-12-26 |
+| TEAM-87 | CMS deleted MS-DRGs 459 and 460 for fiscal year 2025 and split their cases into multiple-level fusions (447 with an MCC, 448 without) and single-level ones (450 with an MCC, 451 without), and published how many fiscal year 2023 cases of each kind there were. | https://www.govinfo.gov/content/pkg/FR-2024-08-28/pdf/2024-17021.pdf | "MS-DRG 459 All cases" … "we are deleting MS–DRGs 459 and 460, and finalizing the creation of MS–DRGs 450 and 451" | 2026-12-26 |
+| TEAM-88 | For fiscal year 2025, CMS moved the cases that use a custom-made spinal fusion device to higher-priced MS-DRGs: from 427 to 426, and those without an MCC to 447 or 450. | https://www.govinfo.gov/content/pkg/FR-2024-08-28/pdf/2024-17021.pdf | "with a CC to new MS–DRG 426" … "without an MCC to MS–DRG 447" … "without an MCC to MS–DRG 450" | 2026-12-26 |
 
 ## Notes on the sources
 
@@ -170,6 +172,17 @@ in copy.
   of 1,141 in 450, 56 of 12,475 in 451. They add up to 6,302, the total of the rule's counts for the new MS-DRGs at 49606
   (1,613 with MCC, 3,997 with CC, 692 without either). How 426's movers divide between 523 and 524 is in
   `engine/py/pp_engine/team/episodes.py`. The move is final at 49608.
+- **TEAM-87.** The counts are in the table at 89 FR 69050 (an image; read from the printed page): MS-DRG 459, 3,152
+  cases, 2,069 multiple level and 1,098 single level; 460, 28,698, 14,677 and 14,058. The prose at 69051 repeats the
+  counts by levels, not the two totals. The multiple-level counts match the rule's totals for 447 and 448 (69051 to
+  69052). The two kinds add to 15 and 37 more than all the cases, which are the cases with both. Those group to the
+  multiple-level MS-DRGs, which rank higher in the final surgical hierarchy (table at 69100), so the single-level share
+  is the rest: 1,083 and 14,021. The rule prints no total for 450 or 451. The deletion and the new MS-DRGs are final at
+  69060 to 69061.
+- **TEAM-88.** The rule's table at 89 FR 69058 (an image; read from the printed page) counts the cases with the device: 101 of
+  the 12,498 in 427, 26 of the 14,677 in 448 and 38 of the 28,698 in 460 (its cases of one level). The moves are final at
+  69060: from 427 to 426, from 448 to 447 and, for one level, to 450. The device's cases in 402 and 428 were not raised.
+  "Slightly low" is this site's own arithmetic: `docs/METHODS-LOG.md`, team methods_version 4, item 3.
 - **TEAM-82, TEAM-83.** Sections 512.525(d)(4)(i) and 512.535(a), read in the eCFR's text as of 2026-12-22.
 
 ## Link check (2026-11-19)

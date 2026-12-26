@@ -12,7 +12,7 @@ from pp_engine.contract import envelope
 from pp_engine.parse import MARYLAND, POS_TERMINATION, SchemaError
 
 SCHEMA_VERSION = 3
-METHODS_VERSION = 5
+METHODS_VERSION = 6
 
 # Care Compare's "Hospital Type" -> kind. An unlisted type fails the build rather than guessing.
 KINDS = {
@@ -45,13 +45,22 @@ OWN_PREFIX = (("Government", "Government"), ("Voluntary", "Nonprofit"), ("Propri
 # `ownership`, the Care Compare value that is right. Each needs two public sources that agree, cited here. The build
 # fails once Care Compare gives anything but `listed` (`care_compare_ownership`), so an override goes when CMS catches up.
 OWNERSHIP_OVERRIDES = {
-    # HCA, a for-profit company, bought the nonprofit Mission Health System, this hospital's owner, in 2019: North
-    # Carolina Department of Justice, December 14, 2023,
-    # https://ncdoj.gov/attorney-general-josh-stein-sues-hca-healthcare/ and the fact sheet it links,
-    # https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf. The hospital's own cost reports agree: type of
-    # control (Form CMS-2552-10, Worksheet S-2 Part I, line 21) is 4, "Proprietary, Corporation", every year from FY2019
-    # (data/emitted/hcris/, `control`).
+    # HCA, a for-profit company, bought the nonprofit Mission Health System in North Carolina on February 1, 2019. The
+    # sources, for every hospital below unless noted:
+    # - The sale: North Carolina Department of Justice, December 14, 2023,
+    #   https://ncdoj.gov/attorney-general-josh-stein-sues-hca-healthcare/ and the fact sheet it links,
+    #   https://ncdoj.gov/wp-content/uploads/2023/12/HCA-fact-sheet.pdf (it names only 340002).
+    # - Each hospital's sale: CMS's Hospital Change of Ownership file (Hospital_CHOW_2026.09.29.csv) gives a new owner,
+    #   an "MH ... LLLP", effective 02/01/2019; CMS's Hospital All Owners file (Hospital_All_Owners_2026.07.31_update.csv)
+    #   gives HCA Healthcare Inc 100% of each of those from that date. Both are on data.cms.gov.
+    # - Its cost reports: type of control (Form CMS-2552-10, Worksheet S-2 Part I, line 21) is 4, "Proprietary,
+    #   Corporation", every year from FY2019 (data/emitted/hcris/, `control`).
     "340002": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
+    "340087": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
+    "341316": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
+    "341319": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
+    "341326": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
+    "341329": {"listed": "Voluntary non-profit - Private", "ownership": "Proprietary"},
 }
 MAJOR_TEACHING = 0.25  # resident-to-bed ratio at or above which a hospital counts as a major teaching hospital
 
