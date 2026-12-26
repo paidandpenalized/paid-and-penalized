@@ -52,7 +52,7 @@ export const COPY = {
   srcBpci: { text: "BPCI Advanced's final evaluation, appendices", claim: null },
 
   // The episode counts (C16).
-  epHeading: { text: 'Episode counts: an approximation, not a forecast', claim: null },
+  epHeading: { text: 'Episode counts: an estimate, not a forecast', claim: null },
   epWhat: {
     text: "A hospital's episodes are its Medicare fee-for-service inpatient discharges in {year} under each category's MS-DRGs, from CMS's Medicare Inpatient Hospitals by Provider and Service file.",
     claim: 'TEAM-79',
