@@ -221,7 +221,7 @@ export const COPY = {
     claim: ['WR-05', 'WR-06'],
   },
   mitMap: { text: 'The more a state does, the fewer people lose coverage: so Urban’s high mitigation is this page’s low case, and its low mitigation the high case.', claim: 'WR-03' },
-  mitStates: { text: 'Within a case every state makes the same choices, so states differ only in who their expansion enrollees are.', claim: 'WR-09' },
+  mitStates: { text: 'Within a case every state makes the same choices; states differ in who their expansion enrollees are and in whether their SNAP and Medicaid systems share data.', claim: 'WR-09' },
 
   // Step 3, state by state (web/program/states.js): the selected state's headline and why, its worksheet card (lines one
   // to seven) and its most exposed hospitals; for a state with no scenario, the reason instead, and never a number.

@@ -6,6 +6,7 @@
 // stay noindex until the hub is released.
 import { REPO_ROOT } from '../pipeline/files.js';
 import { cmsNamed } from '../pipeline/master.js';
+import { ownershipRows } from '../pipeline/ownership.js';
 import { NOT_FOUND_PATH } from '../pipeline/site/address.js';
 import { MAP_KIT_STYLE } from '../pipeline/site/assets.js';
 import { robotsFor } from '../pipeline/site/context.js';
@@ -15,7 +16,7 @@ import { fillCopy, printout } from '../web/render/components.js';
 import { absLogPct, count, pct } from '../web/render/format.js';
 import { escapeHtml, html } from '../web/render/html.js';
 import { externalLink } from '../web/render/layout.js';
-import { OWNERSHIP_NOTE } from '../web/ownership.js';
+import { OWNERSHIP_ANCHOR, OWNERSHIP_CSV_PATH, ownershipCsv, ownershipNote } from '../web/ownership.js';
 import { VBP_WITHHOLD_PCT, rulePercent } from '../web/programs.js';
 import { PHYSICIAN_ADVISORS_PATH, PLACEHOLDER_PROGRAMS, SITE, hospitalPathOf, programById } from '../web/site.js';
 import { rangeShare } from '../engine/js/dollars/ranges.js';
@@ -130,7 +131,7 @@ ${closed > 1 ? para('countsClosed', {}, { n: count(closed), fy: String(fy) }) : 
 <section class="block" id="ccn" aria-labelledby="ccn-h">
 <h2 id="ccn-h">${COPY.ccnHeading}</h2>
 ${para('ccnText')}
-<p>${fillCopy(SHARED, 'ownershipNote', OWNERSHIP_NOTE)}</p></section>
+<p id="${OWNERSHIP_ANCHOR}">${ownershipNote(ownershipRows())}</p></section>
 ${para('methodsAiPointer', { about: LINKS.ai })}</article>`;
   return hubPage({ title: `${SHARED.methods} · ${SITE.name}`, description: COPY.methodsDescription, path: SITE.pages.methods, robots, body, assets });
 }
@@ -274,6 +275,7 @@ export async function generateHub(ctx, { updated = new Map(), correctionsDir = R
   ctx.emit({ path: '/', robots, text: home({ hospitals: all, facts, shapes: hub.shapes, bands: hub.dollars.bands, hrrpFy: hub.hrrp.fy, assets, robots }) });
   ctx.emit({ path: SITE.pages.methods, robots, text: methods({ hospitals: all, fy: hub.fy, bands: hub.dollars.bands, vbpPool: hub.dollars.vbpPool, hrrp: hub.hrrp, master: hub.master, // A test passing its own hospitals emits no outside pages, so it counts none.
     outside: hospitals ? [] : model.outside, assets, robots }) });
+  ctx.emit({ path: OWNERSHIP_CSV_PATH, text: ownershipCsv(ownershipRows()) });
   const deps = { entries: readCorrections(correctionsDir), updated };
   for (const [path, content] of POLICY_PAGES) {
     ctx.emit({ path, robots, text: policyPage({ path, ...content({ ...deps, feedback: feedbackLink(path) }), assets, robots }) });

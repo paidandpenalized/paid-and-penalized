@@ -44,7 +44,7 @@ export const COPY = typesetCopy({
   tmArea: { text: '{name} area', claim: 'HUB-11' },
   tmMandatory: 'mandatory',
   tmVoluntary: { text: 'voluntary', claim: 'TEAM-06' },
-  tmTrack: { text: 'From {date}, CMS puts it in Track {n} unless it asks for another track and CMS approves.', claim: 'TEAM-24' },
+  tmTrack: { text: 'From {date}, CMS puts it in Track {n} unless it asks for another track, qualifies for it and CMS approves.', claim: ['TEAM-24', 'TEAM-25', 'TEAM-26'] },
   tmNote: 'A scenario, not a payment, so it is never added to the Medicare net above.',
   tmNoteAlone: 'A scenario, not a payment.',
   tmAsOf: { text: "CMS's TEAM list as of {date}.", claim: 'TEAM-09' },

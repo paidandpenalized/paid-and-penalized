@@ -1,21 +1,38 @@
-// The hospitals whose ownership this site corrects, as the Methods pages' sentence (web/copy.js ownershipNote) names them, and
-// the year of the sale. The corrections themselves, with their sources, are the hospital master's
-// (engine/py/pp_engine/master.py OWNERSHIP_OVERRIDES); web/test/ownership.test.js holds the two together.
-export const OWNERSHIP_EXCEPTIONS = Object.freeze({
-  year: '2019',
-  hospitals: Object.freeze([
-    { ccn: '340002', name: 'Memorial Mission Hospital in Asheville' },
-    { ccn: '340087', name: 'McDowell Hospital in Marion' },
-    { ccn: '341316', name: 'Highlands-Cashiers Hospital in Highlands' },
-    { ccn: '341319', name: 'Transylvania Regional Hospital in Brevard' },
-    { ccn: '341326', name: 'Angel Medical Center in Franklin' },
-    { ccn: '341329', name: 'Blue Ridge Regional Hospital in Spruce Pine' },
-  ]),
-});
+// The hospitals whose owner type this site shows differently from CMS's Care Compare, in words: the Methods pages' sentence,
+// with its count and its link to the list, the list itself (a CSV the hub writes) and the note under the owner type on such
+// a hospital's page. rows: pipeline/ownership.js ownershipRows (data/curated/ownership.json).
+import { toCsv } from '../engine/js/csv.js';
+import { COPY } from './copy.js';
+import { fillCopy, sentenceOf } from './render/components.js';
+import { count } from './render/format.js';
+import { html } from './render/html.js';
+import { SITE } from './site.js';
 
-const named = OWNERSHIP_EXCEPTIONS.hospitals.map((h) => `${h.name} (${h.ccn})`);
-// What fills the sentence.
-export const OWNERSHIP_NOTE = Object.freeze({
-  year: OWNERSHIP_EXCEPTIONS.year,
-  hospitals: `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`,
-});
+export const OWNERSHIP_CSV_PATH = `${SITE.pages.methods}owner-types.csv`;
+// The Methods sentence's id on the hub's Methods page, which a hospital page's note links to.
+export const OWNERSHIP_ANCHOR = 'owner-type';
+
+const sentence = sentenceOf((key, values) => fillCopy(COPY, key, values));
+
+export const ownershipNote = (rows) => sentence('ownershipNote',
+  { list: html`<a href="${OWNERSHIP_CSV_PATH}" download>${COPY.ownershipList}</a>` }, { n: count(rows.length) });
+
+const COLUMNS = [
+  ['ccn', (r) => r.ccn], ['name', (r) => r.name], ['state', (r) => r.state], ['care_compare_lists', (r) => r.listed],
+  ['this_site_uses', (r) => r.ownership], ['since', (r) => r.since ?? ''], ['sources', (r) => r.sources.join(' | ')],
+];
+export const ownershipCsv = (rows) => toCsv(COLUMNS.map(([name]) => ({ name })), rows.map((r) => COLUMNS.map(([, get]) => get(r))));
+
+// Care Compare's owner type in a word; a value with none stops the build.
+function listedWord(listed) {
+  if (listed === 'Physician') return COPY.ownershipPhysician;
+  if (listed === 'Proprietary') return COPY.ownershipForprofit;
+  if (listed.startsWith('Voluntary')) return COPY.ownershipNonprofit;
+  if (listed.startsWith('Government')) return COPY.ownershipGovernment;
+  throw new RangeError(`no word for Care Compare's ownership "${listed}"`);
+}
+// The note under a hospital's owner type (listed: its master record's ownListed, pipeline/master.js), or null for one whose
+// type is Care Compare's.
+export const ownershipFieldNote = (listed) => (listed
+  ? html`${fillCopy(COPY, 'ownershipDiffers', { listed: listedWord(listed) })} <a href="${SITE.pages.methods}#${OWNERSHIP_ANCHOR}">${COPY.ownershipWhy}</a>`
+  : null);

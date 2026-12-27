@@ -98,7 +98,7 @@ export function programPage({ fy, counts, boundaryText, periods, searchUrl, sour
   const figureNo = counter();
   const stepNo = counter();
   const line = sourceText({ fy, source });
-  const parts = pd && whatif ? { one: part1({ pd, model: whatif.model, periods, median: whatif.hospital, source: line, figure: figureNo, step: stepNo }), two: part2({ pd, model: whatif.model, source: line, figure: figureNo }) } : null;
+  const parts = pd && whatif ? { one: part1({ fy, pd, model: whatif.model, periods, median: whatif.hospital, source: line, figure: figureNo, step: stepNo }), two: part2({ pd, model: whatif.model, source: line, figure: figureNo }) } : null;
   const md = estimates?.cutRows.length ? estimates : null;
   const money = md ? moneyPart({ md, source: moneySourceText({ fy, source }), shapes, figure: figureNo }) : null;
   const map = pd && places && shapes ? mapFigure({ pd, places, shapes, n: figureNo(), source: line }) : '';

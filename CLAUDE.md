@@ -43,6 +43,10 @@ Code for paidandpenalized.org: a family of explainer sites for CMS hospital paym
 - `data/pinned/`: CMS inputs pinned byte-for-byte; `manifest.json` records SHA-256, source URL and dates.
   A test fails if a pinned file changes. Files of 10 MiB (10,485,760 bytes) or more never go in git: the pre-commit
   hook blocks them and a test fails on any tracked file that size.
+- `data/curated/`: this site's own tables, not CMS files, each row with its sources and held to its schema in `schemas/`.
+  `ownership.json` lists the hospitals whose Care Compare owner type is wrong (`listed`, and `ownership`, the value used
+  instead); the hospital master reads it, and the build stops when Care Compare gives anything but `listed`, so a row goes
+  when CMS catches up. A change to it is a methods change (`docs/METHODS-LOG.md`, `hospital`).
 - `pipeline/`: build-time Node helpers (repo files, the data-contract envelope). File I/O and the clock live here
   and in `sites/*/pipeline/`, never in `engine/`.
 - `engine/py/pp_engine/` (pure: no file, network or clock access) and `pipeline/py/pp_pipeline/` (file I/O, CLIs):

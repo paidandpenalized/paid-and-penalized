@@ -126,11 +126,19 @@ export const COPY = /* @__PURE__ */ (() => typesetCopy({
     text: "The Readmissions program covers the hospitals in the fifty states and the District of Columbia that Medicare pays under its inpatient payment system, so critical access hospitals, the hospitals paid outside it (children's, cancer, psychiatric, rehabilitation and long-term care hospitals) and Puerto Rico's hospitals are not in it, so they have no Readmissions page here; most have a page across the programs, but rehabilitation hospitals and nearly all long-term care hospitals don't.",
     claim: ['HRRP-11', 'HRRP-12', 'HRRP-13', 'HRRP-16', 'HUB-42', 'HUB-43'],
   },
-  // The hospitals whose ownership this site corrects (web/ownership.js; pp_engine/master.py OWNERSHIP_OVERRIDES).
+  // The hospitals whose owner type is not Care Compare's (web/ownership.js; data/curated/ownership.json): the Methods pages'
+  // sentence, its link's words, and the note under the owner type on such a hospital's page.
   ownershipNote: {
-    text: "A hospital's ownership is as CMS's Care Compare file lists it, except where noted, and can lag a sale. The exceptions are North Carolina hospitals that HCA, a for-profit company, bought in {year}: {hospitals}. They are shown as for-profit. CMS's file still says nonprofit, but their own cost reports say for-profit.",
+    text: "A hospital's owner type comes from CMS's Care Compare, except at {n} hospitals. There, the hospital's own filings with CMS (its enrollment or ownership record, and its cost report) point to a different owner type, and this site follows them ({list}). Other listings can also be out of date or arguable: a sale can take years to show. Every year here uses today's owner type.",
     claim: ['HUB-44', 'HUB-45', 'HUB-46'],
   },
+  ownershipList: 'the list, with sources, as a CSV',
+  ownershipDiffers: 'Care Compare says {listed}.',
+  ownershipWhy: 'Why this differs',
+  ownershipNonprofit: 'nonprofit',
+  ownershipForprofit: 'for-profit',
+  ownershipGovernment: 'government-owned',
+  ownershipPhysician: 'physician-owned',
   dekInfections: { text: 'Each hospital’s infections against the number CDC predicts for it: the ratios Medicare’s hospital-acquired conditions penalty and value-based purchasing score.', claim: ['SIR-01', 'SIR-23'] },
   dekTeam: { text: 'In selected areas, hospitals earn or owe money against a spending target for {surgeries} surgeries.', claim: ['HUB-11', 'HUB-12'] },
   // A scenario, not a payment: the law it models (the work-requirement site's register, WR-01 and WR-02).

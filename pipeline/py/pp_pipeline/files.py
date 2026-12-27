@@ -16,6 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 PINNED_DIR = REPO_ROOT / "data" / "pinned"
 SCHEMAS_DIR = REPO_ROOT / "schemas"
 EMITTED_DIR = REPO_ROOT / "data" / "emitted"
+CURATED_DIR = REPO_ROOT / "data" / "curated"  # this site's own tables, each row with its sources (not CMS files)
 
 
 def read_json(path):
@@ -120,6 +121,15 @@ def read_zip_text_cp1252(pin_id, member):
 def load_schemas():
     """Every schemas/*.schema.json, keyed by file name (which is also its $id)."""
     return {p.name: read_json(p) for p in sorted(SCHEMAS_DIR.glob("*.schema.json"))}
+
+
+def read_curated(name):
+    """data/curated/<name>.json, refused unless it passes schemas/<name>.schema.json."""
+    data, schemas = read_json(CURATED_DIR / f"{name}.json"), load_schemas()
+    errors = validate(schemas[f"{name}.schema.json"], data, schemas)
+    if errors:
+        raise ValueError(f"data/curated/{name}.json fails its schema:\n" + "\n".join(errors[:20]))
+    return data
 
 
 def write_emitted(path, fresh, schema_name):

@@ -25,6 +25,7 @@ test('a scored "Yes" hospital: the whole view', () => {
     geo: null,
     profile: { teach: null, beds: null, own: null, urban: null, types: [] },
     careCompare: null,
+    ownListed: null,
     path: '/hacrp/hospital/990001/',
     fy: 2026,
     periods: PERIODS,

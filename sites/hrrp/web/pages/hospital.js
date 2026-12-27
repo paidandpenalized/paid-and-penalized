@@ -7,6 +7,7 @@
 import { formField, formTitle, stamp } from '../../../../web/render/components.js';
 import { html } from '../../../../web/render/html.js';
 import { externalLink, feedbackFor, page } from '../../../../web/render/layout.js';
+import { ownershipFieldNote } from '../../../../web/ownership.js';
 import { SITE } from '../../../../web/site.js';
 import { counter } from '../../../../web/charts/figure.js';
 import { historyFigure, rulersFigure, worksheetDisclosure } from '../figures/hospital.js';
@@ -30,7 +31,7 @@ function recordCard(view) {
   const fields = [
     { label: t('fieldLocation'), value: view.location, note: view.county, fieldCls: 'f-loc' },
     { label: t('fieldMetro'), value: view.metro.value, note: link(view.metro.href, view.metro.linkText), fieldCls: 'f-metro' },
-    { label: t('fieldType'), value: view.type, size: 'sm', fieldCls: 'f-type' },
+    { label: t('fieldType'), value: view.type, note: ownershipFieldNote(view.ownListed), size: 'sm', fieldCls: 'f-type' },
     { label: t('fieldPeer'), value: view.peer.value, note: view.peer.note, fieldCls: 'f-peer' },
     { label: t('fieldStars'), value: starsValue(view.stars), note: view.stars.href ? link(view.stars.href, t('starsLink'), true) : null, fieldCls: 'f-stars' },
   ].map((spec, i) => formField({ no: i + 2, ...spec }));

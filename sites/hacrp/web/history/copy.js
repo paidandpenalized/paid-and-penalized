@@ -98,8 +98,10 @@ export const COPY = {
   // Who keeps getting cut.
   kindsHeading: { text: 'Who keeps getting cut', claim: null },
   kindsText: { text: 'Each panel is one kind of hospital: its share cut each year (black) against every hospital’s (gray). The corner counts the years it sat above.', claim: null },
-  kindsText2: { text: "Major teaching and government hospitals sat above the nation in every year CMS cut anyone; for-profit hospitals, below. Rural and small hospitals flipped: cut less often than the nation in the program's early years, more often every year since fiscal year {since}. Kinds are today’s: hospitals no longer in CMS’s files are left out, and a hospital’s kind may have changed.", claim: null },
-  kindsText2NoFlip: { text: "Major teaching and government hospitals sat above the nation in every year CMS cut anyone; for-profit hospitals, below. Kinds are today’s: hospitals no longer in CMS’s files are left out, and a hospital’s kind may have changed.", claim: null },
+  // {major}, {gov}, {profit}: how many of those years, or kindsNone.
+  kindsNone: { text: 'none', claim: null },
+  kindsText2: { text: "Of the {n} years CMS cut anyone, major teaching hospitals sat above the nation in {major}, government hospitals in {gov} and for-profit hospitals in {profit}. Rural and small hospitals flipped: cut less often than the nation in the program's early years, more often every year since fiscal year {since}. Kinds are today’s: hospitals no longer in CMS’s files are left out, and a hospital’s kind may have changed.", claim: null },
+  kindsText2NoFlip: { text: "Of the {n} years CMS cut anyone, major teaching hospitals sat above the nation in {major}, government hospitals in {gov} and for-profit hospitals in {profit}. Kinds are today’s: hospitals no longer in CMS’s files are left out, and a hospital’s kind may have changed.", claim: null },
   kindsTakeaway: { text: 'Rural hospitals flipped: in fiscal year {first}, CMS cut {a} of them against {na} of all hospitals; in fiscal year {last}, {b} against {nb}.', claim: null },
   kindsTakeawayNoFlip: { text: 'Rural hospitals: in fiscal year {first}, CMS cut {a} of them against {na} of all hospitals; in fiscal year {last}, {b} against {nb}.', claim: null },
   kindsAbove: { text: 'above in {k} of {n}', claim: null },

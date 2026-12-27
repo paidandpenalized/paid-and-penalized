@@ -204,6 +204,16 @@ const groupOf = (hd, [kind, key]) => hd.byType.find((k) => k.kind === kind)?.gro
 // A group's share cut each year, in the years CMS cut anyone (null otherwise, or with no decision in the group).
 const groupShares = (hd, years) => years.map((y, i) => (y.decided && hd.counts[i].share !== null ? y.cut / y.decided : null));
 
+// How many of the years CMS cut anyone each named kind sat above the nation, in the words of kindsText2.
+function yearsAbove(hd) {
+  const years = (which) => {
+    const g = groupOf(hd, which);
+    const n = g ? groupShares(hd, g.years).filter((s, i) => shownAbove(s, hd.counts[i].share)).length : 0;
+    return n ? String(n) : t('kindsNone');
+  };
+  return { n: String(hd.cutYears), major: years(['teach', 'major']), gov: years(['own', 'Government']), profit: years(['own', 'For-profit']) };
+}
+
 // The fiscal year since which rural hospitals and the smallest have both been cut more often than the nation, every year
 // CMS cut anyone, after an earlier year below it; null if they haven't flipped.
 export function flipSince(hd) {
@@ -396,7 +406,7 @@ ${shapes && master ? psec({ id: 'spread', wide: true, heading: t('ymapHeading'),
 ${inf ? psec({ id: 'infections', heading: t('infHeading'), text: html`${para('infText', { base: String(SIR_BASE_YEAR) })}${para('infText2', { spike: String(spikeYear(hd.infections)) })}`, figure: infectionsFigure(hd, { n: fig(), source: fill('infSource', { first: String(inf.first), last: String(inf.last) }) }) }) : ''}
 ${psec({ id: 'chance', heading: t('chanceHeading'), text: html`${para('chanceText')}${para('chanceText2')}`, figure: chanceFigure(hd, { n: fig(), source }) })}
 ${psec({ id: 'again', heading: t('gapHeading'), text: html`${para('gapText')}${para('gapText2')}`, figure: gapFigure(hd, { n: fig(), source }) })}
-${psec({ id: 'kinds', heading: t('kindsHeading'), text: html`${para('kindsText')}${flip ? para('kindsText2', { since: String(flip) }) : para('kindsText2NoFlip')}`, figure: kindsFigure(hd, { n: fig(), source, flip }) })}
+${psec({ id: 'kinds', heading: t('kindsHeading'), text: html`${para('kindsText')}${flip ? para('kindsText2', { ...yearsAbove(hd), since: String(flip) }) : para('kindsText2NoFlip', yearsAbove(hd))}`, figure: kindsFigure(hd, { n: fig(), source, flip }) })}
 ${psec({ id: 'coverage', heading: t('covHeading'), text: html`${para('covText', { short: SHORT_NAMES.PSI90 })}${para('covText2')}`, figure: coverageFigure(hd, { n: fig(), source }) })}
 ${psec({ id: 'statemaps', wide: true, heading: t('statesHHeading'), text: para('statesHText'), figure: statesYearsFigure(hd, { n: fig(), source }) })}`;
 }

@@ -111,8 +111,9 @@ A claim marked `unverified` may not be used in copy.
 - **HRRP-17** is the FY2022 IPPS/LTCH PPS final rule's summary of its policies (item 2), and the rule's section "Suppression of
   the CMS 30-Day Pneumonia Readmission Measure (NQF #0506) for the FY 2023 Program Year". The quote keeps the text file's line break
   after "Risk-". Read from the Federal Register's text file.
-- **HRRP-18** is footnote 434 of the FY2021 IPPS/LTCH PPS final rule (85 FR 54832), quoting the August 25th COVID-19 interim
-  final rule. The history's shaded years (FY2022 to FY2024, constants.js COVID_FYS) are the years whose data windows are
+- **HRRP-18** is footnote 434 of the FY2021 IPPS/LTCH PPS final rule (85 FR 58845), which describes the COVID-19 interim final
+  rule put on display August 25, 2020 (85 FR 54820, September 2, 2020; FR Doc. 2020-19150). The timeline cites that rule
+  itself, at 85 FR 54832: it excludes the first two quarters of 2020 and names CMS's March 27, 2020 memo. The history's shaded years (FY2022 to FY2024, constants.js COVID_FYS) are the years whose data windows are
   cut short or run across those months; web/ tests check the windows in the data file. Read from the Federal Register's text file.
 
 - **HRRP-19** is CMS's FY2027 HRRP fact sheet (a PDF, read from a copy downloaded outside the repo, 2026-11-05). The

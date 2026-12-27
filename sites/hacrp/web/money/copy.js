@@ -133,7 +133,7 @@ export const COPY = {
     claim: ['HACRP-01', 'HACRP-72', 'HACRP-73', 'HACRP-74', 'HACRP-75', 'HACRP-79'],
   },
   stmtTakeawayNo: {
-    text: "No HAC cut this year; {pct} of the hospital's whole inpatient payment would have been about {amount} by this site's estimate. The readmissions and value-based adjustments, on the base alone, came to {hrrp} and {hvbp}.",
+    text: "No HAC cut for fiscal year {fy}; {pct} of the hospital's whole inpatient payment would have been about {amount} by this site's estimate. The readmissions and value-based adjustments, on the base alone, came to {hrrp} and {hvbp}.",
     claim: ['HACRP-01', 'HACRP-72', 'HACRP-73', 'HACRP-75', 'HACRP-79'],
   },
   stmtSource: {

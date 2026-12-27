@@ -452,7 +452,13 @@ test('the kinds section names the year of the flip when there is one, and says n
   // The section's words, up to its figure (whose takeaway is the figure's own sentence).
   const kinds = (hd) => text(/<section class="psec" id="kinds"[\s\S]*?(?=<figure)/.exec(String(part4({ hd, figure: counter(1) })))[0].replace(/<[^>]+>/g, ' '));
   assert.match(kinds(HD), new RegExp(`more often every year since fiscal year ${flipSince(HD)}\\.`));
-  assert.match(kinds(S), /for-profit hospitals, below\. Kinds are today’s/, 'no flip: the sentence about rural and small hospitals is left out');
+  assert.match(kinds(S), /for-profit hospitals in \S+\. Kinds are today’s/, 'no flip: the sentence about rural and small hospitals is left out');
+  // The words' counts are the panels' corners.
+  for (const hd of [HD, S]) {
+    const corners = [...text(String(kindsFigure(hd, { n: 1, source: SRC }))).matchAll(/above in (\d+) of (\d+)/g)].slice(0, 3).map((m) => [m[1] === '0' ? 'none' : m[1], m[2]]);
+    const [, n, major, gov, profit] = /Of the (\d+) years CMS cut anyone, major teaching hospitals sat above the nation in (\S+), government hospitals in (\S+) and for-profit hospitals in (\S+)\./.exec(kinds(hd));
+    assert.deepEqual([[major, n], [gov, n], [profit, n]], corners);
+  }
   assert.doesNotMatch(kinds(S), /flipped|since fiscal year/);
 });
 

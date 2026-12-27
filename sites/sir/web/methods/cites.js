@@ -27,7 +27,7 @@ export const SOURCES = Object.freeze({
 // Each claim id the Methods copy may cite, by the source its register row names.
 const BY_SOURCE = {
   sirGuide: ['SIR-01', 'SIR-06', 'SIR-09', 'SIR-13', 'SIR-42'],
-  sirChange: ['SIR-11', 'SIR-31', 'SIR-32', 'SIR-33'],
+  sirChange: ['SIR-11', 'SIR-31', 'SIR-32', 'SIR-33', 'SIR-54'],
   publish: ['SIR-05', 'SIR-10', 'SIR-41'],
   faq: ['SIR-43'],
   topic: ['SIR-02', 'SIR-08', 'SIR-49'],

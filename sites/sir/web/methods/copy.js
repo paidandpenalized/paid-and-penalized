@@ -111,7 +111,7 @@ export const COPY = {
   },
   baseAdvice: {
     text: 'CDC advises that SIRs on two baselines not be shown together in one graph: label each with its baseline year, view them side by side if at all, and run no statistical test between them.',
-    claim: 'SIR-10',
+    claim: ['SIR-10', 'SIR-54'],
   },
   baseHow: { text: 'How the page follows that advice:', claim: null },
   baseRateHead: { text: 'One line across the change.', claim: null },

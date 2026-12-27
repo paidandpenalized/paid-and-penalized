@@ -21,10 +21,10 @@ export const COPY = typesetCopy({
 
   // Step 0: the scale. {n} hospitals (those with an estimate), {pay} their pay, {gross} what the programs move ({share} of the pay), {notPaid}
   // what is not paid and {bonus} what moves as bonuses; {programs} how many programs ("Three").
-  scaleHead: 'This site estimates Medicare’s FY{fy} inpatient pay to {n} hospitals: about {pay}.',
+  scaleHead: 'This site estimates traditional Medicare’s FY{fy} inpatient pay to {n} hospitals: about {pay}.',
   scaleText: '{programs} quality programs adjust that pay by about {gross}, {share} of it: the red sliver magnified under the bar. {notPaid} is not paid at all, and {bonus} moves between hospitals as bonuses.',
   scaleCue: 'Scroll to follow the money',
-  scaleAsOf: 'Estimated from public CMS files, FY{fy}',
+  scaleAsOf: 'Estimated from public CMS files, FY{fy}. Includes what patients owe (deductibles and coinsurance) and the teaching payments Medicare makes on Medicare Advantage stays, but not what Medicare Advantage plans pay.',
 
   // Step 1: every hospital at $0 ({zero}).
   startHead: 'Every hospital starts at {zero}.',

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ownership.schema.json",
+  "title": "Hospitals whose owner type this site corrects (data/curated/ownership.json)",
+  "type": "object",
+  "required": ["description", "hospitals"],
+  "additionalProperties": false,
+  "properties": {
+    "description": { "type": "string", "minLength": 1 },
+    "hospitals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ccn", "name", "state", "listed", "ownership", "since", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "ccn": { "$ref": "common.schema.json#/$defs/ccn" },
+          "name": { "type": "string", "minLength": 1 },
+          "state": { "type": "string", "pattern": "^[A-Z]{2}$" },
+          "listed": { "$ref": "#/$defs/ownership", "description": "What Care Compare gives." },
+          "ownership": { "$ref": "#/$defs/ownership", "description": "The Care Compare value this site uses instead." },
+          "since": {
+            "type": ["string", "null"],
+            "pattern": "^\\d{4}(-\\d{2}-\\d{2})?$",
+            "description": "The day (or year) the owner changed; null when the change isn't dated."
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "pattern": "https://\\S+" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ownership": {
+      "type": "string",
+      "enum": [
+        "Government - Federal",
+        "Government - Hospital District or Authority",
+        "Government - Local",
+        "Government - State",
+        "Physician",
+        "Proprietary",
+        "Tribal",
+        "Voluntary non-profit - Church",
+        "Voluntary non-profit - Other",
+        "Voluntary non-profit - Private"
+      ]
+    }
+  }
+}
