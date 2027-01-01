@@ -406,7 +406,8 @@ test('shell: the bar\'s extras are For Physician Advisors and a Tools button ope
     ['Revenue at Stake', 'https://inpatient-only-lookup.vercel.app/revenue-at-stake/'],
     ['340B Swap', 'https://340b-swap.vercel.app/'],
     ['Awaiting Placement', 'https://awaiting-placement.vercel.app/'],
-    ['Relative Value', 'https://relative-value.vercel.app/'],
+    ['Relative Value', 'https://relative-value-rho.vercel.app/'],
+    ['Medicare Money Flow', 'https://money-flow-medicare.vercel.app/'],
   ]);
   assert.equal(PHYSICIAN_ADVISORS_PATH, '/physician-advisors/');
   assert.doesNotMatch(wordsOf(header), /\bNews\b/);
