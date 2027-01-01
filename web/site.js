@@ -139,7 +139,8 @@ export const STANDALONE_SITES = /* @__PURE__ */ Object.freeze([
   { name: 'Revenue at Stake', url: 'https://inpatient-only-lookup.vercel.app/revenue-at-stake/' },
   { name: '340B Swap', url: 'https://340b-swap.vercel.app/' },
   { name: 'Awaiting Placement', url: 'https://awaiting-placement.vercel.app/' },
-  { name: 'Relative Value', url: 'https://relative-value.vercel.app/' },
+  { name: 'Relative Value', url: 'https://relative-value-rho.vercel.app/' },
+  { name: 'Medicare Money Flow', url: 'https://money-flow-medicare.vercel.app/' },
 ]);
 
 // The folder that holds hospitals' pages: 'hub' (the hospital page across the programs, /hospital/), 'hacrp' or 'hrrp'
