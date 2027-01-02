@@ -12,7 +12,7 @@ export const COPY = {
   // The page: its title, its description for search results and link previews, the Part tag ("Part 1 · Who's in").
   title: { text: 'TEAM, hospital by hospital', claim: null },
   description: {
-    text: "Medicare's mandatory model for surgical episodes: which hospitals are in it, what changes on {date}, how the money works and what each hospital has to do.",
+    text: "Medicare's mandatory model for surgical episodes: which hospitals are in it, what changed on {date}, how the money works and what each hospital has to do.",
     claim: ['TEAM-02', 'TEAM-07'],
   },
   partTag: { text: 'Part {n}', claim: null },
