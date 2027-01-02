@@ -114,14 +114,13 @@ test('a public Track 2 flag: the calculator\'s own note, at the default track', 
   assert.ok(b.includes(esc(calc.note)), 'the calculator\'s sentence');
 });
 
-test('a 2027 starter: "In TEAM from" its start, and its band (the file\'s starters have no public episodes, so one with them is made from another participant\'s row)', () => {
+test('a 2027 starter: "In TEAM since" its start, and its band (the file\'s starters have no public episodes, so one with them is made from another participant\'s row)', () => {
   const words = textOf(band(STARTER));
-  assert.ok(words.includes(`In TEAM from ${shortIsoDate(STARTER.start)} · `), 'from, not since');
-  assert.ok(!words.includes('In TEAM since'));
+  assert.ok(words.includes(`In TEAM since ${shortIsoDate(STARTER.start)} · `), 'the status line');
   assert.ok(STARTER.target > 0 || words.includes(COPY.tmNone), 'the file\'s starter: its band, or the sentence for no public episodes');
   const made = { ...PLAIN, start: PY2_START };
   const b = String(teamBand({ ccn: made.ccn }, { ...TEAM, participants: new Map([[made.ccn, made]]) }, { net: true }));
-  assert.ok(textOf(b).includes(`In TEAM from ${shortIsoDate(PY2_START)} · `), 'from, not since');
+  assert.ok(textOf(b).includes(`In TEAM since ${shortIsoDate(PY2_START)} · `), 'the status line');
   const { low, high } = ruleBand(made);
   assert.ok(b.includes(`<p class="hh__wbv">${whole(signed(low))} to ${whole(signed(high))}</p>`), 'the band');
   assert.ok(b.includes('<svg'), 'the ruler');
