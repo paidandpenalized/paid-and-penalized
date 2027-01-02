@@ -36,7 +36,7 @@ A claim marked `unverified` may not be used in copy.
 | HRRP-26 | The FY2018 cut was worked out from discharges of July 1, 2013 through June 30, 2016; the FY2018 file does not state this window. | https://www.federalregister.gov/documents/2017/08/14/2017-16434 | "we are finalizing as proposed, without modification, the applicable period of the 3-year time period of July 1, 2013 through June 30, 2016" | 2026-11-06 |
 | HRRP-27 | The FY2024 file states its data window in two pieces, July 1 to December 1, 2019 and July 1, 2020 to June 30, 2022, leaving out the discharges between; the FY2023 file does the same for its window. | https://www.cms.gov/files/zip/fy24-ipps-fr-hospital-readmissions-reduction-program-supplemental-data-file.zip | "based on discharges between July 1, 2019 to December 1, 2019 and July 1, 2020 to June 30, 2022" | 2026-11-06 |
 | HRRP-28 | CMS shortened the FY2022 data window to end December 1, 2019, so that it uses no data from the COVID-19 public health emergency, whose first-half 2020 claims it left out. | https://www.federalregister.gov/documents/2021/08/13/2021-16519 | "would only be affected by a shortened performance period (July 1, 2017 through December 1, 2019) that does not use data from the COVID-19 PHE" | 2026-11-06 |
-| HRRP-22 | Congress extended the Medicare-dependent hospital program through March 31, 2027, which falls inside fiscal year 2027. | https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm | "by striking ``January 1, 2027'' and inserting ``April 1, 2027''" | 2026-12-15 |
+| HRRP-22 | Congress extended the Medicare-dependent hospital program through December 31, 2027, after fiscal year 2027 ends. | https://www.govinfo.gov/content/pkg/BILLS-119hr2290enr/html/BILLS-119hr2290enr.htm | "by striking ``April 1, 2027'' and inserting ``January 1, 2028''" | 2027-01-01 |
 | HRRP-23 | The readmission measures count unplanned readmissions within 30 days of discharge. | https://www.federalregister.gov/documents/2026/08/04/2026-15833 | "assesses unplanned readmissions occurring within 30 days of discharge" | 2026-11-05 |
 | HRRP-29 | A Medicare-dependent hospital is paid the federal rate plus 75 percent of the amount by which its hospital-specific rate exceeds the federal rate, for discharges in cost-reporting periods beginning on or after October 1, 2006 and before January 1, 2027. | https://www.law.cornell.edu/cfr/text/42/412.108 | "75 percent of the amount that the Federal rate determined under paragraph (c)(1) of this section is exceeded by the highest of the following" | 2026-11-09 |
 | HRRP-30 | The IPPS impact file gives each hospital two case-mix indexes: a transfer-adjusted one, and one it calls generally applicable for sole community and Medicare-dependent hospitals paid under their hospital-specific rate. | https://www.cms.gov/files/zip/fy2027-ipps-fr-impact-file.zip | "Case Mix Index under Grouper V44 (generally applicable for SCH and MDH providers paid under their Hospital Specific Payment rate)." | 2026-11-09 |
@@ -126,11 +126,12 @@ A claim marked `unverified` may not be used in copy.
 - **HRRP-21** is the regulation's definition of "base operating DRG payment amount" (42 CFR 412.152): the wage-adjusted DRG
   operating payment plus new-technology add-ons, determined without regard to the value-based program's adjustments, and
   not including indirect medical education, disproportionate share, outlier or low-volume payments.
-- **HRRP-22** is section 307 of Division D of H.R. 1520 (119th Congress), the Further Continuing Appropriations,
-  Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027, as enrolled (GovInfo, read
-  2026-12-15; signed December 12, 2026): it amends SSA 1886(d)(5)(G)(i) and (ii)(II), the program's end date, from
-  January 1 to April 1, 2027, so March 31, 2027 is the last day of status (`dollars.MDH_END`). Until 2026-12-15 the row
-  cited MLN Matters MM14415 (HACRP-88), which ran the program through December 31, 2026. That the hospital-specific rate counts in the
+- **HRRP-22** is section 206 of the Health Care Extenders and Improvement Act (Division A of H.R. 2290, 119th Congress),
+  as enrolled (GovInfo, read 2027-01-01; signed December 29, 2026, by the House Energy and Commerce Committee's release
+  of that day): it amends SSA 1886(d)(5)(G)(i) and (ii)(II), the program's end date, from April 1, 2027 to January 1,
+  2028, so December 31, 2027 is the last day of status (`dollars.MDH_END`). From 2026-12-15 to 2027-01-01 the row cited
+  section 307 of Division D of H.R. 1520 (signed December 12, 2026), which ran it through March 31, 2027; before that,
+  MLN Matters MM14415 (HACRP-88), through December 31, 2026. That the hospital-specific rate counts in the
   base payment is HRRP-25, the regulation's own sentence (42 CFR 412.152, "Base operating DRG payment amount", for a
   Medicare-dependent, small rural hospital paid under 412.108(c); a sole community hospital's does not include it).
 - **HRRP-24** is the same definition's closing sentence (indirect medical education under 412.105, disproportionate share
@@ -178,7 +179,7 @@ document's page; no source needed an archive copy.
 
 | URL | status | via |
 |---|---|---|
-| https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm | 200 | direct |
+| https://www.govinfo.gov/content/pkg/BILLS-119hr2290enr/html/BILLS-119hr2290enr.htm | 200 | direct |
 | https://www.cms.gov/files/document/r25p240i.pdf | 200 | direct |
 | https://www.federalregister.gov/documents/2026/08/04/2026-15833 | 200 | direct (one redirect) |
 | https://www.federalregister.gov/documents/2018/08/17/2018-16766 | 200 | direct (one redirect) |

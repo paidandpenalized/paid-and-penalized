@@ -25,17 +25,17 @@ from pp_pipeline.emit_hospital import HACRP, checked_hacrp_site, read_hacrp, rea
 from pp_pipeline.files import EMITTED_DIR, REPO_ROOT, read_json, read_manifest, write_emitted
 from pp_pipeline.ipps_pins import FY, HRRP, IMPACT, RATES, VBP, hrrp_factors, priced_rows, rates, vbp_factors, vbp_pool
 
-SCHEMA_VERSION, METHODS_VERSION = 3, 5
+SCHEMA_VERSION, METHODS_VERSION = 3, 6
 SOURCES = (HACRP, IMPACT, RATES, HRRP, VBP, *backtest_dollars.SOURCES)  # the estimate's inputs, then the back-test's
 SCHEMA = "dollars.schema.json"
 
 # The last day of the extension of the expanded low-volume-hospital tiers, and of Medicare-dependent hospital status
 # (dollars.MDH_END). The Consolidated Appropriations Act, 2026 ran both through December 31, 2026 (CMS's MLN Matters
-# MM14415); sections 306 and 307 of Division D of H.R. 1520 (the extensions act signed December 12, 2026) run both
-# through March 31, 2027: the expanded tiers' FY2027 portion now "ending on March 31, 2027". The impact file's
-# FY2025-extension columns, which the estimate reads, model both in force for the whole year.
+# MM14415); H.R. 1520 (signed December 12, 2026) moved that to March 31, 2027; sections 206 and 207 of the Health Care
+# Extenders and Improvement Act (Division A of H.R. 2290, signed December 29, 2026) run both through December 31, 2027.
+# The impact file's FY2025-extension columns, which the estimate reads, model both in force for the whole year.
 # Both fall after FY2026 ends (September 30, 2026), so the year is whole under either.
-LOW_VOLUME_END = "2027-03-31"
+LOW_VOLUME_END = "2027-12-31"
 NTAP = "excluded"  # new-technology add-on payments are in no figure (dollars.py, the ASSUMPTION at the federal payment)
 
 # Hospitals that take adjustment factor 1 because a program file does not list them. Hospitals outside HVBP are common

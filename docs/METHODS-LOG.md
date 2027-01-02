@@ -107,6 +107,16 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   method (the transfer-adjusted case mix, the DRG payment alone on the federal side, the December 31, 2026 end date)
   equals that site's file on every field.
 
+## hrrp methods_version 5 (2027-01-01)
+- What changed: Medicare-dependent hospital (MDH) status now ends December 31, 2027 (`dollars.MDH_END`), not March 31,
+  2027. Section 206 of the Health Care Extenders and Improvement Act (Division A of H.R. 2290, signed December 29, 2026)
+  put "January 1, 2028" in SSA 1886(d)(5)(G) in place of "April 1, 2027". FY2027 ends before that, so the add-on now
+  counts for all 365 of its days, not 182.
+- Size: the base rises $64.9 million, $90.978 billion to $91.043 billion, and the modeled penalty $226,062, $341.681
+  million to $341.907 million. The 68 MDHs with an add-on move, of 164; no hospital's penalty rises by more than
+  $37,459. `meta.mdh.maxShortfall` is 0: the year is whole, so no extension can add to it.
+- Not changed: every ratio, factor and peer value, and every other hospital.
+
 ## hospital methods_version 1 (2026-10-20)
 - `data/emitted/hospital/fy2027/hospital_master.json` holds one record per CCN listed in Care Compare's Hospital
   General Information, the FY2027 IPPS impact file, or a program file (HACRP FY2026; HRRP FY2027 from Thirty Day
@@ -514,6 +524,11 @@ changes, and a test requires the newest heading to match the emitted `methods_ve
   (sections 306 and 307 of Division D of H.R. 1520, signed December 12, 2026; hrrp methods_version 4). Both fall after
   FY2026 ends, so no FY2026 figure moves.
 - **Not changed:** every existing row's figures.
+
+## dollars methods_version 6 (2027-01-01)
+- **What changed: the end dates.** `assumptions.mdhEnd` and `lowVolumeEnd` move from 2027-03-31 to 2027-12-31 (sections
+  206 and 207 of Division A of H.R. 2290, signed December 29, 2026; hrrp methods_version 5). Both already fell after
+  FY2026 ends, so no FY2026 figure moves.
 
 ## hcris methods_version 1 (2026-11-05)
 - `data/emitted/hcris/fy<YYYY>/hcris.json`, FY2011 to FY2026, is the first emission of the HCRIS layer: Medicare

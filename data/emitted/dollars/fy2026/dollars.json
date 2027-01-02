@@ -1,6 +1,6 @@
 {
 "schema_version": 3,
-"methods_version": 5,
+"methods_version": 6,
 "source_manifest": "e98dedf2279f0845d63717b3ab02e7de5a4d50419343797b6980076a29965108",
 "sources": [
 "yq43-i98g",
@@ -15,9 +15,9 @@
 "hvbp-table16b-fy2024",
 "hcris-fy2024-wse"
 ],
-"built_at": "2026-12-15T19:46:30Z",
+"built_at": "2027-01-02T01:47:26Z",
 "fy": 2026,
-"assumptions": {"ratesFy":2026,"volumeFy":2024,"mdhEnd":"2027-03-31","lowVolumeEnd":"2027-03-31","ntap":"excluded"},
+"assumptions": {"ratesFy":2026,"volumeFy":2024,"mdhEnd":"2027-12-31","lowVolumeEnd":"2027-12-31","ntap":"excluded"},
 "national": {"hospitals":2974,"base":87161087203,"total":129123985359,"hrrp":-336607197,"hvbp":-3153245,"after":128784224917,"hac":-306193136,"net":-645953578,"cut":710,"hrrpBase":76065543145,"vbpBase":82025218594,"yes":719,"yesUnestimated":9,"byStatus":{"estimated":2974,"maryland":43,"parhm":0,"no-inputs":46},"parts":{"fed":87032608532,"mdhAddon":128478671,"ime":8173130247,"imeMa":8779578535,"dsh":3229275262,"outlierOp":4613425451,"schDiff":1130450810,"lowVolume":386617143,"capital":7927421766,"uc":7722998942}},
 "vbpPool": {"cms":1790000000,"modeled":1640504372,"hospitals":2448},
 "headline": {"hospitals":2871,"base":87073482744,"total":128982544363,"hrrp":-336437747,"hvbp":-3186997,"after":128642919619,"hac":-306105696,"net":-645730440,"cut":709,"hrrpBase":76025040472,"vbpBase":82018633625,"yes":718,"yesUnestimated":9,"byStatus":{"estimated":2871,"maryland":0,"parhm":0,"no-inputs":15},"parts":{"fed":86945675282,"mdhAddon":127807462,"ime":8172604941,"imeMa":8778951685,"dsh":3227513609,"outlierOp":4608865876,"schDiff":1129472001,"lowVolume":370325994,"capital":7920209659,"uc":7701117854}},
