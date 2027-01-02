@@ -242,8 +242,12 @@ export const COPY = {
     claim: null,
   },
   changedV4: {
-    text: 'Medicare-dependent hospital status now runs three months longer, to the end of March, under the extension Congress passed in December, so it counts for half of the payment year rather than a quarter. The hospital-specific payment is now compared with the whole federal payment (teaching, low-income, outlier and uncompensated care payments included), as the cost report compares them and as the family’s hospital pages already did. Only those hospitals’ estimates moved.',
+    text: 'Medicare-dependent hospital status was extended three months, to the end of March, in the first of two December laws, so it counted for half of the payment year rather than a quarter. The hospital-specific payment is now compared with the whole federal payment (teaching, low-income, outlier and uncompensated care payments included), as the cost report compares them and as the family’s hospital pages already did. Only those hospitals’ estimates moved.',
     claim: ['HRRP-22', 'HRRP-31'],
+  },
+  changedV5: {
+    text: 'Medicare-dependent hospital status now counts for the whole payment year. The second December law runs the program past the end of that year. Only those hospitals’ estimates moved.',
+    claim: 'HRRP-22',
   },
   changedCorrections: { text: 'Corrections of errors are in the family’s dated {log}.', claim: null },
   changedLogLink: { text: 'corrections log', claim: null },

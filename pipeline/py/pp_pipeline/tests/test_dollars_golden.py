@@ -91,9 +91,9 @@ class Committed(unittest.TestCase):
         fy = self.committed["fy"]
         self.assertEqual(self.path, EMITTED_DIR / "dollars" / f"fy{fy}" / "dollars.json")
         self.assertEqual({r["Fiscal Year"] for r in hacrp_file()}, {str(fy)})
-        self.assertEqual((self.committed["schema_version"], self.committed["methods_version"]), (3, 5))
-        self.assertEqual(self.committed["assumptions"], {"ratesFy": 2026, "volumeFy": 2024, "mdhEnd": "2027-03-31",
-                                                         "lowVolumeEnd": "2027-03-31", "ntap": "excluded"})
+        self.assertEqual((self.committed["schema_version"], self.committed["methods_version"]), (3, 6))
+        self.assertEqual(self.committed["assumptions"], {"ratesFy": 2026, "volumeFy": 2024, "mdhEnd": "2027-12-31",
+                                                         "lowVolumeEnd": "2027-12-31", "ntap": "excluded"})
         # CMS's FY2026 pool, from Table 16B's footnote, and the same 2% of the modeled base.
         pool = self.committed["vbpPool"]
         self.assertEqual(pool["cms"], 1_790_000_000)

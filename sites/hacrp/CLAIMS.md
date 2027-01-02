@@ -94,7 +94,7 @@ A claim marked `unverified` may not be used in copy.
 | HACRP-85 | In Pennsylvania's Rural Health Model, hospitals were paid global budgets, which the model's evaluator reported (in 2022) were adjusted for their results in the value-based purchasing, readmissions and HAC programs. | https://www.cms.gov/priorities/innovation/data-and-reports/2022/parhm-ar2 | "Global budgets continue to be adjusted based on each hospital’s performance under applicable Medicare quality programs (i.e., … Hospital-Acquired Condition Reduction Program" | 2026-10-23 |
 | HACRP-86 | The readmissions program's payment adjustment factor is 1 minus a share of the hospital's payments, so it never exceeds 1: the program only reduces payments. | https://www.ecfr.gov/current/title-42/part-412/subpart-I/section-412.154 | "The ratio is equal to 1 minus the ratio of the aggregate payments for excess readmissions … and the aggregate payments for all discharges" | 2026-10-23 |
 | HACRP-87 | A hospital's value-based purchasing adjustment factor is 1 plus the difference between its incentive payment percentage and the percent held back from every hospital, so it is above 1 for a hospital that earns more than was held back and below 1 for one that earns less. | https://www.ecfr.gov/current/title-42/part-412/subpart-I/section-412.162 | "determined by subtracting the applicable percent … from the value-based incentive payment percentage and then adding that difference to one" | 2026-10-23 |
-| HACRP-88 | Congress extended the Medicare-dependent hospital program and the enhanced low-volume hospital adjustment through March 31, 2027, after FY2026 ends. | https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm | "ending on March 31, 2027" … "by striking ``January 1, 2027'' and inserting ``April 1, 2027''" | 2026-12-15 |
+| HACRP-88 | Congress extended the Medicare-dependent hospital program and the enhanced low-volume hospital adjustment through December 31, 2027, after FY2026 ends. | https://www.govinfo.gov/content/pkg/BILLS-119hr2290enr/html/BILLS-119hr2290enr.htm | "by striking ``April 1, 2027'' and inserting ``January 1, 2028''" | 2027-01-01 |
 | HACRP-89 | The HAC cut's calculation also counts ESRD adjustment payments and credits for replaced devices (which reduce the payment). | https://www.cms.gov/files/document/r25p240i.pdf | "The following payment amounts are required to calculate the HAC reduction adjustment by FFY: … ESRD adjustment payments; … Credits for replaced devices" | 2026-10-23 |
 | HACRP-90 | A teaching hospital that counts residents from certain increases in its resident cap (the slots CMS awards under 42 CFR 413.79(c)(4), (n), (p) and (q)) is paid teaching (indirect medical education) payments on the sum of two adjustment factors, its usual one and a second for the added residents. | https://www.ecfr.gov/current/title-42/section-412.105 | "an increase in its FTE resident cap under paragraph (f)(1)(iv)(C) of this section … the sum of the following two indirect medical education adjustment factors" | 2026-10-23 |
 | HACRP-91 | Maryland's hospitals are not eligible for a penalty under the readmissions program; CMS uses their data in its calculations but leaves them out of the penalty. | https://www.govinfo.gov/content/pkg/FR-2025-08-04/html/2025-14681.htm | "data from all subsection (d) and Maryland hospitals are used in calculations" … "Maryland hospitals … because these hospitals are not eligible for a penalty" | 2026-10-23 |
@@ -322,10 +322,13 @@ A claim marked `unverified` may not be used in copy.
     for value-based incentive payments "is equal to the total amount of base-operating DRG payment reductions for that
     fiscal year, as estimated by the Secretary", and 412.162(a) that CMS "will make value-based incentive payments" to a
     hospital that meets or exceeds the performance standards: bonuses are paid for by other hospitals' cuts.
-  - **HACRP-88** is sections 306 (the low-volume adjustment) and 307 (the Medicare-dependent hospital program) of
-    Division D of H.R. 1520 (119th Congress), the Further Continuing Appropriations, Legislative Branch, Military
-    Construction and Veterans Affairs, and Extensions Act, 2027, as enrolled (GovInfo, read 2026-12-15; signed December
-    12, 2026). They move both end dates from December 31, 2026 to March 31, 2027. Until 2026-12-15 the row cited the
+  - **HACRP-88** is sections 206 (the Medicare-dependent hospital program) and 207 (the low-volume adjustment, its
+    expanded tiers now "through 2027 and the portion of fiscal year 2028 beginning on October 1, 2027, and ending on
+    December 31, 2027") of the Health Care Extenders and Improvement Act, Division A of H.R. 2290 (119th Congress), as
+    enrolled (GovInfo, read 2027-01-01; signed December 29, 2026, by the House Energy and Commerce Committee's release
+    of that day). They move both end dates from March 31, 2027 to December 31, 2027. From 2026-12-15 to 2027-01-01 the
+    row cited sections 306 and 307 of Division D of H.R. 1520 (signed December 12, 2026), which had moved them there
+    from December 31, 2026. Until 2026-12-15 the row cited the
     extension before it: CMS's MLN Matters article MM14415 (transmittals R13703OTN and R13735OTN), which carries out
     Pub. L. 119-75, sections 6201 (the low-volume adjustment, "through 2026 and the portion of fiscal year 2027
     beginning on October 1, 2026, and ending on December 31, 2026") and 6202 (the Medicare-dependent hospital
@@ -334,7 +337,7 @@ A claim marked `unverified` may not be used in copy.
     status "through September 30, 2025"; both were written before the extensions. Both lapses inside FY2026 (October 1 to November 12, 2025, and January 31 to February 3,
     2026) were closed retroactively by statute (Pub. L. 119-37, then Pub. L. 119-75), so no day of FY2026 is
     uncovered. The FY2027 IPPS final rule (91 FR 49570) has CMS pay former MDHs at the federal rate from January 1, 2027;
-    section 307 moved that date to April 1, 2027.
+    H.R. 1520 moved that date to April 1, 2027, and H.R. 2290 to January 1, 2028.
     MM14415 says a hospital that cancelled its rural classification, or applied for SCH status on or after
     January 1, 2026, is not reinstated automatically; the estimate counts every hospital the impact file flags as MDH.
   - **HACRP-89** is the same PRM section as HACRP-79 (4030.1, Exhibit 5): its list of the payment amounts "required to
@@ -400,7 +403,7 @@ browser.
 
 | URL | status | via |
 |---|---|---|
-| https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm | 200 | direct |
+| https://www.govinfo.gov/content/pkg/BILLS-119hr2290enr/html/BILLS-119hr2290enr.htm | 200 | direct |
 | https://www.medicare.gov/care-compare/ | 200 | direct |
 | https://www.hospitalsafetygrade.org/ | 200 | direct |
 | https://data.cms.gov/provider-data/dataset/yq43-i98g | 200 | direct |

@@ -119,8 +119,10 @@ class MdhShareTest(unittest.TestCase):
         self.assertEqual(hrrp.mdh_shortfall({}), {})
 
     def test_year_share_clamps(self):
-        self.assertEqual(dollars.MDH_END, "2027-03-31")
-        self.assertEqual(hrrp.year_share(2027, dollars.MDH_END), 182 / 365)  # Oct 1, 2026 - Mar 31, 2027
+        self.assertEqual(dollars.MDH_END, "2027-12-31")
+        self.assertEqual(hrrp.year_share(2027, dollars.MDH_END), 1)  # the whole year
+        self.assertEqual(hrrp.year_share(2028, dollars.MDH_END), 92 / 366)  # Oct 1 - Dec 31, 2027
+        self.assertEqual(hrrp.year_share(2027, "2027-03-31"), 182 / 365)  # Oct 1, 2026 - Mar 31, 2027
         self.assertEqual(hrrp.year_share(2027, "2026-12-31"), 92 / 365)  # Oct 1 - Dec 31, 2026
         self.assertEqual(hrrp.year_share(2028, "2028-09-30"), 1)  # leap-year FY: 366 of 366
         self.assertEqual(hrrp.year_share(2027, "2026-09-30"), 0)  # the day before the fiscal year starts
